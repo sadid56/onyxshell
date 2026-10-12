@@ -120,25 +120,22 @@ PanelWindow {
         id: backdropMouseArea
         anchors.fill: parent
         enabled: trayMenuWindow.active
-        hoverEnabled: true
         onClicked: {
             trayMenuWindow.active = false;
             activeSubMenuItem = null;
         }
-        onEntered: {
-            if (trayMenuWindow.active && !openGuard.running) {
-                trayMenuWindow.closeTimer.restart();
-                trayMenuWindow.subMenuCloseTimer.restart();
-            }
-        }
     }
+
+    readonly property int currentBarHeight: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
+    readonly property int hyprGap: 8
+    readonly property int popupTopY: currentBarHeight + hyprGap
 
     Item {
         id: morphAnchor
         x: targetX > 0
-            ? Math.max(trayMenuWindow.expandedWidth + 10, Math.min(targetX, safeWidth - trayMenuWindow.subMenuWidth - 12))
-            : (safeWidth - trayMenuWindow.subMenuWidth - 12)
-        y: 6
+            ? Math.max(trayMenuWindow.expandedWidth + 10, Math.min(targetX, safeWidth - trayMenuWindow.subMenuWidth - hyprGap))
+            : (safeWidth - trayMenuWindow.subMenuWidth - hyprGap)
+        y: popupTopY
         width: 1
         height: 1
 

@@ -8,20 +8,30 @@ Loader {
     property int unloadDelay: 20000
     property bool autoUnloadEnabled: true
 
+    property bool isPopupActive: Boolean(item && item.active)
+
     signal itemInitialized(var item)
 
     onLoaded: {
         if (item) {
             loaderRoot.itemInitialized(item);
+            loaderRoot.isPopupActive = Boolean(item.active);
+        } else {
+            loaderRoot.isPopupActive = false;
         }
     }
 
+    onLoadedChanged: {
+        if (!loaded) loaderRoot.isPopupActive = false;
+    }
+
     Connections {
-        target: (loaderRoot.autoUnloadEnabled && loaderRoot.item && typeof loaderRoot.item.activeChanged !== "undefined") ? loaderRoot.item : null
+        target: (loaderRoot.item && typeof loaderRoot.item.activeChanged !== "undefined") ? loaderRoot.item : null
         function onActiveChanged() {
+            loaderRoot.isPopupActive = Boolean(loaderRoot.item && loaderRoot.item.active);
             if (!loaderRoot.item) return;
             if (!loaderRoot.item.active) {
-                unloadTimer.restart();
+                if (loaderRoot.autoUnloadEnabled) unloadTimer.restart();
             } else {
                 unloadTimer.stop();
             }

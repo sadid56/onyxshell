@@ -2,17 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Widgets
 import Quickshell.Hyprland
 import "./widgets"
 import "./components"
-import "../../core"
-import "../../components/ui" as UI
 
 PanelWindow {
     id: barWindow
     anchors { top: true; left: true; right: true }
-    implicitHeight: Math.max(56, barHeight + 20)
+    implicitHeight: Math.max(56, barHeight + barCornerRadius)
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
 
@@ -34,111 +31,97 @@ PanelWindow {
     property var toggleMedia
     property int notifCount: 0
 
+    readonly property bool wifiActive: Boolean(popupManager && popupManager.wifiLoader && popupManager.wifiLoader.isPopupActive)
+    readonly property bool notifsActive: Boolean(popupManager && popupManager.notifsLoader && popupManager.notifsLoader.isPopupActive)
+    readonly property bool calendarActive: Boolean(popupManager && popupManager.calendarLoader && popupManager.calendarLoader.isPopupActive)
+    readonly property bool mediaActive: Boolean(popupManager && popupManager.mediaLoader && popupManager.mediaLoader.isPopupActive)
+    readonly property bool dashboardActive: Boolean(popupManager && popupManager.dashboardLoader && popupManager.dashboardLoader.isPopupActive)
+
     property int barHeight: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 40
     property int barCornerRadius: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.cornerRadius !== undefined) ? root.settingsService.cornerRadius : ((typeof root !== "undefined" && root && root.shellConfig) ? root.shellConfig.cornerRadius : 16)
     readonly property color barSurfaceColor: barWindow.theme ? barWindow.theme.getColor("surface") : "#1e1e2e"
-    readonly property real rightIslandBaseWidth: rightIslandDock ? rightIslandDock.rightIslandBaseWidth : 230
-
-    readonly property real centerPopupTargetWidth: (popupManager && popupManager.activeCenterPopupWidth > 0) ? popupManager.activeCenterPopupWidth : 0
-
-    property var activeNotifData: null
+    readonly property real rightIslandBaseWidth: 230
 
     function showNotification(notif) {
         if (!notif) return;
-        activeNotifData = {
-            appName: notif.appName || notif.applicationName || "",
-            summary: notif.summary || "Notification",
-            body: (notif.body || "").replace(/\n/g, " "),
-            appIcon: notif.appIcon || notif.icon || "",
-            isEmoji: Boolean(notif.isEmoji),
-            emojiChar: notif.emojiChar || "",
-            notifRef: notif
-        };
-        centerNotifTimer.restart();
-    }
-
-    function triggerNotificationAction() {
-        if (!activeNotifData) return;
-        if (typeof root !== "undefined") {
-            if (typeof calendarLoader !== "undefined") root.setLoaderInactive(calendarLoader);
-            if (typeof notifsLoader !== "undefined") root.setLoaderInactive(notifsLoader);
-        }
-
-        var notif = activeNotifData.notifRef;
-        if (notif) {
-            var invoked = false;
-            if (notif.actions && notif.actions.length > 0) {
-                for (var i = 0; i < notif.actions.length; i++) {
-                    var act = notif.actions[i];
-                    if (act && (act.id === "default" || act.id === "0" || act.id === "default-action" || act.id === "open" || act.text === "Open" || act.text === "Default")) {
-                        try { act.invoke(); invoked = true; } catch(e) {}
-                        break;
-                    }
-                }
-                if (!invoked && notif.actions[0]) {
-                    try { notif.actions[0].invoke(); invoked = true; } catch(e) {}
-                }
-            }
-            if (!invoked) {
-                if (typeof notif.invokeDefault === "function") {
-                    try { notif.invokeDefault(); } catch(e) {}
-                } else if (typeof notif.invoke === "function") {
-                    try { notif.invoke("default"); } catch(e) {}
-                }
-            }
-        }
-
-        var app = (activeNotifData.appName || "").trim();
-        if (app !== "") {
-            Hyprland.dispatch("focuswindow " + app);
-        }
-
-        activeNotifData = null;
-        notifDismissCooldown.restart();
-    }
-
-    Timer {
-        id: centerNotifTimer
-        interval: 4500
-        repeat: false
-        onTriggered: {
-            barWindow.activeNotifData = null;
-            notifDismissCooldown.restart();
+        if (typeof root !== "undefined" && root.toastNotificationPopup) {
+            root.toastNotificationPopup.showNotification(notif);
         }
     }
-
-    Timer {
-        id: notifDismissCooldown
-        interval: 600
-        repeat: false
-    }
-
-    property alias notifDismissCooldown: notifDismissCooldown
-
-    readonly property var leftIslandRef: leftIslandDock
-    readonly property var netPillRef: netIslandPill
-    readonly property var rightIslandRef: rightIslandDock
 
     function getClockX() { return barWindow.width / 2; }
-    function getDistroX() { return 32; }
-    function getMediaX() { return mediaIslandPill.getMediaX(); }
-    function getWifiX() { return netIslandPill.getWifiX(); }
-    function getResourcesX() { return rightIslandDock.sysStatsIndicator.getResourcesX(); }
+    function getDistroX() {
+        if (leftSection && leftSection.distroButton) {
+            var p = leftSection.distroButton.mapToItem(null, 0, 0);
+            return p.x + leftSection.distroButton.width / 2;
+        }
+        return 32;
+    }
+    function getMediaX() {
+        if (leftSection && leftSection.mediaChip && leftSection.mediaChip.visible) {
+            var p = leftSection.mediaChip.mapToItem(null, 0, 0);
+            return p.x + leftSection.mediaChip.width / 2;
+        }
+        return 120;
+    }
+    function getWifiX() {
+        if (rightSection && rightSection.netChip) {
+            var p = rightSection.netChip.mapToItem(null, 0, 0);
+            return p.x + rightSection.netChip.width / 2;
+        }
+        return barWindow.width - 200;
+    }
     function getNotifX() {
-        return (typeof rightIslandDock !== "undefined" && rightIslandDock && typeof rightIslandDock.notifButton !== "undefined" && rightIslandDock.notifButton)
-            ? rightIslandDock.notifButton.getNotifX()
-            : (width - 32);
+        if (rightSection && rightSection.notifButtonItem) {
+            var p = rightSection.notifButtonItem.mapToItem(null, 0, 0);
+            return p.x + rightSection.notifButtonItem.width / 2;
+        }
+        return barWindow.width - 32;
     }
-    function getPowerX() {
-        var pos = rightIslandDock.powerMenuButton.mapToItem(null, 0, 0);
-        return pos.x + rightIslandDock.powerMenuButton.width / 2;
-    }
+    function getPowerX() { return barWindow.width - 32; }
 
     Item {
         anchors.fill: parent
 
+        // 1. Flat Full-Width Main Bar Surface
+        Rectangle {
+            id: mainBarSurface
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: barWindow.barHeight
+            color: barWindow.barSurfaceColor
+
+            // Left Section (Distro, Workspaces, Media)
+            BarLeftSection {
+                id: leftSection
+                barWindow: barWindow
+                anchors.left: parent.left
+                anchors.leftMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+            }
+
+            // Center Section (Clock & Inline Notifications)
+            BarCenterSection {
+                id: centerSection
+                barWindow: barWindow
+                anchors.centerIn: parent
+            }
+
+            // Right Section (Tray, Network, SysStats, Notif Button)
+            BarRightSection {
+                id: rightSection
+                barWindow: barWindow
+                anchors.right: parent.right
+                anchors.rightMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+            }
+        }
+
+        // 2. Rounded Screen Canvas Corners on Bottom-Left and Bottom-Right
         Corner {
-            anchors.top: leftIslandDock.bottom
+            id: leftScreenCorner
+            anchors.top: mainBarSurface.bottom
             anchors.left: parent.left
             alignRight: false
             alignBottom: false
@@ -146,58 +129,9 @@ PanelWindow {
             cornerRadius: barWindow.barCornerRadius
         }
 
-        LeftIslandDock {
-            id: leftIslandDock
-            barWindow: barWindow
-        }
-
-        MediaIslandPill {
-            id: mediaIslandPill
-            barWindow: barWindow
-        }
-
         Corner {
-            anchors.top: parent.top
-            anchors.right: centerIsland.left
-            alignRight: true
-            alignBottom: false
-            color: barWindow.barSurfaceColor
-            cornerRadius: barWindow.barCornerRadius
-        }
-
-        CenterNotch {
-            id: centerIsland
-            anchors.top: parent.top
-            anchors.horizontalCenter: parent.horizontalCenter
-            barWindow: barWindow
-        }
-
-        Corner {
-            anchors.top: parent.top
-            anchors.left: centerIsland.right
-            alignRight: false
-            alignBottom: false
-            color: barWindow.barSurfaceColor
-            cornerRadius: barWindow.barCornerRadius
-        }
-
-        TrayIslandPill {
-            id: trayIslandPill
-            barWindow: barWindow
-        }
-
-        NetworkIslandPill {
-            id: netIslandPill
-            barWindow: barWindow
-        }
-
-        RightIslandDock {
-            id: rightIslandDock
-            barWindow: barWindow
-        }
-
-        Corner {
-            anchors.top: rightIslandDock.bottom
+            id: rightScreenCorner
+            anchors.top: mainBarSurface.bottom
             anchors.right: parent.right
             alignRight: true
             alignBottom: false

@@ -4,11 +4,11 @@ hl.window_rule({
     suppress_event = "maximize",
 })
 
-hl.window_rule({
-    name = "grouped-window-border",
-    match = { group = true },
-    border_size = 2,
-})
+-- hl.window_rule({
+--     name = "grouped-window-border",
+--     match = { group = true },
+--     border_size = 2,
+-- })
 
 hl.window_rule({
     name = "fix-xwayland-drags",
@@ -66,6 +66,14 @@ hl.window_rule({
     match  = { class = "^(pavucontrol|blueman-manager|nm-connection-editor|org.pulseaudio.pavucontrol|zenity)$" },
     float  = true,
     center = true,
+})
+
+hl.window_rule({
+    name   = "sysmon-float",
+    match  = { class = "^(sysmon-float)$" },
+    float  = true,
+    center = true,
+    size   = { 1050, 680 },
 })
 
 

@@ -24,34 +24,6 @@ Item {
         return sysStatsRoot.theme ? sysStatsRoot.theme.getColor("onSurface") : "#FFFFFF";
     }
 
-    function getResourcesX() {
-        var pos = sysStatsRoot.mapToItem(null, 0, 0);
-        return pos.x + sysStatsRoot.width / 2;
-    }
-
-    MouseArea {
-        id: sysStatsMouseArea
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onEntered: {
-            if (typeof root !== "undefined" && root.stopLoaderTimerAndActivate && typeof resourcesLoader !== "undefined" && typeof statusBar !== "undefined") {
-                root.stopLoaderTimerAndActivate(resourcesLoader, statusBar.getResourcesX());
-                if (typeof powerMenuLoader !== "undefined") root.setLoaderInactive(powerMenuLoader);
-                if (typeof wifiLoader !== "undefined") root.setLoaderInactive(wifiLoader);
-            }
-        }
-        onExited: {
-            if (typeof root !== "undefined" && root.restartLoaderTimer && typeof resourcesLoader !== "undefined") {
-                root.restartLoaderTimer(resourcesLoader);
-            }
-        }
-        onClicked: {
-            if (typeof root !== "undefined" && root.toggleLoaderActive && typeof resourcesLoader !== "undefined" && typeof statusBar !== "undefined") {
-                root.toggleLoaderActive(resourcesLoader, statusBar.getResourcesX());
-            }
-        }
-    }
 
     RowLayout {
         id: rowLayout

@@ -33,7 +33,7 @@ set -gx EDITOR nvim
 set -gx VISUAL nvim
 set -gx TERMINAL kitty
 set -gx BROWSER brave-origin
-set -gx QT_LOGGING_RULES "qt.svg.warning=false"
+set -gx QT_LOGGING_RULES "qt.svg.warning=false;qt.qpa.wayland.textinput=false"
 
 # Starship Prompt Integration
 if command -q starship
@@ -44,7 +44,7 @@ end
 if command -q fzf
     # Key bindings: Ctrl+T (files), Ctrl+R (history), Alt+C (cd into dir)
     fzf --fish | source 2>/dev/null
-    
+
     set -gx FZF_DEFAULT_OPTS "--height 45% --layout=reverse --border rounded --prompt='󰍉 ' --pointer='󰁔 ' --marker='󰄬 ' --color=bg+:#2b2a27,fg+:#f0dede,hl:#89b4fa,hl+:#a6e3a1,pointer:#89b4fa,prompt:#89b4fa,border:#45475a,info:#6c7086"
     set -gx FZF_DEFAULT_COMMAND "find . -maxdepth 5 -not -path '*/.*'"
     set -gx FZF_CTRL_T_COMMAND "$FZF_DEFAULT_COMMAND"

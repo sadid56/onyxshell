@@ -42,9 +42,6 @@ QtObject {
         }
 
         function toggleEmoji(): void {
-            if (ipcServiceRoot.popupManager) {
-                ipcServiceRoot.popupManager.toggleLoaderActive(ipcServiceRoot.popupManager.emojiLoader);
-            }
         }
 
         function toggleWallpaperSelector(): void {

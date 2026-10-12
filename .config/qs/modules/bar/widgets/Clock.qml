@@ -15,6 +15,7 @@ Item {
     property var toggleNotifications: null
     property int notifCount: 0
     property bool hasNotif: false
+    property alias containsMouse: clockArea.containsMouse
 
     MouseArea {
         id: clockArea
@@ -27,18 +28,12 @@ Item {
         hoverEnabled: true
         enabled: !clockRoot.hasNotif
 
-        onEntered: {
-            if (clockRoot.hasNotif) return;
-            root.stopLoaderTimerAndActivate(calendarLoader, statusBar.getClockX());
-            root.setLoaderInactive(wifiLoader);
-            root.setLoaderInactive(notifsLoader);
-        }
-        onExited: {
-            root.restartLoaderTimer(calendarLoader);
-        }
         onClicked: {
             if (clockRoot.hasNotif) return;
-            root.stopLoaderTimerAndActivate(calendarLoader, statusBar.getClockX());
+            if (typeof root !== "undefined") {
+                var cX = (typeof statusBar !== "undefined" && statusBar && typeof statusBar.getClockX === "function") ? statusBar.getClockX() : undefined;
+                root.toggleLoaderActive(calendarLoader, cX);
+            }
         }
 
         UI.Typography {

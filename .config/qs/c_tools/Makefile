@@ -3,18 +3,12 @@ CFLAGS = -O3 -march=native -Wall -Wextra -s
 SRC_DIR = src
 BIN_DIR = bin
 
-TARGETS = $(BIN_DIR)/sys_telemetry $(BIN_DIR)/sys_resources $(BIN_DIR)/decode_clip $(BIN_DIR)/toggle_float $(BIN_DIR)/hypr_dropdown $(BIN_DIR)/quick_stats $(BIN_DIR)/alt_tab_clients $(BIN_DIR)/wifi_fast_scan $(BIN_DIR)/fast_wallpapers
+TARGETS = $(BIN_DIR)/decode_clip $(BIN_DIR)/toggle_float $(BIN_DIR)/hypr_dropdown $(BIN_DIR)/quick_stats $(BIN_DIR)/alt_tab_clients $(BIN_DIR)/wifi_fast_scan $(BIN_DIR)/fast_wallpapers
 
 all: $(BIN_DIR) $(TARGETS)
 
 $(BIN_DIR):
 	mkdir -p $(BIN_DIR)
-
-$(BIN_DIR)/sys_telemetry: $(SRC_DIR)/sys_telemetry.c
-	$(CC) $(CFLAGS) $< -o $@
-
-$(BIN_DIR)/sys_resources: $(SRC_DIR)/sys_resources.c
-	$(CC) $(CFLAGS) $< -o $@
 
 $(BIN_DIR)/decode_clip: $(SRC_DIR)/decode_clip.c
 	$(CC) $(CFLAGS) $< -o $@

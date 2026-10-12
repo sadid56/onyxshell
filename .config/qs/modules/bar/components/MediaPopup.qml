@@ -26,15 +26,14 @@ PanelWindow {
     property var mediaService: typeof root !== "undefined" ? root.mediaService : null
 
     readonly property int safeWidth: mediaWindow.width > 0 ? mediaWindow.width : 1920
-    readonly property int expandedWidth: 380
-    readonly property int collapsedWidth: 140
-    readonly property int expandedHeight: 136
+    readonly property int popupWidth: 380
+    readonly property int popupHeight: 136
 
     property alias closeTimer: closeTimer
 
     Timer {
         id: closeTimer
-        interval: 15
+        interval: 180
         running: false
         repeat: false
         onTriggered: {
@@ -60,31 +59,34 @@ PanelWindow {
     MouseArea {
         anchors.fill: parent
         enabled: mediaWindow.active
-        hoverEnabled: true
         onClicked: mediaWindow.active = false
-        onEntered: {
-            if (mediaWindow.active) closeTimer.restart();
-        }
     }
+
+    readonly property int currentBarHeight: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
+    readonly property int hyprGap: 8
+    readonly property int popupTopY: currentBarHeight + hyprGap
 
     Rectangle {
         id: morphContainer
 
-        x: targetX > 0 ? Math.max(10, Math.min(targetX, safeWidth - width - 10)) : 120
-        y: 6
+        x: targetX > 0 ? Math.max(hyprGap, Math.min(targetX - width / 2, safeWidth - width - hyprGap)) : hyprGap
+        y: mediaWindow.active ? popupTopY : (popupTopY - 10)
 
-        width: mediaWindow.active ? mediaWindow.expandedWidth : mediaWindow.collapsedWidth
-        height: mediaWindow.active ? mediaWindow.expandedHeight : 34
-        radius: mediaWindow.active ? 20 : 16
+        width: mediaWindow.popupWidth
+        height: mediaWindow.popupHeight
+        radius: 16
         color: mediaWindow.theme ? mediaWindow.theme.getColor("surface") : "#1e1e2e"
+        border.width: 1
+        border.color: mediaWindow.theme ? Qt.alpha(mediaWindow.theme.getColor("outlineVariant"), 0.3) : "#404040"
         clip: true
 
         opacity: mediaWindow.active ? 1.0 : 0.0
+        scale: mediaWindow.active ? 1.0 : 0.95
+        transformOrigin: Item.Top
 
-        Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutQuint } }
-        Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
-        Behavior on radius { NumberAnimation { duration: 160; easing.type: Easing.OutQuint } }
-        Behavior on opacity { NumberAnimation { duration: 70; easing.type: Easing.OutQuad } }
+        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
+        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
+        Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
 
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -104,11 +106,6 @@ PanelWindow {
         Item {
             anchors.fill: parent
             anchors.margins: 6
-            opacity: mediaWindow.active ? 1.0 : 0.0
-
-            Behavior on opacity {
-                NumberAnimation { duration: 180; easing.type: Easing.OutQuad }
-            }
 
             MediaControls {
                 id: mediaControlsWidget

@@ -9,6 +9,7 @@ import "modules/bar"
 import "modules/bar/components"
 import "components/ui"
 import "modules/wallpaper"
+import "modules/notifications"
 
 QtObject {
     id: root
@@ -38,12 +39,11 @@ QtObject {
     property alias notifsLoader: popupManager.notifsLoader
     property alias calendarLoader: popupManager.calendarLoader
     property alias wifiLoader: popupManager.wifiLoader
-    property alias resourcesLoader: popupManager.resourcesLoader
-    property alias emojiLoader: popupManager.emojiLoader
     property alias clipboardLoader: popupManager.clipboardLoader
     property alias wallpaperSelectorLoader: popupManager.wallpaperSelectorLoader
     property alias powerMenuLoader: popupManager.powerMenuLoader
     property alias altTab: popupManager.altTab
+    property alias toastNotificationPopup: toastPopup
 
     property alias errorPopup: popupManager.errorPopup
     property alias trayMenuPopup: popupManager.trayMenuPopup
@@ -178,6 +178,7 @@ QtObject {
             activeNotifs: root.activeNotifs
             settingsService: settingsService
             appService: appService
+            sysStats: sysStats
         },
 
         IpcService {
@@ -207,6 +208,11 @@ QtObject {
             showTop: false
             radius: (settingsService && settingsService.cornerRadius !== undefined) ? settingsService.cornerRadius : shellConfig.cornerRadius
             color: rootTheme.getColor("surface")
+        },
+
+        NotificationToast {
+            id: toastPopup
+            theme: rootTheme
         },
 
         NotificationServer {
@@ -240,7 +246,9 @@ QtObject {
                 }
                 arr.push(notification);
                 root.activeNotifs = arr;
-                if (statusBar && typeof statusBar.showNotification === "function") {
+                if (toastPopup) {
+                    toastPopup.showNotification(notification);
+                } else if (statusBar && typeof statusBar.showNotification === "function") {
                     statusBar.showNotification(notification);
                 }
 

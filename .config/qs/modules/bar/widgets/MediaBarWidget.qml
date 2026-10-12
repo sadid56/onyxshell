@@ -10,6 +10,7 @@ Item {
     property var mediaService
     property var toggleMedia
     property bool showDivider: false
+    readonly property alias containsMouse: mainMouseArea.containsMouse
 
     readonly property bool isPlaying: mediaBarRoot.mediaService ? Boolean(mediaBarRoot.mediaService.isPlaying) : false
     readonly property bool hasMedia: mediaBarRoot.mediaService ? Boolean(mediaBarRoot.mediaService.hasMedia) : false
@@ -31,16 +32,6 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
 
-        onEntered: {
-            if (typeof root !== "undefined" && root.stopLoaderTimerAndActivate && typeof mediaLoader !== "undefined" && typeof statusBar !== "undefined") {
-                root.stopLoaderTimerAndActivate(mediaLoader, statusBar.getMediaX());
-            }
-        }
-        onExited: {
-            if (typeof root !== "undefined" && root.restartLoaderTimer && typeof mediaLoader !== "undefined") {
-                root.restartLoaderTimer(mediaLoader);
-            }
-        }
         onClicked: {
             if (mediaBarRoot.toggleMedia) {
                 mediaBarRoot.toggleMedia();

@@ -21,7 +21,7 @@ PanelWindow {
     exclusiveZone: 0
 
     property bool active: false
-    visible: active || morphContainer.height > 40.5
+    visible: active || morphContainer.opacity > 0.01
 
     property var theme
     property real targetX: -1
@@ -80,63 +80,31 @@ PanelWindow {
 
     MouseArea {
         anchors.fill: parent
-        hoverEnabled: true
         onClicked: notifWindow.active = false
-        onEntered: { if (notifWindow.active && !openGuard.running) closeTimer.restart(); }
     }
 
-    Corner {
-        anchors.top: parent.top
-        anchors.right: morphContainer.left
-        alignRight: true
-        alignBottom: false
-        color: morphContainer.color
-        cornerRadius: (typeof root !== "undefined" && root.settingsService && root.settingsService.cornerRadius !== undefined) ? root.settingsService.cornerRadius : 16
-        visible: notifWindow.active || morphContainer.height > 40.5
-        opacity: morphContainer.opacity
-    }
-
-    Corner {
-        id: notifBottomRightCorner
-        anchors.top: morphContainer.bottom
-        anchors.right: parent.right
-        alignRight: true
-        alignBottom: false
-        color: morphContainer.color
-        cornerRadius: (typeof root !== "undefined" && root.settingsService && root.settingsService.cornerRadius !== undefined) ? root.settingsService.cornerRadius : 16
-        visible: notifWindow.active || morphContainer.height > 40.5
-        opacity: morphContainer.opacity
-    }
+    readonly property int currentBarHeight: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
+    readonly property int hyprGap: 8
+    readonly property int popupTopY: currentBarHeight + hyprGap
 
     Rectangle {
         id: morphContainer
-        anchors.top: parent.top
-        anchors.right: parent.right
-        width: notifWindow.active ? notifWindow.expandedWidth : notifWindow.collapsedWidth
-        height: notifWindow.active ? notifWindow.expandedHeight : 40
-        radius: (typeof root !== "undefined" && root.settingsService && root.settingsService.cornerRadius !== undefined) ? root.settingsService.cornerRadius : 16
+        x: safeWidth - notifWindow.expandedWidth - hyprGap
+        y: notifWindow.active ? popupTopY : (popupTopY - 10)
+        width: notifWindow.expandedWidth
+        height: notifWindow.expandedHeight
+        radius: 16
         color: notifWindow.theme ? notifWindow.theme.getColor("surface") : "#1e1e2e"
+        border.width: 1
+        border.color: notifWindow.theme ? Qt.alpha(notifWindow.theme.getColor("outlineVariant"), 0.3) : "#404040"
         clip: true
-        opacity: (notifWindow.active || morphContainer.height > 40.5) ? 1.0 : 0.0
+        opacity: notifWindow.active ? 1.0 : 0.0
+        scale: notifWindow.active ? 1.0 : 0.96
+        transformOrigin: Item.TopRight
 
-        Behavior on width { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
-        Behavior on height { NumberAnimation { duration: 340; easing.type: Easing.OutQuint } }
+        Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
+        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
         Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
-
-        Rectangle {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: parent.radius
-            color: parent.color
-        }
-        Rectangle {
-            anchors.top: parent.top
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            width: parent.radius
-            color: parent.color
-        }
 
         layer.enabled: true
         layer.effect: MultiEffect {

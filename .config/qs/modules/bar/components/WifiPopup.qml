@@ -47,7 +47,7 @@ PanelWindow {
 
     Timer {
         id: closeTimer
-        interval: 15
+        interval: 220
         repeat: false
         onTriggered: wifiWindow.active = false
     }
@@ -192,26 +192,32 @@ PanelWindow {
     MouseArea {
         anchors.fill: parent
         enabled: wifiWindow.active
-        hoverEnabled: true
         onClicked: wifiWindow.active = false
-        onEntered: closeTimer.restart()
     }
+
+    readonly property int currentBarHeight: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
+    readonly property int hyprGap: 8
+    readonly property int popupTopY: currentBarHeight + hyprGap
 
     Rectangle {
         id: morphContainer
-        x: targetX > 0 ? Math.max(10, Math.min(targetX - width, safeWidth - width - 10)) : (safeWidth - expandedWidth - 10)
-        y: 6
-        width: wifiWindow.active ? wifiWindow.expandedWidth : wifiWindow.collapsedWidth
-        height: wifiWindow.active ? wifiWindow.expandedHeight : 34
-        radius: wifiWindow.active ? 20 : 16
+        x: targetX > 0 ? Math.max(hyprGap, Math.min(targetX - expandedWidth / 2, safeWidth - expandedWidth - hyprGap)) : (safeWidth - expandedWidth - hyprGap)
+        y: wifiWindow.active ? popupTopY : (popupTopY - 10)
+        width: wifiWindow.expandedWidth
+        height: wifiWindow.expandedHeight
+        radius: 16
         color: wifiWindow.theme ? wifiWindow.theme.getColor("surface") : "#1e1e2e"
+        border.width: 1
+        border.color: wifiWindow.theme ? Qt.alpha(wifiWindow.theme.getColor("outlineVariant"), 0.3) : "#404040"
         clip: true
         opacity: wifiWindow.active ? 1.0 : 0.0
+        scale: wifiWindow.active ? 1.0 : 0.95
+        transformOrigin: Item.Top
 
-        Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutQuint } }
+        Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
+        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
+        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
         Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
-        Behavior on radius { NumberAnimation { duration: 160; easing.type: Easing.OutQuint } }
-        Behavior on opacity { NumberAnimation { duration: 70; easing.type: Easing.OutQuad } }
 
         layer.enabled: true
         layer.effect: MultiEffect {

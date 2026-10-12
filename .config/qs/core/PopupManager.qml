@@ -5,7 +5,6 @@ import "../modules/notifications"
 import "../modules/calendar"
 import "../modules/clipboard"
 import "../modules/alt_tab"
-import "../modules/emoji"
 import "../modules/app_launcher"
 import "../modules/power_menu"
 import "../modules/bar/components"
@@ -20,6 +19,7 @@ QtObject {
     property var clipboardService: null
     property var settingsService: null
     property var appService: null
+    property var sysStats: null
     property var activeNotifs: []
 
     property alias dashboardLoader: dashboardLoader
@@ -27,8 +27,6 @@ QtObject {
     property alias notifsLoader: notifsLoader
     property alias calendarLoader: calendarLoader
     property alias wifiLoader: wifiLoader
-    property alias resourcesLoader: resourcesLoader
-    property alias emojiLoader: emojiLoader
     property alias clipboardLoader: clipboardLoader
     property alias wallpaperSelectorLoader: wallpaperSelectorLoader
     property alias powerMenuLoader: powerMenuLoader
@@ -52,10 +50,6 @@ QtObject {
             activeCenterPopupWidth = clipboardLoader.item.popupWidth || 480;
             return;
         }
-        if (emojiLoader.loaded && emojiLoader.item && emojiLoader.item.active) {
-            activeCenterPopupWidth = emojiLoader.item.popupWidth || 520;
-            return;
-        }
         activeCenterPopupWidth = 0;
     }
 
@@ -66,7 +60,7 @@ QtObject {
     }
 
     function closeAllPopupsExcept(excludeLoader) {
-        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, resourcesLoader, emojiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, mediaLoader];
+        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, mediaLoader];
         for (var i = 0; i < loaders.length; i++) {
             var l = loaders[i];
             if (l !== excludeLoader && l.loaded && l.item) l.item.active = false;
@@ -199,15 +193,6 @@ QtObject {
         AutoUnloadLoader {
             id: wifiLoader
             sourceComponent: WifiPopup { theme: popupManager.theme }
-        },
-        AutoUnloadLoader {
-            id: resourcesLoader
-            sourceComponent: SystemResourcesPopup { theme: popupManager.theme; statusBar: popupManager.statusBar }
-        },
-        AutoUnloadLoader {
-            id: emojiLoader
-            onItemInitialized: item => { item.activeChanged.connect(() => { popupManager.updateCenterPopupWidth(); }); }
-            sourceComponent: EmojiPicker { theme: popupManager.theme }
         },
         AutoUnloadLoader {
             id: clipboardLoader
