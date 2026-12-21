@@ -11,7 +11,6 @@ Item {
     property var theme
     property bool expanded: false
     property string currentProfile: "performance"
-    property var setProfileProc
 
     signal profileSelected(string profileId)
 
@@ -116,14 +115,7 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (profileRoot.setProfileProc) {
-                                profileRoot.setProfileProc.command = ["powerprofilesctl", "set", modelData.profileId];
-                                profileRoot.setProfileProc.running = false;
-                                profileRoot.setProfileProc.running = true;
-                            }
-                            profileRoot.profileSelected(modelData.profileId);
-                        }
+                        onClicked: profileRoot.profileSelected(modelData.profileId)
                     }
                 }
             }

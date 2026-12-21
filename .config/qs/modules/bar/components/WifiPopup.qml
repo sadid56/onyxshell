@@ -4,7 +4,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Wayland
-import Quickshell.Io
+import Quickshell.Networking
 import "../../../components/ui" as UI
 
 PanelWindow {
@@ -34,16 +34,42 @@ PanelWindow {
         return 40 + 1 + 12 + (count > 0 ? (count * 48 + 12) : 100) + 16;
     }
 
-    property var wifiList: []
-    property var savedSsids: ({})
-    property bool isScanning: wifiScanner.running
-    property string selectedSsid: ""
-    property string selectedSecurity: ""
+    readonly property var device: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
+    readonly property bool isScanning: scanTimer.running
+    readonly property var wifiList: {
+        if (!active || !device || !Networking.wifiEnabled) return [];
+        const networks = new Map();
+        for (const network of device.networks.values) {
+            if (!network.name) continue;
+            const current = networks.get(network.name);
+            const strength = Math.round(network.signalStrength * 100);
+            if (current && (current.active || (!network.connected && current.signal >= strength))) continue;
+            networks.set(network.name, {
+                ssid: network.name,
+                signal: strength,
+                active: network.connected,
+                saved: network.known,
+                security: network.security === WifiSecurityType.Open ? "" : WifiSecurityType.toString(network.security),
+                network: network
+            });
+        }
+        return Array.from(networks.values()).sort((a, b) => b.active - a.active || b.signal - a.signal);
+    }
+
+    property var selectedNetwork: null
+    readonly property string selectedSsid: selectedNetwork?.name ?? ""
     property bool showPasswordPrompt: false
-    property string activeConnectedSsid: ""
+    property var pending: null
+    readonly property string connectingSsid: pending?.name ?? ""
+
+    Binding {
+        target: wifiWindow.device
+        property: "scannerEnabled"
+        value: true
+        when: wifiWindow.active && wifiWindow.device !== null && Networking.wifiEnabled
+    }
 
     property alias closeTimer: closeTimer
-    readonly property var pwdPromptRef: pwdPrompt
 
     Timer {
         id: closeTimer
@@ -53,15 +79,10 @@ PanelWindow {
     }
 
     Timer {
-        id: bgScanTimer
-        interval: 15000
-        running: wifiWindow.active
-        repeat: true
-        triggeredOnStart: false
-        onTriggered: wifiWindow.refreshWifi()
+        id: scanTimer
+        interval: 1800
     }
 
-    property string connectingSsid: (wifiConnector && wifiConnector.running) ? wifiConnector.targetSsid : ""
     property string failedSsid: ""
     property string failedErrorMessage: ""
 
@@ -86,105 +107,91 @@ PanelWindow {
         }
     }
 
-    function parseWifiList(text) {
-        var lines = text.split("\n"), list = [], ssidsSeen = {}, savedMap = {}, mode = "";
-        for (var i = 0; i < lines.length; i++) {
-            var line = lines[i].trim();
-            if (line === "SAVED:") { mode = "SAVED"; continue; }
-            if (line === "SCANNED:") { mode = "SCANNED"; continue; }
-            if (mode === "SAVED" && line !== "") savedMap[line] = true;
-            else if (mode === "SCANNED" && line !== "") {
-                var parts = line.split(":");
-                if (parts.length >= 4 && parts[0] !== "" && !ssidsSeen[parts[0]]) {
-                    ssidsSeen[parts[0]] = true;
-                    var isActive = parts[3] === "yes";
-                    if (isActive) wifiWindow.activeConnectedSsid = parts[0];
-                    list.push({ ssid: parts[0], signal: parseInt(parts[1]) || 0, security: parts[2], active: isActive, saved: !!savedMap[parts[0]] });
-                }
-            }
-        }
-        savedSsids = savedMap;
-        wifiList = list;
-    }
-
     function refreshWifi() {
-        wifiScanner.running = false;
-        wifiScanner.running = true;
+        if (!active || !device || !Networking.wifiEnabled) return;
+        device.scannerEnabled = false;
+        device.scannerEnabled = true;
+        scanTimer.restart();
     }
 
-    property var wifiScanner: Process {
-        id: wifiScanner
-        command: [Quickshell.env("HOME") + "/.config/qs/c_tools/bin/wifi_fast_scan"]
-        stdout: StdioCollector { onStreamFinished: wifiWindow.parseWifiList(this.text) }
+    function askPassword() {
+        showPasswordPrompt = true;
+        Qt.callLater(() => pwdPrompt.focusInput());
     }
 
-    property var wifiConnector: Process {
-        id: wifiConnector
-        property string errorOutput: ""
-        property string targetSsid: ""
-        property string fallbackSsid: ""
+    function supportsPassword(network) {
+        return [WifiSecurityType.WpaPsk, WifiSecurityType.Wpa2Psk, WifiSecurityType.Sae]
+            .includes(network.security);
+    }
 
-        function connectTo(ssid, password) {
-            targetSsid = ssid;
-            fallbackSsid = wifiWindow.activeConnectedSsid;
-            errorOutput = "";
-            wifiWindow.failedSsid = "";
-            wifiWindow.failedErrorMessage = "";
-            failedResetTimer.stop();
-            closeSuccessTimer.stop();
-            command = (password && password !== "") ? ["nmcli", "device", "wifi", "connect", ssid, "password", password] : ["nmcli", "device", "wifi", "connect", ssid];
-            running = false;
-            running = true;
+    function connectTo(network, password = "") {
+        if (!network || pending || network.connected) return;
+        selectedNetwork = network;
+        failedSsid = "";
+        failedErrorMessage = "";
+        failedResetTimer.stop();
+        closeSuccessTimer.stop();
+
+        const psk = supportsPassword(network);
+        if (psk && !network.known && !password) {
+            askPassword();
+            return;
         }
 
-        stderr: StdioCollector {
-            onStreamFinished: {
-                if (this.text && this.text.trim() !== "") wifiConnector.errorOutput = this.text.trim();
-            }
+        pending = network;
+        connectTimeout.restart();
+        if (psk && password) network.connectWithPsk(password);
+        else network.connect();
+    }
+
+    function finishConnection(success, message) {
+        connectTimeout.stop();
+        const ssid = connectingSsid;
+        pending = null;
+        if (success) {
+            showPasswordPrompt = false;
+            closeSuccessTimer.restart();
+        } else {
+            failedSsid = ssid;
+            failedErrorMessage = message;
+            failedResetTimer.restart();
+            if (showPasswordPrompt) pwdPrompt.showError(message);
         }
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (this.text && this.text.indexOf("Error") !== -1) wifiConnector.errorOutput = this.text.trim();
-            }
+    }
+
+    Timer {
+        id: connectTimeout
+        interval: 30000
+        onTriggered: wifiWindow.finishConnection(false, "Connection timed out.")
+    }
+
+    Connections {
+        target: wifiWindow.pending
+
+        function onConnectedChanged() {
+            if (wifiWindow.pending?.connected) wifiWindow.finishConnection(true, "");
         }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0 && (!errorOutput || errorOutput.indexOf("Error") === -1)) {
-                wifiWindow.showPasswordPrompt = false;
-                wifiWindow.failedSsid = "";
-                wifiWindow.failedErrorMessage = "";
-                Quickshell.execDetached(["notify-send", "-u", "low", "Wi-Fi Connected", "Successfully connected to " + targetSsid]);
-                wifiWindow.refreshWifi();
-                closeSuccessTimer.restart();
-            } else {
-                if (targetSsid && targetSsid !== "") Quickshell.execDetached(["nmcli", "connection", "delete", "id", targetSsid]);
-                if (fallbackSsid && fallbackSsid !== "" && fallbackSsid !== targetSsid) Quickshell.execDetached(["nmcli", "connection", "up", "id", fallbackSsid]);
 
-                var msg = "Connection failed. Please check network.";
-                if (errorOutput.indexOf("timeout") !== -1) msg = "Connection timed out.";
-                else if (errorOutput.indexOf("password") !== -1 || errorOutput.indexOf("secret") !== -1 || errorOutput.indexOf("Secrets") !== -1) msg = "Incorrect password or credentials required.";
-
-                wifiWindow.failedSsid = targetSsid;
-                wifiWindow.failedErrorMessage = msg;
-                failedResetTimer.restart();
-
-                if (wifiWindow.showPasswordPrompt) {
-                    pwdPrompt.showError(msg);
-                } else {
-                    Quickshell.execDetached(["notify-send", "-u", "normal", "Wi-Fi Connection Failed", "Could not connect to " + targetSsid + " (" + msg + ")"]);
-                }
-            }
+        function onConnectionFailed(reason) {
+            const needsPassword = reason === ConnectionFailReason.NoSecrets;
+            const retry = needsPassword && wifiWindow.pending && wifiWindow.supportsPassword(wifiWindow.pending)
+                && !wifiWindow.showPasswordPrompt && wifiWindow.active;
+            wifiWindow.finishConnection(false, needsPassword ? "Check network credentials." : "Connection failed.");
+            if (retry) wifiWindow.askPassword();
         }
     }
 
     onActiveChanged: {
         if (active) {
             showPasswordPrompt = false;
-            selectedSsid = "";
-            selectedSecurity = "";
+            if (!pending) selectedNetwork = null;
             failedSsid = "";
             failedErrorMessage = "";
             closeTimer.stop();
-            refreshWifi();
+            if (device && Networking.wifiEnabled) scanTimer.restart();
+        } else {
+            showPasswordPrompt = false;
+            scanTimer.stop();
         }
     }
 
@@ -298,11 +305,10 @@ PanelWindow {
                 id: pwdPrompt
                 theme: wifiWindow.theme
                 selectedSsid: wifiWindow.selectedSsid
-                wifiConnector: wifiWindow.wifiConnector
                 visible: wifiWindow.showPasswordPrompt
                 onCancelRequested: wifiWindow.showPasswordPrompt = false
                 onConnectRequested: pwd => {
-                    wifiWindow.wifiConnector.connectTo(wifiWindow.selectedSsid, pwd);
+                    wifiWindow.connectTo(wifiWindow.selectedNetwork, pwd);
                 }
             }
         }

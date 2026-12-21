@@ -130,7 +130,6 @@ Item {
                 var ratio = Math.max(0.0, Math.min(1.0, mouseX / track.width));
                 var newVal = Math.round(sliderRoot.min + ratio * (sliderRoot.max - sliderRoot.min));
                 if (newVal !== sliderRoot.value) {
-                    sliderRoot.value = newVal;
                     sliderRoot.moved(newVal);
                 }
             }
@@ -148,7 +147,7 @@ Item {
             onReleased: mouse => {
                 var ratio = Math.max(0.0, Math.min(1.0, mouse.x / track.width));
                 var newVal = Math.round(sliderRoot.min + ratio * (sliderRoot.max - sliderRoot.min));
-                sliderRoot.value = newVal;
+                if (newVal !== sliderRoot.value) sliderRoot.moved(newVal);
                 sliderRoot.released(newVal);
             }
         }

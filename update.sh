@@ -35,14 +35,17 @@ fi
 
 config="$HOME/.config"
 private="$config/hypr/onyx"
-if [[ ! -f "$private/matugen/config.toml" || ! -f "$config/qs/shell.qml" ]]; then
-    print_error "Isolated Onyxshell installation missing. Skipping sync."
+if [[ ! -f "$private/matugen/config.toml" || ! -f "$config/qs/shell.qml" ||
+      ! -f "$config/hypr/lua/dropdown.lua" || ! -f "$config/hypr/scripts/toggle_float.py" ||
+      ! -f "$config/qs/scripts/clipboard.py" ]]; then
+    print_error "Current Onyxshell helpers missing. Skipping sync to protect the repository."
     exit 1
 fi
 
 # Never import shared desktop settings or generated terminal palettes.
 for dir in hypr qs; do
-    rsync -av --delete --exclude=/onyx/ --exclude='test_*.qml' --exclude=current_wallpaper \
+    rsync -av --delete --exclude=/onyx/ --exclude=/c_tools/ --exclude=__pycache__/ \
+        --exclude='test_*.qml' --exclude=current_wallpaper \
         "$config/$dir/" "$REPO_DIR/.config/$dir/"
 done
 for dir in kitty fish fastfetch matugen; do
@@ -54,10 +57,6 @@ portal=xdg-desktop-portal/hyprland-portals.conf
 cp "$config/$portal" "$REPO_DIR/.config/$portal"
 if [ -f "$config/chrome-flags.conf" ]; then
     cp "$config/chrome-flags.conf" "$REPO_DIR/.config/chrome-flags.conf"
-fi
-
-if [ -d "$REPO_DIR/.config/qs/c_tools" ]; then
-    (cd "$REPO_DIR/.config/qs/c_tools" && make clean) >/dev/null 2>&1 || true
 fi
 
 echo ""

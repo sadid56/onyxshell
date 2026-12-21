@@ -10,10 +10,6 @@ QtObject {
     readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (homeDir + "/.cache")) + "/qs"
     readonly property string assetsDir: quickshellDir + "/assets"
     readonly property string scriptsDir: quickshellDir + "/scripts"
-    readonly property string cToolsDir: quickshellDir + "/c_tools"
-    readonly property string cToolsBinDir: cToolsDir + "/bin"
-
-    readonly property string decodeClip: cToolsBinDir + "/decode_clip"
 
     readonly property string iconsDir: assetsDir + "/icons"
     readonly property string distrosDir: assetsDir + "/distros"

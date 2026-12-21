@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import socket
 import subprocess
 import tempfile
 from pathlib import Path
@@ -15,7 +16,7 @@ def prepare_environment(home):
     tools.mkdir(parents=True)
     (home / "hypr/test").mkdir(parents=True)
 
-    commands = ("matugen", "make", "flock", "hyprctl", "awww", "kitty", "qs", "xdg-mime")
+    commands = ("matugen", "flock", "hyprctl", "awww", "kitty", "qs", "xdg-mime")
     for name in commands:
         cmd = tools / name
         cmd.write_text('#!/bin/bash\necho "${0##*/} $*" >> "$HOME/log"\n')
@@ -97,6 +98,10 @@ def check_install(cfg, run):
 
     install()
     assert legacy.read_text() == "custom"
+    assert (cfg / "hypr/lua/dropdown.lua").is_file()
+    assert os.access(cfg / "hypr/scripts/toggle_float.py", os.X_OK)
+    assert os.access(cfg / "qs/scripts/clipboard.py", os.X_OK)
+    assert not (cfg / "qs/c_tools/Makefile").exists()
     assert all((cfg / name).read_text() == "original" for name in shared)
 
 
@@ -123,6 +128,29 @@ def check_palette(home, run):
             assert line.split("'")[1].startswith(("~/.config/hypr/", "~/.config/qs/"))
 
 
+def check_night_light(home, env):
+    script = home / ".config/qs/scripts/nightlight.sh"
+    instance = home / "hypr/test"
+    state = instance / "onyx-nightlight.state"
+    command = home / ".local/bin/hyprctl"
+    command.parent.mkdir(parents=True)
+    command.symlink_to(home / "bin/hyprctl")
+
+    def read(*args):
+        return subprocess.check_output([script, *args], env=env, text=True).strip()
+
+    state.write_text("60")
+    assert read("read") == "off"
+
+    with socket.socket(socket.AF_UNIX) as daemon:
+        daemon.bind(str(instance / ".hyprsunset.sock"))
+        read("set", "75")
+        assert read("read") == "75"
+        read("off")
+        assert read("read") == "off"
+        assert not state.exists()
+
+
 def check_sync(repo, run):
     shutil.copytree(ROOT / ".config", repo / ".config")
     shutil.copy(ROOT / "update.sh", repo)
@@ -144,6 +172,7 @@ def main():
 
         check_install(home / ".config", run)
         check_palette(home, run)
+        check_night_light(home, env)
         check_sync(Path(tmp) / "sync", run)
 
     print("Isolation tests passed")

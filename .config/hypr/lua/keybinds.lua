@@ -1,9 +1,10 @@
 local mainMod = "SUPER"
 local secondMod = "ALT"
+local toggleDropdown = require("lua.dropdown")
 
 -- App launchers
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd((os.getenv("HOME") or "") .. "/.config/qs/c_tools/bin/hypr_dropdown"))
+hl.bind(mainMod .. " + Q", toggleDropdown)
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 
 hl.bind(secondMod .. " + SPACE", hl.dsp.exec_cmd("qs ipc call shell toggleDashboard"))
@@ -19,13 +20,13 @@ hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("qs ipc call shell togglePowerMenu"))
 -- Clipboard & notifications
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs ipc call shell toggleClipboard"))
 hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("qs ipc call shell toggleEmoji"))
-hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("cliphist wipe && notify-send 'Clipboard cleared'"))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("~/.config/qs/scripts/clipboard.py wipe && notify-send 'Clipboard cleared'"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs ipc call shell toggleNotifications"))
 
 -- Window management
 hl.bind(mainMod .. " + X", hl.dsp.window.close())
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd((os.getenv("HOME") or "") .. "/.config/qs/c_tools/bin/toggle_float single"))
-hl.bind(mainMod .. " + SHIFT + SPACE", hl.dsp.exec_cmd((os.getenv("HOME") or "") .. "/.config/qs/c_tools/bin/toggle_float all"))
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle_float.py single"))
+hl.bind(mainMod .. " + SHIFT + SPACE", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle_float.py all"))
 hl.bind(mainMod .. " + backslash", hl.dsp.layout("togglesplit"))
 
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))

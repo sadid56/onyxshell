@@ -71,13 +71,7 @@ ColumnLayout {
             theme: listRoot.theme
             onItemClicked: info => {
                 if (info.active || !wifiWindow || wifiWindow.connectingSsid !== "") return;
-                wifiWindow.selectedSsid = info.ssid;
-                wifiWindow.selectedSecurity = info.security;
-                if (info.saved || info.security === "") wifiWindow.wifiConnector.connectTo(wifiWindow.selectedSsid, "");
-                else {
-                    wifiWindow.showPasswordPrompt = true;
-                    if (wifiWindow.pwdPromptRef) wifiWindow.pwdPromptRef.focusInput();
-                }
+                wifiWindow.connectTo(info.network);
             }
         }
     }

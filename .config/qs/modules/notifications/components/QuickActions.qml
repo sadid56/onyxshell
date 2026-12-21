@@ -16,13 +16,9 @@ GridLayout {
     property bool isMicMuted: false
     property bool micExpanded: false
     property bool nightLightEnabled: false
-    property int nightLightValue: 50
     property bool nightLightExpanded: false
 
-    property var muteToggleProc
-    property var micMuteToggleProc
-    property var nightLightToggleProc
-
+    signal toggleMute()
     signal toggleMicExpanded()
     signal toggleMicMute()
     signal toggleNightLightExpanded()
@@ -99,13 +95,7 @@ GridLayout {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                if (quickActionsRoot.muteToggleProc && typeof quickActionsRoot.muteToggleProc.toggleMute === "function") {
-                    quickActionsRoot.muteToggleProc.toggleMute();
-                } else {
-                    quickActionsRoot.isMuted = !quickActionsRoot.isMuted;
-                }
-            }
+            onClicked: quickActionsRoot.toggleMute()
         }
     }
 
@@ -300,14 +290,7 @@ GridLayout {
             anchors.rightMargin: 38
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                if (quickActionsRoot.nightLightToggleProc && typeof quickActionsRoot.nightLightToggleProc.toggleNightLight === "function") {
-                    quickActionsRoot.nightLightToggleProc.toggleNightLight();
-                } else {
-                    quickActionsRoot.nightLightEnabled = !quickActionsRoot.nightLightEnabled;
-                    quickActionsRoot.toggleNightLight();
-                }
-            }
+            onClicked: quickActionsRoot.toggleNightLight()
         }
     }
 
@@ -422,14 +405,7 @@ GridLayout {
             anchors.rightMargin: 38
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                if (quickActionsRoot.micMuteToggleProc && typeof quickActionsRoot.micMuteToggleProc.toggleMute === "function") {
-                    quickActionsRoot.micMuteToggleProc.toggleMute();
-                } else {
-                    quickActionsRoot.isMicMuted = !quickActionsRoot.isMicMuted;
-                    quickActionsRoot.toggleMicMute();
-                }
-            }
+            onClicked: quickActionsRoot.toggleMicMute()
         }
     }
 }

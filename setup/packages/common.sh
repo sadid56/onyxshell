@@ -25,8 +25,6 @@ SHARED_BASE_PKGS=(
     grim
     slurp
     gnome-themes-extra
-    gcc
-    make
 )
 
 get_distro_packages() {

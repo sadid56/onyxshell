@@ -130,6 +130,7 @@ RowLayout {
                 width: 28
                 height: 28
                 radius: 14
+                visible: headerRoot.currentProfile !== ""
                 color: headerRoot.powerProfileExpanded
                     ? (headerRoot.theme ? headerRoot.theme.getColor("primary") : "#ffb3b4")
                     : (perfMouse.containsMouse
@@ -146,7 +147,8 @@ RowLayout {
                         if (headerRoot.currentProfile === "balanced") return "system/memory.svg";
                         return "system/leaf-two.svg";
                     }
-                    color: headerRoot.powerProfileExpanded
+                    visible: headerRoot.currentProfile !== ""
+                color: headerRoot.powerProfileExpanded
                         ? (headerRoot.theme ? headerRoot.theme.getColor("onPrimary") : "#000000")
                         : (perfMouse.containsMouse
                             ? (headerRoot.theme ? headerRoot.theme.getColor("primary") : "#ffb3b4")

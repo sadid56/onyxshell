@@ -4,7 +4,6 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import Quickshell.Io
 import "./components"
 
 PanelWindow {
@@ -24,44 +23,36 @@ PanelWindow {
     property int selectedIndex: 0
     property var clientsList: []
 
-    property var clientsProc: Process {
-        id: clientsProc
-        command: [Quickshell.env("HOME") + "/.config/qs/c_tools/bin/alt_tab_clients"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    var txt = this.text ? this.text.trim() : "";
-                    if (!txt) return;
-                    var parsed = JSON.parse(txt);
-                    if (parsed) {
-                        var wasZero = (altTabWindow.selectedIndex === 0);
-                        altTabWindow.clientsList = parsed;
-                        if (altTabWindow.active && wasZero && parsed.length > 1) {
-                            altTabWindow.selectedIndex = 1;
-                        }
-                    }
-                } catch(e) {}
-            }
-        }
-    }
+    property var recent: []
 
     Connections {
-        target: Hyprland
+        target: ToplevelManager
 
-        function onRawEvent(name, data) {
-            if (!altTabWindow.active) {
-                altTabWindow.refreshClients();
-            }
+        function onActiveToplevelChanged() {
+            const top = ToplevelManager.activeToplevel;
+            if (!top) return;
+            altTabWindow.recent = [top, ...altTabWindow.recent.filter(item => item && item !== top)];
         }
-    }
-
-    Component.onCompleted: {
-        refreshClients();
     }
 
     function refreshClients() {
-        clientsProc.running = false;
-        clientsProc.running = true;
+        const workspace = Hyprland.focusedWorkspace;
+        const active = ToplevelManager.activeToplevel;
+        const windows = [];
+        for (const top of ToplevelManager.toplevels.values) {
+            const client = top.HyprlandToplevel;
+            if (!workspace || !client || client.workspace?.id !== workspace.id) continue;
+            const info = client.lastIpcObject;
+            if (info?.hidden || top.minimized) continue;
+
+            const rank = recent.indexOf(top);
+            windows.push({
+                top: top,
+                address: client.address,
+                rank: top === active ? -1 : rank >= 0 ? rank : recent.length + (info?.focusHistoryID ?? 999)
+            });
+        }
+        clientsList = windows.sort((a, b) => a.rank - b.rank);
     }
 
     function nextWindow() {
@@ -76,21 +67,15 @@ PanelWindow {
 
     function quickSwitch() {
         altTabWindow.active = false;
-        if (clientsList.length > 1) {
-            var target = clientsList[1];
-            if (target && target.address) {
-                Quickshell.execDetached([Quickshell.env("HOME") + "/.config/qs/c_tools/bin/alt_tab_clients", "focus", target.address]);
-            }
-        }
+        refreshClients();
+        if (clientsList.length > 1) clientsList[1].top?.activate();
     }
 
     function selectAndClose() {
-        if (!altTabWindow.active) return;
-        var target = (selectedIndex >= 0 && selectedIndex < clientsList.length) ? clientsList[selectedIndex] : null;
-        if (target && target.address) {
-            Quickshell.execDetached([Quickshell.env("HOME") + "/.config/qs/c_tools/bin/alt_tab_clients", "focus", target.address]);
-        }
-        altTabWindow.active = false;
+        if (!active) return;
+        const target = clientsList[selectedIndex]?.top;
+        active = false;
+        target?.activate();
     }
 
     function cancelAndClose() {

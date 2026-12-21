@@ -24,7 +24,7 @@ Popup {
         ? (root.shellConfig.homeDir + "/Pictures/wallpapers")
         : (Quickshell.env("HOME") + "/Pictures/wallpapers")
 
-    property var wallpapersList: []
+    readonly property var wallpapersList: wallpaperIndex.images
     property bool animationsEnabled: false
 
     FileView {
@@ -34,33 +34,20 @@ Popup {
         blockLoading: true
     }
 
-    Component.onCompleted: {
-        refreshWallpapers();
-    }
-
-    onActiveChanged: {
-        if (active) {
-            wallpaperWindow.animationsEnabled = false;
-            if (currentWallpaperFile && typeof currentWallpaperFile.reload === "function") {
-                currentWallpaperFile.reload();
-            }
-            if (!wallpapersList || wallpapersList.length === 0) {
-                refreshWallpapers();
-            } else {
-                selectCurrentWallpaper(false);
-                Qt.callLater(() => {
-                    selectCurrentWallpaper(false);
-                    wallpapersListInst.forceActiveFocus();
-                });
-            }
-        } else {
-            wallpaperWindow.animationsEnabled = false;
+    WallpaperIndex {
+        id: wallpaperIndex
+        folder: "file://" + wallpaperWindow.wallpapersDir
+        onImagesChanged: {
+            if (wallpaperWindow.active) Qt.callLater(() => wallpaperWindow.selectCurrentWallpaper(false));
         }
     }
 
-    function refreshWallpapers() {
-        wallpaperFetcher.running = false;
-        wallpaperFetcher.running = true;
+    onActiveChanged: {
+        animationsEnabled = false;
+        if (active) {
+            currentWallpaperFile.reload();
+            Qt.callLater(() => selectCurrentWallpaper(false));
+        }
     }
 
     function getScrollTarget(index) {
@@ -107,25 +94,6 @@ Popup {
             wallpapersListInst.contentX = targetX;
         }
         wallpapersListInst.forceActiveFocus();
-    }
-
-    property var wallpaperFetcher: Process {
-        id: wallpaperFetcher
-        command: [Quickshell.env("HOME") + "/.config/qs/c_tools/bin/fast_wallpapers", wallpaperWindow.wallpapersDir]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var lines = this.text.split("\n");
-                var list = [];
-                for (var i = 0; i < lines.length; i++) {
-                    var path = lines[i].trim();
-                    if (path !== "") list.push({ path: path, name: path.substring(path.lastIndexOf("/") + 1) });
-                }
-                wallpaperWindow.wallpapersList = list;
-                Qt.callLater(() => {
-                    selectCurrentWallpaper(false);
-                });
-            }
-        }
     }
 
     property var wallpaperSetter: Process {

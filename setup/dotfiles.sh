@@ -51,15 +51,6 @@ install_dotfiles() {
         chmod +x "$HOME/.config/hypr/scripts/"* 2>/dev/null || true
         chmod +x "$HOME/.config/qs/scripts/"* 2>/dev/null || true
 
-        if [ -d "$HOME/.config/qs/c_tools" ]; then
-            print_step "Compiling native C performance suite..."
-            if ! command -v gcc &>/dev/null || ! command -v make &>/dev/null; then
-                print_error "Missing gcc or make; C tools were not compiled. Install them and run: (cd ~/.config/qs/c_tools && make)"
-            elif ! (cd "$HOME/.config/qs/c_tools" && make clean && make); then
-                print_error "Failed to compile C tools (bar stats, Wi-Fi scan, dropdown, and alt-tab helpers require them). Re-run: (cd ~/.config/qs/c_tools && make)"
-            fi
-        fi
-
         print_success "Dotfiles successfully installed!"
     fi
 }

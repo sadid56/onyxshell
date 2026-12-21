@@ -1,6 +1,6 @@
 # Onyxshell
 
-A minimal, fast **Hyprland + Quickshell** desktop setup with dynamic Material You theming, native C helpers, and multi-distro installation support (**Arch Linux**, **Fedora**, **openSUSE**).
+A minimal, fast **Hyprland + Quickshell** desktop setup with dynamic Material You theming, Lua and Python helpers, and multi-distro installation support (**Arch Linux**, **Fedora**, **openSUSE**).
 
 ![Onyxshell Desktop](assets/desktop.png)
 
@@ -8,8 +8,8 @@ A minimal, fast **Hyprland + Quickshell** desktop setup with dynamic Material Yo
 
 - **Quickshell Notch Bar & Widgets** — Workspaces, active window, MPRIS media, clock/calendar, quick settings, notifications, tray, and power menu.
 - **Built-in Pickers** — App launcher (`ALT + SPACE`), Alt+Tab switcher, clipboard history (`SUPER + V`), emoji picker (`SUPER + ,`), and dropdown terminal (`SUPER + Q`).
-- **Native C Helpers (`c_tools`)** — `quick_stats`, `toggle_float`, `hypr_dropdown`, `alt_tab_clients`, `wifi_fast_scan`, `fast_wallpapers`, and `decode_clip`.
-- **Daily-Driver Defaults** — XWayland enabled, Firefox shortcut, NetworkManager, dynamic AC detection in `hypridle`, Quickshell crash watchdog (`start_qs.sh`), and Steam/gaming rules.
+- **Quickshell services** — PipeWire audio, Wi-Fi discovery and connections, Alt+Tab, and wallpaper indexing use Quickshell and Qt APIs. Use Quickshell 0.3.2 with Networking support and Qt's FolderListModel. Brightness writes, power profiles and Night Light use `brightnessctl`, `powerprofilesctl` and `hyprsunset` respectively.
+- **Shortcuts and clipboard** — Hyprland Lua handles the dropdown terminal. Python 3 scripts manage floating window geometry and binary clipboard previews using only the standard library, `cliphist` and `wl-copy`. No compiler or pip packages are required. Previews are private to the user under `$XDG_RUNTIME_DIR/onyxshell-clipboard`.
 
 ## Install
 
@@ -19,7 +19,7 @@ cd ~/onyxshell
 ./install.sh
 ```
 
-The installer detects your distro, installs official-repo packages (no AUR helper required on Arch), backs up existing configs to `~/.config/onyxshell_backup_<timestamp>`, compiles `c_tools`, and optionally configures `greetd` (if no display manager is enabled), `fish`, and Colloid icons.
+The installer detects your distro, installs official-repo packages (no AUR helper required on Arch), backs up existing configs to `~/.config/onyxshell_backup_<timestamp>`, and optionally configures `greetd` (if no display manager is enabled), `fish`, and Colloid icons.
 
 ## KDE Plasma and Hyprland
 

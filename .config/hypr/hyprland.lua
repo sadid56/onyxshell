@@ -2,6 +2,7 @@ package.loaded["lua.monitors"] = nil
 package.loaded["lua.programs"] = nil
 package.loaded["lua.env"] = nil
 package.loaded["lua.autostart"] = nil
+package.loaded["lua.dropdown"] = nil
 package.loaded["lua.keybinds"] = nil
 package.loaded["lua.windowrules"] = nil
 package.loaded["lua.settings"] = nil

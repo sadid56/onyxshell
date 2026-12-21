@@ -17,85 +17,18 @@ Item {
     property int batteryPercentage: (UPower.displayDevice && UPower.displayDevice.ready) ? Math.round(UPower.displayDevice.percentage * 100) : 100
     property bool batteryIsCharging: (UPower.displayDevice && UPower.displayDevice.ready) ? (UPower.displayDevice.state === 1) : false
 
-    property string networkSsid: "Disconnected"
     property string networkDown: "0 B/s"
     property string networkUp: "0 B/s"
-    property int wifiSignal: -1
-    property bool wifiEnabled: Networking.wifiEnabled
 
-    function updateNativeNetwork() {
-        if (!Networking.wifiEnabled) {
-            sysStats.networkSsid = "Disconnected";
-            sysStats.wifiSignal = -1;
-            return;
-        }
-
-        var found = false;
-        if (Networking.devices && Networking.devices.values) {
-            for (var i = 0; i < Networking.devices.values.length; i++) {
-                var dev = Networking.devices.values[i];
-                if (dev && dev.connected) {
-                    if (dev.type === 1) { // WifiDevice
-                        if (dev.networks && dev.networks.values) {
-                            for (var j = 0; j < dev.networks.values.length; j++) {
-                                var net = dev.networks.values[j];
-                                if (net && net.connected) {
-                                    sysStats.networkSsid = net.name || "Connected";
-                                    sysStats.wifiSignal = Math.round((net.signalStrength || 0) * 100);
-                                    found = true;
-                                    break;
-                                }
-                            }
-                        }
-                        if (!found) {
-                            sysStats.networkSsid = "Connected";
-                            sysStats.wifiSignal = 100;
-                            found = true;
-                        }
-                        break;
-                    } else if (dev.type === 2) { // WiredDevice
-                        sysStats.networkSsid = "Ethernet";
-                        sysStats.wifiSignal = 100;
-                        found = true;
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (!found) {
-            sysStats.networkSsid = "Disconnected";
-            sysStats.wifiSignal = -1;
-        }
-    }
-
-    Connections {
-        target: Networking
-
-        function onWifiEnabledChanged() {
-            sysStats.updateNativeNetwork();
-        }
-
-        function onConnectivityChanged() {
-            sysStats.updateNativeNetwork();
-        }
-    }
-
-    Connections {
-        target: Networking.devices
-
-        function onValuesChanged() {
-            sysStats.updateNativeNetwork();
-        }
-    }
-
-    Timer {
-        interval: 3000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: sysStats.updateNativeNetwork()
-    }
+    readonly property var connectedDevice: Networking.devices.values.find(device =>
+        device.connected && (device.type === DeviceType.Wifi || device.type === DeviceType.Wired))
+    readonly property bool wired: connectedDevice?.type === DeviceType.Wired
+    readonly property var accessPoint: connectedDevice && !wired
+        ? connectedDevice.networks.values.find(network => network.connected) : null
+    readonly property string networkSsid: wired ? "Ethernet"
+        : accessPoint?.name || (connectedDevice ? "Connected" : "Disconnected")
+    readonly property int wifiSignal: wired ? 100
+        : accessPoint ? Math.round(accessPoint.signalStrength * 100) : -1
 
     property real prevCpuIdle: 0
     property real prevCpuTotal: 0

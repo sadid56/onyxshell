@@ -11,13 +11,19 @@ ColumnLayout {
 
     property var theme
     property string selectedSsid: ""
-    property var wifiConnector
     property string errorMessage: ""
     property bool isConnecting: false
     readonly property bool isValidPassword: passwordInput.text.trim().length >= 8
 
     signal cancelRequested()
     signal connectRequested(string password)
+
+    onVisibleChanged: {
+        if (!visible) {
+            passwordInput.text = "";
+            isConnecting = false;
+        }
+    }
 
     function focusInput() {
         passwordInput.forceFocus();

@@ -63,17 +63,19 @@ QtObject {
     }
 
     function refresh() {
-        readProc.running = false;
+        if (readProc.running) {
+            refreshTimer.restart();
+            return;
+        }
         readProc.running = true;
     }
 
-    function refreshImages() {
-        imgProc.running = false;
-        imgProc.running = true;
+    function entryId(entry) {
+        return entry.split("\t", 1)[0];
     }
 
     function copyEntry(entry) {
-        Quickshell.execDetached([root.paths.decodeClip, "copy", entry]);
+        Quickshell.execDetached([paths.clipboard, "copy", entryId(entry)]);
     }
 
     function deleteEntry(entry) {
@@ -86,61 +88,36 @@ QtObject {
             arr.splice(idx, 1);
             root.entries = arr;
         }
-        Quickshell.execDetached([root.paths.decodeClip, "delete", entry]);
+        Quickshell.execDetached([paths.clipboard, "delete", entryId(entry)]);
         refreshTimer.restart();
     }
 
     function wipe() {
         root.entries = [];
         root.imagePreviews = ({});
-        Quickshell.execDetached(["cliphist", "wipe"]);
+        Quickshell.execDetached([paths.clipboard, "wipe"]);
         refreshTimer.restart();
     }
 
-    function getImagePreview(entryText) {
-        var tabIdx = entryText.indexOf("\t");
-        if (tabIdx === -1) return "";
-        var entryId = entryText.substring(0, tabIdx).trim();
-        if (root.imagePreviews && root.imagePreviews[entryId]) {
-            return root.imagePreviews[entryId];
-        }
-        return "";
+    function getImagePreview(entry) {
+        const path = imagePreviews[entryId(entry)];
+        return path ? "file://" + path : "";
     }
 
-    function isImageEntry(entryText) {
-        return entryText.indexOf("[[ binary data") !== -1;
+    function isImageEntry(entry) {
+        return /\[\[\s*binary data/.test(entry);
     }
 
     property var readProc: Process {
         id: readProc
-        command: ["cliphist", "list"]
+        command: [root.paths.clipboard, "list"]
 
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var lines = this.text.split("\n");
-                var arr = [];
-                for (var i = 0; i < lines.length; i++) {
-                    var line = lines[i].trim();
-                    if (line !== "") {
-                        arr.push(line);
-                    }
-                }
-                root.entries = arr;
-                root.refreshImages();
-            }
-        }
-    }
-
-    property var imgProc: Process {
-        id: imgProc
-        command: [root.paths.decodeClip]
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    var parsed = JSON.parse(this.text);
-                    root.imagePreviews = parsed;
-                } catch(e) {}
+        stdout: SplitParser {
+            onRead: line => {
+                if (!line.trim()) return;
+                const result = JSON.parse(line);
+                if (result.entries) root.entries = result.entries;
+                if (result.images) root.imagePreviews = result.images;
             }
         }
     }

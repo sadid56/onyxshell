@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
+import Quickshell.Wayland
 import Quickshell.Services.Mpris
 
 Item {
@@ -20,35 +20,13 @@ Item {
 
     property bool hasMedia: false
 
-    Process {
-        id: browserTitleProc
-        property string browserClass: "firefox"
-        command: [Quickshell.env("HOME") + "/.config/qs/c_tools/bin/alt_tab_clients", "title", browserClass]
-        stdout: SplitParser {
-            onRead: data => {
-                var raw = data.trim();
-                if (raw) {
-                    var clean = raw.replace(/\s*-\s*(Brave|Google Chrome|Chromium|Firefox).*$/i, "").trim();
-                    if (clean && mediaService.hasMedia && (!mediaService.mediaTitle || mediaService.mediaTitle === "Media" || mediaService.mediaTitle === "Playing Media")) {
-                        mediaService.mediaTitle = clean;
-                    }
-                }
-            }
-        }
-    }
+    function browserTitle(identity) {
+        const browser = identity.match(/chrome|firefox|chromium|brave/i)?.[0];
+        if (!browser) return "";
 
-    function fetchBrowserFallbackTitle(ident) {
-        var cls = "firefox";
-        var idLower = (ident || "").toLowerCase();
-        if (idLower.indexOf("chrome") !== -1) cls = "chrome";
-        else if (idLower.indexOf("firefox") !== -1) cls = "firefox";
-        else if (idLower.indexOf("chromium") !== -1) cls = "chromium";
-        else if (idLower.indexOf("brave") !== -1) cls = "brave";
-        else cls = idLower.split(" ")[0] || "firefox";
-
-        browserTitleProc.browserClass = cls;
-        browserTitleProc.running = false;
-        Qt.callLater(() => { browserTitleProc.running = true; });
+        const top = ToplevelManager.toplevels.values.find(window =>
+            window.appId.toLowerCase().includes(browser.toLowerCase()));
+        return top ? top.title.replace(/\s*-\s*(Brave|Google Chrome|Chromium|Firefox).*$/i, "").trim() : "";
     }
 
     function findActivePlayer() {
@@ -113,21 +91,9 @@ Item {
         }
 
         if (st === "Playing" || st === "Paused") {
-            var isBrowser = false;
-            var ident = (activePlayer.identity || "").toLowerCase();
-            if (ident.indexOf("brave") !== -1 || ident.indexOf("chrome") !== -1 || ident.indexOf("firefox") !== -1 || ident.indexOf("chromium") !== -1) {
-                isBrowser = true;
-            }
-
-            if (title === "" || title === "Media") {
-                if (isBrowser) {
-                    fetchBrowserFallbackTitle(activePlayer.identity);
-                    title = "Media";
-                } else if (activePlayer.identity) {
-                    title = activePlayer.identity;
-                } else {
-                    title = "Media";
-                }
+            if (!title || title === "Media") {
+                const identity = activePlayer.identity || "";
+                title = browserTitle(identity) || identity || "Media";
             }
 
             gracePeriodTimer.stop();
