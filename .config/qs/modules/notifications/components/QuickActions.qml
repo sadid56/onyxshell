@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Bluetooth
 import "../../../components/ui" as UI
 
 GridLayout {
@@ -14,11 +15,29 @@ GridLayout {
     property var theme
     property bool isMuted: false
     property bool isMicMuted: false
+    property bool soundExpanded: false
+    property bool bluetoothExpanded: false
     property bool micExpanded: false
     property bool nightLightEnabled: false
     property bool nightLightExpanded: false
 
+    readonly property var btAdapter: Bluetooth.defaultAdapter
+    readonly property bool btEnabled: btAdapter ? btAdapter.enabled : false
+    readonly property string btSubtitle: {
+        if (!btAdapter) return "Unavailable";
+        if (!btEnabled) return "Off";
+        if (btAdapter.devices) {
+            var vals = btAdapter.devices.values;
+            for (var i = 0; i < vals.length; i++) {
+                if (vals[i] && vals[i].connected) return vals[i].name || "Connected";
+            }
+        }
+        return "On";
+    }
+
     signal toggleMute()
+    signal toggleSoundExpanded()
+    signal toggleBluetoothExpanded()
     signal toggleMicExpanded()
     signal toggleMicMute()
     signal toggleNightLightExpanded()
@@ -88,11 +107,42 @@ GridLayout {
                     elide: Text.ElideRight
                 }
             }
+
+            Rectangle {
+                Layout.preferredWidth: 26
+                Layout.preferredHeight: 26
+                Layout.alignment: Qt.AlignVCenter
+                radius: 13
+                color: soundExpandMouse.containsMouse
+                    ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("primary"), 0.2) : "#453838")
+                    : "transparent"
+
+                UI.Icon {
+                    anchors.centerIn: parent
+                    size: 13
+                    icon: "actions/chevron-down.svg"
+                    color: quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8"
+                    rotation: quickActionsRoot.soundExpanded ? 180 : 0
+                    Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                }
+
+                MouseArea {
+                    id: soundExpandMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: quickActionsRoot.toggleSoundExpanded()
+                }
+            }
         }
 
         MouseArea {
             id: muteMouse
-            anchors.fill: parent
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            anchors.rightMargin: 36
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: quickActionsRoot.toggleMute()
@@ -100,12 +150,11 @@ GridLayout {
     }
 
     Rectangle {
-        id: dndCard
+        id: bluetoothCard
         Layout.fillWidth: true
         Layout.preferredHeight: 52
         radius: 14
-        readonly property bool isDnd: (typeof root !== "undefined" && root.dndEnabled)
-        color: dndMouse.containsMouse
+        color: btMouse.containsMouse
             ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85) : "#3a3030")
             : (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50) : "#2d2424")
         border.width: 1
@@ -123,8 +172,8 @@ GridLayout {
                 Layout.preferredHeight: 36
                 Layout.alignment: Qt.AlignVCenter
                 radius: 18
-                color: dndCard.isDnd
-                    ? (quickActionsRoot.theme ? (quickActionsRoot.theme.getColor("tertiary") || "#ffb875") : "#ffb875")
+                color: quickActionsRoot.btEnabled
+                    ? (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("primary") : "#ffb3b4")
                     : (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4) : "#403535")
 
                 Behavior on color { ColorAnimation { duration: 160 } }
@@ -132,9 +181,9 @@ GridLayout {
                 UI.Icon {
                     anchors.centerIn: parent
                     size: 18
-                    icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getNotificationIcon(dndCard.isDnd, false)
-                    color: dndCard.isDnd
-                        ? "#000000"
+                    icon: quickActionsRoot.btEnabled ? "bluetooth/bluetooth.svg" : "bluetooth/bluetooth-disabled.svg"
+                    color: quickActionsRoot.btEnabled
+                        ? (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onPrimary") : "#000000")
                         : (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8")
                 }
             }
@@ -147,7 +196,7 @@ GridLayout {
                 UI.Typography {
                     Layout.fillWidth: true
                     theme: quickActionsRoot.theme
-                    text: "Focus"
+                    text: "Bluetooth"
                     variant: "labelMedium"
                     font.bold: true
                     colorRole: "onSurface"
@@ -157,23 +206,54 @@ GridLayout {
                 UI.Typography {
                     Layout.fillWidth: true
                     theme: quickActionsRoot.theme
-                    text: dndCard.isDnd ? "Do Not Disturb" : "Off"
+                    text: quickActionsRoot.btSubtitle
                     variant: "bodySmall"
                     font.pixelSize: 11
                     colorRole: "onSurfaceVariant"
                     elide: Text.ElideRight
                 }
             }
+
+            Rectangle {
+                Layout.preferredWidth: 26
+                Layout.preferredHeight: 26
+                Layout.alignment: Qt.AlignVCenter
+                radius: 13
+                color: btExpandMouse.containsMouse
+                    ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("primary"), 0.2) : "#453838")
+                    : "transparent"
+
+                UI.Icon {
+                    anchors.centerIn: parent
+                    size: 13
+                    icon: "actions/chevron-down.svg"
+                    color: quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8"
+                    rotation: quickActionsRoot.bluetoothExpanded ? 180 : 0
+                    Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                }
+
+                MouseArea {
+                    id: btExpandMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: quickActionsRoot.toggleBluetoothExpanded()
+                }
+            }
         }
 
         MouseArea {
-            id: dndMouse
-            anchors.fill: parent
+            id: btMouse
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            anchors.rightMargin: 36
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                if (typeof root !== "undefined") {
-                    root.dndEnabled = !root.dndEnabled;
+                if (quickActionsRoot.btAdapter) {
+                    quickActionsRoot.btAdapter.enabled = !quickActionsRoot.btAdapter.enabled;
                 }
             }
         }

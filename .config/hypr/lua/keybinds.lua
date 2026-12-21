@@ -184,8 +184,8 @@ hl.bind(
     { repeating = true, locked = true }
 )
 
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { repeating = true, locked = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { repeating = true, locked = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("sh -c 'brightnessctl -e4 -n2 set 5%+ && pct=$(brightnessctl -m | cut -d, -f4 | tr -d %); qs ipc call shell showOsd brightness \"$pct\"'"), { repeating = true, locked = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("sh -c 'brightnessctl -e4 -n2 set 5%- && pct=$(brightnessctl -m | cut -d, -f4 | tr -d %); qs ipc call shell showOsd brightness \"$pct\"'"), { repeating = true, locked = true })
 
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })

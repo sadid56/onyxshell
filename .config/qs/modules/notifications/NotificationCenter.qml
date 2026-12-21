@@ -28,6 +28,8 @@ LayerWindow {
     readonly property var activeNotifs: (typeof root !== "undefined" && root.activeNotifs) ? root.activeNotifs : ((typeof popupManager !== "undefined" && popupManager.activeNotifs) ? popupManager.activeNotifs : [])
     property int notifCount: activeNotifs.length
     property bool powerProfileExpanded: false
+    property bool soundExpanded: false
+    property bool bluetoothExpanded: false
     property bool micExpanded: false
     property bool nightLightExpanded: false
 
@@ -142,14 +144,34 @@ LayerWindow {
                 theme: notifWindow.theme
                 isMuted: stats.speaker?.muted ?? true
                 isMicMuted: stats.mic?.muted ?? true
+                soundExpanded: notifWindow.soundExpanded
+                bluetoothExpanded: notifWindow.bluetoothExpanded
                 micExpanded: notifWindow.micExpanded
                 nightLightEnabled: stats.nightLightEnabled
                 nightLightExpanded: notifWindow.nightLightExpanded
                 onToggleMute: stats.toggleMute(stats.speaker)
+                onToggleSoundExpanded: {
+                    notifWindow.soundExpanded = !notifWindow.soundExpanded;
+                    if (notifWindow.soundExpanded) notifWindow.bluetoothExpanded = false;
+                }
+                onToggleBluetoothExpanded: {
+                    notifWindow.bluetoothExpanded = !notifWindow.bluetoothExpanded;
+                    if (notifWindow.bluetoothExpanded) notifWindow.soundExpanded = false;
+                }
                 onToggleMicMute: stats.toggleMute(stats.mic)
                 onToggleNightLight: stats.setNightLight(!stats.nightLightEnabled, stats.nightLightValue)
                 onToggleMicExpanded: notifWindow.micExpanded = !notifWindow.micExpanded
                 onToggleNightLightExpanded: notifWindow.nightLightExpanded = !notifWindow.nightLightExpanded
+            }
+
+            AudioOutputMenu {
+                theme: notifWindow.theme
+                expanded: notifWindow.soundExpanded
+            }
+
+            BluetoothMenu {
+                theme: notifWindow.theme
+                expanded: notifWindow.bluetoothExpanded
             }
 
             UI.Slider {

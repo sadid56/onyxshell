@@ -16,6 +16,17 @@ Item {
     property int notifCount: 0
     property bool hasNotif: false
     property alias containsMouse: clockArea.containsMouse
+    readonly property bool use24h: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.clock24h === true)
+
+    function updateTime() {
+        var date = new Date();
+        var timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !clockRoot.use24h });
+        var day = date.getDate();
+        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        clockText.text = timeStr + " • " + day + " " + months[date.getMonth()];
+    }
+
+    onUse24hChanged: updateTime()
 
     MouseArea {
         id: clockArea
@@ -52,15 +63,6 @@ Item {
         running: true
         repeat: true
         triggeredOnStart: true
-        onTriggered: {
-            var date = new Date();
-            var timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
-
-            var day = date.getDate();
-            var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            var monthStr = months[date.getMonth()];
-
-            clockText.text = timeStr + " • " + day + " " + monthStr;
-        }
+        onTriggered: clockRoot.updateTime()
     }
 }

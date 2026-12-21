@@ -9,6 +9,7 @@ import "../modules/app_launcher"
 import "../modules/power_menu"
 import "../modules/settings"
 import "../modules/bar/components"
+import "../components/ui"
 import "../services"
 
 QtObject {
@@ -36,6 +37,7 @@ QtObject {
     property alias errorPopup: errorPopup
     property alias trayMenuPopup: trayMenuPopup
     property alias confirmationModal: confirmationModal
+    property alias osdPopup: osdPopup
 
     property real activeCenterPopupWidth: 0
 
@@ -224,6 +226,8 @@ QtObject {
                 settingsService: popupManager.settingsService
                 popupManager: popupManager
                 statusBar: popupManager.statusBar
+                sysStats: popupManager.sysStats
+                appService: popupManager.appService
             }
         },
         AltTab {
@@ -232,6 +236,7 @@ QtObject {
         },
         ErrorPopup { id: errorPopup; theme: popupManager.theme },
         TrayMenuPopup { id: trayMenuPopup; theme: popupManager.theme },
-        ConfirmationModal { id: confirmationModal; theme: popupManager.theme }
+        ConfirmationModal { id: confirmationModal; theme: popupManager.theme },
+        OsdPopup { id: osdPopup; theme: popupManager.theme }
     ]
 }

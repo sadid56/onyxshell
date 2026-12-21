@@ -49,6 +49,7 @@ QtObject {
     property alias errorPopup: popupManager.errorPopup
     property alias trayMenuPopup: popupManager.trayMenuPopup
     property alias confirmationModal: popupManager.confirmationModal
+    property alias osdPopup: popupManager.osdPopup
 
     function confirm(options) {
         if (popupManager && popupManager.confirmationModal) {

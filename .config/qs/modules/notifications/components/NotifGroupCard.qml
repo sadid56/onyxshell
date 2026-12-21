@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 import "./"
@@ -9,10 +8,10 @@ import "../../../components/ui" as UI
 Rectangle {
     id: groupCardRoot
     width: ListView.view ? ListView.view.width : (parent ? parent.width : 380)
-    height: isExpanded ? (groupMainCol.implicitHeight + 20) : 58
-    implicitHeight: height
+    implicitHeight: groupMainCol.implicitHeight + 20
+    height: implicitHeight
     radius: 16
-    color: groupCardRoot.theme ? groupCardRoot.theme.getColor("surfaceVariant") : "#2b2a2a"
+    color: groupCardRoot.theme ? Qt.alpha(groupCardRoot.theme.getColor("surfaceVariant"), 0.45) : "#262528"
     clip: true
 
     property var theme
@@ -36,8 +35,7 @@ Rectangle {
         return groupIcon.indexOf("/") === 0 ? ("file://" + groupIcon) : groupIcon;
     }
 
-    Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
-    Behavior on implicitHeight { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
+    Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
     ColumnLayout {
         id: groupMainCol
@@ -47,136 +45,115 @@ Rectangle {
         anchors.margins: 10
         spacing: 8
 
-        Rectangle {
+        // Header row (circular icon badge + app title + collapsed preview + count/chevron pill)
+        RowLayout {
             Layout.fillWidth: true
-            height: 38
-            radius: 12
-            color: groupCardRoot.theme ? groupCardRoot.theme.getColor("surface") : "#1e1e1e"
+            spacing: 10
 
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                hoverEnabled: true
-                onClicked: groupCardRoot.toggleGroup()
+            Rectangle {
+                width: 36
+                height: 36
+                radius: 18
+                color: groupCardRoot.theme ? Qt.alpha(groupCardRoot.theme.getColor("primaryContainer"), 0.55) : "#343238"
+                Layout.alignment: Qt.AlignTop
+
+                IconImage {
+                    anchors.centerIn: parent
+                    width: 20
+                    height: 20
+                    source: groupCardRoot.getGroupAppIcon()
+                    onStatusChanged: {
+                        if (status === Image.Error) source = "file://" + shellConfig.defaultAppIcon;
+                    }
+                }
             }
 
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 10
-                anchors.rightMargin: 10
-                spacing: 10
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
 
-                Rectangle {
-                    width: 26
-                    height: 26
-                    radius: 13
-                    color: "transparent"
-                    clip: true
-                    Layout.alignment: Qt.AlignVCenter
-
-                    IconImage {
-                        anchors.fill: parent
-                        source: groupCardRoot.getGroupAppIcon()
-                        onStatusChanged: {
-                            if (status === Image.Error) source = "file://" + shellConfig.defaultAppIcon;
-                        }
-                    }
-                }
-
-                UI.Typography {
-                    theme: groupCardRoot.theme
-                    text: groupCardRoot.groupName
-                    variant: "labelMedium"
-                    font.bold: true
-                    colorRole: "onSurface"
-                    elide: Text.ElideRight
+                RowLayout {
                     Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignVCenter
-                }
-
-                Rectangle {
-                    height: 20
-                    implicitWidth: Math.max(20, countText.implicitWidth + 10)
-                    radius: 10
-                    color: groupCardRoot.theme ? groupCardRoot.theme.getColor("surfaceVariant") : "#333333"
-                    visible: groupCardRoot.groupCount > 1
-                    Layout.alignment: Qt.AlignVCenter
+                    spacing: 6
 
                     UI.Typography {
-                        id: countText
+                        Layout.fillWidth: true
                         theme: groupCardRoot.theme
-                        anchors.centerIn: parent
-                        text: String(groupCardRoot.groupCount)
-                        variant: "caption"
+                        text: groupCardRoot.groupName
+                        variant: "labelMedium"
                         font.bold: true
-                        colorRole: "primary"
-                    }
-                }
-
-                Rectangle {
-                    width: 24
-                    height: 24
-                    radius: 12
-                    color: "transparent"
-                    opacity: clearMouse.containsMouse ? 0.7 : 1.0
-                    Layout.alignment: Qt.AlignVCenter
-
-                    IconImage {
-                        anchors.centerIn: parent
-                        width: 13
-                        height: 13
-                        source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("actions/dismiss.svg")
-                        layer.enabled: true
-                        layer.effect: MultiEffect {
-                            colorization: 1.0
-                            colorizationColor: groupCardRoot.theme ? groupCardRoot.theme.getColor("outline") : "#888888"
-                        }
+                        colorRole: groupCardRoot.isExpanded ? "onSurface" : "onSurfaceVariant"
+                        elide: Text.ElideRight
                     }
 
-                    MouseArea {
-                        id: clearMouse
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        hoverEnabled: true
-                        onClicked: {
-                            if (typeof root !== "undefined" && typeof root.clearNotificationGroup === "function") {
-                                root.clearNotificationGroup(groupCardRoot.groupName);
-                            } else {
-                                for (var i = 0; i < groupCardRoot.groupItems.length; i++) {
-                                    var it = groupCardRoot.groupItems[i];
-                                    if (it && it.rawNotif && typeof it.rawNotif.dismiss === "function") {
-                                        it.rawNotif.dismiss();
-                                    }
-                                }
+                    // end-4 style combined count + rotating chevron pill
+                    Rectangle {
+                        height: 22
+                        implicitWidth: Math.max(28, expandPillRow.implicitWidth + 12)
+                        radius: 11
+                        color: expandPillMouse.containsMouse
+                            ? (groupCardRoot.theme ? Qt.alpha(groupCardRoot.theme.getColor("surfaceVariant"), 0.95) : "#444248")
+                            : (groupCardRoot.theme ? Qt.alpha(groupCardRoot.theme.getColor("surface"), 0.65) : "#1d1c1f")
+
+                        Behavior on color { ColorAnimation { duration: 120 } }
+
+                        RowLayout {
+                            id: expandPillRow
+                            anchors.centerIn: parent
+                            spacing: 3
+
+                            UI.Typography {
+                                visible: groupCardRoot.groupCount > 1
+                                theme: groupCardRoot.theme
+                                text: String(groupCardRoot.groupCount)
+                                variant: "labelSmall"
+                                font.bold: true
+                                colorRole: "onSurface"
+                            }
+
+                            UI.Icon {
+                                size: 13
+                                icon: "actions/chevron-down.svg"
+                                color: groupCardRoot.theme ? groupCardRoot.theme.getColor("onSurface") : "#e5e1e3"
+                                rotation: groupCardRoot.isExpanded ? 180 : 0
+                                Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                             }
                         }
+
+                        MouseArea {
+                            id: expandPillMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: groupCardRoot.toggleGroup()
+                        }
                     }
                 }
 
-                Rectangle {
-                    width: 24
-                    height: 24
-                    radius: 12
-                    color: "transparent"
-                    Layout.alignment: Qt.AlignVCenter
+                // Collapsed inline preview of up to 2 notifications (end-4 style)
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    visible: !groupCardRoot.isExpanded
+                    spacing: 2
 
-                    IconImage {
-                        anchors.centerIn: parent
-                        width: 14
-                        height: 14
-                        source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("actions/chevron-down.svg")
-                        rotation: groupCardRoot.isExpanded ? 180 : 0
-                        Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                        layer.enabled: true
-                        layer.effect: MultiEffect {
-                            colorization: 1.0
-                            colorizationColor: groupCardRoot.theme ? groupCardRoot.theme.getColor("onSurface") : "#FFFFFF"
+                    Repeater {
+                        model: groupCardRoot.groupItems.slice(0, 2)
+
+                        delegate: UI.Typography {
+                            Layout.fillWidth: true
+                            theme: groupCardRoot.theme
+                            text: (modelData.summary || "Notification") + (modelData.body ? ("  " + modelData.body.replace(/\n/g, " ")) : "")
+                            variant: "bodySmall"
+                            colorRole: "onSurface"
+                            elide: Text.ElideRight
+                            maximumLineCount: 1
                         }
                     }
                 }
             }
         }
 
+        // Expanded notification cards
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 6

@@ -1,4 +1,6 @@
 {
+  "qt-qml.qmlls.enabled": false,
+  "qt-qml.doNotAskForQmllsDownload": true,
   "cSpell.words": [
     "activewindow",
     "activeworkspace",
@@ -31,6 +33,8 @@
     "mimeapps",
     "networkmanager",
     "nobara",
+    "notif",
+    "Notifs",
     "oneshot",
     "onyxshell",
     "pacman",

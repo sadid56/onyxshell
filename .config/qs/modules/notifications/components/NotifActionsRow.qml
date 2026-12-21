@@ -1,14 +1,12 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell
-import Quickshell.Widgets
 import "../../../components/ui" as UI
 
 Item {
     id: actionColWrapper
     Layout.fillWidth: true
-    implicitHeight: cardItem.expanded ? (actionColContent.implicitHeight + 4) : 0
+    implicitHeight: cardItem.expanded ? (actionRow.implicitHeight + 6) : 0
     Layout.preferredHeight: implicitHeight
     clip: true
     opacity: cardItem.expanded ? 1.0 : 0.0
@@ -16,109 +14,75 @@ Item {
     property var cardItem
     property var theme
 
-    Behavior on implicitHeight { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-    Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
+    Behavior on implicitHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
 
-    ColumnLayout {
-        id: actionColContent
+    // end-4 style side-by-side tonal icon action pills (Dismiss | Copy)
+    RowLayout {
+        id: actionRow
         anchors.top: parent.top
-        anchors.topMargin: 4
+        anchors.topMargin: 6
         anchors.left: parent.left
         anchors.right: parent.right
         spacing: 6
 
-        RowLayout {
+        Rectangle {
             Layout.fillWidth: true
-            spacing: 8
+            height: 30
+            radius: 10
+            color: delMouse.containsMouse
+                ? (actionColWrapper.theme ? Qt.alpha(actionColWrapper.theme.getColor("error"), 0.22) : "#4a2525")
+                : (actionColWrapper.theme ? Qt.alpha(actionColWrapper.theme.getColor("surfaceVariant"), 0.72) : "#302d32")
 
-            Rectangle {
-                Layout.fillWidth: true
-                height: 32
-                radius: 10
-                color: actionColWrapper.theme ? actionColWrapper.theme.getColor("surface") : "#1b1b1b"
-                opacity: copyMouse.containsMouse ? 0.7 : 1.0
-                Behavior on opacity { NumberAnimation { duration: 120 } }
+            Behavior on color { ColorAnimation { duration: 120 } }
 
-                RowLayout {
-                    anchors.centerIn: parent
-                    spacing: 6
-
-                    IconImage {
-                        width: 13
-                        height: 13
-                        source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon(actionColWrapper.cardItem.copiedFeedback ? "actions/check.svg" : "actions/image-copy.svg")
-                        layer.enabled: true
-                        layer.effect: MultiEffect {
-                            colorization: 1.0
-                            colorizationColor: actionColWrapper.cardItem.copiedFeedback ?
-                                   (actionColWrapper.theme ? actionColWrapper.theme.getColor("primary") : "#ffb3b4") :
-                                   (actionColWrapper.theme ? actionColWrapper.theme.getColor("onSurface") : "#f0dede")
-                        }
-                    }
-
-                    UI.Typography {
-                        theme: actionColWrapper.theme
-                        text: actionColWrapper.cardItem.copiedFeedback ? "Copied" : "Copy"
-                        variant: "bodySmall"
-                        font.weight: Font.DemiBold
-                        color: actionColWrapper.cardItem.copiedFeedback ?
-                               (actionColWrapper.theme ? actionColWrapper.theme.getColor("primary") : "#ffb3b4") :
-                               (actionColWrapper.theme ? actionColWrapper.theme.getColor("onSurface") : "#f0dede")
-                    }
-                }
-
-                MouseArea {
-                    id: copyMouse
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    hoverEnabled: true
-                    onClicked: {
-                        var toCopy = (actionColWrapper.cardItem.summaryText + (actionColWrapper.cardItem.bodyText ? "\n" + actionColWrapper.cardItem.bodyText : "")).trim();
-                        Quickshell.execDetached(["wl-copy", toCopy]);
-                        actionColWrapper.cardItem.copiedFeedback = true;
-                        actionColWrapper.cardItem.feedbackTimer.restart();
-                    }
-                }
+            UI.Icon {
+                anchors.centerIn: parent
+                size: 14
+                icon: "actions/dismiss.svg"
+                color: delMouse.containsMouse
+                    ? (actionColWrapper.theme ? actionColWrapper.theme.getColor("error") : "#ffb4ab")
+                    : (actionColWrapper.theme ? actionColWrapper.theme.getColor("onSurface") : "#e5e1e3")
             }
 
-            Rectangle {
-                Layout.fillWidth: true
-                height: 32
-                radius: 10
-                color: actionColWrapper.theme ? actionColWrapper.theme.getColor("surface") : "#1b1b1b"
-                opacity: delMouse.containsMouse ? 0.7 : 1.0
-                Behavior on opacity { NumberAnimation { duration: 120 } }
+            MouseArea {
+                id: delMouse
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                hoverEnabled: true
+                onClicked: actionColWrapper.cardItem.startDismiss()
+            }
+        }
 
-                RowLayout {
-                    anchors.centerIn: parent
-                    spacing: 6
+        Rectangle {
+            Layout.fillWidth: true
+            height: 30
+            radius: 10
+            color: copyMouse.containsMouse
+                ? (actionColWrapper.theme ? Qt.alpha(actionColWrapper.theme.getColor("primary"), 0.22) : "#3b3540")
+                : (actionColWrapper.theme ? Qt.alpha(actionColWrapper.theme.getColor("surfaceVariant"), 0.72) : "#302d32")
 
-                    IconImage {
-                        width: 13
-                        height: 13
-                        source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("actions/dismiss.svg")
-                        layer.enabled: true
-                        layer.effect: MultiEffect {
-                            colorization: 1.0
-                            colorizationColor: actionColWrapper.theme ? actionColWrapper.theme.getColor("onSurface") : "#f0dede"
-                        }
-                    }
+            Behavior on color { ColorAnimation { duration: 120 } }
 
-                    UI.Typography {
-                        theme: actionColWrapper.theme
-                        text: "Dismiss"
-                        variant: "bodySmall"
-                        font.weight: Font.DemiBold
-                        colorRole: "onSurface"
-                    }
-                }
+            UI.Icon {
+                anchors.centerIn: parent
+                size: 14
+                icon: actionColWrapper.cardItem.copiedFeedback ? "actions/check.svg" : "actions/image-copy.svg"
+                color: actionColWrapper.cardItem.copiedFeedback
+                    ? (actionColWrapper.theme ? actionColWrapper.theme.getColor("primary") : "#ffb3b4")
+                    : (actionColWrapper.theme ? actionColWrapper.theme.getColor("onSurface") : "#e5e1e3")
+            }
 
-                MouseArea {
-                    id: delMouse
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    hoverEnabled: true
-                    onClicked: actionColWrapper.cardItem.startDismiss()
+            MouseArea {
+                id: copyMouse
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                hoverEnabled: true
+                onClicked: {
+                    var toCopy = (actionColWrapper.cardItem.summaryText + (actionColWrapper.cardItem.bodyText ? "\n" + actionColWrapper.cardItem.bodyText : "")).trim();
+                    Quickshell.execDetached(["wl-copy", "--", toCopy]);
+                    actionColWrapper.cardItem.copiedFeedback = true;
+                    actionColWrapper.cardItem.feedbackTimer.restart();
                 }
             }
         }

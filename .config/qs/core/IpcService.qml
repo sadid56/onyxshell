@@ -72,6 +72,15 @@ QtObject {
             }
         }
 
+        function showOsd(kind: string, value: int): void {
+            if (!ipcServiceRoot.popupManager || !ipcServiceRoot.popupManager.osdPopup) return;
+            var osd = ipcServiceRoot.popupManager.osdPopup;
+            if (kind === "brightness") osd.showBrightness(value);
+            else if (kind === "nightlight") osd.showNightLight(value, value > 0);
+            else if (kind === "volume") osd.showVolume(value, value === 0);
+            else osd.show(kind, "system/info.svg", value, 100, false);
+        }
+
         function toggleAltTab(): void {
             if (ipcServiceRoot.popupManager) {
                 ipcServiceRoot.popupManager.toggleAltTab();

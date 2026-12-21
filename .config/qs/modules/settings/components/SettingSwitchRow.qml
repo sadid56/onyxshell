@@ -5,13 +5,11 @@ import "../../../components/ui" as UI
 Rectangle {
     id: switchRow
     Layout.fillWidth: true
-    implicitHeight: subtitle !== "" ? 58 : 48
-    radius: 14
+    implicitHeight: subtitle !== "" ? 46 : 38
+    radius: 12
     color: rowMouse.containsMouse
-        ? (theme ? Qt.alpha(theme.getColor("surfaceVariant"), 0.72) : "#383232")
-        : (theme ? Qt.alpha(theme.getColor("surfaceVariant"), 0.45) : "#2a2525")
-    border.width: 1
-    border.color: theme ? Qt.alpha(theme.getColor("outlineVariant"), 0.25) : "#403838"
+        ? (theme ? Qt.alpha(theme.getColor("surfaceVariant"), 0.45) : "#2d2a2e")
+        : "transparent"
 
     property var theme
     property string icon: ""
@@ -25,13 +23,13 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 14
-        anchors.rightMargin: 14
-        spacing: 12
+        anchors.leftMargin: 6
+        anchors.rightMargin: 6
+        spacing: 10
 
         UI.Icon {
             visible: switchRow.icon !== ""
-            size: 18
+            size: 16
             icon: switchRow.icon
             color: switchRow.checked
                 ? (switchRow.theme ? switchRow.theme.getColor("primary") : "#ffb3b4")
@@ -42,14 +40,13 @@ Rectangle {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
-            spacing: 2
+            spacing: 1
 
             UI.Typography {
                 Layout.fillWidth: true
                 theme: switchRow.theme
                 text: switchRow.title
                 variant: "bodyMedium"
-                font.bold: true
                 colorRole: "onSurface"
                 elide: Text.ElideRight
             }
@@ -66,31 +63,31 @@ Rectangle {
             }
         }
 
-        // Material 3 pill switch
+        // Material 3 Expressive pill switch
         Rectangle {
             id: track
-            Layout.preferredWidth: 46
-            Layout.preferredHeight: 26
+            Layout.preferredWidth: 44
+            Layout.preferredHeight: 24
             Layout.alignment: Qt.AlignVCenter
-            radius: 13
+            radius: 12
             color: switchRow.checked
                 ? (switchRow.theme ? switchRow.theme.getColor("primary") : "#ffb3b4")
-                : (switchRow.theme ? Qt.alpha(switchRow.theme.getColor("outlineVariant"), 0.6) : "#46464c")
-            border.width: switchRow.checked ? 0 : 1
-            border.color: switchRow.theme ? Qt.alpha(switchRow.theme.getColor("outline"), 0.6) : "#777777"
+                : "transparent"
+            border.width: switchRow.checked ? 0 : 1.5
+            border.color: switchRow.theme ? Qt.alpha(switchRow.theme.getColor("outline"), 0.75) : "#777777"
 
             Behavior on color { ColorAnimation { duration: 150 } }
 
             Rectangle {
                 id: thumb
-                width: switchRow.checked ? 20 : 16
+                width: switchRow.checked ? 18 : 14
                 height: width
                 radius: width / 2
                 anchors.verticalCenter: parent.verticalCenter
                 x: switchRow.checked ? (parent.width - width - 3) : 5
                 color: switchRow.checked
                     ? (switchRow.theme ? switchRow.theme.getColor("onPrimary") : "#1b1111")
-                    : (switchRow.theme ? switchRow.theme.getColor("onSurfaceVariant") : "#c8c5cc")
+                    : (switchRow.theme ? switchRow.theme.getColor("outline") : "#919096")
 
                 Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                 Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }

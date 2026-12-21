@@ -10,7 +10,8 @@ LayerWindow {
     id: barWindow
     fillScreen: false
     exclusionPolicy: "normal"
-    anchors { top: true; left: true; right: true }
+    readonly property bool isBottom: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barPosition === "bottom")
+    anchors { top: !barWindow.isBottom; bottom: barWindow.isBottom; left: true; right: true }
     implicitHeight: Math.max(56, barHeight + barCornerRadius)
 
     readonly property bool isFullscreen: (Hyprland.focusedWorkspace && Boolean(Hyprland.focusedWorkspace.hasfullscreen || Hyprland.focusedWorkspace.hasFullscreen))
