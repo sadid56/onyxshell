@@ -1,6 +1,6 @@
 
 local ov = require("lua.overrides")
-local scale = tonumber(ov.monitor_scale) or "auto"
+local scale = tonumber(ov.monitor_scale) or 1
 local vrr = tonumber(ov.vrr_mode)
 local custom = os.getenv("HOME") .. "/.config/hypr/monitors.local.lua"
 

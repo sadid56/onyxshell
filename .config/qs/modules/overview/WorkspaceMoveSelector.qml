@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import "../../components/ui" as UI
 import "../../design"
 
@@ -15,10 +16,10 @@ Item {
     signal workspaceSelected(int workspaceId)
 
     readonly property bool narrow: maxExpandedWidth < 290
-    readonly property int btnSize: 26
+    readonly property int btnSize: 28
     readonly property int collapsedSize: Design.targetSize
-    readonly property real overlayWidth: narrow ? Math.min(maxExpandedWidth, 168) : Math.min(maxExpandedWidth, 266)
-    readonly property real overlayHeight: narrow ? 72 : Design.targetSize + Design.space.xs
+    readonly property real overlayWidth: narrow ? Math.min(maxExpandedWidth, 180) : Math.min(maxExpandedWidth, 294)
+    readonly property real overlayHeight: narrow ? 74 : (btnSize + Design.space.sm)
 
     implicitWidth: collapsedSize
     implicitHeight: collapsedSize
@@ -41,16 +42,14 @@ Item {
     Rectangle {
         id: triggerButton
         anchors.fill: parent
-        radius: Design.radius.control
+        radius: height / 2
         color: triggerMouse.pressed
-            ? Qt.alpha(selectorRoot.theme.getColor("primary"), 0.22)
+            ? selectorRoot.theme.getColor("primaryContainer")
             : (triggerMouse.containsMouse || selectorRoot.expanded
-                ? Qt.alpha(selectorRoot.theme.getColor("primary"), 0.14)
+                ? selectorRoot.theme.getColor("surfaceVariant")
                 : "transparent")
         border.width: triggerMouse.activeFocus ? Design.focusWidth : 0
         border.color: selectorRoot.theme.getColor("primary")
-
-        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
         UI.Icon {
             anchors.centerIn: parent
@@ -99,26 +98,31 @@ Item {
         }
     }
 
-    // Floating overlay expands leftward without resizing the parent card or reflowing the grid.
+    // Solid Material 3 floating pill overlay (zero low opacity)
     Rectangle {
         id: expandedPill
         z: 20
         anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.topMargin: -Design.space.micro
+        anchors.verticalCenter: parent.verticalCenter
         width: selectorRoot.expanded ? selectorRoot.overlayWidth : selectorRoot.collapsedSize
         height: selectorRoot.expanded ? selectorRoot.overlayHeight : selectorRoot.collapsedSize
         radius: selectorRoot.narrow ? Design.radius.card : height / 2
-        color: selectorRoot.theme.getColor("surfaceVariant")
+        color: selectorRoot.theme.getColor("surface")
         border.width: 1
-        border.color: Qt.alpha(selectorRoot.theme.getColor("primary"), 0.45)
-        opacity: selectorRoot.expanded ? 1 : 0
-        visible: selectorRoot.expanded || opacity > 0.01
+        border.color: selectorRoot.theme.getColor("outlineVariant")
+        visible: selectorRoot.expanded
         clip: true
+
+        layer.enabled: expandedPill.visible
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: Qt.alpha(selectorRoot.theme.getColor("shadow"), 0.45)
+            shadowBlur: 0.75
+            shadowVerticalOffset: 4
+        }
 
         Behavior on width { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
         Behavior on height { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
-        Behavior on opacity { NumberAnimation { duration: Design.motion.instant; easing.type: Design.motion.standard } }
 
         HoverHandler {
             id: pillHover
@@ -149,18 +153,15 @@ Item {
                     width: selectorRoot.btnSize
                     height: selectorRoot.btnSize
                     radius: width / 2
-                    opacity: isCurrent ? Design.disabledOpacity : 1.0
                     color: isCurrent
-                        ? selectorRoot.theme.getColor("primaryContainer")
+                        ? selectorRoot.theme.getColor("primary")
                         : (wsMouse.pressed
                             ? selectorRoot.theme.getColor("primary")
                             : (wsMouse.containsMouse
-                                ? Qt.alpha(selectorRoot.theme.getColor("primary"), 0.24)
-                                : Qt.alpha(selectorRoot.theme.getColor("surface"), 0.72)))
-                    border.width: isCurrent || wsMouse.activeFocus ? Design.focusWidth : 0
+                                ? selectorRoot.theme.getColor("primaryContainer")
+                                : selectorRoot.theme.getColor("surfaceVariant")))
+                    border.width: wsMouse.activeFocus ? Design.focusWidth : 0
                     border.color: selectorRoot.theme.getColor("primary")
-
-                    Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                     UI.Typography {
                         anchors.centerIn: parent
@@ -168,10 +169,10 @@ Item {
                         variant: "labelSmall"
                         font.bold: true
                         text: String(wsChip.wsNum)
-                        color: wsChip.isCurrent
-                            ? selectorRoot.theme.getColor("onPrimaryContainer")
-                            : (wsMouse.pressed
-                                ? selectorRoot.theme.getColor("onPrimary")
+                        color: wsChip.isCurrent || wsMouse.pressed
+                            ? selectorRoot.theme.getColor("onPrimary")
+                            : (wsMouse.containsMouse
+                                ? selectorRoot.theme.getColor("onPrimaryContainer")
                                 : selectorRoot.theme.getColor("onSurface"))
                     }
 

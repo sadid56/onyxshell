@@ -198,16 +198,21 @@ LayerWindow {
         onClicked: wifiWindow.active = false
     }
 
+    readonly property int safeHeight: wifiWindow.height > 0 ? wifiWindow.height : (wifiWindow.screen ? wifiWindow.screen.height : 1080)
     readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
     readonly property int hyprGap: 8
-    readonly property int popupTopY: root?.settingsService?.barPosition === "bottom"
-        ? Math.max(hyprGap, height - currentBarHeight - hyprGap - expandedHeight)
+    readonly property bool isBottomBar: root?.settingsService?.barPosition === "bottom"
+    readonly property int popupTopY: isBottomBar
+        ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - expandedHeight)
         : currentBarHeight + hyprGap
 
     Rectangle {
         id: morphContainer
         x: targetX > 0 ? Math.max(hyprGap, Math.min(targetX - expandedWidth / 2, safeWidth - expandedWidth - hyprGap)) : (safeWidth - expandedWidth - hyprGap)
-        y: wifiWindow.active ? popupTopY : (popupTopY - 10)
+        anchors.top: wifiWindow.isBottomBar ? undefined : parent.top
+        anchors.topMargin: wifiWindow.isBottomBar ? 0 : (wifiWindow.currentBarHeight + wifiWindow.hyprGap)
+        anchors.bottom: wifiWindow.isBottomBar ? parent.bottom : undefined
+        anchors.bottomMargin: wifiWindow.isBottomBar ? (wifiWindow.currentBarHeight + wifiWindow.hyprGap) : 0
         width: wifiWindow.expandedWidth
         height: wifiWindow.expandedHeight
         radius: Design.radius.panel
@@ -217,9 +222,13 @@ LayerWindow {
         clip: true
         opacity: wifiWindow.active ? 1.0 : 0.0
         scale: wifiWindow.active ? 1.0 : 0.95
-        transformOrigin: Item.Top
+        transformOrigin: wifiWindow.isBottomBar ? Item.Bottom : Item.Top
 
-        Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        transform: Translate {
+            y: wifiWindow.active ? 0 : (wifiWindow.isBottomBar ? 12 : -12)
+            Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        }
+
         Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
         Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
         Behavior on height { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }

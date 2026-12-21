@@ -4,10 +4,10 @@ import QtQuick
 QtObject {
     id: design
 
-    property QtObject preferences
+    property var preferences: null
     property bool reduceMotionOverride: false
-    readonly property bool animated: (preferences?.animationsEnabled ?? true) && !reduceMotionOverride
-    readonly property int baseSize: Math.max(10, Math.min(16, preferences?.fontSize ?? 12))
+    readonly property bool animated: Boolean(design.preferences?.animationsEnabled ?? true) && !design.reduceMotionOverride
+    readonly property int baseSize: Math.max(10, Math.min(16, Math.round(Number(design.preferences?.fontSize ?? 12))))
     readonly property real disabledOpacity: 0.48
     readonly property int focusWidth: 2
     readonly property int targetSize: 32
@@ -28,7 +28,7 @@ QtObject {
     }
 
     readonly property QtObject radius: QtObject {
-        readonly property int base: Math.max(0, Math.min(28, design.preferences?.cornerRadius ?? 20))
+        readonly property int base: Math.max(0, Math.min(28, Math.round(Number(design.preferences?.cornerRadius ?? 20))))
         readonly property int xs: Math.min(base, 4)
         readonly property int sm: Math.round(base * 0.4)
         readonly property int control: Math.round(base * 0.5)

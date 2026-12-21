@@ -21,6 +21,7 @@ Rectangle {
     property var theme: rootTheme
     property alias text: textInput.text
     property string placeholder: "Search..."
+    property alias placeholderText: inputRoot.placeholder
     property string icon: "actions/search.svg"
     property int echoMode: TextInput.Normal
     property bool clearButtonEnabled: true
@@ -32,6 +33,7 @@ Rectangle {
     signal leftPressed()
     signal rightPressed()
     signal returnPressed()
+    signal editingFinished()
 
     function forceFocus() {
         textInput.forceActiveFocus();
@@ -90,6 +92,7 @@ Rectangle {
             font.pixelSize: Design.typeScale.bodyMedium
             echoMode: inputRoot.echoMode
             selectByMouse: true
+            onEditingFinished: inputRoot.editingFinished()
             Layout.alignment: Qt.AlignVCenter
 
             Typography {

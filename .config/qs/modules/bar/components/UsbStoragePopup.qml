@@ -20,15 +20,16 @@ LayerWindow {
     readonly property bool bottomBar: root?.settingsService?.barPosition === "bottom"
     readonly property int currentBarHeight: root?.settingsService?.barHeight ?? 40
     readonly property int hyprGap: 8
-    readonly property int safeWidth: width > 0 ? width : 1920
+    readonly property int safeWidth: width > 0 ? width : (screen ? screen.width : 1920)
+    readonly property int safeHeight: height > 0 ? height : (screen ? screen.height : 1080)
     readonly property int popupWidth: Math.min(360, safeWidth - 2 * hyprGap)
-    readonly property int maxPopupHeight: Math.max(220, height - currentBarHeight - 3 * hyprGap)
+    readonly property int maxPopupHeight: Math.max(220, safeHeight - currentBarHeight - 3 * hyprGap)
     readonly property int calculatedX: {
         var desired = targetX > 0 ? (targetX - popupWidth / 2) : (safeWidth - popupWidth - hyprGap);
         return Math.max(hyprGap, Math.min(safeWidth - popupWidth - hyprGap, desired));
     }
     readonly property int popupTopY: bottomBar
-        ? Math.max(hyprGap, height - currentBarHeight - hyprGap - popupCard.height)
+        ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - popupCard.height)
         : currentBarHeight + hyprGap
 
     onActiveChanged: {
@@ -44,7 +45,10 @@ LayerWindow {
         id: popupCard
         Keys.onEscapePressed: usbPopup.active = false
         x: usbPopup.calculatedX
-        y: usbPopup.active ? usbPopup.popupTopY : (usbPopup.popupTopY - 8)
+        anchors.top: usbPopup.bottomBar ? undefined : parent.top
+        anchors.topMargin: usbPopup.bottomBar ? 0 : (usbPopup.currentBarHeight + usbPopup.hyprGap)
+        anchors.bottom: usbPopup.bottomBar ? parent.bottom : undefined
+        anchors.bottomMargin: usbPopup.bottomBar ? (usbPopup.currentBarHeight + usbPopup.hyprGap) : 0
         width: usbPopup.popupWidth
         height: Math.min(usbPopup.maxPopupHeight, contentCol.implicitHeight + Design.space.inset * 2)
         radius: Design.radius.panel
@@ -54,8 +58,13 @@ LayerWindow {
         clip: true
         opacity: usbPopup.active ? 1.0 : 0.0
         scale: usbPopup.active ? 1.0 : 0.96
+        transformOrigin: usbPopup.bottomBar ? Item.Bottom : Item.Top
 
-        Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        transform: Translate {
+            y: usbPopup.active ? 0 : (usbPopup.bottomBar ? 12 : -12)
+            Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        }
+
         Behavior on opacity { NumberAnimation { duration: Design.motion.fast } }
         Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
 

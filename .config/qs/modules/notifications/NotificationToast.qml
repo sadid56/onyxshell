@@ -165,8 +165,8 @@ LayerWindow {
                     x: 70
                 }
 
-                opacity: 0.0
-                scale: 0.92
+                opacity: 1.0
+                scale: 0.96
 
                 Component.onCompleted: {
                     enterAnim.start();
@@ -175,7 +175,6 @@ LayerWindow {
                 ParallelAnimation {
                     id: enterAnim
                     NumberAnimation { target: cardTranslate; property: "x"; to: 0; duration: Design.motion.slow; easing.type: Easing.OutQuint }
-                    NumberAnimation { target: toastCardRoot; property: "opacity"; to: 1.0; duration: Design.motion.normal; easing.type: Design.motion.standard }
                     NumberAnimation { target: toastCardRoot; property: "scale"; to: 1.0; duration: Design.motion.slow; easing.type: Easing.OutQuint }
                 }
 
@@ -207,12 +206,12 @@ LayerWindow {
                     implicitHeight: contentCol.implicitHeight + 24
                     radius: Design.radius.panel
                     color: itemRole === "error"
-                        ? Qt.alpha(toastWindow.theme.getColor("errorContainer"), 0.96)
-                        : Qt.alpha(toastWindow.theme.getColor("surface"), 0.95)
+                        ? toastWindow.theme.getColor("errorContainer")
+                        : toastWindow.theme.getColor("surface")
                     border.width: itemIsCritical ? 2 : 1
-                    border.color: (cardMouse.containsMouse || itemIsCritical)
-                        ? Qt.alpha(toastCardRoot.accentColor, itemIsCritical ? 0.8 : 0.45)
-                        : Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.3)
+                    border.color: itemIsCritical
+                        ? Qt.alpha(toastCardRoot.accentColor, 0.9)
+                        : Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.55)
                     clip: true
 
                     Behavior on border.color { ColorAnimation { duration: Design.motion.fast } }
@@ -252,8 +251,11 @@ LayerWindow {
                         anchors.top: parent.top
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.margins: Design.space.md
-                        spacing: Design.space.sm
+                        anchors.topMargin: Design.space.md
+                        anchors.bottomMargin: Design.space.md
+                        anchors.leftMargin: Design.space.lg
+                        anchors.rightMargin: Design.space.lg
+                        spacing: Design.space.tight
 
                         RowLayout {
                             Layout.fillWidth: true
@@ -262,7 +264,7 @@ LayerWindow {
                             Rectangle {
                                 width: 26
                                 height: 26
-                                radius: Design.radius.sm
+                                radius: height / 2
                                 color: itemRole === "error"
                                     ? Qt.alpha(toastWindow.theme.getColor("error"), 0.28)
                                     : Qt.alpha(toastWindow.theme.getColor("primaryContainer"), 0.45)
@@ -286,10 +288,9 @@ LayerWindow {
                             }
 
                             UI.Typography {
-                                text: (itemAppName || "NOTIFICATION").toUpperCase()
+                                text: itemAppName || "Notification"
                                 font.pixelSize: Design.typeScale.bodySmall
-                                font.weight: Font.Bold
-                                font.letterSpacing: 0.6
+                                font.weight: Font.Medium
                                 color: toastWindow.theme.getColor("onSurfaceVariant")
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
@@ -299,7 +300,7 @@ LayerWindow {
                             UI.Typography {
                                 text: "now"
                                 font.pixelSize: Design.typeScale.bodySmall
-                                color: Qt.alpha(toastWindow.theme.getColor("onSurfaceVariant"), 0.6)
+                                color: Qt.alpha(toastWindow.theme.getColor("onSurfaceVariant"), 0.85)
                                 Layout.alignment: Qt.AlignVCenter
                             }
 
@@ -348,12 +349,12 @@ LayerWindow {
                         UI.Typography {
                             text: itemBody
                             font.pixelSize: Design.typeScale.labelMedium
-                            color: Qt.alpha(toastWindow.theme.getColor("onSurface"), 0.8)
+                            color: Qt.alpha(toastWindow.theme.getColor("onSurface"), 0.92)
                             Layout.fillWidth: true
                             wrapMode: Text.Wrap
                             maximumLineCount: 3
                             elide: Text.ElideRight
-                            lineHeight: 1.25
+                            lineHeight: 1.32
                             visible: itemBody !== ""
                         }
 
@@ -403,23 +404,6 @@ LayerWindow {
                                     }
                                 }
                             }
-                        }
-                    }
-
-                    Rectangle {
-                        id: progressLine
-                        visible: Design.animated
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                        height: 2
-                        radius: height / 2
-                        color: Qt.alpha(toastCardRoot.accentColor, 0.7)
-
-                        PropertyAnimation on width {
-                            from: cardContainer.width
-                            to: 0
-                            duration: autoDismissTimer.interval
-                            running: Design.animated && !cardMouse.containsMouse && !exitAnim.running
                         }
                     }
                 }

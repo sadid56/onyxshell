@@ -6,6 +6,7 @@ import "../../../design"
 ColumnLayout {
     id: displayModesRoot
     Layout.fillWidth: true
+    z: 20
     spacing: Design.space.sm
 
     property var theme: rootTheme
@@ -17,6 +18,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
+        Layout.bottomMargin: Design.space.micro
         spacing: Design.space.sm
 
         UI.Typography {
@@ -103,21 +105,24 @@ ColumnLayout {
             id: monCard
             readonly property var monitorData: modelData
             Layout.fillWidth: true
-            implicitHeight: monCol.implicitHeight + Design.space.md * 2
+            implicitHeight: monRow.implicitHeight + Design.space.md * 2
+            z: rateDropdown.expanded ? 50 : 0
+            clip: false
             radius: Design.radius.card
             color: Qt.alpha(displayModesRoot.theme.getColor("surfaceVariant"), 0.4)
 
-            ColumnLayout {
-                id: monCol
+            RowLayout {
+                id: monRow
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: Design.space.md
-                spacing: Design.space.sm
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: Design.space.md
+                anchors.rightMargin: Design.space.md
+                spacing: Design.space.md
 
-                RowLayout {
+                ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: Design.space.sm
+                    spacing: Design.space.hairline
 
                     UI.Typography {
                         Layout.fillWidth: true
@@ -126,55 +131,29 @@ ColumnLayout {
                         variant: "labelMedium"
                         font.bold: true
                         colorRole: "onSurface"
+                        elide: Text.ElideRight
                     }
 
                     UI.Typography {
                         theme: displayModesRoot.theme
-                        text: modelData.refreshRate.toFixed(2) + " Hz"
+                        text: "Current: " + modelData.refreshRate.toFixed(2) + " Hz"
                         variant: "bodySmall"
-                        color: displayModesRoot.theme.getColor("primary")
+                        color: displayModesRoot.theme.getColor("onSurfaceVariant")
                     }
                 }
 
-                Flow {
-                    Layout.fillWidth: true
-                    spacing: Design.space.xs
-
-                    Repeater {
-                        model: modelData.modes
-
-                        delegate: Rectangle {
-                            readonly property bool isCurrent: modelData.mode === monCard.monitorData.currentMode
-                            implicitWidth: rateLabel.implicitWidth + 18
-                            height: 28
-                            radius: Design.radius.control
-                            color: isCurrent
-                                ? displayModesRoot.theme.getColor("primary")
-                                : (rateArea.containsMouse
-                                    ? Qt.alpha(displayModesRoot.theme.getColor("surfaceVariant"), 0.9)
-                                    : Qt.alpha(displayModesRoot.theme.getColor("surface"), 0.7))
-
-                            UI.Typography {
-                                id: rateLabel
-                                anchors.centerIn: parent
-                                theme: displayModesRoot.theme
-                                text: modelData.label
-                                variant: "labelSmall"
-                                font.bold: parent.isCurrent
-                                color: parent.isCurrent
-                                    ? displayModesRoot.theme.getColor("onPrimary")
-                                    : displayModesRoot.theme.getColor("onSurface")
-                            }
-
-                            UI.ActionArea {
-                                id: rateArea
-                                anchors.fill: parent
-                                label: "Switch " + monCard.monitorData.name + " to " + modelData.label
-                                enabled: !parent.isCurrent && !(displayModesRoot.displayService && displayModesRoot.displayService.awaitingConfirmation)
-                                onActivated: displayModesRoot.displayService.applyRefreshRate(monCard.monitorData.name, modelData.mode)
-                            }
-                        }
-                    }
+                UI.Dropdown {
+                    id: rateDropdown
+                    Layout.preferredWidth: 156
+                    Layout.fillWidth: false
+                    Layout.alignment: Qt.AlignVCenter
+                    theme: displayModesRoot.theme
+                    accessibleName: "Refresh rate for " + monCard.monitorData.name
+                    placeholder: "Refresh rate"
+                    enabled: !(displayModesRoot.displayService && displayModesRoot.displayService.awaitingConfirmation)
+                    currentValue: monCard.monitorData.currentMode
+                    options: (monCard.monitorData.modes || []).map(m => ({ label: m.label, value: m.mode }))
+                    onSelected: val => displayModesRoot.displayService.applyRefreshRate(monCard.monitorData.name, val)
                 }
             }
         }

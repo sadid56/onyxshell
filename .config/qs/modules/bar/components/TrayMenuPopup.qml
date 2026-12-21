@@ -15,7 +15,7 @@ import "../../../design"
 LayerWindow {
     id: trayMenuWindow
 
-    focusPolicy: active ? "ondemand" : "none"
+    focusPolicy: "none"
 
     property bool active: false
     visible: active || morphContainer.opacity > 0.01 || morphContainer.width > (collapsedWidth + 2)
@@ -67,7 +67,7 @@ LayerWindow {
 
     Timer {
         id: closeTimer
-        interval: 35
+        interval: 220
         repeat: false
         onTriggered: {
             trayMenuWindow.active = false;
@@ -119,9 +119,18 @@ LayerWindow {
 
     readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
     readonly property int hyprGap: 8
-    readonly property int popupTopY: root?.settingsService?.barPosition === "bottom"
-        ? Math.max(hyprGap, height - currentBarHeight - hyprGap - expandedHeight)
-        : currentBarHeight + hyprGap
+    readonly property bool isBottomBar: root?.settingsService?.barPosition === "bottom"
+
+    margins {
+        top: isBottomBar ? 0 : currentBarHeight
+        bottom: isBottomBar ? currentBarHeight : 0
+        left: 0
+        right: 0
+    }
+
+    readonly property int popupTopY: isBottomBar
+        ? Math.max(hyprGap, height - hyprGap - expandedHeight)
+        : hyprGap
 
     Item {
         id: morphAnchor

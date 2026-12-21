@@ -8,7 +8,7 @@ import "../../../design"
 ColumnLayout {
     id: aboutRoot
     Layout.fillWidth: true
-    spacing: Design.space.inset
+    spacing: Design.space.xl
 
     property var theme: rootTheme
     property var sysStats
@@ -81,7 +81,7 @@ ColumnLayout {
                 UI.Icon {
                     anchors.centerIn: parent
                     size: Design.icon.xl
-                    icon: "system/sparkles.svg"
+                    source: shellConfig.getDistroIcon(shellConfig.currentDistro)
                     color: aboutRoot.theme.getColor("onPrimary")
                 }
             }
@@ -114,6 +114,7 @@ ColumnLayout {
         spacing: Design.space.tight
 
         RowLayout {
+            Layout.bottomMargin: Design.space.xs
             spacing: Design.space.sm
             UI.Icon {
                 size: Design.icon.md

@@ -105,8 +105,8 @@ LayerWindow {
         id: modalCard
         Keys.onEscapePressed: settingsWindow.active = false
         anchors.centerIn: parent
-        width: Math.max(1, Math.min(parent.width - 2 * Design.space.xxl, 820))
-        height: Math.max(1, Math.min(parent.height - 2 * Design.space.section, 580))
+        width: Math.max(1, Math.min(parent.width - 2 * Design.space.xxl, 940))
+        height: Math.max(1, Math.min(parent.height - 2 * Design.space.section, 660))
         radius: Design.radius.dialog
         color: settingsWindow.theme.getColor("surface")
         border.width: 1
@@ -183,56 +183,12 @@ LayerWindow {
 
                 // Left Navigation Rail
                 ColumnLayout {
-                    Layout.preferredWidth: settingsWindow.compact ? 52 : 185
+                    Layout.preferredWidth: settingsWindow.compact ? 52 : 210
+                    Layout.minimumWidth: settingsWindow.compact ? 52 : 210
+                    Layout.maximumWidth: settingsWindow.compact ? 52 : 210
+                    Layout.fillWidth: false
                     Layout.fillHeight: true
                     spacing: Design.space.tight
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 44
-                        Layout.bottomMargin: Design.space.compact
-                        radius: Design.radius.panel
-                        color: cfgBtnMouse.containsMouse
-                            ? settingsWindow.theme.getColor("primary")
-                            : settingsWindow.theme.getColor("primaryContainer")
-
-                        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
-
-                        RowLayout {
-                            anchors.centerIn: parent
-                            spacing: Design.space.sm
-
-                            UI.Icon {
-                                size: Design.icon.md
-                                icon: "system/terminal.svg"
-                                color: cfgBtnMouse.containsMouse
-                                    ? settingsWindow.theme.getColor("onPrimary")
-                                    : settingsWindow.theme.getColor("onPrimaryContainer")
-                            }
-
-                            UI.Typography {
-                                theme: settingsWindow.theme
-                                visible: !settingsWindow.compact
-                                text: "Config file"
-                                variant: "labelLarge"
-                                font.bold: true
-                                color: cfgBtnMouse.containsMouse
-                                    ? settingsWindow.theme.getColor("onPrimary")
-                                    : settingsWindow.theme.getColor("onPrimaryContainer")
-                            }
-                        }
-
-                        UI.ActionArea {
-                            id: cfgBtnMouse
-                            label: "Open config file"
-                            anchors.fill: parent
-                            onActivated: {
-                                settingsWindow.active = false;
-                                var home = Quickshell.env("HOME") || "";
-                                Quickshell.execDetached([home + "/.config/hypr/scripts/terminal.sh", "-e", "nvim", home + "/.config/qs/user_settings.json"]);
-                            }
-                        }
-                    }
 
                     Repeater {
                         model: settingsWindow.tabs
@@ -248,8 +204,6 @@ LayerWindow {
                                 : (navMouse.containsMouse
                                     ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45)
                                     : "transparent")
-
-                            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
                             RowLayout {
                                 anchors.fill: parent
@@ -292,86 +246,96 @@ LayerWindow {
 
                     Item { Layout.fillHeight: true }
 
-                    // Reload & Reset actions
-                    Rectangle {
+                    // Reload & Reset actions side-by-side
+                    RowLayout {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 34
-                        radius: height / 2
-                        color: reloadMouse.containsMouse
-                            ? Qt.alpha(settingsWindow.theme.getColor("primary"), 0.2)
-                            : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45)
+                        Layout.fillHeight: false
+                        Layout.preferredHeight: 36
+                        Layout.minimumHeight: 36
+                        Layout.maximumHeight: 36
+                        spacing: Design.space.tight
 
-                        RowLayout {
-                            anchors.centerIn: parent
-                            spacing: Design.space.tight
-                            UI.Icon {
-                                size: Design.icon.sm
-                                icon: "system/arrow-clockwise-filled.svg"
-                                color: settingsWindow.theme.getColor("primary")
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            radius: height / 2
+                            color: reloadMouse.containsMouse
+                                ? Qt.alpha(settingsWindow.theme.getColor("primary"), 0.22)
+                                : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.5)
+
+                            RowLayout {
+                                anchors.centerIn: parent
+                                spacing: Design.space.xs
+                                UI.Icon {
+                                    size: Design.icon.sm
+                                    icon: "system/arrow-clockwise-filled.svg"
+                                    color: settingsWindow.theme.getColor("primary")
+                                }
+                                UI.Typography {
+                                    theme: settingsWindow.theme
+                                    visible: !settingsWindow.compact
+                                    text: "Reload"
+                                    variant: "labelSmall"
+                                    font.bold: true
+                                    colorRole: "onSurface"
+                                }
                             }
-                            UI.Typography {
-                                theme: settingsWindow.theme
-                                visible: !settingsWindow.compact
-                                text: "Reload Desktop"
-                                variant: "labelSmall"
-                                font.bold: true
-                                colorRole: "onSurface"
-                            }
-                        }
 
-                        UI.ActionArea {
-                            id: reloadMouse
-                            label: "Reload desktop"
-                            anchors.fill: parent
-                            onActivated: Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/reload.sh"])
-                        }
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 34
-                        radius: height / 2
-                        color: resetMouse.containsMouse
-                            ? Qt.alpha(settingsWindow.theme.getColor("error"), 0.18)
-                            : "transparent"
-
-                        RowLayout {
-                            anchors.centerIn: parent
-                            spacing: Design.space.tight
-                            UI.Icon {
-                                size: Design.icon.sm
-                                icon: "system/trash.svg"
-                                color: settingsWindow.theme.getColor("error")
-                            }
-                            UI.Typography {
-                                theme: settingsWindow.theme
-                                visible: !settingsWindow.compact
-                                text: "Reset Defaults"
-                                variant: "labelSmall"
-                                color: settingsWindow.theme.getColor("error")
+                            UI.ActionArea {
+                                id: reloadMouse
+                                label: "Reload desktop"
+                                anchors.fill: parent
+                                onActivated: Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/reload.sh"])
                             }
                         }
 
-                        UI.ActionArea {
-                            id: resetMouse
-                            label: "Reset defaults"
-                            anchors.fill: parent
-                            onActivated: {
-                                if (settingsWindow.popupManager && settingsWindow.popupManager.confirmationModal) {
-                                    settingsWindow.active = false;
-                                    settingsWindow.popupManager.confirmationModal.ask({
-                                        title: "Reset Settings",
-                                        message: "Restore default Appearance, Layout, Input, and Notification settings?",
-                                        icon: "categories/category-settings.svg",
-                                        confirmText: "Reset",
-                                        cancelText: "Cancel",
-                                        isDanger: true,
-                                        onConfirm: () => {
-                                            if (settingsWindow.settingsService) settingsWindow.settingsService.resetToDefaults();
-                                        }
-                                    });
-                                } else if (settingsWindow.settingsService) {
-                                    settingsWindow.settingsService.resetToDefaults();
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            radius: height / 2
+                            color: resetMouse.containsMouse
+                                ? Qt.alpha(settingsWindow.theme.getColor("error"), 0.22)
+                                : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.35)
+
+                            RowLayout {
+                                anchors.centerIn: parent
+                                spacing: Design.space.xs
+                                UI.Icon {
+                                    size: Design.icon.sm
+                                    icon: "system/trash.svg"
+                                    color: settingsWindow.theme.getColor("error")
+                                }
+                                UI.Typography {
+                                    theme: settingsWindow.theme
+                                    visible: !settingsWindow.compact
+                                    text: "Reset"
+                                    variant: "labelSmall"
+                                    font.bold: true
+                                    color: settingsWindow.theme.getColor("error")
+                                }
+                            }
+
+                            UI.ActionArea {
+                                id: resetMouse
+                                label: "Reset defaults"
+                                anchors.fill: parent
+                                onActivated: {
+                                    if (settingsWindow.popupManager && settingsWindow.popupManager.confirmationModal) {
+                                        settingsWindow.active = false;
+                                        settingsWindow.popupManager.confirmationModal.ask({
+                                            title: "Reset Settings",
+                                            message: "Restore default Appearance, Layout, Input, and Notification settings?",
+                                            icon: "categories/category-settings.svg",
+                                            confirmText: "Reset",
+                                            cancelText: "Cancel",
+                                            isDanger: true,
+                                            onConfirm: () => {
+                                                if (settingsWindow.settingsService) settingsWindow.settingsService.resetToDefaults();
+                                            }
+                                        });
+                                    } else if (settingsWindow.settingsService) {
+                                        settingsWindow.settingsService.resetToDefaults();
+                                    }
                                 }
                             }
                         }
@@ -381,6 +345,7 @@ LayerWindow {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    Layout.minimumWidth: 0
                     radius: Design.radius.lg
                     color: Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.28)
                     clip: true
@@ -419,15 +384,16 @@ LayerWindow {
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 visible: settingsWindow.activeTab === 0
-                                spacing: Design.space.lg
+                                spacing: Design.space.xxl
 
                                 // Section: Colors
                                 ColumnLayout {
                                     Layout.fillWidth: true
-                                    spacing: Design.space.compact
+                                    spacing: Design.space.md
 
                                     RowLayout {
                                         Layout.fillWidth: true
+                                        Layout.bottomMargin: Design.space.micro
                                         spacing: Design.space.sm
                                         UI.Icon {
                                             size: Design.icon.md
@@ -541,9 +507,11 @@ LayerWindow {
                                 // Section: Typography & Shape
                                 ColumnLayout {
                                     Layout.fillWidth: true
-                                    spacing: Design.space.md
+                                    spacing: Design.space.inset
 
                                     RowLayout {
+                                        Layout.fillWidth: true
+                                        Layout.bottomMargin: Design.space.xs
                                         spacing: Design.space.sm
                                         UI.Icon {
                                             size: Design.icon.md
@@ -612,6 +580,251 @@ LayerWindow {
                                             if (!settingsWindow.settingsService) return;
                                             settingsWindow.settingsService.cornerRadius = val;
                                             settingsWindow.settingsService.saveSettings(true);
+                                        }
+                                    }
+                                }
+
+                                // Section: Icon Theme
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: Design.space.md
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        Layout.bottomMargin: Design.space.micro
+                                        spacing: Design.space.sm
+
+                                        UI.Icon {
+                                            size: Design.icon.md
+                                            icon: "system/sparkles.svg"
+                                            color: settingsWindow.theme.getColor("primary")
+                                        }
+
+                                        UI.Typography {
+                                            Layout.fillWidth: true
+                                            theme: settingsWindow.theme
+                                            text: "Icon Theme"
+                                            variant: "titleSmall"
+                                            font.bold: true
+                                            colorRole: "onSurface"
+                                        }
+
+                                        Rectangle {
+                                            visible: Boolean(settingsWindow.settingsService && settingsWindow.settingsService.iconThemeRestartNeeded)
+                                            implicitWidth: restartIconRow.implicitWidth + 18
+                                            height: 28
+                                            radius: height / 2
+                                            color: restartIconMouse.containsMouse
+                                                ? settingsWindow.theme.getColor("primary")
+                                                : Qt.alpha(settingsWindow.theme.getColor("primary"), 0.18)
+
+                                            RowLayout {
+                                                id: restartIconRow
+                                                anchors.centerIn: parent
+                                                spacing: Design.space.tight
+
+                                                UI.Icon {
+                                                    size: Design.icon.sm
+                                                    icon: "system/arrow-clockwise-filled.svg"
+                                                    color: restartIconMouse.containsMouse
+                                                        ? settingsWindow.theme.getColor("onPrimary")
+                                                        : settingsWindow.theme.getColor("primary")
+                                                }
+
+                                                UI.Typography {
+                                                    theme: settingsWindow.theme
+                                                    text: "Restart to apply"
+                                                    variant: "labelSmall"
+                                                    font.bold: true
+                                                    color: restartIconMouse.containsMouse
+                                                        ? settingsWindow.theme.getColor("onPrimary")
+                                                        : settingsWindow.theme.getColor("primary")
+                                                }
+                                            }
+
+                                            UI.ActionArea {
+                                                id: restartIconMouse
+                                                label: "Restart shell to apply icon theme"
+                                                anchors.fill: parent
+                                                onActivated: if (settingsWindow.settingsService) settingsWindow.settingsService.restartShell()
+                                            }
+                                        }
+                                    }
+
+                                    Flow {
+                                        Layout.fillWidth: true
+                                        spacing: Design.space.sm
+
+                                        Rectangle {
+                                            implicitWidth: autoIconLabel.implicitWidth + 24
+                                            height: 30
+                                            radius: height / 2
+                                            readonly property bool isCurrent: !settingsWindow.settingsService || settingsWindow.settingsService.iconTheme === "auto" || settingsWindow.settingsService.iconTheme === ""
+                                            color: isCurrent
+                                                ? settingsWindow.theme.getColor("primary")
+                                                : (autoIconMouse.containsMouse
+                                                    ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.9)
+                                                    : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.6))
+
+                                            UI.Typography {
+                                                id: autoIconLabel
+                                                anchors.centerIn: parent
+                                                theme: settingsWindow.theme
+                                                text: "Auto"
+                                                variant: "labelSmall"
+                                                font.bold: parent.isCurrent
+                                                color: parent.isCurrent
+                                                    ? settingsWindow.theme.getColor("onPrimary")
+                                                    : settingsWindow.theme.getColor("onSurface")
+                                            }
+
+                                            UI.ActionArea {
+                                                id: autoIconMouse
+                                                anchors.fill: parent
+                                                label: "Auto icon theme"
+                                                onActivated: if (settingsWindow.settingsService) settingsWindow.settingsService.applyIconTheme("auto")
+                                            }
+                                        }
+
+                                        Repeater {
+                                            model: settingsWindow.settingsService ? settingsWindow.settingsService.availableIconThemes : []
+
+                                            delegate: Rectangle {
+                                                implicitWidth: iconThemeLabel.implicitWidth + 24
+                                                height: 30
+                                                radius: height / 2
+                                                readonly property bool isCurrent: Boolean(settingsWindow.settingsService && settingsWindow.settingsService.iconTheme === modelData.id)
+                                                color: isCurrent
+                                                    ? settingsWindow.theme.getColor("primary")
+                                                    : (iconThemeMouse.containsMouse
+                                                        ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.9)
+                                                        : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.6))
+
+                                                UI.Typography {
+                                                    id: iconThemeLabel
+                                                    anchors.centerIn: parent
+                                                    theme: settingsWindow.theme
+                                                    text: modelData.name || modelData.id
+                                                    variant: "labelSmall"
+                                                    font.bold: parent.isCurrent
+                                                    color: parent.isCurrent
+                                                        ? settingsWindow.theme.getColor("onPrimary")
+                                                        : settingsWindow.theme.getColor("onSurface")
+                                                }
+
+                                                UI.ActionArea {
+                                                    id: iconThemeMouse
+                                                    anchors.fill: parent
+                                                    label: "Icon theme " + (modelData.name || modelData.id)
+                                                    onActivated: if (settingsWindow.settingsService) settingsWindow.settingsService.applyIconTheme(modelData.id)
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    UI.Typography {
+                                        visible: Boolean(settingsWindow.settingsService && settingsWindow.settingsService.iconThemeRestartNeeded)
+                                        theme: settingsWindow.theme
+                                        text: "Icon theme updated in Onyxshell, GTK, and KDE configs. Restart shell to apply."
+                                        variant: "bodySmall"
+                                        colorRole: "onSurfaceVariant"
+                                    }
+                                }
+
+                                // Section: Cursor Theme
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: Design.space.md
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        Layout.bottomMargin: Design.space.micro
+                                        spacing: Design.space.sm
+
+                                        UI.Icon {
+                                            size: Design.icon.md
+                                            icon: "system/mouse.svg"
+                                            color: settingsWindow.theme.getColor("primary")
+                                        }
+
+                                        UI.Typography {
+                                            Layout.fillWidth: true
+                                            theme: settingsWindow.theme
+                                            text: "Cursor Theme"
+                                            variant: "titleSmall"
+                                            font.bold: true
+                                            colorRole: "onSurface"
+                                        }
+                                    }
+
+                                    Flow {
+                                        Layout.fillWidth: true
+                                        spacing: Design.space.sm
+
+                                        Rectangle {
+                                            implicitWidth: autoCursorLabel.implicitWidth + 24
+                                            height: 30
+                                            radius: height / 2
+                                            readonly property bool isCurrent: !settingsWindow.settingsService || settingsWindow.settingsService.cursorTheme === "auto" || settingsWindow.settingsService.cursorTheme === ""
+                                            color: isCurrent
+                                                ? settingsWindow.theme.getColor("primary")
+                                                : (autoCursorMouse.containsMouse
+                                                    ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.9)
+                                                    : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.6))
+
+                                            UI.Typography {
+                                                id: autoCursorLabel
+                                                anchors.centerIn: parent
+                                                theme: settingsWindow.theme
+                                                text: "Auto"
+                                                variant: "labelSmall"
+                                                font.bold: parent.isCurrent
+                                                color: parent.isCurrent
+                                                    ? settingsWindow.theme.getColor("onPrimary")
+                                                    : settingsWindow.theme.getColor("onSurface")
+                                            }
+
+                                            UI.ActionArea {
+                                                id: autoCursorMouse
+                                                anchors.fill: parent
+                                                label: "Auto cursor theme"
+                                                onActivated: if (settingsWindow.settingsService) settingsWindow.settingsService.applyCursorTheme("auto")
+                                            }
+                                        }
+
+                                        Repeater {
+                                            model: settingsWindow.settingsService ? settingsWindow.settingsService.availableCursorThemes : []
+
+                                            delegate: Rectangle {
+                                                implicitWidth: cursorThemeLabel.implicitWidth + 24
+                                                height: 30
+                                                radius: height / 2
+                                                readonly property bool isCurrent: Boolean(settingsWindow.settingsService && settingsWindow.settingsService.cursorTheme === modelData.id)
+                                                color: isCurrent
+                                                    ? settingsWindow.theme.getColor("primary")
+                                                    : (cursorThemeMouse.containsMouse
+                                                        ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.9)
+                                                        : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.6))
+
+                                                UI.Typography {
+                                                    id: cursorThemeLabel
+                                                    anchors.centerIn: parent
+                                                    theme: settingsWindow.theme
+                                                    text: modelData.name || modelData.id
+                                                    variant: "labelSmall"
+                                                    font.bold: parent.isCurrent
+                                                    color: parent.isCurrent
+                                                        ? settingsWindow.theme.getColor("onPrimary")
+                                                        : settingsWindow.theme.getColor("onSurface")
+                                                }
+
+                                                UI.ActionArea {
+                                                    id: cursorThemeMouse
+                                                    anchors.fill: parent
+                                                    label: "Cursor theme " + (modelData.name || modelData.id)
+                                                    onActivated: if (settingsWindow.settingsService) settingsWindow.settingsService.applyCursorTheme(modelData.id)
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -711,7 +924,8 @@ LayerWindow {
                                 }
 
                                 RowLayout {
-                                    Layout.topMargin: Design.space.xs
+                                    Layout.topMargin: Design.space.md
+                                    Layout.bottomMargin: Design.space.micro
                                     spacing: Design.space.sm
                                     UI.Icon {
                                         size: Design.icon.md
@@ -822,17 +1036,18 @@ LayerWindow {
                                     currentValue: settingsWindow.settingsService ? settingsWindow.settingsService.cursorSize : 24
                                     onSelected: val => {
                                         if (!settingsWindow.settingsService) return;
-                                        settingsWindow.settingsService.cursorSize = val;
-                                        settingsWindow.settingsService.saveSettings(true);
+                                        settingsWindow.settingsService.applyCursorSize(val);
                                     }
                                 }
 
                                 DisplayModesSection {
+                                    Layout.topMargin: Design.space.md
                                     theme: settingsWindow.theme
                                 }
 
                                 RowLayout {
-                                    Layout.topMargin: Design.space.xs
+                                    Layout.topMargin: Design.space.md
+                                    Layout.bottomMargin: Design.space.micro
                                     spacing: Design.space.sm
                                     UI.Icon {
                                         size: Design.icon.md
@@ -908,7 +1123,8 @@ LayerWindow {
                                 }
 
                                 RowLayout {
-                                    Layout.topMargin: Design.space.xs
+                                    Layout.topMargin: Design.space.md
+                                    Layout.bottomMargin: Design.space.micro
                                     spacing: Design.space.sm
                                     UI.Icon {
                                         size: Design.icon.md

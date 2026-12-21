@@ -180,8 +180,8 @@ Item {
                             implicitHeight: 28
                             theme: mixerRoot.theme
                             accessibleName: modelData.appName + " volume"
-                            from: 0
-                            to: 100
+                            min: 0
+                            max: 100
                             value: Math.min(100, appRow.vol)
                             icon: shellConfig.getSpeakerIcon(appRow.muted || appRow.vol === 0)
                             onMoved: val => mixerRoot.setGroupVolume(appRow.groupNodes, val)

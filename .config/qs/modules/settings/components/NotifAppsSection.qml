@@ -55,7 +55,8 @@ ColumnLayout {
     }
 
     RowLayout {
-        Layout.topMargin: Design.space.xs
+        Layout.topMargin: Design.space.md
+        Layout.bottomMargin: Design.space.micro
         spacing: Design.space.sm
         UI.Icon {
             size: Design.icon.md
@@ -96,8 +97,6 @@ ColumnLayout {
                 color: appRowMouse.containsMouse
                     ? Qt.alpha(notifAppsRoot.theme.getColor("surfaceVariant"), 0.45)
                     : "transparent"
-
-                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                 RowLayout {
                     anchors.fill: parent

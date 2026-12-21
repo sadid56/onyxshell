@@ -53,6 +53,8 @@ Item {
     readonly property int handleWidth: sliderMouse.pressed ? 5 : 4
     readonly property int handleGap: 5
     readonly property real trackHeight: 34
+    readonly property real outerRadius: Math.min(trackHeight / 2, Design.radius.base)
+    readonly property real innerRadius: Design.radius.xs
     readonly property real handleCenterX: Math.max(handleWidth / 2, Math.min(trackArea.width - handleWidth / 2, ratio * trackArea.width))
     readonly property color activeColor: theme.getColor("primary")
     readonly property color onActiveColor: theme.getColor("onPrimary")
@@ -82,21 +84,13 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                radius: Design.radius.xs
+                topLeftRadius: sliderRoot.outerRadius
+                bottomLeftRadius: sliderRoot.outerRadius
+                topRightRadius: sliderRoot.innerRadius
+                bottomRightRadius: sliderRoot.innerRadius
                 gradient: sliderRoot.value > 100 && sliderRoot.max > 100 ? alertGradient : null
                 color: (sliderRoot.value > 100 && sliderRoot.max > 100) ? "transparent" : sliderRoot.activeColor
                 opacity: sliderMouse.containsMouse ? 1.0 : 0.92
-
-                // Round outer-left corners more prominently (12px)
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    width: Math.min(parent.width, 24)
-                    radius: Design.radius.md
-                    color: parent.color
-                    visible: !(sliderRoot.value > 100 && sliderRoot.max > 100)
-                }
 
                 Gradient {
                     id: alertGradient
@@ -133,17 +127,11 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                radius: Design.radius.xs
+                topLeftRadius: sliderRoot.innerRadius
+                bottomLeftRadius: sliderRoot.innerRadius
+                topRightRadius: sliderRoot.outerRadius
+                bottomRightRadius: sliderRoot.outerRadius
                 color: sliderRoot.inactiveColor
-
-                Rectangle {
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    width: Math.min(parent.width, 24)
-                    radius: Design.radius.md
-                    color: parent.color
-                }
             }
         }
 
@@ -225,7 +213,7 @@ Item {
                 text: sliderRoot.value + sliderRoot.suffix
                 variant: "labelSmall"
                 font.bold: true
-                visible: sliderRoot.trailingIcon === "" && !(sliderRoot.showValueTooltip && (sliderMouse.pressed || sliderMouse.containsMouse))
+                visible: sliderRoot.trailingIcon === ""
                 color: inactiveSegment.width > 42
                     ? (sliderRoot.value > 100 && sliderRoot.max > 100 ? sliderRoot.theme.getColor("error") : sliderRoot.onInactiveColor)
                     : sliderRoot.onActiveColor
@@ -264,7 +252,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: "transparent"
-            radius: Design.radius.md
+            radius: sliderRoot.outerRadius
             border.width: Design.focusWidth
             border.color: sliderRoot.activeColor
             visible: sliderRoot.activeFocus

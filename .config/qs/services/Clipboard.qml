@@ -64,6 +64,7 @@ QtObject {
     property var pinnedFile: FileView {
         id: pinnedFile
         path: root.pinnedFilePath
+        printErrors: false
         watchChanges: true
         onFileChanged: reload()
         onSaveFailed: error => console.error("Clipboard pins save failed", error)

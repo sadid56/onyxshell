@@ -11,3 +11,5 @@ AnimatedListView 1.0 AnimatedListView.qml
 WindowPreview 1.0 WindowPreview.qml
 SkeletonLoader 1.0 SkeletonLoader.qml
 ActionArea 1.0 ActionArea.qml
+OsdPopup 1.0 OsdPopup.qml
+Dropdown 1.0 Dropdown.qml

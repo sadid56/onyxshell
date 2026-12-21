@@ -21,10 +21,11 @@ LayerWindow {
     property real targetX: -1
     property var statusBar: null
 
-    readonly property int safeWidth: notifWindow.width > 0 ? notifWindow.width : 1920
+    readonly property int safeWidth: notifWindow.width > 0 ? notifWindow.width : (notifWindow.screen ? notifWindow.screen.width : 1920)
+    readonly property int safeHeight: notifWindow.height > 0 ? notifWindow.height : (notifWindow.screen ? notifWindow.screen.height : 1080)
     readonly property int expandedWidth: Math.max(1, Math.min(440, safeWidth - 2 * hyprGap))
     readonly property int collapsedWidth: (statusBar && statusBar.rightIslandBaseWidth > 0) ? statusBar.rightIslandBaseWidth : 230
-    readonly property int expandedHeight: Math.max(1, Math.min(630, height - currentBarHeight - 2 * hyprGap))
+    readonly property int expandedHeight: Math.max(1, Math.min(630, safeHeight - currentBarHeight - 2 * hyprGap))
 
     readonly property var activeNotifs: (root?.activeNotifs) ? root.activeNotifs : ((typeof popupManager !== "undefined" && popupManager.activeNotifs) ? popupManager.activeNotifs : [])
     property int notifCount: activeNotifs.length
@@ -80,15 +81,19 @@ LayerWindow {
 
     readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
     readonly property int hyprGap: 8
-    readonly property int popupTopY: root?.settingsService?.barPosition === "bottom"
-        ? Math.max(hyprGap, height - currentBarHeight - hyprGap - expandedHeight)
+    readonly property bool isBottomBar: root?.settingsService?.barPosition === "bottom"
+    readonly property int popupTopY: isBottomBar
+        ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - expandedHeight)
         : currentBarHeight + hyprGap
 
     Rectangle {
         id: morphContainer
         Keys.onEscapePressed: notifWindow.active = false
         x: safeWidth - notifWindow.expandedWidth - hyprGap
-        y: notifWindow.active ? popupTopY : (popupTopY - 10)
+        anchors.top: notifWindow.isBottomBar ? undefined : parent.top
+        anchors.topMargin: notifWindow.isBottomBar ? 0 : (notifWindow.currentBarHeight + notifWindow.hyprGap)
+        anchors.bottom: notifWindow.isBottomBar ? parent.bottom : undefined
+        anchors.bottomMargin: notifWindow.isBottomBar ? (notifWindow.currentBarHeight + notifWindow.hyprGap) : 0
         width: notifWindow.expandedWidth
         height: notifWindow.expandedHeight
         radius: Design.radius.panel
@@ -98,9 +103,13 @@ LayerWindow {
         clip: true
         opacity: notifWindow.active ? 1.0 : 0.0
         scale: notifWindow.active ? 1.0 : 0.96
-        transformOrigin: Item.TopRight
+        transformOrigin: notifWindow.isBottomBar ? Item.BottomRight : Item.TopRight
 
-        Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        transform: Translate {
+            y: notifWindow.active ? 0 : (notifWindow.isBottomBar ? 12 : -12)
+            Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        }
+
         Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
         Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
 

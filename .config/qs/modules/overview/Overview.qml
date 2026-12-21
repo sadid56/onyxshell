@@ -124,16 +124,16 @@ LayerWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: overview.theme.getColor("background")
+        color: Qt.alpha(overview.theme.getColor("background"), 0.85)
 
         Image {
             anchors.fill: parent
-            source: overview.active ? overview.wallpaperUrl : ""
-            sourceSize.width: Math.min(1920, overview.width)
+            source: overview.wallpaperUrl
+            cache: true
+            sourceSize.width: Math.min(1920, overview.width > 0 ? overview.width : 1920)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
-            opacity: status === Image.Ready ? 0.78 : 0
-            Behavior on opacity { NumberAnimation { duration: Design.motion.fast } }
+            opacity: status === Image.Ready ? 0.72 : 0
         }
 
         MouseArea {
@@ -148,7 +148,6 @@ LayerWindow {
         anchors.topMargin: overview.bottomBar ? overview.gap : overview.barInset
         anchors.bottomMargin: overview.bottomBar ? overview.barInset : overview.gap
         opacity: overview.active ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Design.motion.instant } }
 
         ColumnLayout {
             id: topControls

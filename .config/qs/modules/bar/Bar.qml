@@ -19,7 +19,7 @@ LayerWindow {
     readonly property bool isFullscreen: (Hyprland.focusedWorkspace && Boolean(Hyprland.focusedWorkspace.hasfullscreen || Hyprland.focusedWorkspace.hasFullscreen))
     visible: !barWindow.isFullscreen && !barWindow.userHidden
 
-    margins { top: 0; left: 0; right: 0 }
+    margins { top: 0; bottom: 0; left: 0; right: 0 }
     exclusiveZone: visible ? barHeight : 0
 
     property var theme: rootTheme
@@ -97,7 +97,7 @@ LayerWindow {
 
         Rectangle {
             id: mainBarSurface
-            anchors.top: parent.top
+            y: barWindow.isBottom ? (parent.height - height) : 0
             anchors.left: parent.left
             anchors.right: parent.right
             height: barWindow.barHeight
@@ -128,20 +128,20 @@ LayerWindow {
 
         Corner {
             id: leftScreenCorner
-            anchors.top: mainBarSurface.bottom
+            y: barWindow.isBottom ? (mainBarSurface.y - height) : (mainBarSurface.y + mainBarSurface.height)
             anchors.left: parent.left
             alignRight: false
-            alignBottom: false
+            alignBottom: barWindow.isBottom
             color: barWindow.barSurfaceColor
             cornerRadius: barWindow.barCornerRadius
         }
 
         Corner {
             id: rightScreenCorner
-            anchors.top: mainBarSurface.bottom
+            y: barWindow.isBottom ? (mainBarSurface.y - height) : (mainBarSurface.y + mainBarSurface.height)
             anchors.right: parent.right
             alignRight: true
-            alignBottom: false
+            alignBottom: barWindow.isBottom
             color: barWindow.barSurfaceColor
             cornerRadius: barWindow.barCornerRadius
         }

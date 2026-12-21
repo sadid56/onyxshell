@@ -57,6 +57,9 @@ ColumnLayout {
 
     NotifList {
         id: appNotifsList
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.minimumHeight: 0
         theme: notifSectionRoot.theme
         activeNotifsModel: notifSectionRoot.activeNotifs
         visible: notifSectionRoot.activeNotifs.length > 0
@@ -65,7 +68,10 @@ ColumnLayout {
     // end-4 inspired bottom 3-pill status & action bar
     RowLayout {
         Layout.fillWidth: true
+        Layout.fillHeight: false
         Layout.preferredHeight: 36
+        Layout.minimumHeight: 36
+        Layout.maximumHeight: 36
         spacing: Design.space.tight
 
         // Left pill: DND toggle

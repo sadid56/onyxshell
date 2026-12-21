@@ -8,6 +8,11 @@ Item {
 
     // Appearance
     property string accentColor: "auto"
+    property string iconTheme: "auto"
+    property var availableIconThemes: []
+    property bool iconThemeRestartNeeded: false
+    property string cursorTheme: "auto"
+    property var availableCursorThemes: []
     property int barHeight: 40
     property string barPosition: "top"
     property bool clock24h: false
@@ -142,7 +147,51 @@ Item {
         }
     }
 
-    Component.onCompleted: loadSettings()
+    Process {
+        id: iconThemeListProc
+        command: ["python3", settingsService.configDir + "/scripts/icon_themes.py", "list"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const parsed = JSON.parse(text.trim());
+                    if (Array.isArray(parsed)) settingsService.availableIconThemes = parsed;
+                } catch (e) {}
+            }
+        }
+    }
+
+    Process {
+        id: iconThemeApplyProc
+        onExited: code => {
+            if (code !== 0) console.error("Failed to apply icon theme", code);
+        }
+    }
+
+    Process {
+        id: cursorThemeListProc
+        command: ["python3", settingsService.configDir + "/scripts/cursor_themes.py", "list"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const parsed = JSON.parse(text.trim());
+                    if (Array.isArray(parsed)) settingsService.availableCursorThemes = parsed;
+                } catch (e) {}
+            }
+        }
+    }
+
+    Process {
+        id: cursorThemeApplyProc
+        onExited: code => {
+            if (code !== 0) console.error("Failed to apply cursor theme", code);
+        }
+    }
+
+    Component.onCompleted: {
+        loadSettings();
+        refreshIconThemes();
+        refreshCursorThemes();
+    }
 
     function isAppMuted(app) {
         return mutedHelper.isAppMuted(app, mutedApps);
@@ -173,6 +222,8 @@ Item {
     function getSettingsObject() {
         return {
             accentColor: settingsService.accentColor,
+            iconTheme: settingsService.iconTheme,
+            cursorTheme: settingsService.cursorTheme,
             barHeight: settingsService.barHeight,
             barPosition: settingsService.barPosition,
             clock24h: settingsService.clock24h,
@@ -247,6 +298,7 @@ Item {
             "return {",
             "    corner_radius = " + Math.round(settingsService.cornerRadius) + ",",
             "    cursor_size = " + Math.round(settingsService.cursorSize) + ",",
+            "    cursor_theme = " + JSON.stringify(String(settingsService.cursorTheme || "auto")) + ",",
             "    gaps_in = " + Math.round(settingsService.gapsIn) + ",",
             "    gaps_out = " + Math.round(settingsService.gapsOut) + ",",
             "    blur_enabled = " + (settingsService.blurEnabled ? "true" : "false") + ",",
@@ -334,6 +386,50 @@ Item {
         triggerMatugenUpdate(settingsService.accentColor);
     }
 
+    function refreshIconThemes() {
+        iconThemeListProc.running = false;
+        iconThemeListProc.running = true;
+    }
+
+    function applyIconTheme(themeId) {
+        var next = (!themeId || themeId === "") ? "auto" : String(themeId);
+        if (settingsService.iconTheme === next) return;
+        settingsService.iconTheme = next;
+        settingsService.iconThemeRestartNeeded = true;
+        saveSettings(false, false);
+        iconThemeApplyProc.running = false;
+        iconThemeApplyProc.command = ["python3", settingsService.configDir + "/scripts/icon_themes.py", "apply", next];
+        iconThemeApplyProc.running = true;
+    }
+
+    function restartShell() {
+        var home = Quickshell.env("HOME") || "";
+        Quickshell.execDetached(["sh", "-c", "pkill -x qs; sleep 0.2; exec '" + home + "/.config/hypr/scripts/start_qs.sh'"]);
+    }
+
+    function refreshCursorThemes() {
+        cursorThemeListProc.running = false;
+        cursorThemeListProc.running = true;
+    }
+
+    function applyCursorTheme(themeId) {
+        var next = (!themeId || themeId === "") ? "auto" : String(themeId);
+        settingsService.cursorTheme = next;
+        saveSettings(true, false);
+        cursorThemeApplyProc.running = false;
+        cursorThemeApplyProc.command = ["python3", settingsService.configDir + "/scripts/cursor_themes.py", "apply", next, String(Math.round(settingsService.cursorSize || 24))];
+        cursorThemeApplyProc.running = true;
+    }
+
+    function applyCursorSize(size) {
+        var nextSize = Math.max(12, Math.min(64, Math.round(Number(size) || 24)));
+        settingsService.cursorSize = nextSize;
+        saveSettings(true, false);
+        cursorThemeApplyProc.running = false;
+        cursorThemeApplyProc.command = ["python3", settingsService.configDir + "/scripts/cursor_themes.py", "apply", String(settingsService.cursorTheme || "auto"), String(nextSize)];
+        cursorThemeApplyProc.running = true;
+    }
+
     function saveSettings(syncHyprland, syncIdle) {
         if (syncIdle) {
             idleDimMins = Math.max(1, Math.min(idleDimMins, idleLockMins - 1));
@@ -353,6 +449,9 @@ Item {
 
     function resetToDefaults() {
         accentColor = "auto";
+        iconTheme = "auto";
+        iconThemeRestartNeeded = false;
+        cursorTheme = "auto";
         barHeight = 40;
         barPosition = "top";
         clock24h = false;
@@ -402,6 +501,8 @@ Item {
             var prevAccent = settingsService.accentColor;
 
             if (data.accentColor !== undefined) settingsService.accentColor = data.accentColor;
+            if (data.iconTheme !== undefined && data.iconTheme !== "") settingsService.iconTheme = String(data.iconTheme);
+            if (data.cursorTheme !== undefined && data.cursorTheme !== "") settingsService.cursorTheme = String(data.cursorTheme);
             if (data.barHeight !== undefined && data.barHeight > 0) settingsService.barHeight = data.barHeight;
             if (data.barPosition === "top" || data.barPosition === "bottom") settingsService.barPosition = data.barPosition;
             if (data.clock24h !== undefined) settingsService.clock24h = !!data.clock24h;

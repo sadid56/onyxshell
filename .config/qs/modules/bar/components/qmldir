@@ -9,3 +9,5 @@ TrayMenuPopup 1.0 TrayMenuPopup.qml
 WifiItemDelegate 1.0 WifiItemDelegate.qml
 WifiNetworksList 1.0 WifiNetworksList.qml
 WifiPasswordPrompt 1.0 WifiPasswordPrompt.qml
+BarStatusIndicators 1.0 BarStatusIndicators.qml
+UsbStoragePopup 1.0 UsbStoragePopup.qml

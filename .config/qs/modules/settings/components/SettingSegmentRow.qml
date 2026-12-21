@@ -59,7 +59,6 @@ ColumnLayout {
                         ? Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.95)
                         : Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.55))
 
-                Behavior on color { ColorAnimation { duration: Design.motion.fast } }
                 Behavior on radius { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
 
                 UI.Typography {

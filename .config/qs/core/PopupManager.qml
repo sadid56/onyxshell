@@ -17,6 +17,7 @@ import "../services"
 
 QtObject {
     id: popupManager
+    readonly property var manager: popupManager
 
     property var theme: null
     property var statusBar: null
@@ -87,6 +88,7 @@ QtObject {
 
     function showTrayMenu(trayItem, centerX) {
         closeAllPopupsExcept(trayMenuPopup);
+        trayMenuPopup.closeTimer.stop();
         if (trayItem && trayItem.menu && trayItem.menu.menu) trayItem.menu.menu.updateLayout();
         trayMenuPopup.activeTrayItem = trayItem;
         trayMenuPopup.targetX = centerX;
@@ -239,12 +241,12 @@ QtObject {
         AutoUnloadLoader {
             id: settingsLoader
             sourceComponent: SettingsWindow {
-                theme: popupManager.theme
-                settingsService: popupManager.settingsService
-                popupManager: popupManager
-                statusBar: popupManager.statusBar
-                sysStats: popupManager.sysStats
-                appService: popupManager.appService
+                theme: manager.theme
+                settingsService: manager.settingsService
+                popupManager: manager
+                statusBar: manager.statusBar
+                sysStats: manager.sysStats
+                appService: manager.appService
             }
         },
         AutoUnloadLoader {
@@ -255,12 +257,12 @@ QtObject {
             id: emojiLoader
             sourceComponent: EmojiPicker { theme: popupManager.theme }
         },
-        WindowService { id: windows },
+        WindowService { id: windowServiceObj },
         AutoUnloadLoader {
             id: overviewLoader
             sourceComponent: Overview {
                 theme: popupManager.theme
-                windowService: windows
+                windowService: windowServiceObj
                 appService: popupManager.appService
             }
         },
@@ -272,7 +274,7 @@ QtObject {
         },
         AltTab {
             id: altTab
-            windowService: windows
+            windowService: windowServiceObj
             theme: popupManager.theme
         },
         ErrorPopup { id: errorPopup; theme: popupManager.theme },

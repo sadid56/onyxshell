@@ -28,16 +28,18 @@ LayerWindow {
     property bool closeOnHoverOutside: true
     property int contentMargin: Design.space.lg
 
-    readonly property int safeWidth: popupWindow.width > 0 ? popupWindow.width : 1920
+    readonly property int safeWidth: popupWindow.width > 0 ? popupWindow.width : (popupWindow.screen ? popupWindow.screen.width : 1920)
+    readonly property int safeHeight: popupWindow.height > 0 ? popupWindow.height : (popupWindow.screen ? popupWindow.screen.height : 1080)
     readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
     readonly property int hyprGap: Design.space.sm
     readonly property int fittedWidth: Math.max(1, Math.min(popupWidth, safeWidth - 2 * hyprGap))
-    readonly property int fittedHeight: Math.max(1, Math.min(popupHeight, height - currentBarHeight - 2 * hyprGap))
-    readonly property int popupTopY: Design.preferences?.barPosition === "bottom"
-        ? height - currentBarHeight - hyprGap - fittedHeight : currentBarHeight + hyprGap
+    readonly property int fittedHeight: Math.max(1, Math.min(popupHeight, safeHeight - currentBarHeight - 2 * hyprGap))
+    readonly property bool isBottomBar: Design.preferences?.barPosition === "bottom"
+    readonly property int popupTopY: isBottomBar
+        ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - fittedHeight) : currentBarHeight + hyprGap
 
     property real contentRectX: targetX > 0 ? Math.max(hyprGap, Math.min(targetX - fittedWidth / 2, safeWidth - fittedWidth - hyprGap)) : ((safeWidth - fittedWidth) / 2)
-    property real contentRectY: popupWindow.active ? popupTopY : (popupTopY - 10)
+    property real contentRectY: popupWindow.active ? popupTopY : (isBottomBar ? (popupTopY + 10) : (popupTopY - 10))
 
     default property alias contentData: columnLayout.data
 
@@ -73,7 +75,10 @@ LayerWindow {
     Rectangle {
         id: contentRect
         x: popupWindow.contentRectX !== undefined ? popupWindow.contentRectX : 0
-        y: popupWindow.contentRectY
+        anchors.top: popupWindow.isBottomBar ? undefined : parent.top
+        anchors.topMargin: popupWindow.isBottomBar ? 0 : (popupWindow.currentBarHeight + popupWindow.hyprGap)
+        anchors.bottom: popupWindow.isBottomBar ? parent.bottom : undefined
+        anchors.bottomMargin: popupWindow.isBottomBar ? (popupWindow.currentBarHeight + popupWindow.hyprGap) : 0
 
         width: popupWindow.fittedWidth
         height: popupWindow.fittedHeight
@@ -84,14 +89,18 @@ LayerWindow {
         border.color: Qt.alpha(popupWindow.theme.getColor("outlineVariant"), 0.3)
         clip: true
 
+        transform: Translate {
+            y: popupWindow.active ? 0 : (popupWindow.isBottomBar ? 12 : -12)
+            Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        }
+
         Behavior on height { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
         Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
         Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
-        Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
 
         opacity: popupWindow.active ? 1.0 : 0.0
         scale: popupWindow.active ? 1.0 : 0.95
-        transformOrigin: Design.preferences?.barPosition === "bottom" ? Item.Bottom : Item.Top
+        transformOrigin: popupWindow.isBottomBar ? Item.Bottom : Item.Top
 
         layer.enabled: popupWindow.active || contentRect.opacity > 0.01
         layer.effect: MultiEffect {

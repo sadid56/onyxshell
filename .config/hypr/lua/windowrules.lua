@@ -62,6 +62,14 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name = "chrome-profile-picker-float",
+    match = { class = "^(google-chrome)$", title = "^(Google Chrome)$" },
+    float = true,
+    center = true,
+    size = { 1024, 700 },
+})
+
+hl.window_rule({
     name = "dolphin-float",
     match = { class = "^(org.kde.dolphin|dolphin)$" },
     float = true,

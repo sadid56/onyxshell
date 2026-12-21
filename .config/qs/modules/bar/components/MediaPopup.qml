@@ -57,17 +57,22 @@ LayerWindow {
         onClicked: mediaWindow.active = false
     }
 
+    readonly property int safeHeight: mediaWindow.height > 0 ? mediaWindow.height : (mediaWindow.screen ? mediaWindow.screen.height : 1080)
     readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
     readonly property int hyprGap: 8
-    readonly property int popupTopY: root?.settingsService?.barPosition === "bottom"
-        ? Math.max(hyprGap, height - currentBarHeight - hyprGap - popupHeight)
+    readonly property bool isBottomBar: root?.settingsService?.barPosition === "bottom"
+    readonly property int popupTopY: isBottomBar
+        ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - popupHeight)
         : currentBarHeight + hyprGap
 
     Rectangle {
         id: morphContainer
 
         x: targetX > 0 ? Math.max(hyprGap, Math.min(targetX - width / 2, safeWidth - width - hyprGap)) : hyprGap
-        y: mediaWindow.active ? popupTopY : (popupTopY - 10)
+        anchors.top: mediaWindow.isBottomBar ? undefined : parent.top
+        anchors.topMargin: mediaWindow.isBottomBar ? 0 : (mediaWindow.currentBarHeight + mediaWindow.hyprGap)
+        anchors.bottom: mediaWindow.isBottomBar ? parent.bottom : undefined
+        anchors.bottomMargin: mediaWindow.isBottomBar ? (mediaWindow.currentBarHeight + mediaWindow.hyprGap) : 0
 
         width: mediaWindow.popupWidth
         height: mediaWindow.popupHeight
@@ -79,7 +84,12 @@ LayerWindow {
 
         opacity: mediaWindow.active ? 1.0 : 0.0
         scale: mediaWindow.active ? 1.0 : 0.95
-        transformOrigin: Item.Top
+        transformOrigin: mediaWindow.isBottomBar ? Item.Bottom : Item.Top
+
+        transform: Translate {
+            y: mediaWindow.active ? 0 : (mediaWindow.isBottomBar ? 12 : -12)
+            Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        }
 
         Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
         Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }

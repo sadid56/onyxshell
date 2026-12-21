@@ -21,8 +21,6 @@ Rectangle {
 
     signal toggled(bool value)
 
-    Behavior on color { ColorAnimation { duration: Design.motion.instant } }
-
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: Design.space.tight

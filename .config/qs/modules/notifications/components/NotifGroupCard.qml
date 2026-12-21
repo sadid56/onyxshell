@@ -143,7 +143,7 @@ Rectangle {
                         delegate: UI.Typography {
                             Layout.fillWidth: true
                             theme: groupCardRoot.theme
-                            text: (modelData.summary || "Notification") + (modelData.body ? ("  " + modelData.body.replace(/\n/g, " ")) : "")
+                            text: (modelData.summary || "Notification") + (modelData.body ? (" — " + modelData.body.replace(/\n/g, " ")) : "")
                             variant: "bodySmall"
                             colorRole: "onSurface"
                             elide: Text.ElideRight

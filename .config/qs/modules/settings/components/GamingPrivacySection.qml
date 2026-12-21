@@ -104,7 +104,8 @@ ColumnLayout {
     }
 
     RowLayout {
-        Layout.topMargin: Design.space.xs
+        Layout.topMargin: Design.space.md
+        Layout.bottomMargin: Design.space.micro
         spacing: Design.space.sm
         UI.Icon {
             size: Design.icon.md

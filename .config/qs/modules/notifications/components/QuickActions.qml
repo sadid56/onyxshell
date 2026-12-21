@@ -259,8 +259,10 @@ GridLayout {
             anchors.right: parent.right
             anchors.rightMargin: 36
             onActivated: {
-                if (quickActionsRoot.btAdapter) {
-                    quickActionsRoot.btAdapter.enabled = !quickActionsRoot.btAdapter.enabled;
+                if (quickActionsRoot.btAdapter && quickActionsRoot.btAdapter.enabled) {
+                    quickActionsRoot.btAdapter.enabled = false;
+                } else {
+                    Quickshell.execDetached(["sh", "-c", "rfkill unblock bluetooth && bluetoothctl power on"]);
                 }
             }
         }
