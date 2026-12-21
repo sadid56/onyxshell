@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
 import "../../components/ui" as UI
+import "../../design"
 
 Item {
     id: cardRoot
@@ -17,17 +18,17 @@ Item {
     readonly property bool isSelected: Boolean((wallpapersListInst && wallpapersListInst.currentIndex === index) || ListView.isCurrentItem)
     readonly property bool isHovered: mouseArea ? mouseArea.containsMouse : false
 
-    scale: isSelected ? 1.05 : (isHovered ? 1.02 : 1.0)
+    scale: !Design.animated ? 1 : isSelected ? 1.05 : (isHovered ? 1.02 : 1.0)
     opacity: isSelected ? 1.0 : (isHovered ? 0.9 : 0.75)
     z: isSelected ? 5 : (isHovered ? 2 : 1)
 
-    Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-    Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutQuad } }
+    Behavior on scale { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
+    Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
 
     ClippingRectangle {
         id: cardBg
         anchors.fill: parent
-        radius: 16
+        radius: Design.radius.panel
         color: (wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("surfaceVariant") : "#24232a"
 
         Image {
@@ -55,7 +56,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                anchors.margins: 10
+                anchors.margins: Design.space.compact
                 theme: wallpaperWindow ? wallpaperWindow.theme : null
                 text: modelData ? modelData.name : ""
                 variant: "labelMedium"
@@ -69,7 +70,7 @@ Item {
     Rectangle {
         id: selectionRing
         anchors.fill: parent
-        radius: 16
+        radius: Design.radius.panel
         color: "transparent"
         border.width: cardRoot.isSelected ? 3 : (cardRoot.isHovered ? 2 : 0)
         border.color: cardRoot.isSelected
@@ -77,8 +78,8 @@ Item {
             : ((wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("outlineVariant") : "#ffffff50")
         z: 10
 
-        Behavior on border.width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-        Behavior on border.color { ColorAnimation { duration: 180; easing.type: Easing.OutQuad } }
+        Behavior on border.width { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+        Behavior on border.color { ColorAnimation { duration: Design.motion.normal; easing.type: Design.motion.standard } }
     }
 
     MouseArea {

@@ -2,10 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Wayland
-import Quickshell.Hyprland
 import "../../components/containers"
 import "./components"
+import "../../design"
 
 LayerWindow {
     id: altTabWindow
@@ -17,37 +16,10 @@ LayerWindow {
     property int selectedIndex: 0
     property var clientsList: []
 
-    property var recent: []
-
-    Connections {
-        target: ToplevelManager
-
-        function onActiveToplevelChanged() {
-            const top = ToplevelManager.activeToplevel;
-            if (!top) return;
-            const live = ToplevelManager.toplevels.values;
-            altTabWindow.recent = [top, ...altTabWindow.recent.filter(item => item && item !== top && live.indexOf(item) !== -1)].slice(0, 32);
-        }
-    }
+    required property var windowService
 
     function refreshClients() {
-        const workspace = Hyprland.focusedWorkspace;
-        const active = ToplevelManager.activeToplevel;
-        const windows = [];
-        for (const top of ToplevelManager.toplevels.values) {
-            const client = top.HyprlandToplevel;
-            if (!workspace || !client || client.workspace?.id !== workspace.id) continue;
-            const info = client.lastIpcObject;
-            if (info?.hidden || top.minimized) continue;
-
-            const rank = recent.indexOf(top);
-            windows.push({
-                top: top,
-                address: client.address,
-                rank: top === active ? -1 : rank >= 0 ? rank : recent.length + (info?.focusHistoryID ?? 999)
-            });
-        }
-        clientsList = windows.sort((a, b) => a.rank - b.rank);
+        clientsList = windowService.windows(true);
     }
 
     function advance(offset) {
@@ -105,7 +77,7 @@ LayerWindow {
             anchors.centerIn: parent
             width: Math.min(altTabWindow.width * 0.85, Math.max(cardsRow.implicitWidth + 32, 280))
             height: 250
-            radius: 20
+            radius: Design.radius.base
             color: altTabWindow.theme.getColor("surface")
             border.width: 1
             border.color: altTabWindow.theme.getColor("outline")
@@ -125,7 +97,7 @@ LayerWindow {
 
             Item {
                 anchors.fill: parent
-                anchors.margins: 16
+                anchors.margins: Design.space.lg
                 clip: true
 
                 Flickable {
@@ -137,16 +109,16 @@ LayerWindow {
                     boundsBehavior: Flickable.StopAtBounds
 
                     Behavior on contentX {
-                        NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter }
                     }
 
                     Row {
                         id: cardsRow
-                        spacing: 16
+                        spacing: Design.space.lg
                         anchors.verticalCenter: parent.verticalCenter
                         Repeater {
                             id: cardsRepeater
-                            model: altTabWindow.clientsList
+                            model: altTabWindow.active ? altTabWindow.clientsList : []
                             AltTabCard {}
                         }
                     }

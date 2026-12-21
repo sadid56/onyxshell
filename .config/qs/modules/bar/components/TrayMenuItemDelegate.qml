@@ -4,6 +4,7 @@ import QtQuick.Effects
 import Quickshell.Widgets
 import Quickshell.DBusMenu
 import "../../../components/ui" as UI
+import "../../../design"
 
 Item {
     id: entryDelegate
@@ -53,7 +54,7 @@ Item {
     Rectangle {
         id: highlightBg
         anchors.fill: parent
-        radius: 12
+        radius: Design.radius.md
         visible: false
     }
 
@@ -70,7 +71,7 @@ Item {
     Item {
         id: iconContainer
         anchors.left: parent.left
-        anchors.leftMargin: 8
+        anchors.leftMargin: Design.space.sm
         anchors.verticalCenter: parent.verticalCenter
         width: entryDelegate.hasIcon ? 16 : 0
         height: 16
@@ -94,7 +95,7 @@ Item {
             anchors.centerIn: parent
             width: 6
             height: 6
-            radius: 3
+            radius: height / 2
             visible: entryDelegate.isRadio && entryDelegate.itemModel && entryDelegate.itemModel.checkState === Qt.Checked
             color: entryDelegate.theme.getColor("primary")
         }
@@ -117,7 +118,7 @@ Item {
         anchors.left: entryDelegate.hasIcon ? iconContainer.right : parent.left
         anchors.leftMargin: entryDelegate.hasIcon ? 8 : 10
         anchors.right: chevronIcon.visible ? chevronIcon.left : parent.right
-        anchors.rightMargin: 10
+        anchors.rightMargin: Design.space.compact
         anchors.verticalCenter: parent.verticalCenter
         text: (entryDelegate.itemModel && entryDelegate.itemModel.text) ? entryDelegate.itemModel.text.replace(/&/g, "").trim() : ""
         variant: "labelMedium"
@@ -131,7 +132,7 @@ Item {
     IconImage {
         id: chevronIcon
         anchors.right: parent.right
-        anchors.rightMargin: 10
+        anchors.rightMargin: Design.space.compact
         anchors.verticalCenter: parent.verticalCenter
         width: 10
         height: 10

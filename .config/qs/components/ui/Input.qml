@@ -1,21 +1,22 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
-import Quickshell
 import Quickshell.Widgets
+import "../../design"
 
 Rectangle {
     id: inputRoot
     Layout.fillWidth: true
     implicitHeight: 40
     height: 40
-    radius: 20
+    opacity: enabled ? 1 : Design.disabledOpacity
+    radius: height / 2
     color: inputRoot.theme.getColor("surfaceVariant")
     border.color: textInput.activeFocus ? inputRoot.theme.getColor("primary") : "transparent"
-    border.width: textInput.activeFocus ? 1.5 : 0
+    border.width: textInput.activeFocus ? Design.focusWidth : 0
 
-    Behavior on border.color { ColorAnimation { duration: 180 } }
-    Behavior on color { ColorAnimation { duration: 180 } }
+    Behavior on border.color { ColorAnimation { duration: Design.motion.normal } }
+    Behavior on color { ColorAnimation { duration: Design.motion.normal } }
 
     property var theme: rootTheme
     property alias text: textInput.text
@@ -50,9 +51,9 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 14
-        anchors.rightMargin: 14
-        spacing: 10
+        anchors.leftMargin: Design.space.inset
+        anchors.rightMargin: Design.space.inset
+        spacing: Design.space.compact
 
         IconImage {
             width: 16
@@ -71,20 +72,22 @@ Rectangle {
             theme: inputRoot.theme
             text: inputRoot.icon
             mono: true
-            font.pixelSize: 17
+            font.pixelSize: Design.typeScale.titleMedium
             color: textInput.activeFocus ? inputRoot.theme.getColor("primary") : inputRoot.theme.getColor("outline")
             visible: inputRoot.icon !== "" && inputRoot.icon.length <= 2
             Layout.alignment: Qt.AlignVCenter
 
-            Behavior on color { ColorAnimation { duration: 180 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.normal } }
         }
 
         TextInput {
             id: textInput
+            activeFocusOnTab: true
+            Accessible.name: inputRoot.placeholder
             Layout.fillWidth: true
             color: inputRoot.theme.getColor("onSurface")
             font.family: inputRoot.theme ? inputRoot.theme.fontFamily : ""
-            font.pixelSize: 13
+            font.pixelSize: Design.typeScale.bodyMedium
             echoMode: inputRoot.echoMode
             selectByMouse: true
             Layout.alignment: Qt.AlignVCenter
@@ -92,7 +95,7 @@ Rectangle {
             Typography {
                 theme: inputRoot.theme
                 text: inputRoot.placeholder
-                font.pixelSize: 13
+                font.pixelSize: Design.typeScale.bodyMedium
                 colorRole: "outline"
                 visible: !textInput.text && !textInput.activeFocus
                 anchors.verticalCenter: parent.verticalCenter
@@ -102,7 +105,7 @@ Rectangle {
                 if (event.key === Qt.Key_Escape) {
                     inputRoot.escapePressed();
                     event.accepted = true;
-                } else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab) {
+                } else if (event.key === Qt.Key_Down) {
                     inputRoot.downPressed();
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Up) {
@@ -125,12 +128,12 @@ Rectangle {
             id: clearBtn
             width: 22
             height: 22
-            radius: 11
+            radius: height / 2
             color: clearMouse.containsMouse ? inputRoot.theme.getColor("surface") : "transparent"
             visible: inputRoot.clearButtonEnabled && textInput.text.length > 0
             Layout.alignment: Qt.AlignVCenter
 
-            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
             IconImage {
                 anchors.centerIn: parent
@@ -144,12 +147,11 @@ Rectangle {
                 }
             }
 
-            MouseArea {
+            ActionArea {
                 id: clearMouse
+                label: "Clear text"
                 anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
+                onActivated: {
                     textInput.text = "";
                     textInput.forceActiveFocus();
                 }

@@ -5,6 +5,7 @@ import Quickshell
 import "../../components/containers"
 import "../../components/ui" as UI
 import "./components"
+import "../../design"
 
 LayerWindow {
     id: settingsWindow
@@ -21,6 +22,7 @@ LayerWindow {
     property var sysStats
     property var appService
     property int activeTab: 0
+    readonly property bool compact: modalCard.width < 680
 
     readonly property var tabs: [
         { label: "Appearance", icon: "system/palette.svg" },
@@ -72,6 +74,8 @@ LayerWindow {
         { label: "2.0x", value: 2.0 }
     ]
 
+    onActiveTabChanged: contentFlick.contentY = 0
+
     onActiveChanged: {
         if (active) keyScope.forceActiveFocus();
     }
@@ -86,9 +90,9 @@ LayerWindow {
     // Dimmed backdrop
     Rectangle {
         anchors.fill: parent
-        color: "#55000000"
+        color: Qt.alpha(settingsWindow.theme.getColor("shadow"), 0.33)
         opacity: settingsWindow.active ? 1.0 : 0.0
-        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
+        Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.standard } }
 
         MouseArea {
             anchors.fill: parent
@@ -96,13 +100,13 @@ LayerWindow {
         }
     }
 
-    // Outer Material 3 Expressive window
     Rectangle {
         id: modalCard
+        Keys.onEscapePressed: settingsWindow.active = false
         anchors.centerIn: parent
-        width: Math.min(parent.width - 48, 820)
-        height: Math.min(parent.height - 80, 580)
-        radius: 24
+        width: Math.max(1, Math.min(parent.width - 2 * Design.space.xxl, 820))
+        height: Math.max(1, Math.min(parent.height - 2 * Design.space.section, 580))
+        radius: Design.radius.dialog
         color: settingsWindow.theme.getColor("surface")
         border.width: 1
         border.color: Qt.alpha(settingsWindow.theme.getColor("outlineVariant"), 0.35)
@@ -110,8 +114,8 @@ LayerWindow {
 
         opacity: settingsWindow.active ? 1.0 : 0.0
         scale: settingsWindow.active ? 1.0 : 0.95
-        Behavior on opacity { NumberAnimation { duration: 170; easing.type: Easing.OutQuad } }
-        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
+        Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.standard } }
+        Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
 
         layer.enabled: settingsWindow.visible
         layer.effect: MultiEffect {
@@ -127,7 +131,6 @@ LayerWindow {
             anchors.fill: parent
             spacing: 0
 
-            // Centered Material 3 Top Header Bar (matches screenshot)
             Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 48
@@ -143,28 +146,27 @@ LayerWindow {
 
                 Rectangle {
                     anchors.right: parent.right
-                    anchors.rightMargin: 12
+                    anchors.rightMargin: Design.space.md
                     anchors.verticalCenter: parent.verticalCenter
                     width: 32
                     height: 32
-                    radius: 16
+                    radius: height / 2
                     color: closeMouse.containsMouse
                         ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.85)
                         : "transparent"
 
                     UI.Icon {
                         anchors.centerIn: parent
-                        size: 16
+                        size: Design.icon.md
                         icon: "actions/dismiss.svg"
                         color: settingsWindow.theme.getColor("onSurfaceVariant")
                     }
 
-                    MouseArea {
+                    UI.ActionArea {
                         id: closeMouse
+                        label: "Close settings"
                         anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: settingsWindow.active = false
+                        onActivated: settingsWindow.active = false
                     }
                 }
             }
@@ -173,35 +175,34 @@ LayerWindow {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.leftMargin: 14
-                Layout.rightMargin: 14
-                Layout.bottomMargin: 14
-                spacing: 14
+                Layout.leftMargin: Design.space.inset
+                Layout.rightMargin: Design.space.inset
+                Layout.bottomMargin: Design.space.inset
+                spacing: Design.space.inset
 
                 // Left Navigation Rail
                 ColumnLayout {
-                    Layout.preferredWidth: 185
+                    Layout.preferredWidth: settingsWindow.compact ? 52 : 185
                     Layout.fillHeight: true
-                    spacing: 6
+                    spacing: Design.space.tight
 
-                    // Top FAB Pill ("Config file") matching screenshot
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 44
-                        Layout.bottomMargin: 10
-                        radius: 16
+                        Layout.bottomMargin: Design.space.compact
+                        radius: Design.radius.panel
                         color: cfgBtnMouse.containsMouse
                             ? settingsWindow.theme.getColor("primary")
                             : settingsWindow.theme.getColor("primaryContainer")
 
-                        Behavior on color { ColorAnimation { duration: 140 } }
+                        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
                         RowLayout {
                             anchors.centerIn: parent
-                            spacing: 8
+                            spacing: Design.space.sm
 
                             UI.Icon {
-                                size: 16
+                                size: Design.icon.md
                                 icon: "system/terminal.svg"
                                 color: cfgBtnMouse.containsMouse
                                     ? settingsWindow.theme.getColor("onPrimary")
@@ -210,6 +211,7 @@ LayerWindow {
 
                             UI.Typography {
                                 theme: settingsWindow.theme
+                                visible: !settingsWindow.compact
                                 text: "Config file"
                                 variant: "labelLarge"
                                 font.bold: true
@@ -219,12 +221,11 @@ LayerWindow {
                             }
                         }
 
-                        MouseArea {
+                        UI.ActionArea {
                             id: cfgBtnMouse
+                            label: "Open config file"
                             anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
+                            onActivated: {
                                 settingsWindow.active = false;
                                 var home = Quickshell.env("HOME") || "";
                                 Quickshell.execDetached([home + "/.config/hypr/scripts/terminal.sh", "-e", "nvim", home + "/.config/qs/user_settings.json"]);
@@ -239,7 +240,7 @@ LayerWindow {
                             id: navItem
                             Layout.fillWidth: true
                             Layout.preferredHeight: 40
-                            radius: 20
+                            radius: height / 2
                             readonly property bool selected: settingsWindow.activeTab === index
                             color: selected
                                 ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.95)
@@ -247,16 +248,16 @@ LayerWindow {
                                     ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45)
                                     : "transparent")
 
-                            Behavior on color { ColorAnimation { duration: 130 } }
+                            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
                             RowLayout {
                                 anchors.fill: parent
-                                anchors.leftMargin: 14
-                                anchors.rightMargin: 14
-                                spacing: 11
+                                anchors.leftMargin: Design.space.inset
+                                anchors.rightMargin: Design.space.inset
+                                spacing: Design.space.md
 
                                 UI.Icon {
-                                    size: 17
+                                    size: Design.icon.action
                                     icon: modelData.icon
                                     color: navItem.selected
                                         ? settingsWindow.theme.getColor("primary")
@@ -266,6 +267,7 @@ LayerWindow {
                                 UI.Typography {
                                     Layout.fillWidth: true
                                     theme: settingsWindow.theme
+                                    visible: !settingsWindow.compact
                                     text: modelData.label
                                     variant: "labelLarge"
                                     font.bold: navItem.selected
@@ -276,12 +278,13 @@ LayerWindow {
                                 }
                             }
 
-                            MouseArea {
+                            UI.ActionArea {
                                 id: navMouse
+                                label: modelData.label
+                                Accessible.role: Accessible.PageTab
+                                Accessible.selected: navItem.selected
                                 anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: settingsWindow.activeTab = index
+                                onActivated: settingsWindow.activeTab = index
                             }
                         }
                     }
@@ -292,21 +295,22 @@ LayerWindow {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 34
-                        radius: 17
+                        radius: height / 2
                         color: reloadMouse.containsMouse
                             ? Qt.alpha(settingsWindow.theme.getColor("primary"), 0.2)
                             : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45)
 
                         RowLayout {
                             anchors.centerIn: parent
-                            spacing: 6
+                            spacing: Design.space.tight
                             UI.Icon {
-                                size: 14
+                                size: Design.icon.sm
                                 icon: "system/arrow-clockwise-filled.svg"
                                 color: settingsWindow.theme.getColor("primary")
                             }
                             UI.Typography {
                                 theme: settingsWindow.theme
+                                visible: !settingsWindow.compact
                                 text: "Reload Desktop"
                                 variant: "labelSmall"
                                 font.bold: true
@@ -314,45 +318,44 @@ LayerWindow {
                             }
                         }
 
-                        MouseArea {
+                        UI.ActionArea {
                             id: reloadMouse
+                            label: "Reload desktop"
                             anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/reload.sh"])
+                            onActivated: Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/reload.sh"])
                         }
                     }
 
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 34
-                        radius: 17
+                        radius: height / 2
                         color: resetMouse.containsMouse
                             ? Qt.alpha(settingsWindow.theme.getColor("error"), 0.18)
                             : "transparent"
 
                         RowLayout {
                             anchors.centerIn: parent
-                            spacing: 6
+                            spacing: Design.space.tight
                             UI.Icon {
-                                size: 13
+                                size: Design.icon.sm
                                 icon: "system/trash.svg"
                                 color: settingsWindow.theme.getColor("error")
                             }
                             UI.Typography {
                                 theme: settingsWindow.theme
+                                visible: !settingsWindow.compact
                                 text: "Reset Defaults"
                                 variant: "labelSmall"
                                 color: settingsWindow.theme.getColor("error")
                             }
                         }
 
-                        MouseArea {
+                        UI.ActionArea {
                             id: resetMouse
+                            label: "Reset defaults"
                             anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
+                            onActivated: {
                                 if (settingsWindow.popupManager && settingsWindow.popupManager.confirmationModal) {
                                     settingsWindow.active = false;
                                     settingsWindow.popupManager.confirmationModal.ask({
@@ -374,43 +377,59 @@ LayerWindow {
                     }
                 }
 
-                // Inner Elevated Rounded Content Card (matches screenshot)
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: 18
+                    radius: Design.radius.lg
                     color: Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.28)
                     clip: true
 
                     Flickable {
                         id: contentFlick
                         anchors.fill: parent
-                        anchors.margins: 20
-                        contentHeight: contentColumn.implicitHeight + 20
+                        anchors.margins: settingsWindow.compact ? Design.space.md : Design.space.xl
+                        contentHeight: contentColumn.implicitHeight + Design.space.xl
+
+                        Connections {
+                            target: contentFlick.Window.window
+
+                            function onActiveFocusItemChanged() {
+                                const item = contentFlick.Window.window?.activeFocusItem;
+                                for (let node = item; node; node = node.parent) {
+                                    if (node !== contentColumn) continue;
+                                    const y = item.mapToItem(contentColumn, 0, 0).y;
+                                    const bottom = y + item.height + Design.space.sm;
+                                    if (y < contentFlick.contentY)
+                                        contentFlick.contentY = Math.max(0, y - Design.space.sm);
+                                    else if (bottom > contentFlick.contentY + contentFlick.height)
+                                        contentFlick.contentY = bottom - contentFlick.height;
+                                    break;
+                                }
+                            }
+                        }
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
 
                         ColumnLayout {
                             id: contentColumn
                             width: contentFlick.width
-                            spacing: 18
+                            spacing: Design.space.xl
 
-                            // ================= TAB 0: APPEARANCE =================
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 visible: settingsWindow.activeTab === 0
-                                spacing: 16
+                                spacing: Design.space.lg
 
                                 // Section: Colors
                                 ColumnLayout {
                                     Layout.fillWidth: true
-                                    spacing: 10
+                                    spacing: Design.space.compact
 
                                     RowLayout {
                                         Layout.fillWidth: true
-                                        spacing: 8
+                                        spacing: Design.space.sm
                                         UI.Icon {
-                                            size: 16
+                                            size: Design.icon.md
                                             icon: "system/palette.svg"
                                             color: settingsWindow.theme.getColor("primary")
                                         }
@@ -425,7 +444,7 @@ LayerWindow {
                                         Rectangle {
                                             implicitWidth: wpBtnRow.implicitWidth + 18
                                             height: 28
-                                            radius: 14
+                                            radius: height / 2
                                             color: wpMouse.containsMouse
                                                 ? settingsWindow.theme.getColor("primary")
                                                 : Qt.alpha(settingsWindow.theme.getColor("primary"), 0.16)
@@ -433,9 +452,9 @@ LayerWindow {
                                             RowLayout {
                                                 id: wpBtnRow
                                                 anchors.centerIn: parent
-                                                spacing: 5
+                                                spacing: Design.space.tight
                                                 UI.Icon {
-                                                    size: 13
+                                                    size: Design.icon.sm
                                                     icon: "actions/image.svg"
                                                     color: wpMouse.containsMouse
                                                         ? settingsWindow.theme.getColor("onPrimary")
@@ -451,12 +470,11 @@ LayerWindow {
                                                         : settingsWindow.theme.getColor("primary")
                                                 }
                                             }
-                                            MouseArea {
+                                            UI.ActionArea {
                                                 id: wpMouse
+                                                label: "Choose wallpaper"
                                                 anchors.fill: parent
-                                                hoverEnabled: true
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked: {
+                                                onActivated: {
                                                     if (settingsWindow.popupManager) {
                                                         settingsWindow.popupManager.toggleLoaderActive(settingsWindow.popupManager.wallpaperSelectorLoader);
                                                     }
@@ -467,12 +485,12 @@ LayerWindow {
 
                                     Flow {
                                         Layout.fillWidth: true
-                                        spacing: 8
+                                        spacing: Design.space.sm
 
                                         Rectangle {
                                             width: 68
                                             height: 28
-                                            radius: 14
+                                            radius: height / 2
                                             readonly property bool isAuto: !settingsWindow.settingsService || settingsWindow.settingsService.accentColor === "auto"
                                             color: isAuto
                                                 ? settingsWindow.theme.getColor("primary")
@@ -489,10 +507,10 @@ LayerWindow {
                                                     : settingsWindow.theme.getColor("onSurface")
                                             }
 
-                                            MouseArea {
+                                            UI.ActionArea {
                                                 anchors.fill: parent
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked: if (settingsWindow.settingsService) settingsWindow.settingsService.applyAccentColor("auto")
+                                                label: "Automatic accent"
+                                                onActivated: if (settingsWindow.settingsService) settingsWindow.settingsService.applyAccentColor("auto")
                                             }
                                         }
 
@@ -504,15 +522,15 @@ LayerWindow {
                                                 readonly property bool isCurrent: settingsWindow.settingsService && (settingsWindow.settingsService.accentColor === modelData || settingsWindow.settingsService.accentColor === hex)
                                                 width: 28
                                                 height: 28
-                                                radius: 14
+                                                radius: height / 2
                                                 color: hex
                                                 border.width: isCurrent ? 3 : 0
                                                 border.color: settingsWindow.theme.getColor("onSurface")
 
-                                                MouseArea {
+                                                UI.ActionArea {
                                                     anchors.fill: parent
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: settingsWindow.settingsService.applyAccentColor(modelData)
+                                                    label: "Accent " + modelData
+                                                    onActivated: settingsWindow.settingsService.applyAccentColor(modelData)
                                                 }
                                             }
                                         }
@@ -522,12 +540,12 @@ LayerWindow {
                                 // Section: Typography & Shape
                                 ColumnLayout {
                                     Layout.fillWidth: true
-                                    spacing: 12
+                                    spacing: Design.space.md
 
                                     RowLayout {
-                                        spacing: 8
+                                        spacing: Design.space.sm
                                         UI.Icon {
-                                            size: 16
+                                            size: Design.icon.md
                                             icon: "system/font.svg"
                                             color: settingsWindow.theme.getColor("primary")
                                         }
@@ -598,16 +616,15 @@ LayerWindow {
                                 }
                             }
 
-                            // ================= TAB 1: LAYOUT & HYPRLAND =================
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 visible: settingsWindow.activeTab === 1
-                                spacing: 14
+                                spacing: Design.space.inset
 
                                 RowLayout {
-                                    spacing: 8
+                                    spacing: Design.space.sm
                                     UI.Icon {
-                                        size: 16
+                                        size: Design.icon.md
                                         icon: "system/layout.svg"
                                         color: settingsWindow.theme.getColor("primary")
                                     }
@@ -693,10 +710,10 @@ LayerWindow {
                                 }
 
                                 RowLayout {
-                                    Layout.topMargin: 4
-                                    spacing: 8
+                                    Layout.topMargin: Design.space.xs
+                                    spacing: Design.space.sm
                                     UI.Icon {
-                                        size: 16
+                                        size: Design.icon.md
                                         icon: "system/sparkles.svg"
                                         color: settingsWindow.theme.getColor("primary")
                                     }
@@ -726,7 +743,7 @@ LayerWindow {
                                     theme: settingsWindow.theme
                                     icon: "system/sparkles.svg"
                                     title: "Animations"
-                                    subtitle: "Smooth Hyprland window & workspace transitions"
+                                    subtitle: "Animate windows, shell controls and transitions"
                                     checked: settingsWindow.settingsService ? settingsWindow.settingsService.animationsEnabled : true
                                     onToggled: val => {
                                         if (!settingsWindow.settingsService) return;
@@ -762,16 +779,15 @@ LayerWindow {
                                 }
                             }
 
-                            // ================= TAB 2: INPUT & DISPLAY =================
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 visible: settingsWindow.activeTab === 2
-                                spacing: 14
+                                spacing: Design.space.inset
 
                                 RowLayout {
-                                    spacing: 8
+                                    spacing: Design.space.sm
                                     UI.Icon {
-                                        size: 16
+                                        size: Design.icon.md
                                         icon: "system/monitor.svg"
                                         color: settingsWindow.theme.getColor("primary")
                                     }
@@ -811,10 +827,10 @@ LayerWindow {
                                 }
 
                                 RowLayout {
-                                    Layout.topMargin: 4
-                                    spacing: 8
+                                    Layout.topMargin: Design.space.xs
+                                    spacing: Design.space.sm
                                     UI.Icon {
-                                        size: 16
+                                        size: Design.icon.md
                                         icon: "system/keyboard.svg"
                                         color: settingsWindow.theme.getColor("primary")
                                     }
@@ -887,10 +903,10 @@ LayerWindow {
                                 }
 
                                 RowLayout {
-                                    Layout.topMargin: 4
-                                    spacing: 8
+                                    Layout.topMargin: Design.space.xs
+                                    spacing: Design.space.sm
                                     UI.Icon {
-                                        size: 16
+                                        size: Design.icon.md
                                         icon: "system/lock-closed.svg"
                                         color: settingsWindow.theme.getColor("primary")
                                     }
@@ -950,16 +966,15 @@ LayerWindow {
                                 }
                             }
 
-                            // ================= TAB 3: NOTIFICATIONS =================
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 visible: settingsWindow.activeTab === 3
-                                spacing: 14
+                                spacing: Design.space.inset
 
                                 RowLayout {
-                                    spacing: 8
+                                    spacing: Design.space.sm
                                     UI.Icon {
-                                        size: 16
+                                        size: Design.icon.md
                                         icon: "notifications/bell.svg"
                                         color: settingsWindow.theme.getColor("primary")
                                     }
@@ -1007,13 +1022,11 @@ LayerWindow {
                                 }
                             }
 
-                            // ================= TAB 4: KEYBINDS =================
                             KeybindsSection {
                                 visible: settingsWindow.activeTab === 4
                                 theme: settingsWindow.theme
                             }
 
-                            // ================= TAB 5: ABOUT =================
                             AboutSection {
                                 visible: settingsWindow.activeTab === 5
                                 theme: settingsWindow.theme

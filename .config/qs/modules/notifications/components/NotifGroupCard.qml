@@ -4,13 +4,14 @@ import Quickshell
 import Quickshell.Widgets
 import "./"
 import "../../../components/ui" as UI
+import "../../../design"
 
 Rectangle {
     id: groupCardRoot
     width: ListView.view ? ListView.view.width : (parent ? parent.width : 380)
     implicitHeight: groupMainCol.implicitHeight + 20
     height: implicitHeight
-    radius: 16
+    radius: Design.radius.panel
     color: Qt.alpha(groupCardRoot.theme.getColor("surfaceVariant"), 0.45)
     clip: true
 
@@ -35,25 +36,25 @@ Rectangle {
         return groupIcon.indexOf("/") === 0 ? ("file://" + groupIcon) : groupIcon;
     }
 
-    Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+    Behavior on height { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
 
     ColumnLayout {
         id: groupMainCol
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.margins: 10
-        spacing: 8
+        anchors.margins: Design.space.compact
+        spacing: Design.space.sm
 
         // Header row (circular icon badge + app title + collapsed preview + count/chevron pill)
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: Design.space.compact
 
             Rectangle {
                 width: 36
                 height: 36
-                radius: 18
+                radius: height / 2
                 color: Qt.alpha(groupCardRoot.theme.getColor("primaryContainer"), 0.55)
                 Layout.alignment: Qt.AlignTop
 
@@ -70,11 +71,11 @@ Rectangle {
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 2
+                spacing: Design.space.micro
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 6
+                    spacing: Design.space.tight
 
                     UI.Typography {
                         Layout.fillWidth: true
@@ -90,17 +91,17 @@ Rectangle {
                     Rectangle {
                         height: 22
                         implicitWidth: Math.max(28, expandPillRow.implicitWidth + 12)
-                        radius: 11
+                        radius: height / 2
                         color: expandPillMouse.containsMouse
                             ? Qt.alpha(groupCardRoot.theme.getColor("surfaceVariant"), 0.95)
                             : Qt.alpha(groupCardRoot.theme.getColor("surface"), 0.65)
 
-                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                         RowLayout {
                             id: expandPillRow
                             anchors.centerIn: parent
-                            spacing: 3
+                            spacing: Design.space.xs
 
                             UI.Typography {
                                 visible: groupCardRoot.groupCount > 1
@@ -112,11 +113,11 @@ Rectangle {
                             }
 
                             UI.Icon {
-                                size: 13
+                                size: Design.icon.sm
                                 icon: "actions/chevron-down.svg"
                                 color: groupCardRoot.theme.getColor("onSurface")
                                 rotation: groupCardRoot.isExpanded ? 180 : 0
-                                Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                                Behavior on rotation { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
                             }
                         }
 
@@ -134,7 +135,7 @@ Rectangle {
                 ColumnLayout {
                     Layout.fillWidth: true
                     visible: !groupCardRoot.isExpanded
-                    spacing: 2
+                    spacing: Design.space.micro
 
                     Repeater {
                         model: groupCardRoot.groupItems.slice(0, 2)
@@ -156,10 +157,10 @@ Rectangle {
         // Expanded notification cards
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: Design.space.tight
             visible: groupCardRoot.isExpanded
             opacity: groupCardRoot.isExpanded ? 1.0 : 0.0
-            Behavior on opacity { NumberAnimation { duration: 160 } }
+            Behavior on opacity { NumberAnimation { duration: Design.motion.fast } }
 
             Repeater {
                 model: groupCardRoot.groupItems

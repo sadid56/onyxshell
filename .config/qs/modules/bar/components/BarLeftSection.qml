@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../widgets"
 import "../../../core"
+import "../../../design"
 
 RowLayout {
     id: leftSectionRoot
@@ -10,7 +11,7 @@ RowLayout {
     property alias distroButton: distroButton
     property alias mediaChip: mediaChip
 
-    spacing: 8
+    spacing: Design.space.sm
     Layout.alignment: Qt.AlignVCenter
 
     MouseArea {
@@ -23,7 +24,7 @@ RowLayout {
 
         Rectangle {
             anchors.fill: parent
-            radius: 10
+            radius: Design.radius.control
             color: (barWindow && barWindow.dashboardActive)
                 ? barWindow.theme.getColor("secondaryContainer")
                 : (distroButton.containsMouse
@@ -31,7 +32,7 @@ RowLayout {
                     : "transparent")
             border.width: (barWindow && barWindow.dashboardActive) ? 1 : 0
             border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
-            Behavior on color { ColorAnimation { duration: 160 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
         }
 
         DistroLogo {
@@ -47,7 +48,7 @@ RowLayout {
         id: workspacesChip
         implicitHeight: 30
         implicitWidth: workspacesItem.implicitWidth + 14
-        radius: 12
+        radius: Design.radius.md
         color: "transparent"
         Layout.alignment: Qt.AlignVCenter
 
@@ -62,7 +63,7 @@ RowLayout {
         id: mediaChip
         implicitHeight: 30
         implicitWidth: mediaBarItem.implicitWidth + 14
-        radius: 12
+        radius: Design.radius.md
         color: (barWindow && barWindow.mediaActive)
             ? barWindow.theme.getColor("secondaryContainer")
             : (mediaBarItem.containsMouse
@@ -73,8 +74,8 @@ RowLayout {
         Layout.alignment: Qt.AlignVCenter
         visible: mediaBarItem.hasMedia
 
-        Behavior on color { ColorAnimation { duration: 160 } }
-        Behavior on border.width { NumberAnimation { duration: 160 } }
+        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+        Behavior on border.width { NumberAnimation { duration: Design.motion.fast } }
 
         MediaBarWidget {
             id: mediaBarItem

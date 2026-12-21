@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "../../components/containers"
+import "../../design"
 
 Scope {
     id: wallpaperRoot
@@ -166,8 +167,8 @@ Scope {
                 property: "opacity"
                 from: 0.0
                 to: 1.0
-                duration: 320
-                easing.type: Easing.OutCubic
+                duration: Design.motion.slow
+                easing.type: Design.motion.enter
                 onFinished: {
                     wallpaperWindow.showingB = false;
                     imgB.opacity = 0.0;
@@ -181,8 +182,8 @@ Scope {
                 property: "opacity"
                 from: 0.0
                 to: 1.0
-                duration: 320
-                easing.type: Easing.OutCubic
+                duration: Design.motion.slow
+                easing.type: Design.motion.enter
                 onFinished: {
                     wallpaperWindow.showingB = true;
                     imgA.opacity = 0.0;

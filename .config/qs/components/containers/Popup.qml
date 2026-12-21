@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
+import "../../design"
 
 LayerWindow {
     id: popupWindow
@@ -25,14 +26,17 @@ LayerWindow {
     property bool showCorners: false
     property bool showTopCorners: false
     property bool closeOnHoverOutside: true
-    property int contentMargin: 16
+    property int contentMargin: Design.space.lg
 
     readonly property int safeWidth: popupWindow.width > 0 ? popupWindow.width : 1920
     readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
-    readonly property int hyprGap: 8
-    readonly property int popupTopY: currentBarHeight + hyprGap
+    readonly property int hyprGap: Design.space.sm
+    readonly property int fittedWidth: Math.max(1, Math.min(popupWidth, safeWidth - 2 * hyprGap))
+    readonly property int fittedHeight: Math.max(1, Math.min(popupHeight, height - currentBarHeight - 2 * hyprGap))
+    readonly property int popupTopY: Design.preferences?.barPosition === "bottom"
+        ? height - currentBarHeight - hyprGap - fittedHeight : currentBarHeight + hyprGap
 
-    property real contentRectX: targetX > 0 ? Math.max(hyprGap, Math.min(targetX - popupWidth / 2, safeWidth - popupWidth - hyprGap)) : ((safeWidth - popupWidth) / 2)
+    property real contentRectX: targetX > 0 ? Math.max(hyprGap, Math.min(targetX - fittedWidth / 2, safeWidth - fittedWidth - hyprGap)) : ((safeWidth - fittedWidth) / 2)
     property real contentRectY: popupWindow.active ? popupTopY : (popupTopY - 10)
 
     default property alias contentData: columnLayout.data
@@ -71,28 +75,28 @@ LayerWindow {
         x: popupWindow.contentRectX !== undefined ? popupWindow.contentRectX : 0
         y: popupWindow.contentRectY
 
-        width: popupWindow.popupWidth
-        height: popupWindow.popupHeight
+        width: popupWindow.fittedWidth
+        height: popupWindow.fittedHeight
 
-        radius: 16
+        radius: Design.radius.panel
         color: popupWindow.theme.getColor("surface")
         border.width: 1
         border.color: Qt.alpha(popupWindow.theme.getColor("outlineVariant"), 0.3)
         clip: true
 
-        Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
-        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
-        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
-        Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
+        Behavior on height { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
+        Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
 
         opacity: popupWindow.active ? 1.0 : 0.0
         scale: popupWindow.active ? 1.0 : 0.95
-        transformOrigin: Item.Top
+        transformOrigin: Design.preferences?.barPosition === "bottom" ? Item.Bottom : Item.Top
 
         layer.enabled: popupWindow.active || contentRect.opacity > 0.01
         layer.effect: MultiEffect {
             shadowEnabled: popupWindow.active
-            shadowColor: "#60000000"
+            shadowColor: Qt.alpha(popupWindow.theme.getColor("shadow"), 0.38)
             shadowBlur: 1.0
             shadowVerticalOffset: 8
         }
@@ -111,7 +115,7 @@ LayerWindow {
             id: columnLayout
             anchors.fill: parent
             anchors.margins: popupWindow.contentMargin
-            spacing: 12
+            spacing: Design.space.md
         }
     }
 }

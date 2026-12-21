@@ -37,6 +37,9 @@ config="$HOME/.config"
 private="$config/hypr/onyx"
 if [[ ! -f "$private/matugen/config.toml" || ! -f "$config/qs/shell.qml" ||
       ! -f "$config/hypr/lua/dropdown.lua" || ! -f "$config/hypr/scripts/toggle_float.py" ||
+      ! -f "$config/qs/modules/overview/Overview.qml" || ! -f "$config/qs/modules/overview/OverviewCard.qml" ||
+      ! -f "$config/qs/services/WindowService.qml" || ! -f "$config/qs/components/ui/ActionArea.qml" ||
+      ! -f "$config/qs/design/Design.qml" || ! -f "$config/qs/design/qmldir" ||
       ! -f "$config/hypr/scripts/idle.sh" || ! -f "$config/qs/core/Activation.js" ||
       ! -f "$config/qs/modules/emoji/EmojiPicker.qml" || ! -f "$config/qs/scripts/clipboard.py" ]]; then
     print_error "Current Onyxshell helpers missing. Skipping sync to protect the repository."

@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Wayland
 import "../../../core/Activation.js" as Activation
+import "../../../design"
 
 Rectangle {
     id: cardItem
@@ -13,7 +14,7 @@ Rectangle {
     implicitHeight: notifMainCol.implicitHeight + 20
     Layout.preferredHeight: implicitHeight
     height: implicitHeight
-    radius: 14
+    radius: Design.radius.card
     color: cardItem.theme.getColor("surface")
     border.width: 0
     opacity: 1.0
@@ -110,8 +111,8 @@ Rectangle {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.margins: 10
-        spacing: 8
+        anchors.margins: Design.space.compact
+        spacing: Design.space.sm
         z: 1
 
         NotifHeaderContent {
@@ -135,14 +136,14 @@ Rectangle {
 
     ParallelAnimation {
         id: snapBackAnim
-        NumberAnimation { target: cardTranslate; property: "x"; to: 0; duration: 180; easing.type: Easing.OutCubic }
-        NumberAnimation { target: cardItem; property: "opacity"; to: 1.0; duration: 180; easing.type: Easing.OutCubic }
+        NumberAnimation { target: cardTranslate; property: "x"; to: 0; duration: Design.motion.normal; easing.type: Design.motion.enter }
+        NumberAnimation { target: cardItem; property: "opacity"; to: 1.0; duration: Design.motion.normal; easing.type: Design.motion.enter }
     }
 
     ParallelAnimation {
         id: dismissAnim
-        NumberAnimation { target: cardTranslate; property: "x"; to: cardItem.width + 30; duration: 150; easing.type: Easing.OutQuad }
-        NumberAnimation { target: cardItem; property: "opacity"; to: 0.0; duration: 120; easing.type: Easing.OutQuad }
+        NumberAnimation { target: cardTranslate; property: "x"; to: cardItem.width + 30; duration: Design.motion.fast; easing.type: Design.motion.standard }
+        NumberAnimation { target: cardItem; property: "opacity"; to: 0.0; duration: Design.motion.instant; easing.type: Design.motion.standard }
         onStopped: cardItem.dismissRequested()
     }
 }

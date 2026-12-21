@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import "../../core/Activation.js" as Activation
 import "../../components/containers"
 import "../../components/ui" as UI
+import "../../design"
 
 LayerWindow {
     id: toastWindow
@@ -123,7 +124,7 @@ LayerWindow {
     ColumnLayout {
         id: toastColumn
         width: 380
-        spacing: 10
+        spacing: Design.space.compact
         anchors.top: parent.top
         anchors.right: parent.right
 
@@ -164,16 +165,16 @@ LayerWindow {
 
                 ParallelAnimation {
                     id: enterAnim
-                    NumberAnimation { target: cardTranslate; property: "x"; to: 0; duration: 260; easing.type: Easing.OutQuint }
-                    NumberAnimation { target: toastCardRoot; property: "opacity"; to: 1.0; duration: 180; easing.type: Easing.OutQuad }
-                    NumberAnimation { target: toastCardRoot; property: "scale"; to: 1.0; duration: 260; easing.type: Easing.OutQuint }
+                    NumberAnimation { target: cardTranslate; property: "x"; to: 0; duration: Design.motion.slow; easing.type: Easing.OutQuint }
+                    NumberAnimation { target: toastCardRoot; property: "opacity"; to: 1.0; duration: Design.motion.normal; easing.type: Design.motion.standard }
+                    NumberAnimation { target: toastCardRoot; property: "scale"; to: 1.0; duration: Design.motion.slow; easing.type: Easing.OutQuint }
                 }
 
                 ParallelAnimation {
                     id: exitAnim
-                    NumberAnimation { target: cardTranslate; property: "x"; to: 80; duration: 200; easing.type: Easing.InQuint }
-                    NumberAnimation { target: toastCardRoot; property: "opacity"; to: 0.0; duration: 160; easing.type: Easing.InQuad }
-                    NumberAnimation { target: toastCardRoot; property: "scale"; to: 0.94; duration: 200; easing.type: Easing.InQuint }
+                    NumberAnimation { target: cardTranslate; property: "x"; to: 80; duration: Design.motion.normal; easing.type: Easing.InQuint }
+                    NumberAnimation { target: toastCardRoot; property: "opacity"; to: 0.0; duration: Design.motion.fast; easing.type: Design.motion.leave }
+                    NumberAnimation { target: toastCardRoot; property: "scale"; to: 0.94; duration: Design.motion.normal; easing.type: Easing.InQuint }
                     onStopped: {
                         toastWindow.removeToast(itemUid);
                     }
@@ -181,7 +182,7 @@ LayerWindow {
 
                 Timer {
                     id: autoDismissTimer
-                    interval: 5000
+                    interval: Math.max(1, root.settingsService?.notifTimeout ?? 5) * 1000
                     running: true
                     repeat: false
                     onTriggered: {
@@ -195,7 +196,7 @@ LayerWindow {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     implicitHeight: contentCol.implicitHeight + 24
-                    radius: 16
+                    radius: Design.radius.panel
                     color: toastWindow.theme
                         ? Qt.alpha(toastWindow.theme.getColor("surface"), 0.95)
                         : "#1d1c24"
@@ -205,7 +206,7 @@ LayerWindow {
                         : Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.3)
                     clip: true
 
-                    Behavior on border.color { ColorAnimation { duration: 150 } }
+                    Behavior on border.color { ColorAnimation { duration: Design.motion.fast } }
 
                     layer.enabled: true
                     layer.effect: MultiEffect {
@@ -227,7 +228,6 @@ LayerWindow {
 
                         onExited: {
                             if (!exitAnim.running) {
-                                autoDismissTimer.interval = 3000;
                                 autoDismissTimer.restart();
                             }
                         }
@@ -243,17 +243,17 @@ LayerWindow {
                         anchors.top: parent.top
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.margins: 12
-                        spacing: 8
+                        anchors.margins: Design.space.md
+                        spacing: Design.space.sm
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Design.space.sm
 
                             Rectangle {
                                 width: 26
                                 height: 26
-                                radius: 8
+                                radius: Design.radius.sm
                                 color: toastWindow.theme
                                     ? Qt.alpha(toastWindow.theme.getColor("primaryContainer"), 0.45)
                                     : "#342c3a"
@@ -263,7 +263,7 @@ LayerWindow {
                                 UI.Typography {
                                     anchors.centerIn: parent
                                     text: itemEmojiChar
-                                    font.pixelSize: 13
+                                    font.pixelSize: Design.typeScale.bodyMedium
                                     visible: itemIsEmoji
                                 }
 
@@ -278,7 +278,7 @@ LayerWindow {
 
                             UI.Typography {
                                 text: (itemAppName || "NOTIFICATION").toUpperCase()
-                                font.pixelSize: 11
+                                font.pixelSize: Design.typeScale.bodySmall
                                 font.weight: Font.Bold
                                 font.letterSpacing: 0.6
                                 color: toastWindow.theme.getColor("onSurfaceVariant")
@@ -289,7 +289,7 @@ LayerWindow {
 
                             UI.Typography {
                                 text: "now"
-                                font.pixelSize: 11
+                                font.pixelSize: Design.typeScale.bodySmall
                                 color: Qt.alpha(toastWindow.theme.getColor("onSurfaceVariant"), 0.6)
                                 Layout.alignment: Qt.AlignVCenter
                             }
@@ -304,15 +304,15 @@ LayerWindow {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    radius: 11
+                                    radius: height / 2
                                     color: closeBtn.containsMouse
                                         ? Qt.alpha(toastWindow.theme.getColor("onSurface"), 0.12)
                                         : "transparent"
-                                    Behavior on color { ColorAnimation { duration: 120 } }
+                                    Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                                     UI.Icon {
                                         anchors.centerIn: parent
-                                        size: 11
+                                        size: Design.icon.tiny
                                         icon: "actions/dismiss.svg"
                                         color: closeBtn.containsMouse
                                             ? toastWindow.theme.getColor("primary")
@@ -328,7 +328,7 @@ LayerWindow {
 
                         UI.Typography {
                             text: itemSummary
-                            font.pixelSize: 14
+                            font.pixelSize: Design.typeScale.bodyLarge
                             font.weight: Font.DemiBold
                             color: toastWindow.theme.getColor("onSurface")
                             Layout.fillWidth: true
@@ -338,7 +338,7 @@ LayerWindow {
 
                         UI.Typography {
                             text: itemBody
-                            font.pixelSize: 12
+                            font.pixelSize: Design.typeScale.labelMedium
                             color: Qt.alpha(toastWindow.theme.getColor("onSurface"), 0.8)
                             Layout.fillWidth: true
                             wrapMode: Text.Wrap
@@ -350,7 +350,7 @@ LayerWindow {
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Design.space.sm
                             visible: itemHasActions && notifActions.length > 0
 
                             Repeater {
@@ -360,20 +360,20 @@ LayerWindow {
                                     id: actionBtn
                                     implicitHeight: 26
                                     implicitWidth: actionText.implicitWidth + 20
-                                    radius: 8
+                                    radius: Design.radius.sm
                                     color: actionMouse.containsMouse
                                         ? Qt.alpha(toastWindow.theme.getColor("primary"), 0.25)
                                         : Qt.alpha(toastWindow.theme.getColor("surfaceVariant"), 0.65)
                                     border.width: 1
                                     border.color: Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.25)
 
-                                    Behavior on color { ColorAnimation { duration: 120 } }
+                                    Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                                     UI.Typography {
                                         id: actionText
                                         anchors.centerIn: parent
                                         text: modelData.text || "Action"
-                                        font.pixelSize: 12
+                                        font.pixelSize: Design.typeScale.labelMedium
                                         font.weight: Font.Medium
                                         color: actionMouse.containsMouse
                                             ? toastWindow.theme.getColor("primary")
@@ -399,10 +399,11 @@ LayerWindow {
 
                     Rectangle {
                         id: progressLine
+                        visible: Design.animated
                         anchors.bottom: parent.bottom
                         anchors.left: parent.left
                         height: 2
-                        radius: 1
+                        radius: height / 2
                         color: toastWindow.theme
                             ? Qt.alpha(toastWindow.theme.getColor("primary"), 0.5)
                             : "#ffb3b4"
@@ -410,8 +411,8 @@ LayerWindow {
                         PropertyAnimation on width {
                             from: cardContainer.width
                             to: 0
-                            duration: 5000
-                            running: !cardMouse.containsMouse && !exitAnim.running
+                            duration: autoDismissTimer.interval
+                            running: Design.animated && !cardMouse.containsMouse && !exitAnim.running
                         }
                     }
                 }

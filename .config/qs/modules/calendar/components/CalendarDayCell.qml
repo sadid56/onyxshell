@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import "../../../components/ui" as UI
+import "../../../design"
 
 Item {
     id: cellRoot
@@ -22,10 +23,10 @@ Item {
         anchors.centerIn: parent
         width: 42
         height: 42
-        radius: 21
+        radius: height / 2
 
         scale: cellMouse.pressed ? 0.92 : (cellHover.hovered ? 1.08 : 1.0)
-        Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
+        Behavior on scale { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.spring } }
 
         color: cellRoot.isTodayDate
             ? calWindow.theme.getColor("primary")
@@ -38,8 +39,8 @@ Item {
         border.width: (cellRoot.isSelectedDate && !cellRoot.isTodayDate) ? 2 : 0
         border.color: calWindow.theme.getColor("primary")
 
-        Behavior on color { ColorAnimation { duration: 140 } }
-        Behavior on border.width { NumberAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+        Behavior on border.width { NumberAnimation { duration: Design.motion.instant } }
 
         UI.Typography {
             theme: calWindow.theme
@@ -47,7 +48,7 @@ Item {
             text: String(modelData.dayNumber)
             variant: "labelLarge"
             font.bold: cellRoot.isTodayDate || cellRoot.isSelectedDate || modelData.isCurrentMonth
-            font.pixelSize: 15
+            font.pixelSize: Design.typeScale.titleSmall
             color: cellRoot.isTodayDate
                 ? calWindow.theme.getColor("onPrimary")
                 : (cellRoot.isSelectedDate
@@ -58,7 +59,7 @@ Item {
                             : calWindow.theme.getColor("onSurface"))
                         : Qt.alpha(calWindow.theme.getColor("outline"), 0.5)))
 
-            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.instant } }
         }
     }
 

@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import "../widgets"
 import "../../../components/ui" as UI
+import "../../../design"
 
 RowLayout {
     id: rightSectionRoot
@@ -14,12 +15,12 @@ RowLayout {
     property alias statsChip: statsChip
     property alias notifButtonItem: notifButtonItem
 
-    spacing: 8
+    spacing: Design.space.sm
     Layout.alignment: Qt.AlignVCenter
 
     Row {
         id: trayRow
-        spacing: 6
+        spacing: Design.space.tight
         Layout.alignment: Qt.AlignVCenter
         visible: SystemTray.items.values.length > 0
 
@@ -68,7 +69,7 @@ RowLayout {
         id: netChip
         implicitHeight: 30
         implicitWidth: netIndicator.implicitWidth + 14
-        radius: 12
+        radius: Design.radius.md
         color: (barWindow && barWindow.wifiActive)
             ? barWindow.theme.getColor("secondaryContainer")
             : (netMouseArea.containsMouse
@@ -78,8 +79,8 @@ RowLayout {
         border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
         Layout.alignment: Qt.AlignVCenter
 
-        Behavior on color { ColorAnimation { duration: 160 } }
-        Behavior on border.width { NumberAnimation { duration: 160 } }
+        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+        Behavior on border.width { NumberAnimation { duration: Design.motion.fast } }
 
         NetworkIndicator {
             id: netIndicator
@@ -105,13 +106,13 @@ RowLayout {
         id: statsChip
         implicitHeight: 30
         implicitWidth: sysStatsItem.implicitWidth + 14
-        radius: 12
+        radius: Design.radius.md
         color: statsMouseArea.containsMouse
             ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7)
             : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
-        Behavior on color { ColorAnimation { duration: 160 } }
+        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
         SysStatsIndicator {
             id: sysStatsItem
@@ -144,7 +145,7 @@ RowLayout {
 
         Rectangle {
             anchors.fill: parent
-            radius: 10
+            radius: Design.radius.control
             color: (barWindow && barWindow.notifsActive)
                 ? barWindow.theme.getColor("secondaryContainer")
                 : (notifButtonItem.containsMouse
@@ -152,7 +153,7 @@ RowLayout {
                     : "transparent")
             border.width: (barWindow && barWindow.notifsActive) ? 1 : 0
             border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
-            Behavior on color { ColorAnimation { duration: 160 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
         }
 
         onClicked: {
@@ -163,7 +164,7 @@ RowLayout {
 
         UI.Icon {
             anchors.centerIn: parent
-            size: 16
+            size: Design.icon.md
             icon: {
                 var cfg = shellConfig;
                 if (cfg && cfg.getNotificationIcon) {
@@ -177,7 +178,7 @@ RowLayout {
                     ? ((barWindow && barWindow.theme) ? barWindow.theme.getColor("primary") : "#ffb3b4")
                     : ((barWindow && barWindow.theme) ? barWindow.theme.getColor("onSurface") : "#FFFFFF"))
 
-            Behavior on color { ColorAnimation { duration: 140 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
         }
     }
 }

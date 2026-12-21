@@ -2,14 +2,15 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
+import "../../design"
 
 ColumnLayout {
     id: emptyStateRoot
     Layout.fillWidth: true
     Layout.fillHeight: true
-    spacing: 12
-    Layout.topMargin: 20
-    Layout.bottomMargin: 24
+    spacing: Design.space.md
+    Layout.topMargin: Design.space.xl
+    Layout.bottomMargin: Design.space.xxl
 
     property var theme: rootTheme
     property string icon: ""
@@ -21,13 +22,13 @@ ColumnLayout {
     Rectangle {
         width: 48
         height: 48
-        radius: 24
+        radius: height / 2
         color: emptyStateRoot.theme.getColor("surfaceVariant")
         Layout.alignment: Qt.AlignHCenter
 
         Icon {
             anchors.centerIn: parent
-            size: 24
+            size: Design.icon.xl
             icon: emptyStateRoot.icon !== "" ? emptyStateRoot.icon : emptyStateRoot.defaultIcon
             color: emptyStateRoot.theme.getColor("primary")
         }
@@ -35,7 +36,7 @@ ColumnLayout {
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: 3
+        spacing: Design.space.xs
 
         Typography {
             theme: emptyStateRoot.theme

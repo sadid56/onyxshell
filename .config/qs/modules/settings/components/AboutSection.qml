@@ -3,11 +3,12 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import "../../../components/ui" as UI
+import "../../../design"
 
 ColumnLayout {
     id: aboutRoot
     Layout.fillWidth: true
-    spacing: 14
+    spacing: Design.space.inset
 
     property var theme: rootTheme
     property var sysStats
@@ -63,23 +64,23 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: 78
-        radius: 16
+        radius: Design.radius.panel
         color: Qt.alpha(aboutRoot.theme.getColor("primaryContainer"), 0.45)
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: 16
-            spacing: 14
+            anchors.margins: Design.space.lg
+            spacing: Design.space.inset
 
             Rectangle {
                 width: 46
                 height: 46
-                radius: 15
+                radius: Design.radius.panel
                 color: aboutRoot.theme.getColor("primary")
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: 24
+                    size: Design.icon.xl
                     icon: "system/sparkles.svg"
                     color: aboutRoot.theme.getColor("onPrimary")
                 }
@@ -87,7 +88,7 @@ ColumnLayout {
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 2
+                spacing: Design.space.micro
 
                 UI.Typography {
                     theme: aboutRoot.theme
@@ -110,12 +111,12 @@ ColumnLayout {
     // System Info Rows
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: 6
+        spacing: Design.space.tight
 
         RowLayout {
-            spacing: 8
+            spacing: Design.space.sm
             UI.Icon {
-                size: 16
+                size: Design.icon.md
                 icon: "system/info.svg"
                 color: aboutRoot.theme.getColor("primary")
             }
@@ -142,10 +143,10 @@ ColumnLayout {
             delegate: RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 34
-                spacing: 10
+                spacing: Design.space.compact
 
                 UI.Icon {
-                    size: 15
+                    size: Design.icon.md
                     icon: modelData.icon
                     color: aboutRoot.theme.getColor("onSurfaceVariant")
                 }

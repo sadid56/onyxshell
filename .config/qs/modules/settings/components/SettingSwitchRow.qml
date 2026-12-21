@@ -1,12 +1,14 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../../components/ui" as UI
+import "../../../design"
 
 Rectangle {
     id: switchRow
+    opacity: enabled ? 1 : Design.disabledOpacity
     Layout.fillWidth: true
     implicitHeight: subtitle !== "" ? 46 : 38
-    radius: 12
+    radius: Design.radius.md
     color: rowMouse.containsMouse
         ? Qt.alpha(theme.getColor("surfaceVariant"), 0.45)
         : "transparent"
@@ -19,17 +21,17 @@ Rectangle {
 
     signal toggled(bool value)
 
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 6
-        anchors.rightMargin: 6
-        spacing: 10
+        anchors.leftMargin: Design.space.tight
+        anchors.rightMargin: Design.space.tight
+        spacing: Design.space.compact
 
         UI.Icon {
             visible: switchRow.icon !== ""
-            size: 16
+            size: Design.icon.md
             icon: switchRow.icon
             color: switchRow.checked
                 ? switchRow.theme.getColor("primary")
@@ -40,7 +42,7 @@ Rectangle {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
-            spacing: 1
+            spacing: Design.space.hairline
 
             UI.Typography {
                 Layout.fillWidth: true
@@ -57,7 +59,7 @@ Rectangle {
                 theme: switchRow.theme
                 text: switchRow.subtitle
                 variant: "bodySmall"
-                font.pixelSize: 11
+                font.pixelSize: Design.typeScale.bodySmall
                 colorRole: "onSurfaceVariant"
                 elide: Text.ElideRight
             }
@@ -69,14 +71,14 @@ Rectangle {
             Layout.preferredWidth: 44
             Layout.preferredHeight: 24
             Layout.alignment: Qt.AlignVCenter
-            radius: 12
+            radius: height / 2
             color: switchRow.checked
                 ? switchRow.theme.getColor("primary")
                 : "transparent"
             border.width: switchRow.checked ? 0 : 1.5
             border.color: Qt.alpha(switchRow.theme.getColor("outline"), 0.75)
 
-            Behavior on color { ColorAnimation { duration: 150 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
             Rectangle {
                 id: thumb
@@ -89,18 +91,20 @@ Rectangle {
                     ? switchRow.theme.getColor("onPrimary")
                     : switchRow.theme.getColor("outline")
 
-                Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                Behavior on color { ColorAnimation { duration: 150 } }
+                Behavior on x { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
+                Behavior on width { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
+                Behavior on color { ColorAnimation { duration: Design.motion.fast } }
             }
         }
     }
 
-    MouseArea {
+    UI.ActionArea {
         id: rowMouse
+        label: switchRow.title
+        Accessible.role: Accessible.CheckBox
+        Accessible.checked: switchRow.checked
+        Accessible.description: switchRow.subtitle
         anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: switchRow.toggled(!switchRow.checked)
+        onActivated: switchRow.toggled(!switchRow.checked)
     }
 }

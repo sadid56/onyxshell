@@ -6,6 +6,7 @@ import Quickshell.Widgets
 import "../../../components/containers"
 import "../../../components/ui" as UI
 import "../widgets"
+import "../../../design"
 
 LayerWindow {
     id: mediaWindow
@@ -70,7 +71,7 @@ LayerWindow {
 
         width: mediaWindow.popupWidth
         height: mediaWindow.popupHeight
-        radius: 16
+        radius: Design.radius.panel
         color: mediaWindow.theme.getColor("surface")
         border.width: 1
         border.color: Qt.alpha(mediaWindow.theme.getColor("outlineVariant"), 0.3)
@@ -80,9 +81,9 @@ LayerWindow {
         scale: mediaWindow.active ? 1.0 : 0.95
         transformOrigin: Item.Top
 
-        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
-        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
-        Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
+        Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
+        Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
 
         layer.enabled: mediaWindow.visible
         layer.effect: MultiEffect {
@@ -101,7 +102,7 @@ LayerWindow {
 
         Item {
             anchors.fill: parent
-            anchors.margins: 6
+            anchors.margins: Design.space.tight
 
             MediaControls {
                 id: mediaControlsWidget

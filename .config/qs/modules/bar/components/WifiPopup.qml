@@ -6,6 +6,7 @@ import Quickshell.Widgets
 import Quickshell.Networking
 import "../../../components/containers"
 import "../../../components/ui" as UI
+import "../../../design"
 
 LayerWindow {
     id: wifiWindow
@@ -209,7 +210,7 @@ LayerWindow {
         y: wifiWindow.active ? popupTopY : (popupTopY - 10)
         width: wifiWindow.expandedWidth
         height: wifiWindow.expandedHeight
-        radius: 16
+        radius: Design.radius.panel
         color: wifiWindow.theme.getColor("surface")
         border.width: 1
         border.color: Qt.alpha(wifiWindow.theme.getColor("outlineVariant"), 0.3)
@@ -218,10 +219,10 @@ LayerWindow {
         scale: wifiWindow.active ? 1.0 : 0.95
         transformOrigin: Item.Top
 
-        Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
-        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
-        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
-        Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
+        Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
+        Behavior on height { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
 
         layer.enabled: wifiWindow.visible
         layer.effect: MultiEffect {
@@ -240,15 +241,15 @@ LayerWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 14
-            spacing: 10
+            anchors.margins: Design.space.inset
+            spacing: Design.space.compact
 
             RowLayout {
                 Layout.fillWidth: true
                 height: 24
 
                 RowLayout {
-                    spacing: 8
+                    spacing: Design.space.sm
                     Layout.alignment: Qt.AlignVCenter
 
                     IconImage {
@@ -263,7 +264,7 @@ LayerWindow {
                         theme: wifiWindow.theme
                         text: "Wi-Fi Networks"
                         variant: "titleMedium"
-                        font.pixelSize: 14
+                        font.pixelSize: Design.typeScale.bodyLarge
                         font.bold: true
                         colorRole: "onSurface"
                     }
@@ -277,7 +278,7 @@ LayerWindow {
                     source: shellConfig.getIcon("system/arrow-clockwise-filled.svg")
                     layer.enabled: true
                     layer.effect: MultiEffect { colorization: 1.0; colorizationColor: wifiWindow.theme.getColor("primary") }
-                    RotationAnimation on rotation { running: wifiWindow.isScanning; from: 0; to: 360; duration: 1000; loops: Animation.Infinite }
+                    RotationAnimation on rotation { running: Design.animated && wifiWindow.isScanning; from: 0; to: 360; duration: Design.motion.spin; loops: Animation.Infinite }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: wifiWindow.refreshWifi() }
                 }
             }
@@ -294,7 +295,7 @@ LayerWindow {
                 theme: wifiWindow.theme
                 visible: !wifiWindow.showPasswordPrompt
                 opacity: wifiWindow.active ? 1.0 : 0.0
-                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutQuad } }
+                Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.standard } }
             }
 
             WifiPasswordPrompt {

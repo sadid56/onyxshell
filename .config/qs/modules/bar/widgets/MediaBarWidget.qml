@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import "../../../components/ui" as UI
+import "../../../design"
 
 Item {
     id: mediaBarRoot
@@ -21,8 +22,8 @@ Item {
     opacity: hasMedia ? 1.0 : 0.0
     clip: true
 
-    Behavior on implicitWidth { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-    Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutQuad } }
+    Behavior on implicitWidth { NumberAnimation { duration: Design.motion.slow; easing.type: Design.motion.enter } }
+    Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.standard } }
 
     Layout.alignment: Qt.AlignVCenter
 
@@ -44,23 +45,23 @@ Item {
     RowLayout {
         id: contentRow
         anchors.fill: parent
-        anchors.leftMargin: 2
-        anchors.rightMargin: 4
-        spacing: 8
+        anchors.leftMargin: Design.space.micro
+        anchors.rightMargin: Design.space.xs
+        spacing: Design.space.sm
 
         Rectangle {
             visible: mediaBarRoot.showDivider
             width: 1
             height: 16
-            radius: 0.5
+            radius: Math.min(width, height) / 2
             color: mediaBarRoot.theme.getColor("outline")
             opacity: 0.45
             Layout.alignment: Qt.AlignVCenter
-            Layout.rightMargin: 2
+            Layout.rightMargin: Design.space.micro
         }
 
         UI.Icon {
-            size: 15
+            size: Design.icon.md
             icon: "media/music.svg"
             color: mediaBarRoot.theme
                 ? (mediaBarRoot.isPlaying ? mediaBarRoot.theme.getColor("primary") : mediaBarRoot.theme.getColor("outline"))
@@ -68,8 +69,8 @@ Item {
             opacity: mediaBarRoot.isPlaying ? 1.0 : 0.65
             Layout.alignment: Qt.AlignVCenter
 
-            Behavior on color { ColorAnimation { duration: 200 } }
-            Behavior on opacity { NumberAnimation { duration: 200 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.normal } }
+            Behavior on opacity { NumberAnimation { duration: Design.motion.normal } }
         }
 
         UI.Typography {
@@ -91,7 +92,7 @@ Item {
             colorRole: mediaBarRoot.isPlaying ? "onSurface" : "outline"
             opacity: mediaBarRoot.isPlaying ? 1.0 : 0.65
             elide: Text.ElideRight
-            Behavior on opacity { NumberAnimation { duration: 200 } }
+            Behavior on opacity { NumberAnimation { duration: Design.motion.normal } }
         }
     }
 }

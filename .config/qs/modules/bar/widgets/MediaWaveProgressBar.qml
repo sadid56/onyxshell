@@ -1,4 +1,5 @@
 import QtQuick
+import "../../../design"
 
 Canvas {
     id: waveCanvas
@@ -16,7 +17,7 @@ Canvas {
     onProgressXChanged: requestPaint()
 
     Behavior on progressRatio {
-        NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Design.motion.slow; easing.type: Design.motion.enter }
     }
 
     Timer {

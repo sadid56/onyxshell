@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import "../../../components/ui" as UI
+import "../../../design"
 
 Item {
     id: audioMenuRoot
@@ -27,8 +28,8 @@ Item {
         return list;
     }
 
-    Behavior on implicitHeight { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-    Behavior on opacity { NumberAnimation { duration: 150 } }
+    Behavior on implicitHeight { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+    Behavior on opacity { NumberAnimation { duration: Design.motion.fast } }
 
     Rectangle {
         id: cardWrapper
@@ -36,19 +37,19 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         implicitHeight: sinkCol.implicitHeight + 16
-        radius: 14
+        radius: Design.radius.card
         color: Qt.alpha(audioMenuRoot.theme.getColor("surfaceVariant"), 0.45)
 
         ColumnLayout {
             id: sinkCol
             anchors.fill: parent
-            anchors.margins: 8
-            spacing: 4
+            anchors.margins: Design.space.sm
+            spacing: Design.space.xs
 
             UI.Typography {
                 visible: audioMenuRoot.sinks.length === 0
                 Layout.fillWidth: true
-                Layout.margins: 6
+                Layout.margins: Design.space.tight
                 theme: audioMenuRoot.theme
                 text: "No audio outputs found"
                 variant: "bodySmall"
@@ -62,7 +63,7 @@ Item {
                     id: sinkItem
                     Layout.fillWidth: true
                     Layout.preferredHeight: 34
-                    radius: 10
+                    radius: Design.radius.control
                     readonly property bool isDefault: Pipewire.defaultAudioSink === modelData
                     color: isDefault
                         ? audioMenuRoot.theme.getColor("primary")
@@ -70,16 +71,16 @@ Item {
                             ? Qt.alpha(audioMenuRoot.theme.getColor("surfaceVariant"), 0.85)
                             : "transparent")
 
-                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
-                        spacing: 8
+                        anchors.leftMargin: Design.space.compact
+                        anchors.rightMargin: Design.space.compact
+                        spacing: Design.space.sm
 
                         UI.Icon {
-                            size: 15
+                            size: Design.icon.md
                             icon: "audio/speaker.svg"
                             color: sinkItem.isDefault
                                 ? audioMenuRoot.theme.getColor("onPrimary")
@@ -100,7 +101,7 @@ Item {
 
                         UI.Icon {
                             visible: sinkItem.isDefault
-                            size: 14
+                            size: Design.icon.sm
                             icon: "actions/check.svg"
                             color: audioMenuRoot.theme.getColor("onPrimary")
                         }

@@ -3,10 +3,11 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import "../../../utils"
+import "../../../design"
 
 Row {
     id: workspacesRoot
-    spacing: 6
+    spacing: Design.space.tight
 
     property var theme: rootTheme
     AppIconUtils {
@@ -91,16 +92,16 @@ Row {
 
             Behavior on width {
                 NumberAnimation {
-                    duration: 350
-                    easing.type: Easing.OutBack
+                    duration: Design.motion.slow
+                    easing.type: Design.motion.spring
                     easing.overshoot: 1.5
                 }
             }
 
             Behavior on color {
                 ColorAnimation {
-                    duration: 250
-                    easing.type: Easing.OutQuad
+                    duration: Design.motion.slow
+                    easing.type: Design.motion.standard
                 }
             }
 
@@ -119,7 +120,7 @@ Row {
             RowLayout {
                 id: iconsRow
                 anchors.centerIn: parent
-                spacing: 6
+                spacing: Design.space.tight
                 visible: dot.windowIcons.length > 0
 
                 Repeater {
@@ -127,14 +128,14 @@ Row {
                     Text {
                         text: modelData
                         font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 13
+                        font.pixelSize: Design.typeScale.bodyMedium
                         Layout.alignment: Qt.AlignVCenter
                         color: dot.isActive
                             ? workspacesRoot.theme.getColor("onPrimary")
                             : workspacesRoot.theme.getColor("onSurface")
 
                         Behavior on color {
-                            ColorAnimation { duration: 250 }
+                            ColorAnimation { duration: Design.motion.slow }
                         }
                     }
                 }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../widgets"
+import "../../../design"
 
 Item {
     id: centerSectionRoot
@@ -11,7 +12,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 12
+        radius: Design.radius.md
         color: (barWindow && barWindow.calendarActive)
             ? barWindow.theme.getColor("secondaryContainer")
             : (clockTextItem.containsMouse
@@ -19,9 +20,9 @@ Item {
                 : "transparent")
         border.width: (barWindow && barWindow.calendarActive) ? 1 : 0
         border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
-        Behavior on color { ColorAnimation { duration: 160 } }
-        Behavior on border.width { NumberAnimation { duration: 160 } }
-        Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutQuint } }
+        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+        Behavior on border.width { NumberAnimation { duration: Design.motion.fast } }
+        Behavior on width { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
     }
 
     Clock {

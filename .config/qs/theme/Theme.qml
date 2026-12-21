@@ -65,39 +65,20 @@ Item {
     FileView {
         id: colorsFile
         path: theme.colorsJsonPath
-        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
         onLoaded: {
-            loadFromFile();
-        }
-    }
-
-    function loadFromFile() {
-        var fileText = colorsFile.text();
-        if (fileText && fileText.trim().length > 0) {
             try {
-                theme.colors = JSON.parse(fileText.trim());
-                return;
-            } catch (e) {
-                theme.colors = theme.defaults;
+                const palette = JSON.parse(text());
+                if (palette && typeof palette === "object" && !Array.isArray(palette))
+                    theme.colors = palette;
+            } catch (error) {
+                console.warn("Ignoring invalid palette", error);
             }
-        } else {
-            theme.colors = theme.defaults;
         }
-    }
-
-    Component.onCompleted: {
-        loadFromFile();
     }
 
     function reloadColors() {
-        if (colorsFile && typeof colorsFile.reload === "function") {
-            colorsFile.reload();
-            var fileText = colorsFile.text();
-            if (fileText && fileText.trim().length > 0) {
-                try {
-                    theme.colors = JSON.parse(fileText.trim());
-                } catch (e) {}
-            }
-        }
+        colorsFile.reload();
     }
 }

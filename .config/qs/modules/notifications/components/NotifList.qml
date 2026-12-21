@@ -1,12 +1,13 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../../core"
+import "../../../design"
 
 ListView {
     id: appNotifsList
     Layout.fillWidth: true
     Layout.fillHeight: true
-    spacing: 10
+    spacing: Design.space.compact
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     flickDeceleration: 1600
@@ -98,8 +99,8 @@ ListView {
         id: smoothScrollAnim
         target: appNotifsList
         property: "contentY"
-        duration: 220
-        easing.type: Easing.OutCubic
+        duration: Design.motion.normal
+        easing.type: Design.motion.enter
     }
 
     delegate: NotifGroupCard {

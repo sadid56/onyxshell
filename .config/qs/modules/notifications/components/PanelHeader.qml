@@ -3,12 +3,13 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import "../../../components/ui" as UI
+import "../../../design"
 
 RowLayout {
     id: headerRoot
     Layout.fillWidth: true
     Layout.preferredHeight: 38
-    spacing: 10
+    spacing: Design.space.compact
 
     property var theme: rootTheme
     property string uptimeStr: "Up 0m"
@@ -22,7 +23,7 @@ RowLayout {
     Rectangle {
         Layout.preferredHeight: 34
         implicitWidth: uptimeRow.implicitWidth + 24
-        radius: 17
+        radius: height / 2
         color: Qt.alpha(headerRoot.theme.getColor("surfaceVariant"), 0.55)
         border.width: 1
         border.color: Qt.alpha(headerRoot.theme.getColor("outlineVariant"), 0.3)
@@ -30,10 +31,10 @@ RowLayout {
         Row {
             id: uptimeRow
             anchors.centerIn: parent
-            spacing: 7
+            spacing: Design.space.sm
 
             UI.Icon {
-                size: 14
+                size: Design.icon.sm
                 icon: "system/power.svg"
                 color: headerRoot.theme.getColor("primary")
                 anchors.verticalCenter: parent.verticalCenter
@@ -55,7 +56,7 @@ RowLayout {
     Rectangle {
         Layout.preferredHeight: 34
         implicitWidth: toolsRow.width + 12
-        radius: 17
+        radius: height / 2
         color: Qt.alpha(headerRoot.theme.getColor("surfaceVariant"), 0.55)
         border.width: 1
         border.color: Qt.alpha(headerRoot.theme.getColor("outlineVariant"), 0.3)
@@ -63,33 +64,32 @@ RowLayout {
         Row {
             id: toolsRow
             anchors.centerIn: parent
-            spacing: 4
+            spacing: Design.space.xs
 
             Rectangle {
                 width: 28
                 height: 28
-                radius: 14
+                radius: height / 2
                 color: eyedropperMouse.containsMouse
                     ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
                     : "transparent"
 
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: 15
+                    size: Design.icon.md
                     icon: "actions/eyedropper-filled.svg"
                     color: eyedropperMouse.containsMouse
                         ? headerRoot.theme.getColor("primary")
                         : headerRoot.theme.getColor("onSurfaceVariant")
                 }
 
-                MouseArea {
+                UI.ActionArea {
                     id: eyedropperMouse
+                    label: "Pick color"
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
+                    onActivated: {
                         headerRoot.closeRequested();
                         Quickshell.execDetached(["hyprpicker", "-a"]);
                     }
@@ -99,28 +99,27 @@ RowLayout {
             Rectangle {
                 width: 28
                 height: 28
-                radius: 14
+                radius: height / 2
                 color: cropMouse.containsMouse
                     ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
                     : "transparent"
 
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: 15
+                    size: Design.icon.md
                     icon: "actions/crop.svg"
                     color: cropMouse.containsMouse
                         ? headerRoot.theme.getColor("primary")
                         : headerRoot.theme.getColor("onSurfaceVariant")
                 }
 
-                MouseArea {
+                UI.ActionArea {
                     id: cropMouse
+                    label: "Capture region"
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
+                    onActivated: {
                         headerRoot.closeRequested();
                         Quickshell.execDetached(["hyprshot", "-m", "region", "-o", (Quickshell.env("HOME") || "") + "/Pictures/Screenshots"]);
                     }
@@ -130,7 +129,7 @@ RowLayout {
             Rectangle {
                 width: 28
                 height: 28
-                radius: 14
+                radius: height / 2
                 visible: headerRoot.currentProfile !== ""
                 color: headerRoot.powerProfileExpanded
                     ? headerRoot.theme.getColor("primary")
@@ -138,11 +137,11 @@ RowLayout {
                         ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
                         : "transparent")
 
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: 15
+                    size: Design.icon.md
                     icon: {
                         if (headerRoot.currentProfile === "performance") return "system/zap.svg";
                         if (headerRoot.currentProfile === "balanced") return "system/memory.svg";
@@ -156,40 +155,38 @@ RowLayout {
                             : headerRoot.theme.getColor("onSurfaceVariant"))
                 }
 
-                MouseArea {
+                UI.ActionArea {
                     id: perfMouse
+                    label: "Change power profile"
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: headerRoot.togglePowerProfile()
+                    onActivated: headerRoot.togglePowerProfile()
                 }
             }
 
             Rectangle {
                 width: 28
                 height: 28
-                radius: 14
+                radius: height / 2
                 color: settingsBtnMouse.containsMouse
                     ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
                     : "transparent"
 
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: 15
+                    size: Design.icon.md
                     icon: "categories/category-settings.svg"
                     color: settingsBtnMouse.containsMouse
                         ? headerRoot.theme.getColor("primary")
                         : headerRoot.theme.getColor("onSurfaceVariant")
                 }
 
-                MouseArea {
+                UI.ActionArea {
                     id: settingsBtnMouse
+                    label: "Open settings"
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: headerRoot.openSettings()
+                    onActivated: headerRoot.openSettings()
                 }
             }
         }

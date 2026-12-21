@@ -2,17 +2,19 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
+import "../../design"
 
 Rectangle {
     id: btnRoot
 
     property var theme: rootTheme
+    property string accessibleName: ""
+    opacity: enabled ? 1 : Design.disabledOpacity
     property string icon: ""
-    property int iconSize: 16
-    property int buttonSize: 28
+    property int iconSize: Design.icon.md
+    property int buttonSize: Design.targetSize
     property int customRadius: -1
     property alias size: btnRoot.buttonSize
-    property alias radius: btnRoot.customRadius
     radius: (customRadius >= 0) ? customRadius : (buttonSize / 2)
     property color iconColor: theme.getColor("onSurface")
     property color hoverIconColor: theme ? theme.getColor("primary") : iconColor
@@ -29,12 +31,11 @@ Rectangle {
 
     color: (mouseArea.containsMouse || active) ? hoverBgColor : normalBgColor
 
-    MouseArea {
+    ActionArea {
         id: mouseArea
+        label: btnRoot.accessibleName || btnRoot.icon
         anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: btnRoot.clicked()
+        onActivated: btnRoot.clicked()
     }
 
     readonly property string resolvedSource: shellConfig.getIcon(icon)
@@ -47,8 +48,8 @@ Rectangle {
         height: btnRoot.iconSize
         source: btnRoot.resolvedSource
         asynchronous: true
-        scale: mouseArea.containsMouse ? 1.25 : 1.0
-        Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
+        scale: Design.animated && mouseArea.containsMouse ? 1.1 : 1.0
+        Behavior on scale { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.spring } }
         layer.enabled: true
         layer.effect: MultiEffect {
             colorization: 1.0

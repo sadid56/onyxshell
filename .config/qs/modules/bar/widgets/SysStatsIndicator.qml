@@ -4,6 +4,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 import "../../../components/ui" as UI
+import "../../../design"
 
 Item {
     id: sysStatsRoot
@@ -27,17 +28,17 @@ Item {
     RowLayout {
         id: rowLayout
         anchors.fill: parent
-        spacing: 12
+        spacing: Design.space.md
 
         RowLayout {
-            spacing: 5
+            spacing: Design.space.tight
             Layout.alignment: Qt.AlignVCenter
             UI.Icon {
-                size: 15
+                size: Design.icon.md
                 icon: shellConfig.getCpuIcon()
                 color: sysStatsRoot.pressureColor(sysStatsRoot.sysStats.cpuUsage)
                 Layout.alignment: Qt.AlignVCenter
-                Behavior on color { ColorAnimation { duration: 400 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.slow } }
             }
             UI.Typography {
                 theme: sysStatsRoot.theme
@@ -51,19 +52,19 @@ Item {
                 horizontalAlignment: Text.AlignLeft
                 color: sysStatsRoot.pressureColor(sysStatsRoot.sysStats.cpuUsage)
                 Layout.alignment: Qt.AlignVCenter
-                Behavior on color { ColorAnimation { duration: 400 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.slow } }
             }
         }
 
         RowLayout {
-            spacing: 5
+            spacing: Design.space.tight
             Layout.alignment: Qt.AlignVCenter
             UI.Icon {
-                size: 15
+                size: Design.icon.md
                 icon: shellConfig.getSwapIcon()
                 color: sysStatsRoot.pressureColor(sysStatsRoot.sysStats.swapUsage || 0)
                 Layout.alignment: Qt.AlignVCenter
-                Behavior on color { ColorAnimation { duration: 400 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.slow } }
             }
             UI.Typography {
                 theme: sysStatsRoot.theme
@@ -77,19 +78,19 @@ Item {
                 horizontalAlignment: Text.AlignLeft
                 color: sysStatsRoot.pressureColor(sysStatsRoot.sysStats.swapUsage || 0)
                 Layout.alignment: Qt.AlignVCenter
-                Behavior on color { ColorAnimation { duration: 400 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.slow } }
             }
         }
 
         RowLayout {
-            spacing: 5
+            spacing: Design.space.tight
             Layout.alignment: Qt.AlignVCenter
             UI.Icon {
-                size: 15
+                size: Design.icon.md
                 icon: shellConfig.getMemoryIcon()
                 color: sysStatsRoot.pressureColor(sysStatsRoot.sysStats.memUsage)
                 Layout.alignment: Qt.AlignVCenter
-                Behavior on color { ColorAnimation { duration: 400 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.slow } }
             }
             UI.Typography {
                 theme: sysStatsRoot.theme
@@ -103,16 +104,16 @@ Item {
                 horizontalAlignment: Text.AlignLeft
                 color: sysStatsRoot.pressureColor(sysStatsRoot.sysStats.memUsage)
                 Layout.alignment: Qt.AlignVCenter
-                Behavior on color { ColorAnimation { duration: 400 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.slow } }
             }
         }
 
         RowLayout {
-            spacing: 5
+            spacing: Design.space.tight
             Layout.alignment: Qt.AlignVCenter
 
             UI.Icon {
-                size: 22
+                size: Design.icon.xl
                 icon: shellConfig.getBatteryIcon(
                     sysStatsRoot.sysStats.batteryPercentage,
                     sysStatsRoot.sysStats.batteryIsCharging

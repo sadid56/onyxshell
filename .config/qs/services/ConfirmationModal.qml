@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Widgets
 import "../components/containers"
 import "../components/ui" as UI
+import "../design"
 
 LayerWindow {
     id: confirmModalRoot
@@ -86,7 +87,7 @@ LayerWindow {
             anchors.centerIn: parent
             width: 360
             height: modalContentCol.implicitHeight + 48
-            radius: 24
+            radius: Design.radius.dialog
             color: confirmModalRoot.theme.getColor("surface")
             border.width: 0
 
@@ -94,10 +95,10 @@ LayerWindow {
             opacity: confirmModalRoot.active ? 1.0 : 0.0
 
             Behavior on scale {
-                NumberAnimation { duration: 220; easing.type: Easing.OutBack; easing.overshoot: 1.1 }
+                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.spring; easing.overshoot: 1.1 }
             }
             Behavior on opacity {
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
             }
 
             layer.enabled: confirmModalRoot.active
@@ -118,14 +119,14 @@ LayerWindow {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.margins: 24
-                spacing: 16
+                anchors.margins: Design.space.xxl
+                spacing: Design.space.lg
 
                 Rectangle {
                     Layout.alignment: Qt.AlignHCenter
                     width: 58
                     height: 58
-                    radius: 29
+                    radius: height / 2
                     border.width: 0
                     color: confirmModalRoot.isDanger
                            ? Qt.alpha(confirmModalRoot.theme.getColor("error"), 0.16)
@@ -148,14 +149,14 @@ LayerWindow {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 6
+                    spacing: Design.space.tight
 
                     UI.Typography {
                         Layout.fillWidth: true
                         theme: confirmModalRoot.theme
                         text: confirmModalRoot.title
                         variant: "titleMedium"
-                        font.pixelSize: 18
+                        font.pixelSize: Design.typeScale.titleMedium
                         font.bold: true
                         horizontalAlignment: Text.AlignHCenter
                         colorRole: "onSurface"
@@ -176,26 +177,26 @@ LayerWindow {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 12
+                    spacing: Design.space.md
 
                     Rectangle {
                         id: cancelBtn
                         Layout.fillWidth: true
                         height: 42
-                        radius: 12
+                        radius: Design.radius.md
                         border.width: 0
                         color: cancelMouse.containsMouse
                                ? Qt.lighter(confirmModalRoot.theme.getColor("surfaceVariant"), 1.08)
                                : confirmModalRoot.theme.getColor("surfaceVariant")
 
-                        Behavior on color { ColorAnimation { duration: 140 } }
+                        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
                         UI.Typography {
                             anchors.centerIn: parent
                             theme: confirmModalRoot.theme
                             text: confirmModalRoot.cancelText
                             variant: "labelMedium"
-                            font.pixelSize: 13
+                            font.pixelSize: Design.typeScale.bodyMedium
                             font.bold: true
                             colorRole: "onSurface"
                         }
@@ -213,7 +214,7 @@ LayerWindow {
                         id: confirmActionBtn
                         Layout.fillWidth: true
                         height: 42
-                        radius: 12
+                        radius: Design.radius.md
                         border.width: 0
                         color: confirmModalRoot.isDanger
                                ? (confirmActionMouse.containsMouse
@@ -223,14 +224,14 @@ LayerWindow {
                                   ? Qt.darker(confirmModalRoot.theme.getColor("primary"), 1.1)
                                   : confirmModalRoot.theme.getColor("primary"))
 
-                        Behavior on color { ColorAnimation { duration: 140 } }
+                        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
                         UI.Typography {
                             anchors.centerIn: parent
                             theme: confirmModalRoot.theme
                             text: confirmModalRoot.confirmText
                             variant: "labelMedium"
-                            font.pixelSize: 13
+                            font.pixelSize: Design.typeScale.bodyMedium
                             font.bold: true
                             color: confirmModalRoot.isDanger
                                    ? confirmModalRoot.theme.getColor("onError")

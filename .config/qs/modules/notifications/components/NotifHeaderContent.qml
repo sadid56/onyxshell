@@ -3,11 +3,12 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
 import "../../../components/ui" as UI
+import "../../../design"
 
 RowLayout {
     id: headerRow
     Layout.fillWidth: true
-    spacing: 10
+    spacing: Design.space.compact
 
     property var cardItem
     property var theme: rootTheme
@@ -15,7 +16,7 @@ RowLayout {
         id: iconWrapper
         width: 36
         height: 36
-        radius: 18
+        radius: height / 2
         color: headerRow.cardItem.theme.getColor("surfaceVariant")
         Layout.alignment: Qt.AlignTop
 
@@ -31,12 +32,12 @@ RowLayout {
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: 2
+        spacing: Design.space.micro
         Layout.alignment: Qt.AlignVCenter
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: Design.space.tight
 
             UI.Typography {
                 theme: headerRow.cardItem.theme
@@ -51,12 +52,12 @@ RowLayout {
             Rectangle {
                 width: 24
                 height: 24
-                radius: 12
+                radius: height / 2
                 color: headerRow.cardItem.theme.getColor("surface")
                 opacity: arrowMouse.containsMouse ? 0.7 : 1.0
                 Layout.alignment: Qt.AlignVCenter
                 z: 2
-                Behavior on opacity { NumberAnimation { duration: 120 } }
+                Behavior on opacity { NumberAnimation { duration: Design.motion.instant } }
 
                 IconImage {
                     anchors.centerIn: parent
@@ -64,7 +65,7 @@ RowLayout {
                     height: 12
                     source: shellConfig.getIcon("actions/chevron-down.svg")
                     rotation: headerRow.cardItem.expanded ? 180 : 0
-                    Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    Behavior on rotation { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         colorization: 1.0

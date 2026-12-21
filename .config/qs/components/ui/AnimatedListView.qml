@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../core"
+import "../../design"
 
 ListView {
     id: listViewRoot
@@ -17,7 +18,7 @@ ListView {
 
     currentIndex: -1
     clip: true
-    spacing: 4
+    spacing: Design.space.xs
     boundsBehavior: Flickable.StopAtBounds
 
     ListModelUtils { id: modelUtils }
@@ -115,36 +116,36 @@ ListView {
 
         Behavior on y {
             enabled: selectionPill.animateMovement
-            NumberAnimation { duration: 175; easing.type: Easing.OutQuint }
+            NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint }
         }
         Behavior on height {
             enabled: selectionPill.animateMovement
-            NumberAnimation { duration: 160; easing.type: Easing.OutQuint }
+            NumberAnimation { duration: Design.motion.fast; easing.type: Easing.OutQuint }
         }
-        Behavior on opacity { NumberAnimation { duration: 130; easing.type: Easing.OutQuad } }
+        Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
     }
 
-    Behavior on Layout.preferredHeight { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Behavior on Layout.preferredHeight { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
 
     add: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 280; easing.type: Easing.OutQuad }
-            NumberAnimation { property: "scale"; from: 0.96; to: 1.0; duration: 320; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: Design.motion.slow; easing.type: Design.motion.standard }
+            NumberAnimation { property: "scale"; from: 0.96; to: 1.0; duration: Design.motion.slow; easing.type: Design.motion.enter }
         }
     }
 
     remove: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; to: 0.0; duration: 220; easing.type: Easing.OutQuad }
-            NumberAnimation { property: "scale"; to: 0.96; duration: 240; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "opacity"; to: 0.0; duration: Design.motion.normal; easing.type: Design.motion.standard }
+            NumberAnimation { property: "scale"; to: 0.96; duration: Design.motion.normal; easing.type: Design.motion.enter }
         }
     }
 
-    move: Transition { NumberAnimation { properties: "x,y"; duration: 360; easing.type: Easing.OutCubic } }
-    moveDisplaced: Transition { NumberAnimation { properties: "x,y"; duration: 360; easing.type: Easing.OutCubic } }
-    displaced: Transition { NumberAnimation { properties: "x,y"; duration: 360; easing.type: Easing.OutCubic } }
-    removeDisplaced: Transition { NumberAnimation { properties: "x,y"; duration: 360; easing.type: Easing.OutCubic } }
-    addDisplaced: Transition { NumberAnimation { properties: "x,y"; duration: 360; easing.type: Easing.OutCubic } }
+    move: Transition { NumberAnimation { properties: "x,y"; duration: Design.motion.slow; easing.type: Design.motion.enter } }
+    moveDisplaced: Transition { NumberAnimation { properties: "x,y"; duration: Design.motion.slow; easing.type: Design.motion.enter } }
+    displaced: Transition { NumberAnimation { properties: "x,y"; duration: Design.motion.slow; easing.type: Design.motion.enter } }
+    removeDisplaced: Transition { NumberAnimation { properties: "x,y"; duration: Design.motion.slow; easing.type: Design.motion.enter } }
+    addDisplaced: Transition { NumberAnimation { properties: "x,y"; duration: Design.motion.slow; easing.type: Design.motion.enter } }
 
     WheelHandler {
         id: wheelHandler
@@ -164,8 +165,8 @@ ListView {
         id: smoothScrollAnim
         target: listViewRoot
         property: "contentY"
-        duration: 180
-        easing.type: Easing.OutCubic
+        duration: Design.motion.normal
+        easing.type: Design.motion.enter
     }
 
     Rectangle {

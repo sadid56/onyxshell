@@ -7,6 +7,7 @@ import "../../components/containers"
 import "../../components/ui" as UI
 import "../bar/widgets"
 import "./components"
+import "../../design"
 
 LayerWindow {
     id: notifWindow
@@ -21,9 +22,9 @@ LayerWindow {
     property var statusBar: null
 
     readonly property int safeWidth: notifWindow.width > 0 ? notifWindow.width : 1920
-    readonly property int expandedWidth: 440
+    readonly property int expandedWidth: Math.max(1, Math.min(440, safeWidth - 2 * hyprGap))
     readonly property int collapsedWidth: (statusBar && statusBar.rightIslandBaseWidth > 0) ? statusBar.rightIslandBaseWidth : 230
-    readonly property int expandedHeight: 630
+    readonly property int expandedHeight: Math.max(1, Math.min(630, height - currentBarHeight - 2 * hyprGap))
 
     readonly property var activeNotifs: (root?.activeNotifs) ? root.activeNotifs : ((typeof popupManager !== "undefined" && popupManager.activeNotifs) ? popupManager.activeNotifs : [])
     property int notifCount: activeNotifs.length
@@ -79,11 +80,12 @@ LayerWindow {
 
     Rectangle {
         id: morphContainer
+        Keys.onEscapePressed: notifWindow.active = false
         x: safeWidth - notifWindow.expandedWidth - hyprGap
         y: notifWindow.active ? popupTopY : (popupTopY - 10)
         width: notifWindow.expandedWidth
         height: notifWindow.expandedHeight
-        radius: 16
+        radius: Design.radius.panel
         color: notifWindow.theme.getColor("surface")
         border.width: 1
         border.color: Qt.alpha(notifWindow.theme.getColor("outlineVariant"), 0.3)
@@ -92,9 +94,9 @@ LayerWindow {
         scale: notifWindow.active ? 1.0 : 0.96
         transformOrigin: Item.TopRight
 
-        Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
-        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
-        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
+        Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
 
         layer.enabled: notifWindow.visible
         layer.effect: MultiEffect {
@@ -113,10 +115,10 @@ LayerWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 14
-            spacing: 12
+            anchors.margins: Design.space.inset
+            spacing: Design.space.md
             opacity: notifWindow.active ? 1.0 : 0.0
-            Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutQuad } }
+            Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.standard } }
 
             PanelHeader {
                 theme: notifWindow.theme
@@ -178,6 +180,7 @@ LayerWindow {
 
             UI.Slider {
                 id: bottomNightLightSlider
+                accessibleName: "Night light strength"
                 Layout.fillWidth: true
                 Layout.preferredHeight: notifWindow.nightLightExpanded ? 38 : 0
                 implicitHeight: notifWindow.nightLightExpanded ? 38 : 0
@@ -189,12 +192,13 @@ LayerWindow {
                 trailingIcon: shellConfig.getIcon("system/temperature.svg")
                 value: stats.nightLightValue
                 onMoved: val => stats.setNightLight(true, val)
-                Behavior on Layout.preferredHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                Behavior on opacity { NumberAnimation { duration: 180 } }
+                Behavior on Layout.preferredHeight { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+                Behavior on opacity { NumberAnimation { duration: Design.motion.normal } }
             }
 
             UI.Slider {
                 id: bottomMicSlider
+                accessibleName: "Microphone volume"
                 Layout.fillWidth: true
                 Layout.preferredHeight: notifWindow.micExpanded ? 38 : 0
                 implicitHeight: notifWindow.micExpanded ? 38 : 0
@@ -205,8 +209,8 @@ LayerWindow {
                 icon: shellConfig.getMicIcon(stats.micVolume === 0)
                 value: stats.micVolume
                 onMoved: val => stats.setMic(val)
-                Behavior on Layout.preferredHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                Behavior on opacity { NumberAnimation { duration: 180 } }
+                Behavior on Layout.preferredHeight { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+                Behavior on opacity { NumberAnimation { duration: Design.motion.normal } }
             }
 
             QuickSliders {
@@ -221,8 +225,8 @@ LayerWindow {
                 theme: notifWindow.theme
                 horizontal: true
                 Layout.fillWidth: true
-                Layout.topMargin: 4
-                Layout.bottomMargin: 2
+                Layout.topMargin: Design.space.xs
+                Layout.bottomMargin: Design.space.micro
             }
 
             NotifSection {

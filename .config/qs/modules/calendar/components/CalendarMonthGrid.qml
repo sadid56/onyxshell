@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../../components/ui" as UI
+import "../../../design"
 
 ColumnLayout {
     id: gridRoot
@@ -12,12 +13,12 @@ ColumnLayout {
 
     Layout.fillWidth: true
     Layout.fillHeight: true
-    spacing: 8
+    spacing: Design.space.sm
 
     GridLayout {
         Layout.fillWidth: true
         columns: 7
-        columnSpacing: 6
+        columnSpacing: Design.space.tight
 
         Repeater {
             model: gridRoot.dayNames
@@ -38,8 +39,8 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         columns: 7
-        rowSpacing: 4
-        columnSpacing: 4
+        rowSpacing: Design.space.xs
+        columnSpacing: Design.space.xs
 
         Repeater {
             model: gridRoot.daysList

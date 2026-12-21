@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
+import "../../design"
 
 Item {
     id: sliderRoot
@@ -11,6 +12,30 @@ Item {
 
     property var theme: rootTheme
     property string title: ""
+    property string accessibleName: title
+    activeFocusOnTab: enabled && visible
+    opacity: enabled ? 1 : Design.disabledOpacity
+    Accessible.role: Accessible.Slider
+    Accessible.name: accessibleName
+    Accessible.description: value + suffix
+    Accessible.onIncreaseAction: adjust(value + 1)
+    Accessible.onDecreaseAction: adjust(value - 1)
+    Keys.onRightPressed: adjust(value + 1)
+    Keys.onUpPressed: adjust(value + 1)
+    Keys.onLeftPressed: adjust(value - 1)
+    Keys.onDownPressed: adjust(value - 1)
+    Keys.onPressed: event => {
+        if (event.key !== Qt.Key_Home && event.key !== Qt.Key_End) return;
+        adjust(event.key === Qt.Key_Home ? min : max);
+        event.accepted = true;
+    }
+
+    function adjust(target) {
+        const next = Math.max(min, Math.min(max, target));
+        if (!enabled || next === value) return;
+        moved(next);
+        released(next);
+    }
     property string icon: ""
     property string trailingIcon: ""
     property string suffix: "%"
@@ -52,12 +77,12 @@ Item {
 
             Behavior on width {
                 enabled: !sliderMouse.pressed
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
             }
 
             Rectangle {
                 anchors.fill: parent
-                radius: 4
+                radius: Design.radius.xs
                 gradient: sliderRoot.value > 100 && sliderRoot.max > 100 ? alertGradient : null
                 color: (sliderRoot.value > 100 && sliderRoot.max > 100) ? "transparent" : sliderRoot.activeColor
                 opacity: sliderMouse.containsMouse ? 1.0 : 0.92
@@ -68,7 +93,7 @@ Item {
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     width: Math.min(parent.width, 24)
-                    radius: 12
+                    radius: Design.radius.md
                     color: parent.color
                     visible: !(sliderRoot.value > 100 && sliderRoot.max > 100)
                 }
@@ -86,7 +111,7 @@ Item {
                     }
                     GradientStop {
                         position: 1.0
-                        color: "#ff5252"
+                        color: sliderRoot.theme.getColor("error")
                     }
                 }
             }
@@ -103,12 +128,12 @@ Item {
 
             Behavior on width {
                 enabled: !sliderMouse.pressed
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
             }
 
             Rectangle {
                 anchors.fill: parent
-                radius: 4
+                radius: Design.radius.xs
                 color: sliderRoot.inactiveColor
 
                 Rectangle {
@@ -116,7 +141,7 @@ Item {
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     width: Math.min(parent.width, 24)
-                    radius: 12
+                    radius: Design.radius.md
                     color: parent.color
                 }
             }
@@ -130,21 +155,21 @@ Item {
             radius: width / 2
             anchors.verticalCenter: parent.verticalCenter
             x: sliderRoot.handleCenterX - width / 2
-            color: (sliderRoot.value > 100 && sliderRoot.max > 100) ? "#ff5252" : sliderRoot.activeColor
+            color: (sliderRoot.value > 100 && sliderRoot.max > 100) ? sliderRoot.theme.getColor("error") : sliderRoot.activeColor
             z: 2
 
             Behavior on x {
                 enabled: !sliderMouse.pressed
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
             }
-            Behavior on width { NumberAnimation { duration: 100 } }
+            Behavior on width { NumberAnimation { duration: Design.motion.instant } }
         }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-            spacing: 8
+            anchors.leftMargin: Design.space.md
+            anchors.rightMargin: Design.space.md
+            spacing: Design.space.sm
             z: 1
 
             IconImage {
@@ -164,7 +189,7 @@ Item {
                 theme: sliderRoot.theme
                 text: sliderRoot.icon
                 mono: true
-                font.pixelSize: 16
+                font.pixelSize: Design.typeScale.titleMedium
                 color: activeSegment.width > 30 ? sliderRoot.onActiveColor : sliderRoot.onInactiveColor
                 visible: sliderRoot.icon !== "" && sliderRoot.icon.length <= 2
                 Layout.alignment: Qt.AlignVCenter
@@ -202,7 +227,7 @@ Item {
                 font.bold: true
                 visible: sliderRoot.trailingIcon === "" && !(sliderRoot.showValueTooltip && (sliderMouse.pressed || sliderMouse.containsMouse))
                 color: inactiveSegment.width > 42
-                    ? (sliderRoot.value > 100 && sliderRoot.max > 100 ? "#ff5252" : sliderRoot.onInactiveColor)
+                    ? (sliderRoot.value > 100 && sliderRoot.max > 100 ? sliderRoot.theme.getColor("error") : sliderRoot.onInactiveColor)
                     : sliderRoot.onActiveColor
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -216,14 +241,14 @@ Item {
             scale: (sliderMouse.pressed || sliderMouse.containsMouse) ? 1.0 : 0.85
             height: 24
             width: Math.max(40, pillText.implicitWidth + 16)
-            radius: 12
+            radius: height / 2
             color: sliderRoot.theme.getColor("onSurface")
             x: Math.max(0, Math.min(trackArea.width - width, sliderRoot.handleCenterX - width / 2))
             y: -height - 6
             z: 10
 
-            Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-            Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutBack } }
+            Behavior on opacity { NumberAnimation { duration: Design.motion.instant; easing.type: Design.motion.standard } }
+            Behavior on scale { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.spring } }
 
             Typography {
                 id: pillText
@@ -234,6 +259,16 @@ Item {
                 font.bold: true
                 color: sliderRoot.theme.getColor("surface")
             }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: "transparent"
+            radius: Design.radius.md
+            border.width: Design.focusWidth
+            border.color: sliderRoot.activeColor
+            visible: sliderRoot.activeFocus
+            z: 4
         }
 
         MouseArea {

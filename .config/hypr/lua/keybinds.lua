@@ -7,6 +7,7 @@ hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + Q", toggleDropdown)
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 
+hl.bind("Super_L", hl.dsp.exec_cmd("qs ipc call shell toggleOverview"), { release = true, non_consuming = true })
 hl.bind(secondMod .. " + SPACE", hl.dsp.exec_cmd("qs ipc call shell toggleDashboard"))
 
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
@@ -68,7 +69,7 @@ hl.bind(secondMod .. " + Tab", function() step(1) end)
 hl.bind(secondMod .. " + SHIFT + Tab", function() step(-1) end)
 
 for _, key in ipairs({ "Alt_L", "Alt_R" }) do
-    hl.bind(key, finish, { release = true, non_consuming = true, ignore_mods = true })
+    hl.bind(key, finish, { release = true, non_consuming = true, ignore_mods = true, transparent = true })
 end
 
 hl.bind(mainMod .. " + G", hl.dsp.group.toggle())

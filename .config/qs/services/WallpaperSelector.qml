@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import Quickshell.Io
 import "../components/containers"
 import "./components"
+import "../design"
 
 Popup {
     id: wallpaperWindow
@@ -110,7 +111,7 @@ Popup {
                 root.setWallpaper(filePath);
             }
             var awwwArgs = "-t none";
-            if (shouldClose) {
+            if (shouldClose && Design.animated) {
                 var transitions = ["wave", "wipe", "grow", "center", "outer", "any", "left", "right", "top", "bottom", "fade"];
                 var chosen = transitions[Math.floor(Math.random() * transitions.length)];
                 var angle = Math.floor(Math.random() * 360);
@@ -153,7 +154,7 @@ Popup {
             id: wallpapersListInst
             anchors.fill: parent
             orientation: ListView.Horizontal
-            spacing: 32
+            spacing: Design.space.section
             clip: true
             model: wallpaperWindow.wallpapersList
             focus: true
@@ -165,8 +166,8 @@ Popup {
             Behavior on contentX {
                 enabled: wallpaperWindow.animationsEnabled
                 NumberAnimation {
-                    duration: 180
-                    easing.type: Easing.OutCubic
+                    duration: Design.motion.normal
+                    easing.type: Design.motion.enter
                 }
             }
 

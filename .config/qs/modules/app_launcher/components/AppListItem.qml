@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Widgets
 import "../../../components/ui" as UI
+import "../../../design"
 
 Item {
     id: appItemRoot
@@ -44,15 +45,15 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 14
-        anchors.rightMargin: 14
-        spacing: 14
+        anchors.leftMargin: Design.space.inset
+        anchors.rightMargin: Design.space.inset
+        spacing: Design.space.inset
         z: 2
 
         Rectangle {
             width: 38
             height: 38
-            radius: 19
+            radius: height / 2
             color: appItemRoot.isSelected
                 ? Qt.alpha(appItemRoot.theme.getColor("onSecondaryContainer"), 0.15)
                 : Qt.alpha(appItemRoot.theme.getColor("surfaceVariant"), 0.70)
@@ -60,7 +61,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             opacity: 1.0
 
-            Behavior on color { ColorAnimation { duration: 140 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
             IconImage {
                 anchors.centerIn: parent
@@ -79,7 +80,7 @@ Item {
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
+            spacing: Design.space.micro
             Layout.alignment: Qt.AlignVCenter
 
             UI.Typography {

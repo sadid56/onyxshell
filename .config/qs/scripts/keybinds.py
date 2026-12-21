@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 IPC_LABELS = {
+    "toggleOverview": "Window Overview",
     "toggleDashboard": "Application Launcher",
     "toggleBar": "Toggle Bar Visibility",
     "togglePowerMenu": "Power Menu",

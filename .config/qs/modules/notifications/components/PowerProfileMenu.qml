@@ -4,6 +4,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 import "../../../components/ui" as UI
+import "../../../design"
 
 Item {
     id: profileRoot
@@ -27,10 +28,10 @@ Item {
     clip: true
 
     Behavior on implicitHeight {
-        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
     }
     Behavior on opacity {
-        NumberAnimation { duration: 140 }
+        NumberAnimation { duration: Design.motion.fast }
     }
 
     Rectangle {
@@ -39,14 +40,14 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         height: 40
-        radius: 12
+        radius: Design.radius.md
         color: profileRoot.theme.getColor("surfaceVariant")
 
         Rectangle {
             id: activePill
             height: parent.height - 6
             y: 3
-            radius: 9
+            radius: Design.radius.control
             color: profileRoot.theme.getColor("primary")
             z: 0
 
@@ -55,17 +56,17 @@ Item {
             x: 3 + profileRoot.selectedIndex * (segWidth + 3)
 
             Behavior on x {
-                NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
             }
             Behavior on width {
-                NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
             }
         }
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: 3
-            spacing: 3
+            anchors.margins: Design.space.xs
+            spacing: Design.space.xs
             z: 1
 
             Repeater {
@@ -82,7 +83,7 @@ Item {
 
                     RowLayout {
                         anchors.centerIn: parent
-                        spacing: 6
+                        spacing: Design.space.tight
 
                         IconImage {
                             width: 17
@@ -106,7 +107,7 @@ Item {
                                    profileRoot.theme.getColor("onPrimary") :
                                    profileRoot.theme.getColor("onSurface")
 
-                            Behavior on color { ColorAnimation { duration: 150 } }
+                            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
                         }
                     }
 

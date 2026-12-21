@@ -3,10 +3,11 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
 import "../../../components/ui" as UI
+import "../../../design"
 
 UI.AnimatedListView {
     id: entriesListRoot
-    spacing: 4
+    spacing: Design.space.xs
     pillMargin: 4
     pillRadius: 16
     pillColor: entriesListRoot.theme.getColor("secondaryContainer")

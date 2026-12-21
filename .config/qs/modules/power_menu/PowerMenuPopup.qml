@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Widgets
 import "../../components/containers"
 import "../../components/ui" as UI
+import "../../design"
 
 LayerWindow {
     id: powerWindow
@@ -86,7 +87,7 @@ LayerWindow {
         color: "#000000"
         opacity: powerWindow.active ? 0.72 : 0.0
 
-        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
 
         MouseArea {
             anchors.fill: parent
@@ -97,17 +98,17 @@ LayerWindow {
     ColumnLayout {
         id: centerGroup
         anchors.centerIn: parent
-        spacing: 32
+        spacing: Design.space.section
 
         scale: powerWindow.active ? 1.0 : 0.95
         opacity: powerWindow.active ? 1.0 : 0.0
 
-        Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+        Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
 
         ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 4
+            spacing: Design.space.xs
 
             UI.Typography {
                 Layout.alignment: Qt.AlignHCenter
@@ -115,7 +116,7 @@ LayerWindow {
                 text: Qt.formatDateTime(new Date(), "hh:mm AP")
                 variant: "headlineLarge"
                 font.bold: true
-                font.pixelSize: 42
+                font.pixelSize: Design.typeScale.hero
                 colorRole: "onSurface"
             }
 
@@ -124,7 +125,7 @@ LayerWindow {
                 theme: powerWindow.theme
                 text: Qt.formatDateTime(new Date(), "dddd, dd MMMM yyyy")
                 variant: "titleMedium"
-                font.pixelSize: 15
+                font.pixelSize: Design.typeScale.titleSmall
                 colorRole: "outline"
             }
         }
@@ -134,7 +135,7 @@ LayerWindow {
             Layout.preferredHeight: 185
             Layout.minimumHeight: 185
             Layout.maximumHeight: 185
-            spacing: 16
+            spacing: Design.space.lg
 
             Repeater {
                 model: powerWindow.powerActions

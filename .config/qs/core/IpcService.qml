@@ -42,6 +42,11 @@ QtObject {
             toggleDashboard();
         }
 
+        function toggleOverview(): void {
+            const manager = ipcServiceRoot.popupManager;
+            if (manager) manager.toggleLoaderActive(manager.overviewLoader);
+        }
+
         function toggleDashboard(): void {
             if (ipcServiceRoot.popupManager) {
                 ipcServiceRoot.popupManager.toggleLoaderActive(ipcServiceRoot.popupManager.dashboardLoader);

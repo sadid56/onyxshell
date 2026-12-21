@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Services.Notifications
 import "core"
 import "theme"
+import "design"
 import "services"
 import "modules/bar"
 import "modules/bar/components"
@@ -13,6 +14,12 @@ import "modules/notifications"
 
 QtObject {
     id: root
+
+    property Binding designPreferences: Binding {
+        target: Design
+        property: "preferences"
+        value: root.settingsService
+    }
 
     property bool dndEnabled: false
     property bool isReady: false

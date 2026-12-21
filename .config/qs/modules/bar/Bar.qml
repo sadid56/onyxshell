@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import "../../components/containers"
 import "./widgets"
 import "./components"
+import "../../design"
 
 LayerWindow {
     id: barWindow
@@ -106,7 +107,7 @@ LayerWindow {
                 id: leftSection
                 barWindow: barWindow
                 anchors.left: parent.left
-                anchors.leftMargin: 8
+                anchors.leftMargin: Design.space.sm
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -120,7 +121,7 @@ LayerWindow {
                 id: rightSection
                 barWindow: barWindow
                 anchors.right: parent.right
-                anchors.rightMargin: 8
+                anchors.rightMargin: Design.space.sm
                 anchors.verticalCenter: parent.verticalCenter
             }
         }

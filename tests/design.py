@@ -1,0 +1,262 @@
+"""Headless Qt smoke test for shell controls. Requires PySide6."""
+import os
+import shutil
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ.setdefault("QSG_RHI_BACKEND", "software")
+
+from PySide6.QtCore import QPointF, QUrl, Qt
+from PySide6.QtGui import QGuiApplication, QFontDatabase
+from PySide6.QtQml import QQmlApplicationEngine
+from PySide6.QtQuick import QQuickWindow
+from PySide6.QtTest import QTest
+
+ROOT = Path(__file__).resolve().parents[1] / ".config/qs"
+
+SCENE = b"""
+import QtQuick
+import "design"
+import "modules/settings"
+import "modules/overview"
+import "services"
+import Quickshell.Wayland
+import Quickshell
+import "components/ui" as UI
+import "modules/settings/components" as Settings
+
+Window {
+    id: test
+    width: 560
+    height: 600
+    visible: true
+    property int count: 0
+    property bool available: true
+    property int level: 10
+    property bool animated: true
+    property int base: 12
+    property int rounding: 20
+    readonly property int timing: Design.motion.normal
+    readonly property int cardRadius: Design.radius.card
+    readonly property int labelSize: label.font.pixelSize
+    property QtObject settings: QtObject {
+        property bool animationsEnabled: test.animated
+        property int fontSize: test.base
+        property int cornerRadius: test.rounding
+    }
+    Binding { target: Design; property: "preferences"; value: test.settings }
+    QtObject {
+        id: rootTheme
+        property string fontFamily: testFont
+        property string fontMono: testFont
+        function getColor(role) { return "#dddddd"; }
+    }
+    QtObject {
+        id: shellConfig
+        property string quickshellDir: ""
+        property string defaultAppIcon: ""
+        function getIcon(name) { return ""; }
+    }
+
+    Column {
+        width: parent.width
+        UI.Typography { id: label; variant: "labelLarge"; text: "Sample" }
+        UI.Button { enabled: test.available; text: "Press"; onClicked: test.count++ }
+        UI.IconButton { accessibleName: "Test" }
+        UI.Slider { id: slider; width: parent.width; value: test.level; onMoved: val => test.level = val }
+        UI.Input { width: parent.width }
+        Settings.SettingSwitchRow { width: parent.width; title: "Enabled" }
+        Settings.SettingStepperRow { width: parent.width; title: "Level" }
+        Settings.SettingSegmentRow {
+            width: parent.width
+            options: [{ label: "A", value: 1 }, { label: "B", value: 2 }]
+        }
+    }
+    SettingsWindow {
+        id: panel
+        anchors.fill: parent
+        visible: active
+        settingsService: null
+    }
+    readonly property bool compact: panel.compact
+    function openTab(index: int) { panel.active = true; panel.activeTab = index; }
+    property int chosen: -1
+    property int closed: -1
+    readonly property int captures: Quickshell.captures
+    readonly property int results: overview.matches.length
+    readonly property bool showing: overview.active
+
+    Overview {
+        id: overview
+        anchors.fill: parent
+        theme: rootTheme
+        appService: QtObject { function findApp(id) { return { name: id }; } }
+        windowService: WindowService { id: sharedWindows }
+    }
+    Component.onCompleted: {
+        const rows = [];
+        for (let i = 0; i < 25; i++) {
+            rows.push({
+                client: { handle: { workspace: { id: i === 24 ? -1 : i + 1 } } },
+                title: "Editor " + i, appId: i === 3 ? "Music" : "Code",
+                activate: () => test.chosen = i, close: () => test.closed = i
+            });
+        }
+        ToplevelManager.toplevels = { values: rows };
+    }
+    readonly property int localCount: sharedWindows.windows(true).length
+    function showOverview() { panel.active = false; overview.active = true; }
+    function focusSlider() { slider.forceActiveFocus(); }
+}
+"""
+
+
+def find_control(item, label):
+    if item.property("accessibleName") == label:
+        return item
+    for child in item.childItems():
+        result = find_control(child, label)
+        if result is not None:
+            return result
+
+
+def run():
+    app = QGuiApplication([])
+    with TemporaryDirectory() as path:
+        widgets = Path(path) / "Quickshell/Widgets"
+        widgets.mkdir(parents=True)
+        (widgets / "qmldir").write_text("module Quickshell.Widgets\nIconImage 1.0 IconImage.qml\n")
+        (widgets / "IconImage.qml").write_text("import QtQuick\nImage {}\n")
+
+        scene = Path(path) / "qs"
+        for folder in ("components", "design", "modules/settings", "modules/overview"):
+            shutil.copytree(ROOT / folder, scene / folder)
+        (scene / "services").mkdir()
+        service = (ROOT / "services/WindowService.qml").read_text()
+        (scene / "services/WindowService.qml").write_text(service.replace("top.HyprlandToplevel", "top.client"))
+        # A Qt Item already has an enum focusPolicy, unlike a Quickshell panel.
+        for panel in (scene / "modules/settings/SettingsWindow.qml", scene / "modules/overview/Overview.qml"):
+            panel.write_text(panel.read_text().replace("focusPolicy:", "panelFocus:"))
+        (scene / "components/containers/LayerWindow.qml").write_text(
+            "import QtQuick\nItem { property string panelFocus; property string layerRole; property var screen }\n"
+        )
+        (widgets.parent / "qmldir").write_text("module Quickshell\nsingleton Quickshell 1.0 Quickshell.qml\n")
+        (widgets.parent / "Quickshell.qml").write_text(
+            "pragma Singleton\nimport QtQuick\nQtObject { property var screens: []; property int captures: 0 }\n"
+        )
+        with (widgets / "qmldir").open("a") as types:
+            types.write("ClippingRectangle 1.0 ClippingRectangle.qml\n")
+        (widgets / "ClippingRectangle.qml").write_text("import QtQuick\nRectangle {}\n")
+        for module, name, source in (
+            ("Hyprland", "Hyprland", "QtObject { property var focusedMonitor; property var focusedWorkspace: ({id: 1}) }"),
+            ("Io", "FileView", "QtObject { property string path; property bool watchChanges; signal loaded(); signal fileChanged(); function text() { return ''; } }"),
+            ("Wayland", "ScreencopyView", """Item {
+                property bool live
+                property var captureSource
+                property bool hasContent: !!captureSource
+                onHasContentChanged: Quickshell.captures += hasContent ? 1 : -1
+                Component.onDestruction: if (hasContent) Quickshell.captures--
+            }"""),
+        ):
+            directory = widgets.parent / module
+            directory.mkdir()
+            singleton = name == "Hyprland"
+            kind = "singleton " if singleton else ""
+            (directory / "qmldir").write_text(f"module Quickshell.{module}\n{kind}{name} 1.0 {name}.qml\n")
+            pragma = "pragma Singleton\n" if singleton else ""
+            (directory / f"{name}.qml").write_text(pragma + "import QtQuick\nimport Quickshell\n" + source)
+        for section in ("KeybindsSection", "AboutSection"):
+            (scene / f"modules/settings/components/{section}.qml").write_text(
+                "import QtQuick\nItem { property var theme; property var sysStats }\n"
+            )
+
+        wayland = widgets.parent / "Wayland"
+        with (wayland / "qmldir").open("a") as types:
+            types.write("singleton ToplevelManager 1.0 ToplevelManager.qml\n")
+        (wayland / "ToplevelManager.qml").write_text(
+            "pragma Singleton\nimport QtQuick\nQtObject { property var activeToplevel; property var toplevels: ({values: []}) }\n"
+        )
+
+        families = QFontDatabase.families()
+        family = next((f for f in ("Noto Sans", "DejaVu Sans", "Arial", "Helvetica") if f in families), families[0])
+        font = app.font()
+        font.setFamily(family)
+        app.setFont(font)
+        engine = QQmlApplicationEngine()
+        engine.addImportPath(path)
+        engine.rootContext().setContextProperty("testFont", family)
+        warnings = []
+        engine.warnings.connect(lambda errors: warnings.extend(e.toString() for e in errors))
+        engine.loadData(SCENE, QUrl.fromLocalFile(str(scene / "DesignTest.qml")))
+        assert engine.rootObjects(), warnings
+        window = engine.rootObjects()[0]
+        assert isinstance(window, QQuickWindow)
+        app.processEvents()
+        if os.environ["QT_QPA_PLATFORM"] == "offscreen":
+            assert abs(window.devicePixelRatio() - float(os.getenv("QT_SCALE_FACTOR", "1"))) < 0.01
+        assert window.property("timing") == 200
+        assert window.property("labelSize") == 13
+        assert window.property("cardRadius") == 14
+        window.setProperty("animated", False)
+        window.setProperty("base", 16)
+        window.setProperty("rounding", 0)
+        app.processEvents()
+        assert window.property("timing") == 0
+        assert window.property("labelSize") == 17
+        assert window.property("cardRadius") == 0
+        QTest.keyClick(window, Qt.Key_Tab)
+        QTest.keyClick(window, Qt.Key_Space)
+        assert window.property("count") == 1
+        window.setProperty("available", False)
+        QTest.keyClick(window, Qt.Key_Return)
+        assert window.property("count") == 1
+        window.focusSlider()
+        QTest.keyClick(window, Qt.Key_Right)
+        assert window.property("level") == 11
+        QTest.keyClick(window, Qt.Key_End)
+        assert window.property("level") == 100
+        for width, height in ((820, 610), (580, 490)):
+            window.resize(width, height)
+            for index in range(4):
+                window.openTab(index)
+                app.processEvents()
+                assert window.property("compact") == (width < 680)
+        window.setProperty("animated", True)
+        window.resize(1200, 800)
+        window.showOverview()
+        QTest.qWait(250)
+        assert window.property("localCount") == 1
+        assert window.property("results") == 24
+        close = find_control(window.contentItem(), "Close Editor 0")
+        assert close is not None
+        center = close.mapToScene(QPointF(close.width() / 2, close.height() / 2))
+        QTest.mouseClick(window, Qt.LeftButton, Qt.NoModifier, center.toPoint())
+        assert window.property("closed") == 0 and window.property("chosen") == -1
+        assert 0 < window.property("captures") < 24, window.property("captures")
+        QTest.keyClick(window, Qt.Key_M)
+        QTest.qWait(40)
+        assert window.property("results") == 1
+        QTest.keyClick(window, Qt.Key_Return)
+        QTest.qWait(40)
+        assert window.property("chosen") == 3
+        assert not window.property("showing")
+        assert window.property("captures") == 0
+        window.showOverview()
+        QTest.qWait(80)
+        QTest.keyClick(window, Qt.Key_Right)
+        QTest.keyClick(window, Qt.Key_Return)
+        assert window.property("chosen") == 1
+        window.showOverview()
+        QTest.qWait(40)
+        QTest.keyClick(window, Qt.Key_Z)
+        assert window.property("results") == 0
+        QTest.keyClick(window, Qt.Key_Escape)
+        assert not window.property("showing")
+        assert not warnings, warnings
+        window.close()
+    print("Design tests passed")
+
+
+if __name__ == "__main__":
+    run()

@@ -2,18 +2,19 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
+import "../../design"
 
 Rectangle {
     id: buttonRoot
     implicitWidth: buttonRoot.text !== "" ? (btnRow.implicitWidth + 24) : 32
-    implicitHeight: 32
-    radius: 10
+    implicitHeight: Design.targetSize
+    radius: Design.radius.control
     color: active
         ? buttonRoot.theme.getColor("primary")
         : (hoverArea.containsMouse
             ? buttonRoot.theme.getColor("surfaceVariant")
             : Qt.alpha(buttonRoot.theme.getColor("surfaceVariant"), 0.4))
-    opacity: 1.0
+    opacity: enabled ? 1 : Design.disabledOpacity
     border.width: 1
     border.color: Qt.alpha(buttonRoot.theme.getColor("outlineVariant"), 0.2)
 
@@ -21,11 +22,11 @@ Rectangle {
     property string icon: ""
     property string text: ""
     property bool active: false
-    property int iconSize: 16
+    property int iconSize: Design.icon.md
 
     signal clicked()
 
-    Behavior on color { ColorAnimation { duration: 150 } }
+    Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
     readonly property string resolvedIcon: shellConfig.getIcon(icon)
 
@@ -36,7 +37,7 @@ Rectangle {
         anchors.fill: parent
         anchors.leftMargin: buttonRoot.text !== "" ? 12 : 0
         anchors.rightMargin: buttonRoot.text !== "" ? 12 : 0
-        spacing: 8
+        spacing: Design.space.sm
         visible: buttonRoot.text !== ""
 
         IconImage {
@@ -59,7 +60,7 @@ Rectangle {
             theme: buttonRoot.theme
             text: buttonRoot.icon
             mono: true
-            font.pixelSize: 14
+            font.pixelSize: Design.typeScale.bodyLarge
             font.bold: true
             color: buttonRoot.active
                 ? buttonRoot.theme.getColor("onPrimary")
@@ -106,7 +107,7 @@ Rectangle {
             anchors.centerIn: parent
             text: buttonRoot.icon
             mono: true
-            font.pixelSize: 15
+            font.pixelSize: Design.typeScale.titleSmall
             font.bold: true
             color: buttonRoot.active
                 ? buttonRoot.theme.getColor("onPrimary")
@@ -115,12 +116,12 @@ Rectangle {
         }
     }
 
-    MouseArea {
+    ActionArea {
         id: hoverArea
+        label: buttonRoot.text || buttonRoot.icon
+        highlight: buttonRoot.active ? buttonRoot.theme.getColor("onPrimary") : buttonRoot.theme.getColor("primary")
         anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: {
+        onActivated: {
             buttonRoot.clicked();
         }
     }

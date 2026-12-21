@@ -3,13 +3,14 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
 import "../../../components/ui" as UI
+import "../../../design"
 
 ColumnLayout {
     id: listRoot
 
     property var wifiWindow
     property var theme: rootTheme
-    spacing: 8
+    spacing: Design.space.sm
     Layout.fillWidth: true
     Layout.fillHeight: true
 
@@ -19,7 +20,7 @@ ColumnLayout {
         count: 3
         itemHeight: 44
         itemRadius: 10
-        iconSize: 24
+        iconSize: Design.icon.xl
         iconRadius: 8
         visible: wifiWindow && wifiWindow.wifiList.length === 0 && wifiWindow.isScanning
     }
@@ -27,8 +28,8 @@ ColumnLayout {
     ColumnLayout {
         Layout.fillWidth: true
         visible: wifiWindow && wifiWindow.wifiList.length === 0 && !wifiWindow.isScanning
-        spacing: 8
-        Layout.topMargin: 12
+        spacing: Design.space.sm
+        Layout.topMargin: Design.space.md
 
         IconImage {
             width: 32
@@ -62,7 +63,7 @@ ColumnLayout {
         pillMargin: 4
         defaultItemHeight: 46
         showPillOnlyOnHover: true
-        spacing: 4
+        spacing: Design.space.xs
         model: wifiWindow ? wifiWindow.wifiList : []
         delegate: WifiItemDelegate {
             parentListView: wifiListView

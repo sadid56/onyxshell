@@ -3,12 +3,13 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
 import "../../../components/ui" as UI
+import "../../../design"
 
 ClippingRectangle {
     id: mediaRoot
     Layout.fillWidth: true
     height: 120
-    radius: 18
+    radius: Design.radius.lg
     color: mediaRoot.theme.getColor("surfaceVariant")
     property var theme: rootTheme
     property var mediaService: null
@@ -48,8 +49,8 @@ ClippingRectangle {
     }
     RowLayout {
         anchors.fill: parent
-        anchors.margins: 14
-        spacing: 14
+        anchors.margins: Design.space.inset
+        spacing: Design.space.inset
         MediaAlbumArt {
             theme: mediaRoot.theme
             mediaArtUrl: mediaRoot.mediaArtUrl
@@ -59,14 +60,14 @@ ClippingRectangle {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 6
+            spacing: Design.space.tight
             Layout.alignment: Qt.AlignVCenter
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: Design.space.sm
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 2
+                    spacing: Design.space.micro
                     Layout.alignment: Qt.AlignVCenter
                     UI.Typography {
                         theme: mediaRoot.theme
@@ -90,14 +91,14 @@ ClippingRectangle {
                         variant: "bodySmall"
                         font.bold: true
                         colorRole: "outline"
-                        Layout.topMargin: 2
+                        Layout.topMargin: Design.space.micro
                     }
                 }
 
                 Rectangle {
                     width: 46
                     height: 46
-                    radius: 16
+                    radius: Design.radius.panel
                     color: mediaRoot.theme.getColor("primary")
                     Layout.alignment: Qt.AlignVCenter
                     IconImage {
@@ -111,24 +112,23 @@ ClippingRectangle {
                             colorizationColor: mediaRoot.theme.getColor("onPrimary")
                         }
                     }
-                    MouseArea {
+                    UI.ActionArea {
+                        label: "Play or pause"
                         anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onEntered: parent.scale = 1.08
+                        onEntered: parent.scale = Design.animated ? 1.08 : 1
                         onExited: parent.scale = 1.0
-                        onClicked: {
+                        onActivated: {
                             mediaRoot.optimisticPlaying = !mediaRoot.optimisticPlaying;
                             if (mediaRoot.mediaService) mediaRoot.mediaService.playPause();
                             mediaRoot.controlAction("play-pause");
                         }
                     }
-                    Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
+                    Behavior on scale { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.spring } }
                 }
             }
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: Design.space.sm
                 Layout.alignment: Qt.AlignVCenter
                 IconImage {
                     width: 16
@@ -141,18 +141,17 @@ ClippingRectangle {
                         colorization: 1.0
                         colorizationColor: mediaRoot.theme.getColor("onSurface")
                     }
-                    MouseArea {
+                    UI.ActionArea {
+                        label: "Previous track"
                         anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onEntered: { parent.scale = 1.25; parent.opacity = 1.0; }
+                        onEntered: { parent.scale = Design.animated ? 1.1 : 1; parent.opacity = 1.0; }
                         onExited: { parent.scale = 1.0; parent.opacity = 0.85; }
-                        onClicked: {
+                        onActivated: {
                             if (mediaRoot.mediaService) mediaRoot.mediaService.previous();
                             mediaRoot.controlAction("previous");
                         }
                     }
-                    Behavior on scale { NumberAnimation { duration: 120 } }
+                    Behavior on scale { NumberAnimation { duration: Design.motion.instant } }
                 }
                 MediaWaveProgressBar {
                     id: waveCanvas
@@ -177,18 +176,17 @@ ClippingRectangle {
                         colorization: 1.0
                         colorizationColor: mediaRoot.theme.getColor("onSurface")
                     }
-                    MouseArea {
+                    UI.ActionArea {
+                        label: "Next track"
                         anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onEntered: { parent.scale = 1.25; parent.opacity = 1.0; }
+                        onEntered: { parent.scale = Design.animated ? 1.1 : 1; parent.opacity = 1.0; }
                         onExited: { parent.scale = 1.0; parent.opacity = 0.85; }
-                        onClicked: {
+                        onActivated: {
                             if (mediaRoot.mediaService) mediaRoot.mediaService.next();
                             mediaRoot.controlAction("next");
                         }
                     }
-                    Behavior on scale { NumberAnimation { duration: 120 } }
+                    Behavior on scale { NumberAnimation { duration: Design.motion.instant } }
                 }
             }
         }

@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Widgets
 import "../../../components/ui" as UI
+import "../../../design"
 
 ColumnLayout {
     id: notifSectionRoot
     Layout.fillWidth: true
     Layout.fillHeight: true
-    spacing: 10
+    spacing: Design.space.compact
 
     property var theme: rootTheme
     readonly property var activeNotifs: (typeof notifWindow !== "undefined" && notifWindow.activeNotifs)
@@ -22,20 +23,20 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         visible: notifSectionRoot.activeNotifs.length === 0
-        spacing: 8
-        Layout.topMargin: 28
-        Layout.bottomMargin: 12
+        spacing: Design.space.sm
+        Layout.topMargin: Design.space.section
+        Layout.bottomMargin: Design.space.md
 
         Rectangle {
             Layout.alignment: Qt.AlignHCenter
             width: 44
             height: 44
-            radius: 22
+            radius: height / 2
             color: Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.45)
 
             UI.Icon {
                 anchors.centerIn: parent
-                size: 20
+                size: Design.icon.lg
                 icon: notifSectionRoot.dndActive ? "notifications/bell-off.svg" : "notifications/bell.svg"
                 color: notifSectionRoot.theme.getColor("onSurfaceVariant")
             }
@@ -65,24 +66,24 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 36
-        spacing: 5
+        spacing: Design.space.tight
 
         // Left pill: DND toggle
         Rectangle {
             Layout.preferredWidth: 44
             Layout.fillHeight: true
-            radius: 14
+            radius: Design.radius.card
             color: notifSectionRoot.dndActive
                 ? notifSectionRoot.theme.getColor("primary")
                 : (dndMouse.containsMouse
                     ? Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.85)
                     : Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.50))
 
-            Behavior on color { ColorAnimation { duration: 130 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
             UI.Icon {
                 anchors.centerIn: parent
-                size: 16
+                size: Design.icon.md
                 icon: notifSectionRoot.dndActive ? "notifications/bell-off.svg" : "notifications/bell.svg"
                 color: notifSectionRoot.dndActive
                     ? notifSectionRoot.theme.getColor("onPrimary")
@@ -107,7 +108,7 @@ ColumnLayout {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: 12
+            radius: Design.radius.md
             color: Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.50)
 
             UI.Typography {
@@ -128,17 +129,17 @@ ColumnLayout {
         Rectangle {
             Layout.preferredWidth: 44
             Layout.fillHeight: true
-            radius: 14
+            radius: Design.radius.card
             opacity: notifSectionRoot.activeNotifs.length > 0 ? 1.0 : 0.45
             color: clearMouse.containsMouse && notifSectionRoot.activeNotifs.length > 0
                 ? Qt.alpha(notifSectionRoot.theme.getColor("error"), 0.22)
                 : Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.50)
 
-            Behavior on color { ColorAnimation { duration: 130 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
             UI.Icon {
                 anchors.centerIn: parent
-                size: 16
+                size: Design.icon.md
                 icon: "system/trash.svg"
                 color: clearMouse.containsMouse && notifSectionRoot.activeNotifs.length > 0
                     ? notifSectionRoot.theme.getColor("error")

@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import "../../components/containers"
 import "../../components/ui" as UI
+import "../../design"
 
 LayerWindow {
     id: emojiWindow
@@ -15,7 +16,7 @@ LayerWindow {
     visible: active || pickerCard.opacity > 0.01
 
     property var theme: rootTheme
-    property int popupWidth: 420
+    readonly property int popupWidth: Math.max(1, Math.min(420, width - 2 * Design.space.lg))
     property var allEmojis: []
     property string searchQuery: ""
 
@@ -70,8 +71,8 @@ LayerWindow {
         id: pickerCard
         anchors.centerIn: parent
         width: emojiWindow.popupWidth
-        height: 400
-        radius: 22
+        height: Math.max(1, Math.min(400, emojiWindow.height - 2 * Design.space.lg))
+        radius: Design.radius.dialog
         color: emojiWindow.theme.getColor("surface")
         border.width: 1
         border.color: Qt.alpha(emojiWindow.theme.getColor("outlineVariant"), 0.4)
@@ -79,8 +80,8 @@ LayerWindow {
 
         opacity: emojiWindow.active ? 1.0 : 0.0
         scale: emojiWindow.active ? 1.0 : 0.94
-        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
-        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
+        Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
+        Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
 
         layer.enabled: emojiWindow.visible
         layer.effect: MultiEffect {
@@ -94,24 +95,24 @@ LayerWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 14
-            spacing: 10
+            anchors.margins: Design.space.inset
+            spacing: Design.space.compact
 
             // M3 pill search input
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 40
-                radius: 20
+                radius: height / 2
                 color: Qt.alpha(emojiWindow.theme.getColor("surfaceVariant"), 0.65)
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 14
-                    spacing: 8
+                    anchors.leftMargin: Design.space.inset
+                    anchors.rightMargin: Design.space.inset
+                    spacing: Design.space.sm
 
                     UI.Icon {
-                        size: 16
+                        size: Design.icon.md
                         icon: "actions/search.svg"
                         color: emojiWindow.theme.getColor("onSurfaceVariant")
                     }
@@ -121,7 +122,7 @@ LayerWindow {
                         Layout.fillWidth: true
                         color: emojiWindow.theme.getColor("onSurface")
                         font.family: emojiWindow.theme ? emojiWindow.theme.getFont() : "Noto Sans"
-                        font.pixelSize: 13
+                        font.pixelSize: Design.typeScale.bodyMedium
                         selectByMouse: true
                         onTextChanged: emojiWindow.searchQuery = text
                         Keys.onEscapePressed: emojiWindow.active = false
@@ -156,7 +157,7 @@ LayerWindow {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
-                cellWidth: Math.floor(width / 8)
+                cellWidth: Math.max(1, Math.floor(width / Math.max(1, Math.min(8, Math.floor(width / 44)))))
                 cellHeight: 46
                 model: emojiWindow.filteredEmojis
 
@@ -168,17 +169,17 @@ LayerWindow {
                         anchors.centerIn: parent
                         width: 40
                         height: 40
-                        radius: 12
+                        radius: Design.radius.md
                         color: cellMouse.containsMouse
                             ? Qt.alpha(emojiWindow.theme.getColor("primary"), 0.22)
                             : "transparent"
 
-                        Behavior on color { ColorAnimation { duration: 100 } }
+                        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                         Text {
                             anchors.centerIn: parent
                             text: modelData.e || ""
-                            font.pixelSize: 22
+                            font.pixelSize: Design.typeScale.titleLarge
                         }
 
                         MouseArea {

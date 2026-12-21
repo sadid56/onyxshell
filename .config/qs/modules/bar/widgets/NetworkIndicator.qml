@@ -3,10 +3,11 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
 import "../../../components/ui" as UI
+import "../../../design"
 
 RowLayout {
     id: netRow
-    spacing: 8
+    spacing: Design.space.sm
     Layout.alignment: Qt.AlignVCenter
 
     property var theme: rootTheme
@@ -43,7 +44,7 @@ RowLayout {
     }
 
     RowLayout {
-        spacing: 3
+        spacing: Design.space.xs
         Layout.alignment: Qt.AlignVCenter
 
         IconImage {
@@ -89,12 +90,12 @@ RowLayout {
                 }
                 return netRow.theme.getColor("onSurface");
             }
-            Behavior on color { ColorAnimation { duration: 400 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.slow } }
         }
     }
 
     RowLayout {
-        spacing: 3
+        spacing: Design.space.xs
         Layout.alignment: Qt.AlignVCenter
 
         IconImage {
@@ -140,7 +141,7 @@ RowLayout {
                 }
                 return netRow.theme.getColor("onSurface");
             }
-            Behavior on color { ColorAnimation { duration: 400 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.slow } }
         }
     }
 

@@ -5,6 +5,7 @@ import "../modules/notifications"
 import "../modules/calendar"
 import "../modules/clipboard"
 import "../modules/alt_tab"
+import "../modules/overview"
 import "../modules/app_launcher"
 import "../modules/power_menu"
 import "../modules/settings"
@@ -35,6 +36,7 @@ QtObject {
     property alias powerMenuLoader: powerMenuLoader
     property alias settingsLoader: settingsLoader
     property alias emojiLoader: emojiLoader
+    property alias overviewLoader: overviewLoader
     property alias altTab: altTab
     property alias errorPopup: errorPopup
     property alias trayMenuPopup: trayMenuPopup
@@ -66,7 +68,7 @@ QtObject {
     }
 
     function closeAllPopupsExcept(excludeLoader) {
-        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, settingsLoader, emojiLoader, mediaLoader];
+        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, settingsLoader, emojiLoader, mediaLoader, overviewLoader];
         for (var i = 0; i < loaders.length; i++) {
             var l = loaders[i];
             if (l !== excludeLoader && l.loaded && l.item) l.item.active = false;
@@ -211,8 +213,18 @@ QtObject {
             id: emojiLoader
             sourceComponent: EmojiPicker { theme: popupManager.theme }
         },
+        WindowService { id: windows },
+        AutoUnloadLoader {
+            id: overviewLoader
+            sourceComponent: Overview {
+                theme: popupManager.theme
+                windowService: windows
+                appService: popupManager.appService
+            }
+        },
         AltTab {
             id: altTab
+            windowService: windows
             theme: popupManager.theme
         },
         ErrorPopup { id: errorPopup; theme: popupManager.theme },

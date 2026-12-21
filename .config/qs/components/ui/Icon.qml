@@ -2,13 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
+import "../../design"
 
 Item {
     id: iconRoot
 
     property string icon: ""
     property string source: ""
-    property int size: 16
+    property int size: Design.icon.md
     property color color: "transparent"
     property var theme: rootTheme
     implicitWidth: size

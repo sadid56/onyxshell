@@ -7,6 +7,7 @@ A minimal, fast **Hyprland + Quickshell** desktop setup with dynamic Material Yo
 ## Highlights
 
 - **Quickshell Notch Bar & Widgets** — Workspaces, active window, MPRIS media, clock/calendar, quick settings, notifications, tray, and power menu.
+- **Window Overview** — Tap left Super to browse regular workspaces on the focused display. Search by app, window title or workspace number. Use arrows or Tab to select, Enter to switch and Escape to dismiss. Click × to request window closure. The selected preview is live and other visible cards use snapshots.
 - **Built-in Pickers** — App launcher (`ALT + SPACE`), Alt+Tab switcher, clipboard history (`SUPER + V`), emoji picker (`SUPER + ,`), and dropdown terminal (`SUPER + Q`).
 - **Quickshell services** — PipeWire audio, Wi-Fi discovery and connections, Alt+Tab, and wallpaper indexing use Quickshell and Qt APIs. Use Quickshell 0.3.2 with Networking support and Qt's FolderListModel. Brightness uses brightnessctl. Power profiles and media use native Quickshell APIs. Night Light uses hyprsunset.
 - **Shortcuts and clipboard** — Hyprland Lua handles the dropdown terminal. Python 3 scripts manage floating window geometry and binary clipboard previews using only the standard library, `cliphist` and `wl-copy`. No compiler or pip packages are required. Previews are private to the user under `$XDG_RUNTIME_DIR/onyxshell-clipboard`.
@@ -30,6 +31,14 @@ Choose one desktop at a time in SDDM. Log out fully before switching. Simultaneo
 - Apps keep the same profiles and data across desktops. Existing Chrome flags are preserved. On Plasma systems with no flags file the installer sets shared Chrome flags for Wayland, Wayland IME, dark mode and KWallet 6. Both sessions need access to the same unlocked wallet. Avoid changing the backend of an existing encrypted profile. Shared GTK, Qt, fonts and file associations stay untouched. Onyxshell does not start a secrets daemon. Apps may still use your account’s D-Bus services. The Arch package step can install system-wide dependencies and fonts.
 - On upgrade, an unchanged legacy `environment.d/qs.conf` moves into the backup. Review any custom copy. Restore shared settings changed by older installers from your original backups if needed. Restart the user session before testing.
 - Verify Plasma appearance and defaults, log out, then check `hyprctl configerrors`, wallpaper, terminal, screen sharing and logout in Hyprland. Log back into Plasma and compare settings.
+
+## Shell appearance and accessibility
+
+[Design.qml](.config/qs/design/Design.qml) defines spacing, corner sizes, icon sizes, type scales and motion. Matugen supplies semantic colors through [Theme.qml](.config/qs/theme/Theme.qml). Change font size and corner radius under Appearance. The Animations switch under Layout controls shell transitions, loading effects and Hyprland animations. Toast timeouts remain independent.
+
+Use Tab and Shift+Tab to move between settings controls, Space or Enter to activate buttons, and the arrows, Home or End to adjust sliders. The settings sidebar uses icons on narrow screens.
+
+Run `python3 tests/design.py` with PySide6 to check shared controls and the settings layout offscreen. Set `QT_SCALE_FACTOR=1.25` to test fractional scaling. The test substitutes Qt items for Quickshell windows and services.
 
 ## Session behavior
 

@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import "../../components/containers"
 import "../../components/ui" as UI
 import "./components"
+import "../../design"
 
 Popup {
     id: calWindow
@@ -109,11 +110,11 @@ Popup {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 12
+        spacing: Design.space.md
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
+            spacing: Design.space.micro
 
             UI.Typography {
                 id: selectedFullDateText
@@ -121,7 +122,7 @@ Popup {
                 text: calWindow.dayFullNames[calWindow.selectedDate.getDay()] + ", " + calWindow.selectedDate.getDate() + " " + calWindow.monthNames[calWindow.selectedDate.getMonth()] + " " + calWindow.selectedDate.getFullYear()
                 variant: "titleMedium"
                 font.bold: true
-                font.pixelSize: 16
+                font.pixelSize: Design.typeScale.titleMedium
                 colorRole: "onSurface"
             }
 
@@ -140,23 +141,25 @@ Popup {
         Item { Layout.fillWidth: true }
 
         RowLayout {
-            spacing: 6
+            spacing: Design.space.tight
 
             UI.IconButton {
                 theme: calWindow.theme
                 icon: "actions/chevron-left.svg"
-                size: 30
-                iconSize: 14
-                radius: 15
+                accessibleName: "Previous month"
+                size: Design.targetSize
+                iconSize: Design.icon.sm
+                radius: height / 2
                 onClicked: calWindow.navigateMonth(-1)
             }
 
             UI.IconButton {
                 theme: calWindow.theme
                 icon: "actions/chevron-right.svg"
-                size: 30
-                iconSize: 14
-                radius: 15
+                accessibleName: "Next month"
+                size: Design.targetSize
+                iconSize: Design.icon.sm
+                radius: height / 2
                 onClicked: calWindow.navigateMonth(1)
             }
         }
@@ -175,16 +178,16 @@ Popup {
                 property: "x"
                 from: calWindow.slideDir * 70
                 to: 0
-                duration: 260
-                easing.type: Easing.OutCubic
+                duration: Design.motion.slow
+                easing.type: Design.motion.enter
             }
             NumberAnimation {
                 target: gridContainer
                 property: "opacity"
                 from: 0.15
                 to: 1.0
-                duration: 220
-                easing.type: Easing.OutQuad
+                duration: Design.motion.normal
+                easing.type: Design.motion.standard
             }
         }
 

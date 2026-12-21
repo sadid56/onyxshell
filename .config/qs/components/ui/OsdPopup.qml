@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Pipewire
 import "../containers"
+import "../../design"
 
 LayerWindow {
     id: osdWindow
@@ -88,7 +89,7 @@ LayerWindow {
         anchors.centerIn: parent
         width: 236
         height: 54
-        radius: 27
+        radius: height / 2
         color: Qt.alpha(osdWindow.theme.getColor("surface"), 0.94)
         border.width: 1
         border.color: Qt.alpha(osdWindow.theme.getColor("outlineVariant"), 0.4)
@@ -97,20 +98,20 @@ LayerWindow {
         scale: osdWindow.active ? 1.0 : 0.92
         transform: Translate {
             y: osdWindow.active ? 0 : 12
-            Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
         }
 
-        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
-        Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
+        Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 16
-            anchors.rightMargin: 18
-            spacing: 12
+            anchors.leftMargin: Design.space.lg
+            anchors.rightMargin: Design.space.xl
+            spacing: Design.space.md
 
             Icon {
-                size: 22
+                size: Design.icon.xl
                 icon: osdWindow.osdIcon
                 color: osdWindow.osdMuted
                     ? osdWindow.theme.getColor("onSurfaceVariant")
@@ -121,7 +122,7 @@ LayerWindow {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 6
+                spacing: Design.space.tight
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -159,27 +160,27 @@ LayerWindow {
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
                         height: 5
-                        radius: 2.5
+                        radius: height / 2
                         width: barTrack.activeW
                         color: osdWindow.osdValue > 100
                             ? "#ff5252"
                             : osdWindow.theme.getColor("primary")
 
-                        Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        Behavior on width { NumberAnimation { duration: Design.motion.instant; easing.type: Design.motion.enter } }
                     }
 
                     Rectangle {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         height: 5
-                        radius: 2.5
+                        radius: height / 2
                         width: Math.max(0, barTrack.width - barTrack.activeW - (barTrack.activeW > 0 ? barTrack.gap : 0))
                         color: Qt.alpha(osdWindow.theme.getColor("surfaceVariant"), 0.85)
 
                         Rectangle {
                             width: 3
                             height: 3
-                            radius: 1.5
+                            radius: height / 2
                             anchors.right: parent.right
                             anchors.rightMargin: 1.5
                             anchors.verticalCenter: parent.verticalCenter

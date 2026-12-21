@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
 import "../../../components/ui" as UI
+import "../../../design"
 
 Item {
     id: delegateWrapper
@@ -38,12 +39,14 @@ Item {
     Rectangle {
         id: highlightBg
         anchors.fill: parent
-        radius: 14
+        radius: Design.radius.card
         visible: false
     }
 
-    MouseArea {
+    UI.ActionArea {
         id: mouseArea
+        label: delegateWrapper.netInfo.ssid
+        Accessible.description: delegateWrapper.statusText
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: (delegateWrapper.netInfo.active || delegateWrapper.isConnecting) ? Qt.ArrowCursor : Qt.PointingHandCursor
@@ -59,7 +62,7 @@ Item {
                 parentListView.unhoverItem(index);
             }
         }
-        onClicked: {
+        onActivated: {
             if (!delegateWrapper.isConnecting) {
                 delegateWrapper.itemClicked(delegateWrapper.netInfo);
             }
@@ -68,15 +71,15 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 10
-        anchors.rightMargin: 12
-        spacing: 10
+        anchors.leftMargin: Design.space.compact
+        anchors.rightMargin: Design.space.md
+        spacing: Design.space.compact
         z: 2
 
         Rectangle {
             width: 28
             height: 28
-            radius: 14
+            radius: height / 2
             color: (delegateWrapper.netInfo.active || delegateWrapper.isConnecting)
                 ? Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.20)
                 : (delegateWrapper.isFailed
@@ -108,11 +111,11 @@ Item {
             Layout.fillWidth: true
             elide: Text.ElideRight
             Layout.alignment: Qt.AlignVCenter
-            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on color { ColorAnimation { duration: Design.motion.instant } }
         }
 
         RowLayout {
-            spacing: 5
+            spacing: Design.space.tight
             Layout.alignment: Qt.AlignVCenter
 
             IconImage {
@@ -127,10 +130,10 @@ Item {
                     colorizationColor: delegateWrapper.statusColor
                 }
                 RotationAnimation on rotation {
-                    running: delegateWrapper.isConnecting
+                    running: Design.animated && delegateWrapper.isConnecting
                     from: 0
                     to: 360
-                    duration: 900
+                    duration: Design.motion.spin
                     loops: Animation.Infinite
                 }
             }
@@ -156,7 +159,7 @@ Item {
                 color: delegateWrapper.statusColor
                 visible: delegateWrapper.statusText !== ""
                 Layout.alignment: Qt.AlignVCenter
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
             }
 
             IconImage {

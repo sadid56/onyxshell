@@ -2,11 +2,12 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Widgets
 import "../../../components/ui" as UI
+import "../../../design"
 
 ColumnLayout {
     id: notifAppsRoot
     Layout.fillWidth: true
-    spacing: 8
+    spacing: Design.space.sm
 
     property var theme: rootTheme
     property var settingsService
@@ -54,10 +55,10 @@ ColumnLayout {
     }
 
     RowLayout {
-        Layout.topMargin: 4
-        spacing: 8
+        Layout.topMargin: Design.space.xs
+        spacing: Design.space.sm
         UI.Icon {
-            size: 16
+            size: Design.icon.md
             icon: "notifications/bell.svg"
             color: notifAppsRoot.theme.getColor("primary")
         }
@@ -80,7 +81,7 @@ ColumnLayout {
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: 4
+        spacing: Design.space.xs
 
         Repeater {
             model: notifAppsRoot.notifApps
@@ -89,20 +90,20 @@ ColumnLayout {
                 id: appRow
                 Layout.fillWidth: true
                 Layout.preferredHeight: 42
-                radius: 12
+                radius: Design.radius.md
                 readonly property bool isMuted: notifAppsRoot.settingsService ? notifAppsRoot.settingsService.isAppMuted(modelData.name) : false
                 readonly property bool allowed: !isMuted
                 color: appRowMouse.containsMouse
                     ? Qt.alpha(notifAppsRoot.theme.getColor("surfaceVariant"), 0.45)
                     : "transparent"
 
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 6
-                    anchors.rightMargin: 6
-                    spacing: 10
+                    anchors.leftMargin: Design.space.tight
+                    anchors.rightMargin: Design.space.tight
+                    spacing: Design.space.compact
 
                     IconImage {
                         width: 22
@@ -113,7 +114,7 @@ ColumnLayout {
                     }
 
                     UI.Icon {
-                        size: 20
+                        size: Design.icon.lg
                         icon: "system/default-app.svg"
                         visible: (modelData.icon || "") === ""
                         color: notifAppsRoot.theme.getColor("onSurfaceVariant")
@@ -135,14 +136,14 @@ ColumnLayout {
                         Layout.preferredWidth: 44
                         Layout.preferredHeight: 24
                         Layout.alignment: Qt.AlignVCenter
-                        radius: 12
+                        radius: height / 2
                         color: appRow.allowed
                             ? notifAppsRoot.theme.getColor("primary")
                             : "transparent"
                         border.width: appRow.allowed ? 0 : 1.5
                         border.color: Qt.alpha(notifAppsRoot.theme.getColor("outline"), 0.75)
 
-                        Behavior on color { ColorAnimation { duration: 150 } }
+                        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
                         Rectangle {
                             width: appRow.allowed ? 18 : 14
@@ -154,18 +155,19 @@ ColumnLayout {
                                 ? notifAppsRoot.theme.getColor("onPrimary")
                                 : notifAppsRoot.theme.getColor("outline")
 
-                            Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                            Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                            Behavior on x { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
+                            Behavior on width { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
                         }
                     }
                 }
 
-                MouseArea {
+                UI.ActionArea {
                     id: appRowMouse
+                    label: modelData.name + " notifications"
+                    Accessible.role: Accessible.CheckBox
+                    Accessible.checked: appRow.allowed
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
+                    onActivated: {
                         if (notifAppsRoot.settingsService) {
                             notifAppsRoot.settingsService.setMuteApp(modelData.name, appRow.allowed);
                         }

@@ -1,12 +1,13 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell.Widgets
+import "../../../design"
 
 ClippingRectangle {
     id: albumArtRect
     width: 78
     height: 78
-    radius: 14
+    radius: Design.radius.card
     color: theme.getColor("surface")
 
     property var theme: rootTheme

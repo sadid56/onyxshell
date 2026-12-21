@@ -10,6 +10,7 @@ import "../../../core/Activation.js" as Activation
 import "../widgets"
 import "../../../components/containers"
 import "../../../components/ui" as UI
+import "../../../design"
 
 LayerWindow {
     id: trayMenuWindow
@@ -142,10 +143,10 @@ LayerWindow {
             clip: true
             opacity: (trayMenuWindow.active || width > (trayMenuWindow.collapsedWidth + 2)) ? 1.0 : 0.0
 
-            Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutQuint } }
-            Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
-            Behavior on radius { NumberAnimation { duration: 160; easing.type: Easing.OutQuint } }
-            Behavior on opacity { NumberAnimation { duration: 70; easing.type: Easing.OutQuad } }
+            Behavior on width { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+            Behavior on height { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+            Behavior on radius { NumberAnimation { duration: Design.motion.fast; easing.type: Easing.OutQuint } }
+            Behavior on opacity { NumberAnimation { duration: Design.motion.instant; easing.type: Design.motion.standard } }
 
             layer.enabled: trayMenuWindow.visible
             layer.effect: MultiEffect {
@@ -173,15 +174,15 @@ LayerWindow {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.topMargin: 10
-                anchors.bottomMargin: 10
-                anchors.leftMargin: 8
-                anchors.rightMargin: 8
-                spacing: 6
+                anchors.topMargin: Design.space.compact
+                anchors.bottomMargin: Design.space.compact
+                anchors.leftMargin: Design.space.sm
+                anchors.rightMargin: Design.space.sm
+                spacing: Design.space.tight
                 opacity: trayMenuWindow.active ? 1.0 : 0.0
                 visible: opacity > 0.001
 
-                Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
+                Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
 
                 Item {
                     width: parent.width
@@ -189,9 +190,9 @@ LayerWindow {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 6
-                        anchors.rightMargin: 6
-                        spacing: 8
+                        anchors.leftMargin: Design.space.tight
+                        anchors.rightMargin: Design.space.tight
+                        spacing: Design.space.sm
 
                         IconImage {
                             width: 16
@@ -231,7 +232,7 @@ LayerWindow {
                     width: parent.width
                     height: contentHeight
                     implicitHeight: contentHeight
-                    spacing: 3
+                    spacing: Design.space.xs
                     defaultItemHeight: 38
                     showPillOnlyOnHover: true
                     pillMargin: 2
@@ -290,16 +291,16 @@ LayerWindow {
             y: Math.max(0, Math.min(morphContainer.height - height, trayMenuWindow.subMenuTargetY))
             width: (trayMenuWindow.active && Boolean(trayMenuWindow.activeSubMenuItem)) ? trayMenuWindow.subMenuWidth : 0
             height: (trayMenuWindow.active && Boolean(trayMenuWindow.activeSubMenuItem)) ? Math.min(420, Math.max(40, (subMenuList ? subMenuList.contentHeight : 0) + 20)) : 0
-            radius: 16
+            radius: Design.radius.panel
             color: trayMenuWindow.theme.getColor("surface")
             clip: true
             opacity: width > 10 ? 1.0 : 0.0
             visible: opacity > 0.01
             z: 1
 
-            Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutQuint } }
-            Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
-            Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutQuad } }
+            Behavior on width { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+            Behavior on height { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+            Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
 
             layer.enabled: trayMenuWindow.visible && subMenuContainer.opacity > 0.01
             layer.effect: MultiEffect {
@@ -336,12 +337,12 @@ LayerWindow {
             UI.AnimatedListView {
                 id: subMenuList
                 anchors.fill: parent
-                anchors.topMargin: 10
-                anchors.bottomMargin: 10
-                anchors.leftMargin: 8
-                anchors.rightMargin: 8
+                anchors.topMargin: Design.space.compact
+                anchors.bottomMargin: Design.space.compact
+                anchors.leftMargin: Design.space.sm
+                anchors.rightMargin: Design.space.sm
                 height: contentHeight
-                spacing: 3
+                spacing: Design.space.xs
                 defaultItemHeight: 38
                 showPillOnlyOnHover: true
                 pillMargin: 2

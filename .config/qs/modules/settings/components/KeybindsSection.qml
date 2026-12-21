@@ -3,11 +3,12 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import "../../../components/ui" as UI
+import "../../../design"
 
 ColumnLayout {
     id: kbRoot
     Layout.fillWidth: true
-    spacing: 12
+    spacing: Design.space.md
 
     property var theme: rootTheme
     property string searchQuery: ""
@@ -52,17 +53,17 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: 36
-        radius: 18
+        radius: height / 2
         color: Qt.alpha(kbRoot.theme.getColor("surfaceVariant"), 0.65)
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-            spacing: 8
+            anchors.leftMargin: Design.space.md
+            anchors.rightMargin: Design.space.md
+            spacing: Design.space.sm
 
             UI.Icon {
-                size: 15
+                size: Design.icon.md
                 icon: "actions/search.svg"
                 color: kbRoot.theme.getColor("onSurfaceVariant")
             }
@@ -72,7 +73,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 color: kbRoot.theme.getColor("onSurface")
                 font.family: kbRoot.theme ? kbRoot.theme.getFont() : "Noto Sans"
-                font.pixelSize: 13
+                font.pixelSize: Design.typeScale.bodyMedium
                 selectByMouse: true
                 onTextChanged: kbRoot.searchQuery = text
 
@@ -98,7 +99,7 @@ ColumnLayout {
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: 4
+        spacing: Design.space.xs
 
         Repeater {
             model: kbRoot.filtered
@@ -106,7 +107,7 @@ ColumnLayout {
             delegate: RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 34
-                spacing: 10
+                spacing: Design.space.compact
 
                 UI.Typography {
                     Layout.fillWidth: true
@@ -120,7 +121,7 @@ ColumnLayout {
                 Rectangle {
                     Layout.preferredHeight: 24
                     implicitWidth: keyText.implicitWidth + 14
-                    radius: 8
+                    radius: Design.radius.sm
                     color: Qt.alpha(kbRoot.theme.getColor("surfaceVariant"), 0.85)
 
                     UI.Typography {

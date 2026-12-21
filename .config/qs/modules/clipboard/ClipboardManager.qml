@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import "./components"
 import "../../components/containers"
 import "../../components/ui" as UI
+import "../../design"
 
 Popup {
     id: clipWindow
@@ -138,13 +139,13 @@ Popup {
         id: mainLayout
         Layout.fillWidth: true
         Layout.fillHeight: true
-        spacing: 8
+        spacing: Design.space.sm
 
         UI.Input {
             id: searchInput
             Layout.fillWidth: true
-            Layout.leftMargin: 2
-            Layout.rightMargin: 2
+            Layout.leftMargin: Design.space.micro
+            Layout.rightMargin: Design.space.micro
             theme: clipWindow.theme
             placeholder: "Search clipboard... (type >pin for pin item)"
             icon: shellConfig.getIcon("actions/search.svg")
@@ -184,8 +185,8 @@ Popup {
             Layout.fillWidth: true
             Layout.leftMargin: -2
             Layout.rightMargin: -2
-            Layout.topMargin: 4
-            Layout.bottomMargin: 4
+            Layout.topMargin: Design.space.xs
+            Layout.bottomMargin: Design.space.xs
             height: 1
             color: clipWindow.theme.getColor("outlineVariant")
             opacity: 0.35

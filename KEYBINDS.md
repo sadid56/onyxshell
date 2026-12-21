@@ -13,6 +13,7 @@ Comprehensive list of all default keyboard shortcuts and mouse gestures configur
 
 | Keybinding | Action |
 | :--- | :--- |
+| `Left SUPER` (tap) | Toggle Window Overview across workspaces |
 | `SUPER + RETURN` | Open Default Terminal (Kitty) |
 | `ALT + SPACE` | **Open Quickshell Application Launcher** |
 | `SUPER + Q` | Toggle Dropdown Scratchpad Terminal |

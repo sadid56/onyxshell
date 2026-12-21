@@ -4,13 +4,14 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Bluetooth
 import "../../../components/ui" as UI
+import "../../../design"
 
 GridLayout {
     id: quickActionsRoot
     Layout.fillWidth: true
     columns: 2
-    rowSpacing: 8
-    columnSpacing: 8
+    rowSpacing: Design.space.sm
+    columnSpacing: Design.space.sm
 
     property var theme: rootTheme
     property bool isMuted: false
@@ -47,34 +48,34 @@ GridLayout {
         id: soundCard
         Layout.fillWidth: true
         Layout.preferredHeight: 52
-        radius: 14
+        radius: Design.radius.card
         color: muteMouse.containsMouse
             ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
             : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50)
         border.width: 1
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: 8
-            spacing: 10
+            anchors.margins: Design.space.sm
+            spacing: Design.space.compact
 
             Rectangle {
                 Layout.preferredWidth: 36
                 Layout.preferredHeight: 36
                 Layout.alignment: Qt.AlignVCenter
-                radius: 18
+                radius: height / 2
                 color: !quickActionsRoot.isMuted
                     ? quickActionsRoot.theme.getColor("primary")
                     : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
-                Behavior on color { ColorAnimation { duration: 160 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: 18
+                    size: Design.icon.action
                     icon: shellConfig.getSpeakerIcon(quickActionsRoot.isMuted)
                     color: !quickActionsRoot.isMuted
                         ? quickActionsRoot.theme.getColor("onPrimary")
@@ -85,7 +86,7 @@ GridLayout {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 1
+                spacing: Design.space.hairline
 
                 UI.Typography {
                     Layout.fillWidth: true
@@ -102,7 +103,7 @@ GridLayout {
                     theme: quickActionsRoot.theme
                     text: quickActionsRoot.isMuted ? "Muted" : "Active"
                     variant: "bodySmall"
-                    font.pixelSize: 11
+                    font.pixelSize: Design.typeScale.bodySmall
                     colorRole: "onSurfaceVariant"
                     elide: Text.ElideRight
                 }
@@ -112,40 +113,38 @@ GridLayout {
                 Layout.preferredWidth: 26
                 Layout.preferredHeight: 26
                 Layout.alignment: Qt.AlignVCenter
-                radius: 13
+                radius: height / 2
                 color: soundExpandMouse.containsMouse
                     ? Qt.alpha(quickActionsRoot.theme.getColor("primary"), 0.2)
                     : "transparent"
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: 13
+                    size: Design.icon.sm
                     icon: "actions/chevron-down.svg"
                     color: quickActionsRoot.theme.getColor("onSurfaceVariant")
                     rotation: quickActionsRoot.soundExpanded ? 180 : 0
-                    Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    Behavior on rotation { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
                 }
 
-                MouseArea {
+                UI.ActionArea {
                     id: soundExpandMouse
+                    label: "Audio outputs"
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: quickActionsRoot.toggleSoundExpanded()
+                    onActivated: quickActionsRoot.toggleSoundExpanded()
                 }
             }
         }
 
-        MouseArea {
+        UI.ActionArea {
             id: muteMouse
+            label: "Mute audio"
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.right: parent.right
             anchors.rightMargin: 36
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: quickActionsRoot.toggleMute()
+            onActivated: quickActionsRoot.toggleMute()
         }
     }
 
@@ -153,34 +152,34 @@ GridLayout {
         id: bluetoothCard
         Layout.fillWidth: true
         Layout.preferredHeight: 52
-        radius: 14
+        radius: Design.radius.card
         color: btMouse.containsMouse
             ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
             : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50)
         border.width: 1
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: 8
-            spacing: 10
+            anchors.margins: Design.space.sm
+            spacing: Design.space.compact
 
             Rectangle {
                 Layout.preferredWidth: 36
                 Layout.preferredHeight: 36
                 Layout.alignment: Qt.AlignVCenter
-                radius: 18
+                radius: height / 2
                 color: quickActionsRoot.btEnabled
                     ? quickActionsRoot.theme.getColor("primary")
                     : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
-                Behavior on color { ColorAnimation { duration: 160 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: 18
+                    size: Design.icon.action
                     icon: quickActionsRoot.btEnabled ? "bluetooth/bluetooth.svg" : "bluetooth/bluetooth-disabled.svg"
                     color: quickActionsRoot.btEnabled
                         ? quickActionsRoot.theme.getColor("onPrimary")
@@ -191,7 +190,7 @@ GridLayout {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 1
+                spacing: Design.space.hairline
 
                 UI.Typography {
                     Layout.fillWidth: true
@@ -208,7 +207,7 @@ GridLayout {
                     theme: quickActionsRoot.theme
                     text: quickActionsRoot.btSubtitle
                     variant: "bodySmall"
-                    font.pixelSize: 11
+                    font.pixelSize: Design.typeScale.bodySmall
                     colorRole: "onSurfaceVariant"
                     elide: Text.ElideRight
                 }
@@ -218,40 +217,38 @@ GridLayout {
                 Layout.preferredWidth: 26
                 Layout.preferredHeight: 26
                 Layout.alignment: Qt.AlignVCenter
-                radius: 13
+                radius: height / 2
                 color: btExpandMouse.containsMouse
                     ? Qt.alpha(quickActionsRoot.theme.getColor("primary"), 0.2)
                     : "transparent"
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: 13
+                    size: Design.icon.sm
                     icon: "actions/chevron-down.svg"
                     color: quickActionsRoot.theme.getColor("onSurfaceVariant")
                     rotation: quickActionsRoot.bluetoothExpanded ? 180 : 0
-                    Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    Behavior on rotation { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
                 }
 
-                MouseArea {
+                UI.ActionArea {
                     id: btExpandMouse
+                    label: "Bluetooth devices"
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: quickActionsRoot.toggleBluetoothExpanded()
+                    onActivated: quickActionsRoot.toggleBluetoothExpanded()
                 }
             }
         }
 
-        MouseArea {
+        UI.ActionArea {
             id: btMouse
+            label: "Toggle Bluetooth"
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.right: parent.right
             anchors.rightMargin: 36
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
+            onActivated: {
                 if (quickActionsRoot.btAdapter) {
                     quickActionsRoot.btAdapter.enabled = !quickActionsRoot.btAdapter.enabled;
                 }
@@ -263,34 +260,34 @@ GridLayout {
         id: nightLightCard
         Layout.fillWidth: true
         Layout.preferredHeight: 52
-        radius: 14
+        radius: Design.radius.card
         color: nightLightMouse.containsMouse
             ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
             : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50)
         border.width: 1
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: 8
-            spacing: 8
+            anchors.margins: Design.space.sm
+            spacing: Design.space.sm
 
             Rectangle {
                 Layout.preferredWidth: 36
                 Layout.preferredHeight: 36
                 Layout.alignment: Qt.AlignVCenter
-                radius: 18
+                radius: height / 2
                 color: quickActionsRoot.nightLightEnabled
                     ? quickActionsRoot.theme.getColor("tertiary")
                     : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
-                Behavior on color { ColorAnimation { duration: 160 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: 18
+                    size: Design.icon.action
                     icon: shellConfig.getIcon("system/moon.svg")
                     color: quickActionsRoot.nightLightEnabled
                         ? "#000000"
@@ -301,7 +298,7 @@ GridLayout {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 1
+                spacing: Design.space.hairline
 
                 UI.Typography {
                     Layout.fillWidth: true
@@ -318,7 +315,7 @@ GridLayout {
                     theme: quickActionsRoot.theme
                     text: quickActionsRoot.nightLightEnabled ? "Active" : "Off"
                     variant: "bodySmall"
-                    font.pixelSize: 11
+                    font.pixelSize: Design.typeScale.bodySmall
                     colorRole: "onSurfaceVariant"
                     elide: Text.ElideRight
                 }
@@ -329,48 +326,46 @@ GridLayout {
                 Layout.preferredWidth: 26
                 Layout.preferredHeight: 26
                 Layout.alignment: Qt.AlignVCenter
-                radius: 13
+                radius: height / 2
                 color: nightLightArrowMouse.containsMouse
                     ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("onSurface"), 0.14) : "rgba(255,255,255,0.14)")
                     : (quickActionsRoot.nightLightExpanded
                         ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("tertiary") || quickActionsRoot.theme.getColor("primary"), 0.15) : "rgba(255,255,255,0.1)")
                         : "transparent")
 
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: 14
+                    size: Design.icon.sm
                     icon: "actions/chevron-right.svg"
                     rotation: quickActionsRoot.nightLightExpanded ? 90 : 0
-                    Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    Behavior on rotation { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
                     color: quickActionsRoot.nightLightExpanded
                         ? quickActionsRoot.theme.getColor("tertiary")
                         : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
 
-                MouseArea {
+                UI.ActionArea {
                     id: nightLightArrowMouse
+                    label: "Night light settings"
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
+                    onActivated: {
                         quickActionsRoot.toggleNightLightExpanded();
                     }
                 }
             }
         }
 
-        MouseArea {
+        UI.ActionArea {
             id: nightLightMouse
+            label: "Toggle night light"
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.right: parent.right
             anchors.rightMargin: 38
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: quickActionsRoot.toggleNightLight()
+            onActivated: quickActionsRoot.toggleNightLight()
         }
     }
 
@@ -378,34 +373,34 @@ GridLayout {
         id: micCard
         Layout.fillWidth: true
         Layout.preferredHeight: 52
-        radius: 14
+        radius: Design.radius.card
         color: micMouse.containsMouse
             ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
             : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50)
         border.width: 1
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: 8
-            spacing: 8
+            anchors.margins: Design.space.sm
+            spacing: Design.space.sm
 
             Rectangle {
                 Layout.preferredWidth: 36
                 Layout.preferredHeight: 36
                 Layout.alignment: Qt.AlignVCenter
-                radius: 18
+                radius: height / 2
                 color: !quickActionsRoot.isMicMuted
                     ? quickActionsRoot.theme.getColor("primary")
                     : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
-                Behavior on color { ColorAnimation { duration: 160 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: 18
+                    size: Design.icon.action
                     icon: shellConfig.getMicIcon(quickActionsRoot.isMicMuted)
                     color: !quickActionsRoot.isMicMuted
                         ? quickActionsRoot.theme.getColor("onPrimary")
@@ -416,7 +411,7 @@ GridLayout {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 1
+                spacing: Design.space.hairline
 
                 UI.Typography {
                     Layout.fillWidth: true
@@ -433,7 +428,7 @@ GridLayout {
                     theme: quickActionsRoot.theme
                     text: quickActionsRoot.isMicMuted ? "Muted" : "Active"
                     variant: "bodySmall"
-                    font.pixelSize: 11
+                    font.pixelSize: Design.typeScale.bodySmall
                     colorRole: "onSurfaceVariant"
                     elide: Text.ElideRight
                 }
@@ -444,48 +439,46 @@ GridLayout {
                 Layout.preferredWidth: 26
                 Layout.preferredHeight: 26
                 Layout.alignment: Qt.AlignVCenter
-                radius: 13
+                radius: height / 2
                 color: micArrowMouse.containsMouse
                     ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("onSurface"), 0.14) : "rgba(255,255,255,0.14)")
                     : (quickActionsRoot.micExpanded
                         ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("primary"), 0.15) : "rgba(255,255,255,0.1)")
                         : "transparent")
 
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: 14
+                    size: Design.icon.sm
                     icon: "actions/chevron-right.svg"
                     rotation: quickActionsRoot.micExpanded ? 90 : 0
-                    Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    Behavior on rotation { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
                     color: quickActionsRoot.micExpanded
                         ? quickActionsRoot.theme.getColor("primary")
                         : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
 
-                MouseArea {
+                UI.ActionArea {
                     id: micArrowMouse
+                    label: "Microphone level"
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
+                    onActivated: {
                         quickActionsRoot.toggleMicExpanded();
                     }
                 }
             }
         }
 
-        MouseArea {
+        UI.ActionArea {
             id: micMouse
+            label: "Mute microphone"
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.right: parent.right
             anchors.rightMargin: 38
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: quickActionsRoot.toggleMicMute()
+            onActivated: quickActionsRoot.toggleMicMute()
         }
     }
 }

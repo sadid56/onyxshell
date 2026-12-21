@@ -3,11 +3,12 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
 import "../../../components/ui" as UI
+import "../../../design"
 
 ColumnLayout {
     id: promptRoot
     Layout.fillWidth: true
-    spacing: 14
+    spacing: Design.space.inset
 
     property var theme: rootTheme
     property string selectedSsid: ""
@@ -41,7 +42,7 @@ ColumnLayout {
         theme: promptRoot.theme
         text: "Connect to Network"
         variant: "titleMedium"
-        font.pixelSize: 15
+        font.pixelSize: Design.typeScale.titleSmall
         colorRole: "onSurface"
     }
 
@@ -82,7 +83,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 6
+        spacing: Design.space.tight
         visible: promptRoot.errorMessage !== ""
 
         IconImage {
@@ -111,12 +112,12 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 12
+        spacing: Design.space.md
 
         Rectangle {
             Layout.fillWidth: true
             height: 36
-            radius: 8
+            radius: Design.radius.sm
             color: promptRoot.theme.getColor("surfaceVariant")
 
             UI.Typography {
@@ -143,14 +144,14 @@ ColumnLayout {
         Rectangle {
             Layout.fillWidth: true
             height: 36
-            radius: 8
+            radius: Design.radius.sm
             color: promptRoot.isValidPassword
                    ? promptRoot.theme.getColor("primary")
                    : promptRoot.theme.getColor("surfaceVariant")
             opacity: (promptRoot.isValidPassword && !promptRoot.isConnecting) ? 1.0 : 0.45
 
-            Behavior on opacity { NumberAnimation { duration: 150 } }
-            Behavior on color { ColorAnimation { duration: 150 } }
+            Behavior on opacity { NumberAnimation { duration: Design.motion.fast } }
+            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
             UI.Typography {
                 theme: promptRoot.theme

@@ -9,6 +9,7 @@ import "../../core"
 import "../../components/containers"
 import "../../components/ui" as UI
 import "./components" as Components
+import "../../design"
 
 Popup {
     id: launcherWindow
@@ -25,7 +26,7 @@ Popup {
             : (chromeHeight + Math.min(maxVisibleItems, dynamicAppsModel.count) * itemRowHeight))
 
     closeOnHoverOutside: false
-    contentRectX: Math.round((safeWidth - popupWidth) / 2)
+    contentRectX: Math.round((safeWidth - fittedWidth) / 2)
 
     property string searchQuery: ""
     property var appService: (root?.appService) ? root.appService : null
@@ -145,13 +146,13 @@ Popup {
         id: mainLayout
         Layout.fillWidth: true
         Layout.fillHeight: true
-        spacing: 8
+        spacing: Design.space.sm
 
         UI.Input {
             id: searchInput
             Layout.fillWidth: true
-            Layout.leftMargin: 2
-            Layout.rightMargin: 2
+            Layout.leftMargin: Design.space.micro
+            Layout.rightMargin: Design.space.micro
             theme: launcherWindow.theme
             placeholder: "Search applications or commands..."
             icon: shellConfig.getIcon("actions/search.svg")
@@ -180,8 +181,8 @@ Popup {
             Layout.fillWidth: true
             Layout.leftMargin: -2
             Layout.rightMargin: -2
-            Layout.topMargin: 6
-            Layout.bottomMargin: 6
+            Layout.topMargin: Design.space.tight
+            Layout.bottomMargin: Design.space.tight
             height: 1
             color: launcherWindow.theme.getColor("outlineVariant")
             opacity: 0.35
@@ -197,7 +198,7 @@ Popup {
             itemRadius: 12
             iconSize: 34
             iconRadius: 9
-            spacing: 4
+            spacing: Design.space.xs
             visible: launcherWindow.allApps.length === 0
         }
 
@@ -220,7 +221,7 @@ Popup {
                 anchors.fill: parent
                 theme: launcherWindow.theme
                 model: dynamicAppsModel
-                spacing: 4
+                spacing: Design.space.xs
                 pillMargin: 4
                 pillRadius: 16
                 pillColor: launcherWindow.theme.getColor("secondaryContainer")

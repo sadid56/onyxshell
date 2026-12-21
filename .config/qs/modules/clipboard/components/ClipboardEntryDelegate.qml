@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
 import "../../../components/ui" as UI
+import "../../../design"
 
 Item {
     id: delegateWrapper
@@ -57,16 +58,16 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 14
-        anchors.rightMargin: 14
-        spacing: 12
+        anchors.leftMargin: Design.space.inset
+        anchors.rightMargin: Design.space.inset
+        spacing: Design.space.md
         z: 2
 
         ClippingRectangle {
             id: imgContainer
             width: 38
             height: 38
-            radius: 7
+            radius: Design.radius.sm
             color: delegateWrapper.isSelected
                 ? Qt.alpha(delegateWrapper.theme.getColor("onSecondaryContainer"), 0.15)
                 : Qt.alpha(delegateWrapper.theme.getColor("surfaceVariant"), 0.70)
@@ -119,7 +120,7 @@ Item {
                 Layout.preferredHeight: 28
                 width: Layout.preferredWidth
                 height: 28
-                radius: 14
+                radius: height / 2
                 clip: true
                 z: 10
                 color: pinMouse.containsMouse
@@ -130,9 +131,9 @@ Item {
                 opacity: (delegateWrapper.isPinned || delegateWrapper.isSelected || delegateWrapper.isHovered) ? 1.0 : 0.0
                 Layout.alignment: Qt.AlignVCenter
 
-                Behavior on Layout.preferredWidth { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on Layout.preferredWidth { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
+                Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
+                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                 IconImage {
                     anchors.centerIn: parent
@@ -172,7 +173,7 @@ Item {
                 Layout.preferredHeight: 28
                 width: Layout.preferredWidth
                 height: 28
-                radius: 14
+                radius: height / 2
                 clip: true
                 z: 10
                 color: deleteMouse.containsMouse
@@ -181,9 +182,9 @@ Item {
                 opacity: (delegateWrapper.isSelected || delegateWrapper.isHovered) ? 1.0 : 0.0
                 Layout.alignment: Qt.AlignVCenter
 
-                Behavior on Layout.preferredWidth { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on Layout.preferredWidth { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
+                Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
+                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                 IconImage {
                     anchors.centerIn: parent

@@ -1,9 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../../components/ui" as UI
+import "../../../design"
 
 Item {
     id: stepperRow
+    opacity: enabled ? 1 : Design.disabledOpacity
     Layout.fillWidth: true
     implicitHeight: 40
 
@@ -20,11 +22,11 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        spacing: 10
+        spacing: Design.space.compact
 
         UI.Icon {
             visible: stepperRow.icon !== ""
-            size: 16
+            size: Design.icon.md
             icon: stepperRow.icon
             color: stepperRow.theme.getColor("onSurfaceVariant")
             Layout.alignment: Qt.AlignVCenter
@@ -44,18 +46,19 @@ Item {
         Rectangle {
             Layout.preferredHeight: 30
             implicitWidth: stepContent.implicitWidth + 10
-            radius: 15
+            radius: height / 2
             color: Qt.alpha(stepperRow.theme.getColor("surfaceVariant"), 0.65)
 
             RowLayout {
                 id: stepContent
                 anchors.centerIn: parent
-                spacing: 4
+                spacing: Design.space.xs
 
                 Rectangle {
                     width: 24
                     height: 24
-                    radius: 12
+                    radius: height / 2
+                    opacity: minusMouse.enabled ? 1 : Design.disabledOpacity
                     color: minusMouse.containsMouse
                         ? Qt.alpha(stepperRow.theme.getColor("primary"), 0.22)
                         : "transparent"
@@ -69,12 +72,13 @@ Item {
                         colorRole: "onSurface"
                     }
 
-                    MouseArea {
+                    UI.ActionArea {
                         id: minusMouse
+                        label: "Decrease " + stepperRow.title
+                        enabled: stepperRow.value > stepperRow.min
+                        Accessible.description: stepperRow.value + stepperRow.suffix
                         anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
+                        onActivated: {
                             var next = Math.max(stepperRow.min, stepperRow.value - stepperRow.step);
                             if (next !== stepperRow.value) stepperRow.changed(next);
                         }
@@ -94,7 +98,8 @@ Item {
                 Rectangle {
                     width: 24
                     height: 24
-                    radius: 12
+                    radius: height / 2
+                    opacity: plusMouse.enabled ? 1 : Design.disabledOpacity
                     color: plusMouse.containsMouse
                         ? Qt.alpha(stepperRow.theme.getColor("primary"), 0.22)
                         : "transparent"
@@ -108,12 +113,13 @@ Item {
                         colorRole: "onSurface"
                     }
 
-                    MouseArea {
+                    UI.ActionArea {
                         id: plusMouse
+                        label: "Increase " + stepperRow.title
+                        enabled: stepperRow.value < stepperRow.max
+                        Accessible.description: stepperRow.value + stepperRow.suffix
                         anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
+                        onActivated: {
                             var next = Math.min(stepperRow.max, stepperRow.value + stepperRow.step);
                             if (next !== stepperRow.value) stepperRow.changed(next);
                         }

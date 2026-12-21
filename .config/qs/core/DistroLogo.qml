@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../components/ui" as UI
+import "../design"
 
 Item {
     id: distroRoot
@@ -13,7 +14,7 @@ Item {
 
     UI.Icon {
         anchors.centerIn: parent
-        size: 18
+        size: Design.icon.action
         source: shellConfig.getDistroIcon(distroRoot.distroId)
         color: distroRoot.theme.getColor("primary")
     }

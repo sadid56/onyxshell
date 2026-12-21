@@ -1,11 +1,13 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../../components/ui" as UI
+import "../../../design"
 
 ColumnLayout {
     id: segRow
+    opacity: enabled ? 1 : Design.disabledOpacity
     Layout.fillWidth: true
-    spacing: 7
+    spacing: Design.space.sm
 
     property var theme: rootTheme
     property string icon: ""
@@ -17,11 +19,11 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 7
+        spacing: Design.space.sm
 
         UI.Icon {
             visible: segRow.icon !== ""
-            size: 15
+            size: Design.icon.md
             icon: segRow.icon
             color: segRow.theme.getColor("onSurfaceVariant")
         }
@@ -38,7 +40,7 @@ ColumnLayout {
     // Connected Material 3 pill group
     RowLayout {
         Layout.fillWidth: true
-        spacing: 4
+        spacing: Design.space.xs
 
         Repeater {
             model: segRow.options
@@ -50,18 +52,21 @@ ColumnLayout {
                 readonly property bool isSelected: String(modelData.value) === String(segRow.currentValue)
                 readonly property bool isFirst: index === 0
                 readonly property bool isLast: index === segRow.options.length - 1
-                radius: isSelected ? 17 : 8
+                radius: isSelected ? height / 2 : Design.radius.sm
                 color: isSelected
                     ? segRow.theme.getColor("primary")
                     : (chipMouse.containsMouse
                         ? Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.95)
                         : Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.55))
 
-                Behavior on color { ColorAnimation { duration: 140 } }
-                Behavior on radius { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+                Behavior on radius { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
 
                 UI.Typography {
                     anchors.centerIn: parent
+                    width: Math.max(0, parent.width - 2 * Design.space.xs)
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
                     theme: segRow.theme
                     text: modelData.label
                     variant: "labelMedium"
@@ -71,12 +76,14 @@ ColumnLayout {
                         : segRow.theme.getColor("onSurface")
                 }
 
-                MouseArea {
+                UI.ActionArea {
                     id: chipMouse
+                    label: modelData.label
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.checked: chip.isSelected
+                    highlight: chip.isSelected ? segRow.theme.getColor("onPrimary") : segRow.theme.getColor("primary")
                     anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: segRow.selected(modelData.value)
+                    onActivated: segRow.selected(modelData.value)
                 }
             }
         }

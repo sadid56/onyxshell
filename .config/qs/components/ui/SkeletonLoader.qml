@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../../design"
 
 Item {
     id: skeletonRoot
@@ -12,9 +13,9 @@ Item {
     property bool showRank: false
     property bool showSubtitle: true
     property bool showStats: false
-    property int iconSize: 28
+    property int iconSize: Design.icon.display
     property int iconRadius: 8
-    property int spacing: 4
+    property int spacing: Design.space.xs
     property bool running: visible
 
     implicitHeight: columnLayout.implicitHeight
@@ -22,9 +23,9 @@ Item {
 
     SequentialAnimation on opacity {
         loops: Animation.Infinite
-        running: skeletonRoot.running && skeletonRoot.visible
-        NumberAnimation { from: 0.35; to: 0.85; duration: 700; easing.type: Easing.InOutQuad }
-        NumberAnimation { from: 0.85; to: 0.35; duration: 700; easing.type: Easing.InOutQuad }
+        running: Design.animated && skeletonRoot.running && skeletonRoot.visible
+        NumberAnimation { from: 0.35; to: 0.85; duration: Design.motion.pulse; easing.type: Easing.InOutQuad }
+        NumberAnimation { from: 0.85; to: 0.35; duration: Design.motion.pulse; easing.type: Easing.InOutQuad }
     }
 
     Column {
@@ -43,15 +44,15 @@ Item {
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 8
+                    anchors.leftMargin: Design.space.compact
+                    anchors.rightMargin: Design.space.compact
+                    spacing: Design.space.sm
 
                     Rectangle {
                         visible: skeletonRoot.showRank
                         width: 14
                         height: 10
-                        radius: 3
+                        radius: Design.radius.xs
                         color: Qt.alpha(skeletonRoot.theme.getColor("outline"), 0.4)
                         Layout.alignment: Qt.AlignVCenter
                     }
@@ -68,12 +69,12 @@ Item {
                     ColumnLayout {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignVCenter
-                        spacing: 4
+                        spacing: Design.space.xs
 
                         Rectangle {
                             height: 10
                             width: (index % 3 === 0) ? 110 : ((index % 2 === 0) ? 80 : 130)
-                            radius: 4
+                            radius: Design.radius.xs
                             color: Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.9)
                         }
 
@@ -81,7 +82,7 @@ Item {
                             visible: skeletonRoot.showSubtitle
                             height: 7
                             width: 60
-                            radius: 3
+                            radius: Design.radius.xs
                             color: Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.5)
                         }
                     }
@@ -90,7 +91,7 @@ Item {
                         visible: skeletonRoot.showStats
                         height: 10
                         width: 38
-                        radius: 3
+                        radius: Design.radius.xs
                         color: Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.7)
                         Layout.alignment: Qt.AlignVCenter
                     }
@@ -99,7 +100,7 @@ Item {
                         visible: skeletonRoot.showStats
                         height: 10
                         width: 48
-                        radius: 3
+                        radius: Design.radius.xs
                         color: Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.7)
                         Layout.alignment: Qt.AlignVCenter
                     }
