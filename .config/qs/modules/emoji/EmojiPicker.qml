@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import "../../components/containers"
 import "../../components/ui" as UI
+import "../../core/SearchUtils.js" as SearchUtils
 import "../../design"
 
 LayerWindow {
@@ -20,20 +21,7 @@ LayerWindow {
     property var allEmojis: []
     property string searchQuery: ""
 
-    readonly property var filteredEmojis: {
-        var q = searchQuery.trim().toLowerCase();
-        if (!q) return allEmojis;
-        var out = [];
-        for (var i = 0; i < allEmojis.length; i++) {
-            var item = allEmojis[i];
-            if ((item.n && item.n.toLowerCase().indexOf(q) !== -1) ||
-                (item.k && item.k.toLowerCase().indexOf(q) !== -1) ||
-                (item.e && item.e.indexOf(q) !== -1)) {
-                out.push(item);
-            }
-        }
-        return out;
-    }
+    readonly property var filteredEmojis: SearchUtils.filterByFields(allEmojis, searchQuery, ["n", "k", "e"])
 
     FileView {
         id: emojisFile

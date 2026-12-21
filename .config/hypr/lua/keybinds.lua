@@ -19,6 +19,7 @@ hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("qs ipc call shell toggleBar"
 
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("qs ipc call shell togglePowerMenu"))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("qs ipc call shell toggleSettings"))
+hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("qs ipc call shell toggleKeybinds"))
 
 -- Clipboard & notifications
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs ipc call shell toggleClipboard"))

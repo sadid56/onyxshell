@@ -130,7 +130,7 @@ def run():
         (widgets / "IconImage.qml").write_text("import QtQuick\nImage {}\n")
 
         scene = Path(path) / "qs"
-        for folder in ("components", "design", "modules/settings", "modules/overview"):
+        for folder in ("components", "core", "design", "modules/settings", "modules/overview"):
             shutil.copytree(ROOT / folder, scene / folder)
         (scene / "services").mkdir()
         service = (ROOT / "services/WindowService.qml").read_text()
@@ -166,7 +166,7 @@ def run():
             (directory / "qmldir").write_text(f"module Quickshell.{module}\n{kind}{name} 1.0 {name}.qml\n")
             pragma = "pragma Singleton\n" if singleton else ""
             (directory / f"{name}.qml").write_text(pragma + "import QtQuick\nimport Quickshell\n" + source)
-        for section in ("KeybindsSection", "AboutSection", "DisplayModesSection", "GamingPrivacySection", "RecordingSection"):
+        for section in ("AboutSection", "DisplayModesSection", "GamingPrivacySection", "RecordingSection"):
             (scene / f"modules/settings/components/{section}.qml").write_text(
                 "import QtQuick\nItem { property var theme; property var sysStats; property var settingsService }\n"
             )

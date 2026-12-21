@@ -12,6 +12,7 @@ IPC_LABELS = {
     "toggleBar": "Toggle Bar Visibility",
     "togglePowerMenu": "Power Menu",
     "toggleSettings": "Onyxshell Settings",
+    "toggleKeybinds": "Keyboard Shortcuts Popup",
     "toggleClipboard": "Clipboard History",
     "toggleClipboardSensitive": "Toggle Clipboard Sensitive Mode",
     "toggleCaffeine": "Toggle Caffeine (Idle Inhibitor)",
@@ -47,7 +48,7 @@ def clean_keys(expr: str, mods: dict[str, str]) -> str:
             out.append(part)
     text = "".join(out)
     text = re.sub(r"\s*\+\s*", " + ", text).strip()
-    return text.replace("comma", ",").replace("backslash", "\\").replace("bracketleft", "[").replace("bracketright", "]")
+    return text.replace("comma", ",").replace("backslash", "\\").replace("slash", "/").replace("bracketleft", "[").replace("bracketright", "]")
 
 
 def describe_action(action: str) -> str:

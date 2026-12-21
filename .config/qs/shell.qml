@@ -64,6 +64,7 @@ QtObject {
     property alias wallpaperSelectorLoader: popupManager.wallpaperSelectorLoader
     property alias powerMenuLoader: popupManager.powerMenuLoader
     property alias settingsLoader: popupManager.settingsLoader
+    property alias keybindsLoader: popupManager.keybindsLoader
     property alias emojiLoader: popupManager.emojiLoader
     property alias usbStorageLoader: popupManager.usbStorageLoader
     property alias altTab: popupManager.altTab

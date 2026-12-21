@@ -135,6 +135,12 @@ QtObject {
             }
         }
 
+        function toggleKeybinds(): void {
+            if (ipcServiceRoot.popupManager) {
+                ipcServiceRoot.popupManager.toggleLoaderActive(ipcServiceRoot.popupManager.keybindsLoader);
+            }
+        }
+
         function showOsd(kind: string, value: int): void {
             if (!ipcServiceRoot.popupManager || !ipcServiceRoot.popupManager.osdPopup) return;
             var osd = ipcServiceRoot.popupManager.osdPopup;

@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import "../../components/containers"
 import "../../components/ui" as UI
+import "../../core/SearchUtils.js" as SearchUtils
 import "../../design"
 
 LayerWindow {
@@ -28,16 +29,13 @@ LayerWindow {
     readonly property string query: search.text.trim().toLowerCase()
     readonly property var windows: active ? windowService.windows(isCurrentMode) : []
 
-    readonly property var matches: {
-        if (!query) return windows;
-        return windows.filter(item => {
-            if (!item.top) return false;
-            const app = appService?.findApp(item.top.appId);
-            const fields = [item.top.title, item.top.appId, app?.name];
-            if (!isCurrentMode) fields.push(String(item.workspace));
-            return fields.some(field => field?.toLowerCase().includes(query));
-        });
-    }
+    readonly property var matches: SearchUtils.filterByFields(windows, query, item => {
+        if (!item.top) return null;
+        const app = appService?.findApp(item.top.appId);
+        const fields = [item.top.title, item.top.appId, app?.name];
+        if (!isCurrentMode) fields.push(item.workspace);
+        return fields;
+    })
 
     property int previewBudget: 0
     property string wallpaperUrl: ""

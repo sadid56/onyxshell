@@ -9,6 +9,7 @@ import "../modules/overview"
 import "../modules/app_launcher"
 import "../modules/power_menu"
 import "../modules/settings"
+import "../modules/keybinds"
 import "../modules/emoji"
 import "../modules/bar/components"
 import "../components/ui"
@@ -35,6 +36,7 @@ QtObject {
     property alias wallpaperSelectorLoader: wallpaperSelectorLoader
     property alias powerMenuLoader: powerMenuLoader
     property alias settingsLoader: settingsLoader
+    property alias keybindsLoader: keybindsLoader
     property alias emojiLoader: emojiLoader
     property alias overviewLoader: overviewLoader
     property alias usbStorageLoader: usbStorageLoader
@@ -69,7 +71,7 @@ QtObject {
     }
 
     function closeAllPopupsExcept(excludeLoader) {
-        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, settingsLoader, emojiLoader, mediaLoader, overviewLoader, usbStorageLoader];
+        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, settingsLoader, keybindsLoader, emojiLoader, mediaLoader, overviewLoader, usbStorageLoader];
         for (var i = 0; i < loaders.length; i++) {
             var l = loaders[i];
             if (l !== excludeLoader && l.loaded && l.item) l.item.active = false;
@@ -244,6 +246,10 @@ QtObject {
                 sysStats: popupManager.sysStats
                 appService: popupManager.appService
             }
+        },
+        AutoUnloadLoader {
+            id: keybindsLoader
+            sourceComponent: KeybindsPopup { theme: popupManager.theme }
         },
         AutoUnloadLoader {
             id: emojiLoader

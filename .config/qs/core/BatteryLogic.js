@@ -24,17 +24,15 @@ function evaluate(state, percentage, discharging) {
     if (pct < 0) return { state: next, alert: null };
 
     if (!discharging) {
-        // Reset thresholds that have been charged past with hysteresis so unplugging after recharge notifies cleanly.
-        for (var i = 0; i < THRESHOLDS.length; i++) {
-            var th = THRESHOLDS[i];
-            if (pct >= th + RESET_HYSTERESIS) {
-                delete next.notified[th];
-            }
+      for (var i = 0; i < THRESHOLDS.length; i++) {
+        var th = THRESHOLDS[i];
+        if (pct >= th + RESET_HYSTERESIS) {
+          delete next.notified[th];
         }
-        return { state: next, alert: null };
+      }
+      return { state: next, alert: null };
     }
 
-    // Also clear any threshold well above current reading only if battery recovered (e.g. hot-swapped secondary battery).
     for (var j = 0; j < THRESHOLDS.length; j++) {
         var t = THRESHOLDS[j];
         if (pct >= t + RESET_HYSTERESIS) {
@@ -42,7 +40,6 @@ function evaluate(state, percentage, discharging) {
         }
     }
 
-    // Find the lowest (most severe) threshold currently crossed.
     var severeCrossed = null;
     for (var k = 0; k < THRESHOLDS.length; k++) {
         var level = THRESHOLDS[k];
@@ -55,7 +52,6 @@ function evaluate(state, percentage, discharging) {
         return { state: next, alert: null };
     }
 
-    // Mark all higher crossed thresholds as consumed so skipping 25% -> 8% emits only the 10% alert.
     var alreadyNotified = !!next.notified[severeCrossed];
     for (var m = 0; m < THRESHOLDS.length; m++) {
         if (THRESHOLDS[m] >= severeCrossed) {

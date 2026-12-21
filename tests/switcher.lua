@@ -31,6 +31,7 @@ assert(bind_counts["Super_L"] == 1, "Super_L must be bound once without conflict
 assert(callbacks["ALT + SPACE"].cmd == "qs ipc call shell toggleDashboard", "ALT + SPACE launcher binding mismatch")
 assert(callbacks.Super_L.cmd == "qs ipc call shell toggleOverview current", "Super_L overview binding mismatch")
 assert(callbacks["SUPER + A"].cmd == "qs ipc call shell toggleOverview all", "SUPER + A overview binding mismatch")
+assert(callbacks["SUPER + slash"].cmd == "qs ipc call shell toggleKeybinds", "SUPER + / keybinds popup binding mismatch")
 
 callbacks["ALT + SHIFT + Tab"]()
 callbacks.Alt_L()

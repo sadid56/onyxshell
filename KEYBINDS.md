@@ -24,6 +24,7 @@ Comprehensive list of all default keyboard shortcuts and mouse gestures configur
 | `SUPER + ALT + L` | Lock Screen (Hyprlock) |
 | `SUPER + M` | Open Power Menu (`L` Lock, `S` Suspend, `O` Logout, `R` Reboot, `P` Power Off) |
 | `SUPER + I` | Open Onyxshell Settings |
+| `SUPER + /` | Open Keyboard Shortcuts Cheat Sheet Popup |
 | `SUPER + SHIFT + R` | Reload Hyprland & Desktop Shell |
 | `SUPER + SHIFT + B` | Toggle Top Bar Visibility |
 

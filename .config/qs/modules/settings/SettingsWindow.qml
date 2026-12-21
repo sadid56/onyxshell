@@ -31,7 +31,6 @@ LayerWindow {
         { label: "Notifications", icon: "notifications/bell.svg" },
         { label: "Gaming & Privacy", icon: "system/zap.svg" },
         { label: "Recording", icon: "actions/crop.svg" },
-        { label: "Keybinds", icon: "system/keyboard.svg" },
         { label: "About", icon: "system/info.svg" }
     ]
 
@@ -1066,13 +1065,8 @@ LayerWindow {
                                 settingsService: settingsWindow.settingsService
                             }
 
-                            KeybindsSection {
-                                visible: settingsWindow.activeTab === 6
-                                theme: settingsWindow.theme
-                            }
-
                             AboutSection {
-                                visible: settingsWindow.activeTab === 7
+                                visible: settingsWindow.activeTab === 6
                                 theme: settingsWindow.theme
                                 sysStats: settingsWindow.sysStats
                             }

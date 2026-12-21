@@ -14,6 +14,7 @@ function loadQmlJs(relPath) {
 const battery = loadQmlJs(".config/qs/core/BatteryLogic.js");
 const state = loadQmlJs(".config/qs/core/StateLogic.js");
 const privacy = loadQmlJs(".config/qs/core/PrivacyLogic.js");
+const search = loadQmlJs(".config/qs/core/SearchUtils.js");
 
 // 1. Battery threshold crossing, deduplication, hysteresis, skip-threshold, charging reset
 {
@@ -152,6 +153,19 @@ const privacy = loadQmlJs(".config/qs/core/PrivacyLogic.js");
     assert.equal(groups[0].appName, "Firefox");
     assert.equal(groups[0].nodes.length, 2);
     assert.equal(groups[1].appName, "Spotify");
+}
+
+// 4. Reusable multi-field search filtering
+{
+    const items = [
+        { keys: "SUPER + /", desc: "Keyboard Shortcuts Popup", group: "App launchers" },
+        { keys: "SUPER + V", desc: "Clipboard History", group: "Clipboard" }
+    ];
+    assert.equal(search.filterByFields(items, "", ["keys", "desc"]).length, 2);
+    assert.equal(search.filterByFields(items, "clip", ["keys", "desc", "group"]).length, 1);
+    assert.equal(search.filterByFields(items, "super + /", ["keys", "desc"]).length, 1);
+    assert.equal(search.filterByFields(items, "popup", item => [item.desc]).length, 1);
+    assert.equal(search.filterByFields(items, "nomatch", ["keys", "desc"]).length, 0);
 }
 
 console.log("Logic tests passed");

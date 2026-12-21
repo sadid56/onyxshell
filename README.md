@@ -10,7 +10,7 @@ A minimal, fast **Hyprland + Quickshell** desktop setup with Material You themin
 - **Window Overview** — `Left SUPER` (current workspace + hover/click Move to Workspace 1–9), `SUPER + A` (all workspaces).
 - **Daily Driver & Privacy** — Low battery alerts (`20%`/`10%`/`5%`), Caffeine idle inhibitor, Clipboard Sensitive Mode, PipeWire mic & screen-capture indicators, and UDisks2 removable storage popup.
 - **Gaming & Display** — Gaming Mode (temporary compositor overrides, auto DND, idle inhibit, optional performance profile), Fullscreen auto DND, per-monitor refresh rate switcher with 15s crash-safe rollback, and screen recording (`wf-recorder` / `gpu-screen-recorder`).
-- **Pickers & Settings** — App launcher (`ALT + SPACE`), Alt+Tab (`ALT + TAB`), clipboard (`SUPER + V`), emoji (`SUPER + ,`), dropdown terminal (`SUPER + Q`), and GUI Settings (`SUPER + I`).
+- **Pickers & Settings** — App launcher (`ALT + SPACE`), Alt+Tab (`ALT + TAB`), clipboard (`SUPER + V`), emoji (`SUPER + ,`), dropdown terminal (`SUPER + Q`), keybinds cheat sheet (`SUPER + /`), and GUI Settings (`SUPER + I`).
 
 ## Install
 
