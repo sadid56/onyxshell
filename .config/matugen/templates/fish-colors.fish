@@ -19,7 +19,6 @@ set -g fish_pager_color_completion {{ colors.on_surface.default.hex_stripped }}
 set -g fish_pager_color_description {{ colors.outline.default.hex_stripped }}
 set -g fish_pager_color_selected_background --background={{ colors.surface_variant.default.hex_stripped }}
 
-# Theme variables for prompt
 set -g prompt_color_primary {{ colors.primary.default.hex_stripped }}
 set -g prompt_color_secondary {{ colors.secondary.default.hex_stripped }}
 set -g prompt_color_tertiary {{ colors.tertiary.default.hex_stripped }}

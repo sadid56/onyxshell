@@ -128,8 +128,6 @@ Popup {
         }
     }
 
-
-
     property var wallpaperSetter: Process {
         id: wallpaperSetter
         property bool shouldClose: false
@@ -149,12 +147,17 @@ Popup {
                 var angle = Math.floor(Math.random() * 360);
                 awwwArgs = "--transition-type " + chosen + " --transition-angle " + angle + " --transition-duration 1.5 --transition-fps 144 --transition-bezier .54,0,.34,.99";
             }
-            var qsDir = wallpaperWindow.quickshellDir;
-            command = ["sh", "-c", "awww img \"" + filePath + "\" " + awwwArgs + " && echo \"" + filePath + "\" > \"" + qsDir + "/current_wallpaper\" && matugen image \"" + filePath + "\" --source-color-index 0 -t scheme-content -m dark"];
             running = false;
+            command = [Quickshell.env("HOME") + "/.config/hypr/scripts/palette.sh",
+                       "wallpaper", filePath].concat(awwwArgs.split(" "));
             running = true;
         }
-        onExited: {
+
+        onExited: (exitCode) => {
+            if (exitCode !== 0) {
+                console.error("Wallpaper or palette update failed", exitCode);
+                return;
+            }
             if (typeof rootTheme !== "undefined" && rootTheme && typeof rootTheme.reloadColors === "function") {
                 rootTheme.reloadColors();
             } else if (wallpaperWindow.theme && typeof wallpaperWindow.theme.reloadColors === "function") {

@@ -12,6 +12,10 @@ QtObject {
     property var handler: IpcHandler {
         target: "shell"
 
+        function reloadShell(): void {
+            Qt.callLater(() => Quickshell.reload(true));
+        }
+
         function toggleLauncher(): void {
             toggleDashboard();
         }

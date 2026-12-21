@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-# Color and Styling Definitions
 GREEN="\033[1;32m"
 BLUE="\033[1;34m"
 CYAN="\033[1;36m"
@@ -11,7 +10,6 @@ BOLD="\033[1m"
 DIM="\033[2m"
 RESET="\033[0m"
 
-# Flags
 AUTO_YES=false
 
 init_flags() {

@@ -128,7 +128,6 @@ PanelWindow {
             opacity: notifWindow.active ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutQuad } }
 
-            // 1. Top Uptime & Quick Tools Header
             PanelHeader {
                 theme: notifWindow.theme
                 uptimeStr: notifWindow.uptimeStr
@@ -140,7 +139,6 @@ PanelWindow {
                 onCloseRequested: notifWindow.active = false
             }
 
-            // 2. Power Profile Collapsible Selector
             PowerProfileMenu {
                 theme: notifWindow.theme
                 expanded: notifWindow.powerProfileExpanded
@@ -149,7 +147,6 @@ PanelWindow {
                 onProfileSelected: profileId => notifWindow.currentProfile = profileId
             }
 
-            // 3. macOS Style 2x2 Quick Actions Control Grid
             QuickActions {
                 theme: notifWindow.theme
                 isMuted: notifWindow.isMuted
@@ -168,7 +165,6 @@ PanelWindow {
                 onToggleNightLightExpanded: notifWindow.nightLightExpanded = !notifWindow.nightLightExpanded
             }
 
-            // 4. Collapsible Night Light Slider
             UI.Slider {
                 id: bottomNightLightSlider
                 Layout.fillWidth: true
@@ -191,7 +187,6 @@ PanelWindow {
                 Behavior on opacity { NumberAnimation { duration: 180 } }
             }
 
-            // 5. Collapsible Mic Slider
             UI.Slider {
                 id: bottomMicSlider
                 Layout.fillWidth: true
@@ -211,7 +206,6 @@ PanelWindow {
                 Behavior on opacity { NumberAnimation { duration: 180 } }
             }
 
-            // 6. macOS Style Display & Sound Sliders
             QuickSliders {
                 theme: notifWindow.theme
                 volumeValue: notifWindow.volumeValue
@@ -222,7 +216,6 @@ PanelWindow {
                 onBrightnessMoved: val => notifWindow.brightnessValue = val
             }
 
-            // 7. Subtle Divider
             UI.Divider {
                 theme: notifWindow.theme
                 horizontal: true
@@ -231,16 +224,15 @@ PanelWindow {
                 Layout.bottomMargin: 2
             }
 
-            // 8. macOS Style Notifications Section
             NotifSection {
                 theme: notifWindow.theme
             }
         }
     }
 
-    // Process Definitions
     Process {
         id: muteToggleProc
+
         function toggleMute() {
             if (!notifWindow.isMuted) {
                 if (notifWindow.volumeValue > 0) {
@@ -263,6 +255,7 @@ PanelWindow {
 
     Process {
         id: micMuteToggleProc
+
         function toggleMute() {
             notifWindow.isMicMuted = !notifWindow.isMicMuted;
             command = ["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", notifWindow.isMicMuted ? "1" : "0"];
@@ -283,6 +276,7 @@ PanelWindow {
 
     Process {
         id: nightLightToggleProc
+
         function toggleNightLight() {
             notifWindow.nightLightEnabled = !notifWindow.nightLightEnabled;
             var script = notifWindow.getNightLightScript();
@@ -298,6 +292,7 @@ PanelWindow {
 
     Process {
         id: nightLightSetter
+
         function setNightLight(val) {
             var script = notifWindow.getNightLightScript();
             command = [script, "set", val.toString()];
@@ -315,6 +310,7 @@ PanelWindow {
 
     Process {
         id: volumeSetter
+
         function setVolume(val) {
             if (val > 0) {
                 if (notifWindow.isMuted) {
@@ -334,6 +330,7 @@ PanelWindow {
 
     Process {
         id: micSetter
+
         function setMic(val) {
             command = ["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", (val / 100).toFixed(2)];
             running = false;
@@ -343,6 +340,7 @@ PanelWindow {
 
     Process {
         id: brightnessSetter
+
         function setBrightness(val) {
             command = ["brightnessctl", "set", val + "%"];
             running = false;

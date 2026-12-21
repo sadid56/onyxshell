@@ -61,7 +61,6 @@ PanelWindow {
             }
         }
 
-        // Limit maximum active toasts on screen to 4 (Sonner clean stack)
         if (toastModel.count >= 4) {
             var oldestUid = toastModel.get(0).uid;
             removeToast(oldestUid);
@@ -275,12 +274,10 @@ PanelWindow {
                         anchors.margins: 12
                         spacing: 8
 
-                        // Top Header Row: Icon + App Name + Bullet + Time + Close Button
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
 
-                            // App Icon container
                             Rectangle {
                                 width: 26
                                 height: 26
@@ -307,7 +304,6 @@ PanelWindow {
                                 }
                             }
 
-                            // App Name
                             UI.Typography {
                                 text: (itemAppName || "NOTIFICATION").toUpperCase()
                                 font.pixelSize: 11
@@ -319,7 +315,6 @@ PanelWindow {
                                 Layout.alignment: Qt.AlignVCenter
                             }
 
-                            // Timestamp Badge
                             UI.Typography {
                                 text: "now"
                                 font.pixelSize: 11
@@ -327,7 +322,6 @@ PanelWindow {
                                 Layout.alignment: Qt.AlignVCenter
                             }
 
-                            // Close Button (Dismiss)
                             MouseArea {
                                 id: closeBtn
                                 width: 22
@@ -360,7 +354,6 @@ PanelWindow {
                             }
                         }
 
-                        // Summary (Title)
                         UI.Typography {
                             text: itemSummary
                             font.pixelSize: 14
@@ -371,7 +364,6 @@ PanelWindow {
                             maximumLineCount: 1
                         }
 
-                        // Body (Description)
                         UI.Typography {
                             text: itemBody
                             font.pixelSize: 12
@@ -384,7 +376,6 @@ PanelWindow {
                             visible: itemBody !== ""
                         }
 
-                        // Action Buttons Row (Material 3 Tonal Buttons)
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
@@ -434,7 +425,6 @@ PanelWindow {
                         }
                     }
 
-                    // Bottom Sonner Accent Line (Fading timeout progress)
                     Rectangle {
                         id: progressLine
                         anchors.bottom: parent.bottom

@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
+
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:$PATH"
 
 ACTION="$1"
 ARG="$2"
-STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/hyprsunset_${USER}.state"
+instance="${XDG_RUNTIME_DIR:?}/hypr/${HYPRLAND_INSTANCE_SIGNATURE:?}"
+STATE_FILE="$instance/onyx-nightlight.state"
+sock="$instance/.hyprsunset.sock"
 
 HYPRSUNSET_BIN="$(which hyprsunset 2>/dev/null || echo "$HOME/.local/bin/hyprsunset")"
 
 ensure_daemon() {
-    if ! pgrep -x hyprsunset >/dev/null 2>&1; then
+    if ! [ -S "$sock" ]; then
         setsid "$HYPRSUNSET_BIN" -i >/dev/null 2>&1 &
-        local sock="${XDG_RUNTIME_DIR}/hypr/${HYPRLAND_INSTANCE_SIGNATURE}/.hyprsunset.sock"
         for i in {1..25}; do
             if [ -S "$sock" ]; then
                 break
@@ -30,7 +32,6 @@ case "$ACTION" in
         ;;
     off)
         hyprctl hyprsunset identity >/dev/null 2>&1 || true
-        pkill -x hyprsunset 2>/dev/null || true
         rm -f "$STATE_FILE"
         ;;
     set)
@@ -41,7 +42,7 @@ case "$ACTION" in
         echo "$VAL" > "$STATE_FILE"
         ;;
     status)
-        if [ -f "$STATE_FILE" ] && pgrep -x hyprsunset >/dev/null 2>&1; then
+        if [ -f "$STATE_FILE" ] && [ -S "$sock" ]; then
             echo "on"
         else
             echo "off"

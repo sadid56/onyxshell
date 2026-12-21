@@ -27,7 +27,6 @@ detect_distro() {
         DISTRO_NAME="Unknown Linux"
     fi
 
-    # Classify into supported families
     if [[ "$DISTRO_ID" == "arch" || "$DISTRO_LIKE" == *"arch"* || -f /etc/arch-release ]]; then
         DISTRO_FAMILY="arch"
         PKG_MANAGER="pacman"
@@ -62,10 +61,22 @@ validate_supported_distro() {
         echo "  3) openSUSE (zypper)"
         read -rp "$(echo -e "${CYAN}[?] Select [1-3]: ${RESET}")" choice
         case "$choice" in
-            1) DISTRO_FAMILY="arch"; PKG_MANAGER="pacman" ;;
-            2) DISTRO_FAMILY="fedora"; PKG_MANAGER="dnf" ;;
-            3) DISTRO_FAMILY="opensuse"; PKG_MANAGER="zypper" ;;
-            *) print_error "Invalid selection. Exiting."; exit 1 ;;
+            1)
+                DISTRO_FAMILY="arch"
+                PKG_MANAGER="pacman"
+                ;;
+            2)
+                DISTRO_FAMILY="fedora"
+                PKG_MANAGER="dnf"
+                ;;
+            3)
+                DISTRO_FAMILY="opensuse"
+                PKG_MANAGER="zypper"
+                ;;
+            *)
+                print_error "Invalid selection. Exiting."
+                exit 1
+                ;;
         esac
     fi
 }

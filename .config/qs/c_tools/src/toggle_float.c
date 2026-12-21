@@ -16,7 +16,6 @@ typedef struct { char addr[32], cls[64], title[128]; int float_st, w, h, x, y, g
 static CacheEntry cache[MAX_CACHE];
 static int cache_sz = 0;
 
-/* Hyprland Socket IPC (Dual-mode: Query if query_cmd != NULL, Eval if eval_lua != NULL) */
 static char *hypr_ipc(const char *query_cmd, const char *eval_lua) {
     const char *xdg = getenv("XDG_RUNTIME_DIR"), *his = getenv("HYPRLAND_INSTANCE_SIGNATURE");
     if (!xdg || !his) return NULL;
@@ -60,7 +59,6 @@ static char *hypr_ipc(const char *query_cmd, const char *eval_lua) {
     return res;
 }
 
-/* Micro JSON Parser */
 static int j_str(const char *j, const char *k, char *out, size_t sz) {
     char pat[64]; snprintf(pat, sizeof(pat), "\"%s\"", k);
     const char *p = strstr(j, pat);
@@ -100,7 +98,6 @@ static int j_pair(const char *j, const char *k, int *v1, int *v2) {
     return 1;
 }
 
-/* Geometry Cache */
 static void get_cache_path(char *out, size_t sz) {
     const char *home = getenv("HOME");
     snprintf(out, sz, "%s/.cache/hypr_float_geometry.json", home ? home : "/tmp");
@@ -185,7 +182,6 @@ static void get_monitor(int mid, int *mx, int *my, int *mw, int *mh) {
     free(mons);
 }
 
-/* Toggle Single Active Window */
 static void toggle_single(void) {
     char *win = hypr_ipc("j/activewindow", NULL);
     if (!win || !strstr(win, "\"address\"")) { free(win); return; }
@@ -246,7 +242,6 @@ static void toggle_single(void) {
     }
 }
 
-/* Toggle All Windows on Workspace (Cascade) */
 static void toggle_all(void) {
     char *ws_raw = hypr_ipc("j/activeworkspace", NULL);
     if (!ws_raw) return;
@@ -336,7 +331,6 @@ static void toggle_all(void) {
     hypr_ipc(NULL, lua);
 }
 
-/* 180ms Debouncer & Entry Point */
 static int is_debounced(void) {
     char p[256]; const char *xdg = getenv("XDG_RUNTIME_DIR");
     snprintf(p, sizeof(p), "%s/toggle_float.last", xdg ? xdg : "/tmp");

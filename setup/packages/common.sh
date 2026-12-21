@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
 
-# ==============================================================================
-# Central Package Repository for Onyxshell (Arch, Fedora, openSUSE)
-# ==============================================================================
-
 SHARED_BASE_PKGS=(
     hyprland
     hypridle
@@ -12,6 +8,7 @@ SHARED_BASE_PKGS=(
     xdg-desktop-portal-hyprland
     xdg-desktop-portal-gtk
     nautilus
+    firefox
     jq
     socat
     kitty
@@ -24,27 +21,28 @@ SHARED_BASE_PKGS=(
     brightnessctl
     wireplumber
     pipewire
-    gnome-keyring
     libsecret
     grim
     slurp
     gnome-themes-extra
-    qt5ct
-    qt6ct
     gcc
     make
 )
 
-# 2. Package mappings per distribution
 get_distro_packages() {
     local target_distro="${1:-arch}"
     local pkgs=("${SHARED_BASE_PKGS[@]}")
 
     case "$target_distro" in
         arch)
+            # Leave an existing PulseAudio server in place on dual-desktop systems.
+            if ! pacman -Q pulseaudio >/dev/null 2>&1; then
+                pkgs+=(pipewire-pulse)
+            fi
             pkgs+=(
+                networkmanager
                 awww
-                polkit-gnome
+                hyprpolkitagent
                 hyprshot
                 hyprsunset
                 quickshell
@@ -52,7 +50,6 @@ get_distro_packages() {
                 python
                 cliphist
                 satty
-                pipewire-pulse
                 noto-fonts
                 noto-fonts-cjk
                 noto-fonts-emoji
@@ -61,6 +58,7 @@ get_distro_packages() {
             ;;
         fedora)
             pkgs+=(
+                NetworkManager
                 cliphist
                 python3
                 pipewire-pulseaudio
@@ -71,6 +69,7 @@ get_distro_packages() {
             ;;
         opensuse)
             pkgs+=(
+                NetworkManager
                 python3
                 pipewire-pulseaudio
                 noto-sans-fonts

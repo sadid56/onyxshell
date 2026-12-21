@@ -19,7 +19,6 @@ set -g fish_pager_color_completion e5e2e0
 set -g fish_pager_color_description 8e928c
 set -g fish_pager_color_selected_background --background=444843
 
-# Theme variables for prompt
 set -g prompt_color_primary c2c8bf
 set -g prompt_color_secondary c6c7c2
 set -g prompt_color_tertiary c2c7cc

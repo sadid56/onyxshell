@@ -28,7 +28,6 @@ GridLayout {
     signal toggleNightLightExpanded()
     signal toggleNightLight()
 
-    // 1. Sound / Output Mute Card (Top-Left)
     Rectangle {
         id: soundCard
         Layout.fillWidth: true
@@ -110,7 +109,6 @@ GridLayout {
         }
     }
 
-    // 2. Do Not Disturb (Focus) Card (Top-Right)
     Rectangle {
         id: dndCard
         Layout.fillWidth: true
@@ -191,7 +189,6 @@ GridLayout {
         }
     }
 
-    // 3. Night Light Card (Bottom-Left)
     Rectangle {
         id: nightLightCard
         Layout.fillWidth: true
@@ -210,7 +207,6 @@ GridLayout {
             anchors.margins: 8
             spacing: 8
 
-            // Left Night Light Icon Circle
             Rectangle {
                 Layout.preferredWidth: 36
                 Layout.preferredHeight: 36
@@ -232,7 +228,6 @@ GridLayout {
                 }
             }
 
-            // Title and Subtitle Text Column
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
@@ -259,7 +254,6 @@ GridLayout {
                 }
             }
 
-            // Right Arrow / Chevron Button to expand/collapse night light slider
             Rectangle {
                 id: nightLightArrowBtn
                 Layout.preferredWidth: 26
@@ -297,7 +291,6 @@ GridLayout {
             }
         }
 
-        // Main Card MouseArea for toggle on/off
         MouseArea {
             id: nightLightMouse
             anchors.left: parent.left
@@ -318,7 +311,6 @@ GridLayout {
         }
     }
 
-    // 4. Microphone Input Card (Bottom-Right)
     Rectangle {
         id: micCard
         Layout.fillWidth: true
@@ -337,7 +329,6 @@ GridLayout {
             anchors.margins: 8
             spacing: 8
 
-            // Left Mic Icon Circle
             Rectangle {
                 Layout.preferredWidth: 36
                 Layout.preferredHeight: 36
@@ -359,7 +350,6 @@ GridLayout {
                 }
             }
 
-            // Title and Subtitle Text Column
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
@@ -386,7 +376,6 @@ GridLayout {
                 }
             }
 
-            // Right Arrow / Chevron Button to expand/collapse slider
             Rectangle {
                 id: micArrowBtn
                 Layout.preferredWidth: 26
@@ -424,7 +413,6 @@ GridLayout {
             }
         }
 
-        // Main Card MouseArea for mute/unmute
         MouseArea {
             id: micMouse
             anchors.left: parent.left

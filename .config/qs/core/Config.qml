@@ -13,7 +13,6 @@ QtObject {
     readonly property string cToolsDir: quickshellDir + "/c_tools"
     readonly property string cToolsBinDir: cToolsDir + "/bin"
 
-    // Central C-Tools Binaries
     readonly property string decodeClip: cToolsBinDir + "/decode_clip"
 
     readonly property string iconsDir: assetsDir + "/icons"

@@ -97,7 +97,6 @@ Scope {
                 }
 
                 if (showingB) {
-                    // Currently showing B -> load into A, fade in A, then hide B
                     fadeAnimA.stop();
                     fadeAnimB.stop();
                     imgA.opacity = 0.0;
@@ -108,7 +107,6 @@ Scope {
                         fadeAnimA.start();
                     }
                 } else {
-                    // Currently showing A -> load into B, fade in B, then hide A
                     fadeAnimA.stop();
                     fadeAnimB.stop();
                     imgB.opacity = 0.0;
@@ -123,6 +121,7 @@ Scope {
 
             Connections {
                 target: wallpaperRoot
+
                 function onCurrentWallpaperPathChanged() {
                     wallpaperWindow.applyWallpaper(wallpaperRoot.currentWallpaperPath);
                 }

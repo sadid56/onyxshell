@@ -108,8 +108,14 @@ Popup {
 
     Connections {
         target: clipService ? clipService : null
-        function onEntriesChanged() { clipWindow.updateFilteredList(); }
-        function onPinnedEntriesChanged() { clipWindow.updateFilteredList(); }
+
+        function onEntriesChanged() {
+            clipWindow.updateFilteredList();
+        }
+
+        function onPinnedEntriesChanged() {
+            clipWindow.updateFilteredList();
+        }
     }
 
     onActiveChanged: {

@@ -41,9 +41,9 @@ PanelWindow {
         if (action === "lock") {
             var cfg = (typeof shellConfig !== "undefined" ? shellConfig : (typeof root !== "undefined" ? root.shellConfig : null));
             var home = cfg ? cfg.homeDir : Quickshell.env("HOME");
-            Quickshell.execDetached(["sh", "-c", "pidof hyprlock || hyprlock -c " + home + "/.config/hypr/config/hyprlock.conf"]);
+            Quickshell.execDetached(["hyprlock", "-c", home + "/.config/hypr/config/hyprlock.conf"]);
         } else if (action === "logout") {
-            Quickshell.execDetached(["sh", "-c", "hyprctl dispatch exit || loginctl terminate-user $USER || pkill -U $UID -9 -f Hyprland"]);
+            Quickshell.execDetached(["hyprctl", "eval", "hl.dispatch(hl.dsp.exit())"]);
         } else if (action === "reboot") {
             Quickshell.execDetached(["systemctl", "reboot"]);
         } else if (action === "shutdown") {
@@ -86,7 +86,6 @@ PanelWindow {
     Shortcut { sequence: "r"; enabled: powerWindow.active; onActivated: executePowerAction("reboot") }
     Shortcut { sequence: "p"; enabled: powerWindow.active; onActivated: executePowerAction("shutdown") }
 
-    // Ambient Fullscreen Dim Backdrop
     Rectangle {
         id: modalBackdrop
         anchors.fill: parent
@@ -101,7 +100,6 @@ PanelWindow {
         }
     }
 
-    // Centered Cinematic Container
     ColumnLayout {
         id: centerGroup
         anchors.centerIn: parent
@@ -113,7 +111,6 @@ PanelWindow {
         Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
-        // Top Cinematic Time & Date
         ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
             spacing: 4
@@ -138,7 +135,6 @@ PanelWindow {
             }
         }
 
-        // 4 Large Luxury Material 3 Floating Cards
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredHeight: 185

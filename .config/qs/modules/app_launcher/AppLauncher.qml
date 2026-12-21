@@ -111,6 +111,7 @@ Popup {
 
     Connections {
         target: appService
+
         function onAppsReloaded() {
             launcherWindow.updateAppsModel();
         }

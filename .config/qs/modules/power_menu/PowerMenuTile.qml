@@ -59,7 +59,6 @@ Rectangle {
         Behavior on anchors.topMargin { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
         Behavior on anchors.bottomMargin { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
 
-        // Circular Icon Badge
         Rectangle {
             id: iconBadge
             Layout.alignment: Qt.AlignHCenter
@@ -101,7 +100,6 @@ Rectangle {
 
         Item { Layout.fillHeight: true }
 
-        // Action Label
         UI.Typography {
             Layout.alignment: Qt.AlignHCenter
             theme: tileRoot.theme

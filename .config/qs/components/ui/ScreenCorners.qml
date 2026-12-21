@@ -29,8 +29,14 @@ Item {
             renderTarget: Canvas.FramebufferObject
             Connections {
                 target: root
-                function onRadiusChanged() { topLeftCanvas.requestPaint() }
-                function onColorChanged() { topLeftCanvas.requestPaint() }
+
+                function onRadiusChanged() {
+                    topLeftCanvas.requestPaint()
+                }
+
+                function onColorChanged() {
+                    topLeftCanvas.requestPaint()
+                }
             }
             onPaint: {
                 var ctx = getContext("2d");
@@ -63,8 +69,14 @@ Item {
             renderTarget: Canvas.FramebufferObject
             Connections {
                 target: root
-                function onRadiusChanged() { topRightCanvas.requestPaint() }
-                function onColorChanged() { topRightCanvas.requestPaint() }
+
+                function onRadiusChanged() {
+                    topRightCanvas.requestPaint()
+                }
+
+                function onColorChanged() {
+                    topRightCanvas.requestPaint()
+                }
             }
             onPaint: {
                 var ctx = getContext("2d");
@@ -97,8 +109,14 @@ Item {
             renderTarget: Canvas.FramebufferObject
             Connections {
                 target: root
-                function onRadiusChanged() { bottomLeftCanvas.requestPaint() }
-                function onColorChanged() { bottomLeftCanvas.requestPaint() }
+
+                function onRadiusChanged() {
+                    bottomLeftCanvas.requestPaint()
+                }
+
+                function onColorChanged() {
+                    bottomLeftCanvas.requestPaint()
+                }
             }
             onPaint: {
                 var ctx = getContext("2d");
@@ -130,8 +148,14 @@ Item {
             renderTarget: Canvas.FramebufferObject
             Connections {
                 target: root
-                function onRadiusChanged() { bottomRightCanvas.requestPaint() }
-                function onColorChanged() { bottomRightCanvas.requestPaint() }
+
+                function onRadiusChanged() {
+                    bottomRightCanvas.requestPaint()
+                }
+
+                function onColorChanged() {
+                    bottomRightCanvas.requestPaint()
+                }
             }
             onPaint: {
                 var ctx = getContext("2d");

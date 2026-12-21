@@ -111,14 +111,18 @@ static void spawn_kitty_dropdown(void) {
             dup2(devnull, STDERR_FILENO);
             close(devnull);
         }
+        char terminal[4096];
+        const char *home = getenv("HOME");
+        if (!home || snprintf(terminal, sizeof terminal, "%s/.config/hypr/scripts/terminal.sh", home) >= (int)sizeof terminal)
+            _exit(1);
         char *args[] = {
-            "kitty",
+            terminal,
             "--class", "kitty-dropdown",
             "-o", "background_opacity=1.0",
             "-o", "background_blur=0",
             NULL
         };
-        execvp("kitty", args);
+        execv(terminal, args);
         _exit(1);
     }
 }
@@ -164,15 +168,14 @@ int main(void) {
         usleep(20000); // 20ms to settle
     }
 
-    // Ensure decorations are configured without special dimming/blur
     hypr_dispatch("eval hl.config({ decoration = { dim_special = 0.0, blur = { special = false } } })");
 
     if (spawned) {
         if (!is_dropdown_active()) {
-            hypr_dispatch("dispatch hl.dsp.workspace.toggle_special('dropdown')");
+            hypr_dispatch("eval hl.dispatch(hl.dsp.workspace.toggle_special('dropdown'))");
         }
     } else {
-        hypr_dispatch("dispatch hl.dsp.workspace.toggle_special('dropdown')");
+        hypr_dispatch("eval hl.dispatch(hl.dsp.workspace.toggle_special('dropdown'))");
     }
 
     return 0;

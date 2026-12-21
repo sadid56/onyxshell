@@ -91,7 +91,6 @@ void main()
         bar_color = vec4(normalize_C(y, gradient_colors[color], gradient_colors[color + 1], y_min, y_max), 1.0);
     }
 
-
     //draw the bar up to current height
     if (y > fragCoord.y)
     {

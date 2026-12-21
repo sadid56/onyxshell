@@ -147,6 +147,7 @@ QtObject {
 
     property var clipboardConnection: Connections {
         target: Quickshell
+
         function onClipboardTextChanged() {
             refreshTimer.restart();
         }

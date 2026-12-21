@@ -37,17 +37,15 @@ Item {
 
     Process {
         id: matugenProc
-        property string targetHex: ""
         onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) {
+                console.error("Matugen palette update failed", exitCode);
+                return;
+            }
             if (settingsService.rootTheme && typeof settingsService.rootTheme.reloadColors === "function") {
                 settingsService.rootTheme.reloadColors();
             } else if (typeof root !== "undefined" && root.rootTheme && typeof root.rootTheme.reloadColors === "function") {
                 root.rootTheme.reloadColors();
-            }
-            var cleanHex = targetHex.replace("#", "");
-            if (cleanHex.length > 0) {
-                var hyprCmd = "hyprctl keyword general:col.active_border \"rgb(" + cleanHex + ")\" && hyprctl keyword group:col.border_active \"rgba(" + cleanHex + "cc)\" && hyprctl reload config-only";
-                Quickshell.execDetached(["bash", "-c", hyprCmd]);
             }
         }
     }
@@ -103,18 +101,10 @@ Item {
 
     function triggerMatugenUpdate(rawVal) {
         var hex = resolveColor(rawVal);
-        if (!hex || hex === "" || hex === "auto") {
-            var wpScript = "WALLPAPER=$(cat \"" + configDir + "/current_wallpaper\" 2>/dev/null) ; if [ -n \"$WALLPAPER\" ] && [ -f \"$WALLPAPER\" ]; then matugen image \"$WALLPAPER\" --source-color-index 0 -t scheme-content -m dark ; fi";
-            matugenProc.targetHex = "";
-            matugenProc.command = ["bash", "-c", wpScript];
-            matugenProc.running = false;
-            matugenProc.running = true;
-        } else {
-            matugenProc.targetHex = hex;
-            matugenProc.command = ["matugen", "color", "hex", hex, "-t", "scheme-content", "-m", "dark"];
-            matugenProc.running = false;
-            matugenProc.running = true;
-        }
+        const script = Quickshell.env("HOME") + "/.config/hypr/scripts/palette.sh";
+        matugenProc.running = false;
+        matugenProc.command = hex === "auto" ? [script, "auto"] : [script, "color", hex];
+        matugenProc.running = true;
     }
 
     function applyAccentColor(hex) {

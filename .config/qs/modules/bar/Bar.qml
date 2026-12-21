@@ -49,7 +49,10 @@ PanelWindow {
         }
     }
 
-    function getClockX() { return barWindow.width / 2; }
+    function getClockX() {
+        return barWindow.width / 2;
+    }
+
     function getDistroX() {
         if (leftSection && leftSection.distroButton) {
             var p = leftSection.distroButton.mapToItem(null, 0, 0);
@@ -57,6 +60,7 @@ PanelWindow {
         }
         return 32;
     }
+
     function getMediaX() {
         if (leftSection && leftSection.mediaChip && leftSection.mediaChip.visible) {
             var p = leftSection.mediaChip.mapToItem(null, 0, 0);
@@ -64,6 +68,7 @@ PanelWindow {
         }
         return 120;
     }
+
     function getWifiX() {
         if (rightSection && rightSection.netChip) {
             var p = rightSection.netChip.mapToItem(null, 0, 0);
@@ -71,6 +76,7 @@ PanelWindow {
         }
         return barWindow.width - 200;
     }
+
     function getNotifX() {
         if (rightSection && rightSection.notifButtonItem) {
             var p = rightSection.notifButtonItem.mapToItem(null, 0, 0);
@@ -78,12 +84,14 @@ PanelWindow {
         }
         return barWindow.width - 32;
     }
-    function getPowerX() { return barWindow.width - 32; }
+
+    function getPowerX() {
+        return barWindow.width - 32;
+    }
 
     Item {
         anchors.fill: parent
 
-        // 1. Flat Full-Width Main Bar Surface
         Rectangle {
             id: mainBarSurface
             anchors.top: parent.top
@@ -92,7 +100,6 @@ PanelWindow {
             height: barWindow.barHeight
             color: barWindow.barSurfaceColor
 
-            // Left Section (Distro, Workspaces, Media)
             BarLeftSection {
                 id: leftSection
                 barWindow: barWindow
@@ -101,14 +108,12 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
             }
 
-            // Center Section (Clock & Inline Notifications)
             BarCenterSection {
                 id: centerSection
                 barWindow: barWindow
                 anchors.centerIn: parent
             }
 
-            // Right Section (Tray, Network, SysStats, Notif Button)
             BarRightSection {
                 id: rightSection
                 barWindow: barWindow
@@ -118,7 +123,6 @@ PanelWindow {
             }
         }
 
-        // 2. Rounded Screen Canvas Corners on Bottom-Left and Bottom-Right
         Corner {
             id: leftScreenCorner
             anchors.top: mainBarSurface.bottom

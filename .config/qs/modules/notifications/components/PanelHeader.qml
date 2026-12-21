@@ -18,7 +18,6 @@ RowLayout {
     signal togglePowerProfile()
     signal closeRequested()
 
-    // macOS Style Uptime Badge
     Rectangle {
         Layout.preferredHeight: 34
         implicitWidth: uptimeRow.implicitWidth + 24
@@ -52,7 +51,6 @@ RowLayout {
 
     Item { Layout.fillWidth: true }
 
-    // macOS Style Segmented Tools Capsule
     Rectangle {
         Layout.preferredHeight: 34
         implicitWidth: toolsRow.width + 12
@@ -66,7 +64,6 @@ RowLayout {
             anchors.centerIn: parent
             spacing: 4
 
-            // 1. Eyedropper Color Picker
             Rectangle {
                 width: 28
                 height: 28
@@ -98,7 +95,6 @@ RowLayout {
                 }
             }
 
-            // 2. Screenshot Region Crop
             Rectangle {
                 width: 28
                 height: 28
@@ -130,7 +126,6 @@ RowLayout {
                 }
             }
 
-            // 3. Power Profile Toggle
             Rectangle {
                 width: 28
                 height: 28

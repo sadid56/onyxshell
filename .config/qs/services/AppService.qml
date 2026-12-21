@@ -21,7 +21,6 @@ Item {
         for (var i = 0; i < list.length; i++) {
             var entry = list[i];
             if (!entry) continue;
-            // Exclude hidden entries
             if (entry.noDisplay) continue;
 
             var name = entry.name ? entry.name.trim() : "";
@@ -59,7 +58,6 @@ Item {
             });
         }
 
-        // Sort alphabetically by name
         result.sort(function(a, b) {
             return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
         });
@@ -126,6 +124,7 @@ Item {
 
     Connections {
         target: DesktopEntries
+
         function onApplicationsChanged() {
             appService.reloadApps();
         }

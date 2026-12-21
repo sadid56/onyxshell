@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-# Colloid Icon Theme Installer
 # shellcheck disable=SC1091
 
 setup_icons() {

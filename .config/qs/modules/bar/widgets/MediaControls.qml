@@ -23,12 +23,14 @@ ClippingRectangle {
     readonly property bool isPlaying: optimisticPlaying
     readonly property bool hasMedia: mediaStatus !== "Stopped" && mediaTitle !== "" && mediaTitle !== "No media playing"
     signal controlAction(string action)
+
     function formatTime(secs) {
         if (isNaN(secs) || secs < 0) return "0:00";
         var m = Math.floor(secs / 60);
         var s = secs % 60;
         return m + ":" + (s < 10 ? "0" : "") + s;
     }
+
     Image {
         id: bgCoverArt
         anchors.fill: parent

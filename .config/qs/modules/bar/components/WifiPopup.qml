@@ -136,6 +136,7 @@ PanelWindow {
             running = false;
             running = true;
         }
+
         stderr: StdioCollector {
             onStreamFinished: {
                 if (this.text && this.text.trim() !== "") wifiConnector.errorOutput = this.text.trim();

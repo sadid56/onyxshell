@@ -10,7 +10,6 @@ QtObject {
     readonly property string cToolsDir: quickshellDir + "/c_tools"
     readonly property string binDir: cToolsDir + "/bin"
 
-    // Central registry for C binaries
     readonly property string decodeClip: binDir + "/decode_clip"
     readonly property string toggleFloat: binDir + "/toggle_float"
 

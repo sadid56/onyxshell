@@ -1,11 +1,8 @@
-
-
 "$schema" = 'https://starship.rs/config-schema.json'
 
 add_newline = false
 command_timeout = 600
 
-# Strict Single-Line Prompt Architecture
 format = """\
 $username\
 $hostname\
@@ -33,16 +30,11 @@ $package\
 $character\
 """
 
-# Right-aligned Telemetry & Runtime Stats
 right_format = """\
 $cmd_duration\
 $status\
 $time\
 """
-
-# -----------------------------------------------------------------------------
-# Core Prompt Elements
-# -----------------------------------------------------------------------------
 
 [os]
 disabled = true
@@ -67,10 +59,6 @@ read_only_style = "bold #f38ba8"
 style = "bold #89b4fa"
 format = "[$path]($style)[$read_only]($read_only_style) "
 
-# -----------------------------------------------------------------------------
-# Git Version Control
-# -----------------------------------------------------------------------------
-
 [git_branch]
 symbol = " "
 style = "bold #a6e3a1"
@@ -93,10 +81,6 @@ deleted = "[-$count](bold #eba0ac) "
 [git_state]
 format = '[\($state( $progress_current/$progress_total)\)]($style) '
 style = "bold #f38ba8"
-
-# -----------------------------------------------------------------------------
-# Programming Languages & Runtimes
-# -----------------------------------------------------------------------------
 
 [nodejs]
 symbol = " "
@@ -167,10 +151,6 @@ symbol = " "
 style = "bold #89b4fa"
 format = "[$symbol($version )]($style)"
 
-# -----------------------------------------------------------------------------
-# Cloud, Containers & Infrastructure
-# -----------------------------------------------------------------------------
-
 [docker_context]
 symbol = " "
 style = "bold #89b4fa"
@@ -199,10 +179,6 @@ style = "bold #cdd6f4"
 format = "[$symbol$version]($style) "
 disabled = true
 
-# -----------------------------------------------------------------------------
-# Prompt Symbols (Single Line Arrow / Vim Mode)
-# -----------------------------------------------------------------------------
-
 [character]
 success_symbol = "[❯](bold #89b4fa) "
 error_symbol = "[❯](bold #f38ba8) "
@@ -210,10 +186,6 @@ vimcmd_symbol = "[❮](bold #a6e3a1) "
 vimcmd_replace_one_symbol = "[❮](bold #cba6f7) "
 vimcmd_replace_symbol = "[❮](bold #cba6f7) "
 vimcmd_visual_symbol = "[❮](bold #f9e2af) "
-
-# -----------------------------------------------------------------------------
-# Right Side Telemetry
-# -----------------------------------------------------------------------------
 
 [cmd_duration]
 min_time = 1_500

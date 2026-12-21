@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-# Arch Linux Package Installer
 # shellcheck disable=SC1091
 SCRIPT_DIR_PACKAGES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR_PACKAGES/common.sh"

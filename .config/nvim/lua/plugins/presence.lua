@@ -1,6 +1,6 @@
 return {
   "andweeb/presence.nvim",
-  lazy = false, -- load at startup
+  lazy = false,
   config = function()
     require("presence").setup({
       auto_update = true,

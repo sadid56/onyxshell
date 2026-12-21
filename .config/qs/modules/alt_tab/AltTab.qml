@@ -47,6 +47,7 @@ PanelWindow {
 
     Connections {
         target: Hyprland
+
         function onRawEvent(name, data) {
             if (!altTabWindow.active) {
                 altTabWindow.refreshClients();

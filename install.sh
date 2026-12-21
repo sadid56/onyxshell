@@ -1,32 +1,20 @@
 #!/usr/bin/env bash
 
+# shellcheck disable=SC1091
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Source setup modules
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/setup/colors.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/setup/detect.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/setup/packages/arch.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/setup/packages/fedora.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/setup/packages/opensuse.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/setup/dotfiles.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/setup/display_manager.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/setup/shell.sh"
-# shellcheck disable=SC1091
-source "$SCRIPT_DIR/setup/wallpaper.sh"
-# shellcheck disable=SC1091
 source "$SCRIPT_DIR/setup/icons.sh"
 
-# Help flag handling
 show_help() {
     echo "Usage: ./install.sh [OPTIONS]"
     echo ""
@@ -50,16 +38,12 @@ for arg in "$@"; do
     esac
 done
 
-# Initialize arguments & flags
 init_flags "$@"
 
-# 1. Distro Detection & Validation
 validate_supported_distro
 
-# 2. Display Banner
 print_banner "$DISTRO_NAME"
 
-# 3. Install System Packages
 case "$DISTRO_FAMILY" in
     arch)
         install_arch_packages
@@ -75,25 +59,20 @@ case "$DISTRO_FAMILY" in
         ;;
 esac
 
-# 4. Backup & Deploy Dotfiles
 install_dotfiles "$SCRIPT_DIR"
 
-# 5. Display Manager / Login Manager Setup
-setup_display_manager
+if has_plasma; then
+    print_info "Plasma detected. Keeping display manager, login shell and icon themes unchanged."
+else
+    setup_display_manager
+    setup_user_shell
+    setup_icons
+fi
 
-# 6. Default User Shell Configuration
-setup_user_shell
-
-# 7. Recommended Wallpaper Pack Installation
-setup_wallpapers
-
-# 8. Colloid Icon Theme Installation
-setup_icons
-
-# 9. Completion Message
 echo ""
 echo -e "${GREEN}${BOLD}====================================================${RESET}"
 echo -e "${GREEN}${BOLD}      🎉   Onyxshell Installation Complete!  🎉${RESET}"
 echo -e "${GREEN}${BOLD}====================================================${RESET}"
+echo -e "${CYAN}Wallpapers (manual):${RESET} Put your wallpapers in ~/Pictures/wallpapers"
 echo -e "${CYAN}Reboot your system or start Hyprland to enjoy Onyxshell!${RESET}"
 echo ""

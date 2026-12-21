@@ -13,7 +13,6 @@ ColumnLayout {
     property var theme
     readonly property var activeNotifs: (typeof notifWindow !== "undefined" && notifWindow.activeNotifs) ? notifWindow.activeNotifs : ((typeof root !== "undefined" && root.activeNotifs) ? root.activeNotifs : [])
 
-    // macOS Style Notifications Header
     RowLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 28
@@ -28,7 +27,6 @@ ColumnLayout {
             colorRole: "onSurface"
         }
 
-        // Pill Count Badge
         Rectangle {
             visible: notifSectionRoot.activeNotifs.length > 0
             width: Math.max(20, countText.implicitWidth + 10)
@@ -49,7 +47,6 @@ ColumnLayout {
 
         Item { Layout.fillWidth: true }
 
-        // macOS Glass "Clear" Button
         Rectangle {
             visible: notifSectionRoot.activeNotifs.length > 0
             implicitWidth: clearLabel.implicitWidth + 16
@@ -95,7 +92,6 @@ ColumnLayout {
         }
     }
 
-    // macOS Style Empty State
     ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true

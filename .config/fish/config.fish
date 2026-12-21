@@ -1,14 +1,9 @@
-# Fish Shell Modern Configuration
-
-# Disable default welcome greeting
 set -g fish_greeting ""
 
-# Fastfetch Pokemon / Minimal banner on interactive startup
 if status is-interactive
-    fastfetch -c ~/.config/fastfetch/config-pokemon.jsonc 2>/dev/null
+    fastfetch -c ~/.config/hypr/onyx/fastfetch/config-pokemon.jsonc 2>/dev/null
 end
 
-# Curated Developer Syntax Highlighting Theme (Catppuccin Pastel Palette)
 set -g fish_color_normal cdd6f4
 set -g fish_color_command 89b4fa --bold
 set -g fish_color_keyword cba6f7 --bold
@@ -28,19 +23,17 @@ set -g fish_pager_color_completion cdd6f4
 set -g fish_pager_color_description 6c7086
 set -g fish_pager_color_progress 94e2d5
 
-# Environment Variables
 set -gx EDITOR nvim
 set -gx VISUAL nvim
-set -gx TERMINAL kitty
-set -gx BROWSER brave-origin
+set -gx TERMINAL ~/.config/hypr/scripts/terminal.sh
+set -gx BROWSER firefox
 set -gx QT_LOGGING_RULES "qt.svg.warning=false;qt.qpa.wayland.textinput=false"
 
-# Starship Prompt Integration
 if command -q starship
+    set -gx STARSHIP_CONFIG ~/.config/hypr/onyx/starship.toml
     starship init fish | source
 end
 
-# Fuzzy Finder (FZF) Integration
 if command -q fzf
     # Key bindings: Ctrl+T (files), Ctrl+R (history), Alt+C (cd into dir)
     fzf --fish | source 2>/dev/null
@@ -51,7 +44,6 @@ if command -q fzf
     set -gx FZF_ALT_C_COMMAND "find . -maxdepth 4 -type d -not -path '*/.*'"
 end
 
-# Helpful Productivity Functions
 function mkcd --description "Create directory and cd into it"
     mkdir -p $argv && cd $argv
 end
@@ -110,7 +102,6 @@ function fv --description "Fuzzy open files in Neovim"
     end
 end
 
-# Useful Aliases
 alias c="clear"
 alias cls="clear"
 alias q="exit"
@@ -120,7 +111,6 @@ alias vi="nvim"
 alias nv="nvim"
 alias clip="wl-copy"
 
-# Git Quick Aliases
 alias g="git"
 alias gs="git status -sb"
 alias ga="git add"
@@ -133,21 +123,18 @@ alias gd="git diff"
 alias gco="git checkout"
 alias gb="git branch"
 
-# Docker Shortcuts
 alias d="docker"
 alias dc="docker compose"
 alias dps="docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'"
 
-# Node / Package Managers
 alias pn="pnpm"
 alias yr="yarn"
 
-# LS with colors & icons
 alias ls="ls --color=auto --group-directories-first"
 alias ll="ls -la --color=auto --group-directories-first"
 alias la="ls -A --color=auto"
 
-# Added by Antigravity CLI installer
 set -gx PATH "$HOME/.local/bin" $PATH
 
-
+set -l palette ~/.config/hypr/onyx/fish/matugen_colors.fish
+test -r $palette; and source $palette

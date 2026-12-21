@@ -1,54 +1,7 @@
-------------------
----- MONITORS ----
-------------------
-hl.monitor({
-	output = "",
-	mode = "preferred",
-	position = "auto",
-	scale = 1,
-})
-
----------------------
----- MY PROGRAMS ----
----------------------
-terminal = os.getenv("TERMINAL") or "kitty"
-fileManager = "nautilus"
-browser = os.getenv("BROWSER") or "brave-origin"
-hl.env("TERMINAL", terminal)
-
--------------------
----- AUTOSTART ----
--------------------
-hl.on("hyprland.start", function()
-	hl.exec_cmd("awww-daemon")
-	hl.exec_cmd("qs")
-	hl.exec_cmd("hypridle -c ~/.config/hypr/config/hypridle.conf")
-	hl.exec_cmd("wl-paste --type text --watch cliphist store")
-	hl.exec_cmd("wl-paste --type image --watch cliphist store")
-	hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
-	hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
-	hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
-	hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita'")
-end)
-
-
--------------------------------
----- ENVIRONMENT VARIABLES ----
-local home = os.getenv("HOME")
-hl.env("QS_CONFIG_PATH", home .. "/.config/qs")
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
-hl.env("XDG_SESSION_TYPE", "wayland")
-hl.env("XDG_SESSION_DESKTOP", "Hyprland")
-hl.env("QT_QPA_PLATFORM", "wayland")
-hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
-hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
-hl.env("ROUNDED", "20")
-
-------------------------
----- IMPORT MODULES ----
-------------------------
+package.loaded["lua.monitors"] = nil
+package.loaded["lua.programs"] = nil
+package.loaded["lua.env"] = nil
+package.loaded["lua.autostart"] = nil
 package.loaded["lua.keybinds"] = nil
 package.loaded["lua.windowrules"] = nil
 package.loaded["lua.settings"] = nil
@@ -56,6 +9,10 @@ package.loaded["lua.input"] = nil
 package.loaded["lua.animation"] = nil
 package.loaded["theme.colors"] = nil
 
+require("lua.monitors")
+require("lua.programs")
+require("lua.env")
+require("lua.autostart")
 require("lua.keybinds")
 require("lua.windowrules")
 require("lua.settings")

@@ -1,6 +1,5 @@
 local M = {}
 
--- 🔹 Create React Component
 function M.create_component()
   local filename = vim.fn.expand("%:t:r")
   local component_name = filename:gsub("^%l", string.upper)
@@ -22,12 +21,10 @@ function M.create_component()
   vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
 end
 
--- 🔹 Insert useState
 function M.insert_usestate()
   vim.api.nvim_put({ "const [state, setState] = useState('');" }, "l", true, true)
 end
 
--- 🔹 Insert useEffect
 function M.insert_useeffect()
   local lines = {
     "useEffect(() => {",
@@ -40,7 +37,6 @@ function M.insert_useeffect()
   vim.api.nvim_put(lines, "l", true, true)
 end
 
--- 🔹 Arrow function
 function M.insert_function()
   local lines = {
     "const funcName = () => {",
@@ -50,7 +46,6 @@ function M.insert_function()
   vim.api.nvim_put(lines, "l", true, true)
 end
 
--- 🔹 Imports
 function M.import_react()
   vim.api.nvim_put({ "import React from 'react';" }, "l", true, true)
 end

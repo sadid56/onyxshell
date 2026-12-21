@@ -27,6 +27,7 @@ Loader {
 
     Connections {
         target: (loaderRoot.item && typeof loaderRoot.item.activeChanged !== "undefined") ? loaderRoot.item : null
+
         function onActiveChanged() {
             loaderRoot.isPopupActive = Boolean(loaderRoot.item && loaderRoot.item.active);
             if (!loaderRoot.item) return;

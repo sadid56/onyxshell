@@ -24,7 +24,6 @@ Item {
         return sysStatsRoot.theme ? sysStatsRoot.theme.getColor("onSurface") : "#FFFFFF";
     }
 
-
     RowLayout {
         id: rowLayout
         anchors.fill: parent

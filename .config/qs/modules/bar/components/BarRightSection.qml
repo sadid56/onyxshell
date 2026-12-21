@@ -17,7 +17,6 @@ RowLayout {
     spacing: 8
     Layout.alignment: Qt.AlignVCenter
 
-    // System Tray Icons
     Row {
         id: trayRow
         spacing: 6
@@ -65,7 +64,6 @@ RowLayout {
         }
     }
 
-    // Network Indicator (Material chip)
     Rectangle {
         id: netChip
         implicitHeight: 30
@@ -103,7 +101,6 @@ RowLayout {
         }
     }
 
-    // System Stats (RAM, Swap, CPU, Battery) (Material chip)
     Rectangle {
         id: statsChip
         implicitHeight: 30
@@ -132,12 +129,11 @@ RowLayout {
             cursorShape: Qt.PointingHandCursor
             hoverEnabled: true
             onClicked: {
-                Quickshell.execDetached(["kitty", "--class", "sysmon-float", "-e", "htop"]);
+                Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/terminal.sh", "--class", "sysmon-float", "-e", "htop"]);
             }
         }
     }
 
-    // Notification Bell Button
     MouseArea {
         id: notifButtonItem
         Layout.preferredWidth: 30

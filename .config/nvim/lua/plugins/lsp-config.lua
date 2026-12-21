@@ -1,5 +1,4 @@
 return {
-  -- ESLint config
   {
     "neovim/nvim-lspconfig",
     opts = {

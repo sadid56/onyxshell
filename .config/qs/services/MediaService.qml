@@ -22,7 +22,7 @@ Item {
 
     Process {
         id: browserTitleProc
-        property string browserClass: "brave"
+        property string browserClass: "firefox"
         command: [Quickshell.env("HOME") + "/.config/qs/c_tools/bin/alt_tab_clients", "title", browserClass]
         stdout: SplitParser {
             onRead: data => {
@@ -38,13 +38,13 @@ Item {
     }
 
     function fetchBrowserFallbackTitle(ident) {
-        var cls = "brave";
+        var cls = "firefox";
         var idLower = (ident || "").toLowerCase();
         if (idLower.indexOf("chrome") !== -1) cls = "chrome";
         else if (idLower.indexOf("firefox") !== -1) cls = "firefox";
         else if (idLower.indexOf("chromium") !== -1) cls = "chromium";
         else if (idLower.indexOf("brave") !== -1) cls = "brave";
-        else cls = idLower.split(" ")[0] || "brave";
+        else cls = idLower.split(" ")[0] || "firefox";
 
         browserTitleProc.browserClass = cls;
         browserTitleProc.running = false;
@@ -55,12 +55,10 @@ Item {
         var list = Mpris.players.values;
         if (!list || list.length === 0) return null;
 
-        // 1. Keep currently active player if it is still playing
         if (activePlayer && list.indexOf(activePlayer) !== -1 && activePlayer.playbackState === MprisPlaybackState.Playing) {
             return activePlayer;
         }
 
-        // 2. Find any player that is currently Playing
         for (var i = 0; i < list.length; i++) {
             var p = list[i];
             if (p && p.playbackState === MprisPlaybackState.Playing) {
@@ -68,7 +66,6 @@ Item {
             }
         }
 
-        // 3. Find any player that is Paused with a valid track title
         for (var j = 0; j < list.length; j++) {
             var q = list[j];
             if (q && q.playbackState === MprisPlaybackState.Paused && q.trackTitle) {
@@ -76,12 +73,10 @@ Item {
             }
         }
 
-        // 4. Retain active player if it still exists in the player list
         if (activePlayer && list.indexOf(activePlayer) !== -1) {
             return activePlayer;
         }
 
-        // 5. Fallback to first player
         return list[0];
     }
 
@@ -107,7 +102,6 @@ Item {
         var len = Math.round(activePlayer.length || 0);
         var pos = (activePlayer.positionSupported && activePlayer.position !== undefined) ? Math.round(activePlayer.position || 0) : 0;
 
-        // 1. Fallback to metadata dictionary if trackTitle is empty
         if (!title && activePlayer.metadata) {
             var meta = activePlayer.metadata;
             title = (meta["xesam:title"] || meta["title"] || "").toString().trim();
@@ -160,30 +154,69 @@ Item {
         }
     }
 
-    // Instantiator watches all players and connects to their state changes dynamically
     Instantiator {
         model: Mpris.players
         delegate: Connections {
             target: modelData
-            function onPlaybackStateChanged() { mediaService.updateActivePlayer(); }
-            function onTrackTitleChanged() { mediaService.updateActivePlayer(); }
-            function onTrackArtistChanged() { mediaService.updateActivePlayer(); }
-            function onTrackArtUrlChanged() { mediaService.updateActivePlayer(); }
-            function onMetadataChanged() { mediaService.updateActivePlayer(); }
-            function onTrackChanged() { mediaService.updateActivePlayer(); }
-            function onLengthChanged() { mediaService.updateActivePlayer(); }
+
+            function onPlaybackStateChanged() {
+                mediaService.updateActivePlayer();
+            }
+
+            function onTrackTitleChanged() {
+                mediaService.updateActivePlayer();
+            }
+
+            function onTrackArtistChanged() {
+                mediaService.updateActivePlayer();
+            }
+
+            function onTrackArtUrlChanged() {
+                mediaService.updateActivePlayer();
+            }
+
+            function onMetadataChanged() {
+                mediaService.updateActivePlayer();
+            }
+
+            function onTrackChanged() {
+                mediaService.updateActivePlayer();
+            }
+
+            function onLengthChanged() {
+                mediaService.updateActivePlayer();
+            }
         }
     }
 
-    // Only monitor position changes and real-time updates on the currently active player
+    // Track position only for the active player.
     Connections {
         target: mediaService.activePlayer
-        function onPlaybackStateChanged() { mediaService.syncMediaData(); }
-        function onTrackTitleChanged() { mediaService.syncMediaData(); }
-        function onTrackArtistChanged() { mediaService.syncMediaData(); }
-        function onTrackArtUrlChanged() { mediaService.syncMediaData(); }
-        function onMetadataChanged() { mediaService.syncMediaData(); }
-        function onTrackChanged() { mediaService.syncMediaData(); }
+
+        function onPlaybackStateChanged() {
+            mediaService.syncMediaData();
+        }
+
+        function onTrackTitleChanged() {
+            mediaService.syncMediaData();
+        }
+
+        function onTrackArtistChanged() {
+            mediaService.syncMediaData();
+        }
+
+        function onTrackArtUrlChanged() {
+            mediaService.syncMediaData();
+        }
+
+        function onMetadataChanged() {
+            mediaService.syncMediaData();
+        }
+
+        function onTrackChanged() {
+            mediaService.syncMediaData();
+        }
+
         function onPositionChanged() {
             if (mediaService.activePlayer && mediaService.activePlayer.positionSupported) {
                 mediaService.onPlayerPositionChanged(mediaService.activePlayer);
@@ -193,6 +226,7 @@ Item {
 
     Connections {
         target: Mpris.players
+
         function onValuesChanged() {
             mediaService.updateActivePlayer();
         }
@@ -219,7 +253,6 @@ Item {
         mediaLength = 0;
     }
 
-    // Smooth position increment ticker while playing
     Timer {
         id: progressTicker
         interval: 1000

@@ -89,7 +89,6 @@ static int compare_clients(const void *a, const void *b) {
     return ca->focusHistoryID - cb->focusHistoryID;
 }
 
-/* Micro JSON string extractor */
 static void j_extract_str(const char *json, const char *key, char *out, size_t max_len) {
     out[0] = '\0';
     char pat[64];
@@ -128,7 +127,6 @@ static int j_extract_bool(const char *json, const char *key) {
     return (strncmp(p, "true", 4) == 0);
 }
 
-/* Escape string for JSON output */
 static void print_json_escaped(const char *s) {
     while (*s) {
         if (*s == '"') printf("\\\"");
@@ -201,7 +199,6 @@ int main(int argc, char **argv) {
         strncpy(blk, p, len);
         blk[len] = '\0';
 
-        // Check workspace
         const char *wsp = strstr(blk, "\"workspace\":");
         int ws = wsp ? j_extract_int(wsp, "id", -999) : -999;
         int hidden = j_extract_bool(blk, "hidden");

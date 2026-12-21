@@ -1,4 +1,4 @@
--- kitty terminal remove extra padding for neovim
+-- Match Kitty’s background to Neovim until the UI closes.
 vim.api.nvim_create_autocmd({ "UIEnter", "ColorScheme" }, {
   callback = function()
     local normal = vim.api.nvim_get_hl(0, { name = "Normal" })

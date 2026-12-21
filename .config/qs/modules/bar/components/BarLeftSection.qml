@@ -13,7 +13,6 @@ RowLayout {
     spacing: 8
     Layout.alignment: Qt.AlignVCenter
 
-    // Distro Logo (Launcher Button)
     MouseArea {
         id: distroButton
         Layout.preferredWidth: 32
@@ -44,7 +43,6 @@ RowLayout {
         }
     }
 
-    // Workspaces (Material chip container)
     Rectangle {
         id: workspacesChip
         implicitHeight: 30
@@ -60,7 +58,6 @@ RowLayout {
         }
     }
 
-    // Media Bar Widget (Material chip, visible when active)
     Rectangle {
         id: mediaChip
         implicitHeight: 30

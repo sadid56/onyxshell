@@ -71,13 +71,22 @@ Item {
 
     Connections {
         target: Networking
-        function onWifiEnabledChanged() { sysStats.updateNativeNetwork(); }
-        function onConnectivityChanged() { sysStats.updateNativeNetwork(); }
+
+        function onWifiEnabledChanged() {
+            sysStats.updateNativeNetwork();
+        }
+
+        function onConnectivityChanged() {
+            sysStats.updateNativeNetwork();
+        }
     }
 
     Connections {
         target: Networking.devices
-        function onValuesChanged() { sysStats.updateNativeNetwork(); }
+
+        function onValuesChanged() {
+            sysStats.updateNativeNetwork();
+        }
     }
 
     Timer {
@@ -88,7 +97,6 @@ Item {
         onTriggered: sysStats.updateNativeNetwork()
     }
 
-    // Native CPU, Memory, Swap, and Network tracking using Quickshell.Io FileView
     property real prevCpuIdle: 0
     property real prevCpuTotal: 0
     property real prevNetRx: 0

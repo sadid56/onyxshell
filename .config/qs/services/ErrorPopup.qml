@@ -20,11 +20,13 @@ Popup {
 
     Connections {
         target: Quickshell
+
         function onReloadFailed(error) {
             Quickshell.inhibitReloadPopup();
             errorWindow.errorText = error || "Failed to load configuration.";
             errorWindow.active = true;
         }
+
         function onReloadCompleted() {
             Quickshell.inhibitReloadPopup();
             errorWindow.active = false;
