@@ -15,10 +15,16 @@ install_opensuse_packages() {
     read -r -a SUSE_PKGS <<< "$(get_distro_packages "opensuse")"
 
     print_step "Installing repository packages via zypper..."
-    sudo zypper install -y --no-confirm "${SUSE_PKGS[@]}" || true
+    sudo zypper install -y --no-confirm "${SUSE_PKGS[@]}" || print_warn "Some repository packages were unavailable."
+
+    for package in quickshell matugen awww hyprsunset hyprshot hyprpolkitagent; do
+        if ! rpm -q "$package" >/dev/null 2>&1; then
+            sudo zypper install -y --no-confirm "$package" || print_warn "Could not install $package"
+        fi
+    done
 
     print_step "Checking for Quickshell & Matugen on openSUSE..."
-    if ! command -v quickshell &>/dev/null; then
+    if ! command -v qs &>/dev/null; then
         print_info "Quickshell can be built from source or installed via OBS on openSUSE."
     fi
     if ! command -v matugen &>/dev/null && command -v cargo &>/dev/null; then

@@ -10,14 +10,13 @@ RowLayout {
     spacing: 10
 
     property var cardItem
-    property var theme
-
+    property var theme: rootTheme
     ClippingRectangle {
         id: iconWrapper
         width: 36
         height: 36
         radius: 18
-        color: headerRow.cardItem.theme ? headerRow.cardItem.theme.getColor("surfaceVariant") : "#2b2a2a"
+        color: headerRow.cardItem.theme.getColor("surfaceVariant")
         Layout.alignment: Qt.AlignTop
 
         IconImage {
@@ -53,7 +52,7 @@ RowLayout {
                 width: 24
                 height: 24
                 radius: 12
-                color: headerRow.cardItem.theme ? headerRow.cardItem.theme.getColor("surface") : "#1b1b1b"
+                color: headerRow.cardItem.theme.getColor("surface")
                 opacity: arrowMouse.containsMouse ? 0.7 : 1.0
                 Layout.alignment: Qt.AlignVCenter
                 z: 2
@@ -63,13 +62,13 @@ RowLayout {
                     anchors.centerIn: parent
                     width: 12
                     height: 12
-                    source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("actions/chevron-down.svg")
+                    source: shellConfig.getIcon("actions/chevron-down.svg")
                     rotation: headerRow.cardItem.expanded ? 180 : 0
                     Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         colorization: 1.0
-                        colorizationColor: headerRow.cardItem.theme ? headerRow.cardItem.theme.getColor("onSurface") : "#f0dede"
+                        colorizationColor: headerRow.cardItem.theme.getColor("onSurface")
                     }
                 }
 

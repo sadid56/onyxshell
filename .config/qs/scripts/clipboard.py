@@ -68,6 +68,7 @@ def main(args):
             cliphist("delete", entry)
             (cache / entry).unlink(missing_ok=True)
         elif action == "wipe":
+            subprocess.run(["wl-copy", "--clear"], check=True)
             cliphist("wipe")
             previews(cache, [])
         else:

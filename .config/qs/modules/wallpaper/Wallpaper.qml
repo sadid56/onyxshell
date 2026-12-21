@@ -30,8 +30,9 @@ Scope {
         id: currentWallpaperFile
         path: (typeof shellConfig !== "undefined" && shellConfig) ? (shellConfig.quickshellDir + "/current_wallpaper") : ""
         watchChanges: true
+        onFileChanged: reload()
         onTextChanged: {
-            var fileText = (typeof currentWallpaperFile.text === "function") ? currentWallpaperFile.text() : currentWallpaperFile.text;
+            var fileText = currentWallpaperFile.text();
             if (fileText && fileText.trim().length > 0) {
                 var cleanPath = fileText.trim();
                 var formatted = wallpaperRoot.formatSource(cleanPath);
@@ -44,7 +45,7 @@ Scope {
     }
 
     Component.onCompleted: {
-        var fileText = (typeof currentWallpaperFile.text === "function") ? currentWallpaperFile.text() : currentWallpaperFile.text;
+        var fileText = currentWallpaperFile.text();
         if (fileText && fileText.trim().length > 0) {
             var cleanPath = fileText.trim();
             wallpaperRoot.lastAppliedSource = wallpaperRoot.formatSource(cleanPath);

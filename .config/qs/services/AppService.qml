@@ -92,18 +92,8 @@ Item {
 
     function launchApp(app) {
         if (!app) return;
-        if (app.entry && typeof app.entry.execute === "function") {
-            app.entry.execute();
-            return;
-        }
-        var execStr = typeof app === "string" ? app : (app.exec || "");
-        if (!execStr) return;
-        var cmd = execStr.replace(/%[a-zA-Z]/g, "").trim();
-        var tokens = cmd.match(/(?:[^\s"]+|"[^"]*")+/g) || [];
-        tokens = tokens.map(t => t.replace(/^"|"$/g, ""));
-        if (tokens.length > 0) {
-            Quickshell.execDetached(tokens);
-        }
+        const entry = app.entry || (app.desktopId && DesktopEntries.byId(app.desktopId));
+        if (entry) entry.execute();
     }
 
     function findApp(str) {

@@ -1,5 +1,6 @@
-local has_ov, ov = pcall(require, "lua.overrides")
-local cursor_size = tostring((has_ov and type(ov) == "table" and type(ov.cursor_size) == "number") and ov.cursor_size or 24)
+
+local ov = require("lua.overrides")
+local cursor_size = tostring(ov.cursor_size or 24)
 
 local home = os.getenv("HOME")
 hl.env("QS_CONFIG_PATH", home .. "/.config/qs")

@@ -28,7 +28,7 @@ Popup {
     contentRectX: Math.round((safeWidth - popupWidth) / 2)
 
     property string searchQuery: ""
-    property var appService: (typeof root !== "undefined" && root.appService) ? root.appService : null
+    property var appService: (root?.appService) ? root.appService : null
     property var allApps: (appService && appService.apps && appService.apps.length > 0) ? appService.apps : []
 
     ListModelUtils { id: modelUtils }
@@ -120,16 +120,7 @@ Popup {
     function launchApp(app) {
         if (!app) return;
         launcherWindow.active = false;
-        if (appService && typeof appService.launchApp === "function") {
-            appService.launchApp(app);
-        } else if (app.exec) {
-            var cmd = app.exec.replace(/%[a-zA-Z]/g, "").trim();
-            var tokens = cmd.match(/(?:[^\s"]+|"[^"]*")+/g) || [];
-            tokens = tokens.map(t => t.replace(/^"|"$/g, ""));
-            if (tokens.length > 0) {
-                Quickshell.execDetached(tokens);
-            }
-        }
+        appService?.launchApp(app);
     }
 
     onActiveChanged: {
@@ -163,7 +154,7 @@ Popup {
             Layout.rightMargin: 2
             theme: launcherWindow.theme
             placeholder: "Search applications or commands..."
-            icon: ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : root.shellConfig).getIcon("actions/search.svg")
+            icon: shellConfig.getIcon("actions/search.svg")
             onTextChanged: launcherWindow.searchQuery = text
             onEscapePressed: launcherWindow.active = false
             onReturnPressed: {
@@ -192,7 +183,7 @@ Popup {
             Layout.topMargin: 6
             Layout.bottomMargin: 6
             height: 1
-            color: launcherWindow.theme ? launcherWindow.theme.getColor("outlineVariant") : "#20FFFFFF"
+            color: launcherWindow.theme.getColor("outlineVariant")
             opacity: 0.35
         }
 
@@ -232,7 +223,7 @@ Popup {
                 spacing: 4
                 pillMargin: 4
                 pillRadius: 16
-                pillColor: launcherWindow.theme ? launcherWindow.theme.getColor("secondaryContainer") : "#3d3a48"
+                pillColor: launcherWindow.theme.getColor("secondaryContainer")
 
                 delegate: Components.AppListItem {
                     width: appsListView.width

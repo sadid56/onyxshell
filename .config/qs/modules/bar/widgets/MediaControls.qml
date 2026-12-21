@@ -9,8 +9,8 @@ ClippingRectangle {
     Layout.fillWidth: true
     height: 120
     radius: 18
-    color: mediaRoot.theme ? mediaRoot.theme.getColor("surfaceVariant") : "#2b2a27"
-    property var theme
+    color: mediaRoot.theme.getColor("surfaceVariant")
+    property var theme: rootTheme
     property var mediaService: null
     property string mediaStatus: mediaService ? mediaService.mediaStatus : "Stopped"
     property bool optimisticPlaying: mediaStatus === "Playing"
@@ -43,7 +43,7 @@ ClippingRectangle {
     }
     Rectangle {
         anchors.fill: parent
-        color: mediaRoot.theme ? mediaRoot.theme.getColor("surfaceVariant") : "#2b2a27"
+        color: mediaRoot.theme.getColor("surfaceVariant")
         opacity: (mediaRoot.hasMedia && mediaRoot.mediaArtUrl !== "") ? 0.65 : 0.0
     }
     RowLayout {
@@ -98,17 +98,17 @@ ClippingRectangle {
                     width: 46
                     height: 46
                     radius: 16
-                    color: mediaRoot.theme ? mediaRoot.theme.getColor("primary") : "#a8c88e"
+                    color: mediaRoot.theme.getColor("primary")
                     Layout.alignment: Qt.AlignVCenter
                     IconImage {
                         anchors.centerIn: parent
                         width: 18
                         height: 18
-                        source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon(mediaRoot.isPlaying ? "media/pause.svg" : "media/play.svg")
+                        source: shellConfig.getIcon(mediaRoot.isPlaying ? "media/pause.svg" : "media/play.svg")
                         layer.enabled: true
                         layer.effect: MultiEffect {
                             colorization: 1.0
-                            colorizationColor: mediaRoot.theme ? mediaRoot.theme.getColor("onPrimary") : "#1b2e11"
+                            colorizationColor: mediaRoot.theme.getColor("onPrimary")
                         }
                     }
                     MouseArea {
@@ -133,13 +133,13 @@ ClippingRectangle {
                 IconImage {
                     width: 16
                     height: 16
-                    source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("media/skip-back.svg")
+                    source: shellConfig.getIcon("media/skip-back.svg")
                     opacity: 0.85
                     Layout.alignment: Qt.AlignVCenter
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         colorization: 1.0
-                        colorizationColor: mediaRoot.theme ? mediaRoot.theme.getColor("onSurface") : "#ffffff"
+                        colorizationColor: mediaRoot.theme.getColor("onSurface")
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -169,13 +169,13 @@ ClippingRectangle {
                 IconImage {
                     width: 16
                     height: 16
-                    source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("media/skip-forward.svg")
+                    source: shellConfig.getIcon("media/skip-forward.svg")
                     opacity: 0.85
                     Layout.alignment: Qt.AlignVCenter
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         colorization: 1.0
-                        colorizationColor: mediaRoot.theme ? mediaRoot.theme.getColor("onSurface") : "#ffffff"
+                        colorizationColor: mediaRoot.theme.getColor("onSurface")
                     }
                     MouseArea {
                         anchors.fill: parent

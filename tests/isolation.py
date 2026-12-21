@@ -84,6 +84,9 @@ def check_install(cfg, run):
         (cfg / name).write_text("original")
 
     install()
+    chrome = cfg / "chrome-flags.conf"
+    assert chrome.read_bytes() == (ROOT / ".config/chrome-flags.conf").read_bytes()
+    chrome.write_text("custom")
     legacy = cfg / "environment.d/qs.conf"
     assert not legacy.exists()
 
@@ -98,6 +101,7 @@ def check_install(cfg, run):
 
     install()
     assert legacy.read_text() == "custom"
+    assert chrome.read_text() == "custom"
     assert (cfg / "hypr/lua/dropdown.lua").is_file()
     assert os.access(cfg / "hypr/scripts/toggle_float.py", os.X_OK)
     assert os.access(cfg / "qs/scripts/clipboard.py", os.X_OK)
@@ -151,6 +155,27 @@ def check_night_light(home, env):
         assert not state.exists()
 
 
+def check_idle(home, env):
+    script = home / ".config/hypr/scripts/idle.sh"
+    for name in ("systemctl", "systemd-run", "hypridle", "loginctl"):
+        cmd = home / "bin" / name
+        cmd.write_text("""#!/bin/bash
+echo "$0 $*" >> "$HOME/idle.log"
+if [[ $1 == --user && $2 == is-active ]]; then
+    [[ $ACTIVE == yes ]]
+fi
+""")
+        cmd.chmod(0o755)
+
+    for action, active in (("start", "no"), ("reload", "yes"), ("lock", "yes")):
+        subprocess.run([script, action], env={**env, "ACTIVE": active, "XDG_SESSION_ID": "42"}, check=True)
+
+    log = (home / "idle.log").read_text()
+    assert "--unit=onyx-idle-test.service" in log
+    assert "systemctl --user restart onyx-idle-test.service" in log
+    assert "loginctl lock-session 42" in log
+
+
 def check_sync(repo, run):
     shutil.copytree(ROOT / ".config", repo / ".config")
     shutil.copy(ROOT / "update.sh", repo)
@@ -159,6 +184,7 @@ def check_sync(repo, run):
 
     assert not (repo / ".config/hypr/onyx").exists()
     assert not (repo / ".config/kdeglobals").exists()
+    assert (repo / ".config/chrome-flags.conf").read_bytes() == (ROOT / ".config/chrome-flags.conf").read_bytes()
     assert (repo / ".config/kitty/kitty.conf").read_text() != "original"
 
 
@@ -171,6 +197,7 @@ def main():
             subprocess.run(args, env=env, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
 
         check_install(home / ".config", run)
+        check_idle(home, env)
         check_palette(home, run)
         check_night_light(home, env)
         check_sync(Path(tmp) / "sync", run)

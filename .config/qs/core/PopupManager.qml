@@ -8,6 +8,7 @@ import "../modules/alt_tab"
 import "../modules/app_launcher"
 import "../modules/power_menu"
 import "../modules/settings"
+import "../modules/emoji"
 import "../modules/bar/components"
 import "../components/ui"
 import "../services"
@@ -33,6 +34,7 @@ QtObject {
     property alias wallpaperSelectorLoader: wallpaperSelectorLoader
     property alias powerMenuLoader: powerMenuLoader
     property alias settingsLoader: settingsLoader
+    property alias emojiLoader: emojiLoader
     property alias altTab: altTab
     property alias errorPopup: errorPopup
     property alias trayMenuPopup: trayMenuPopup
@@ -64,7 +66,7 @@ QtObject {
     }
 
     function closeAllPopupsExcept(excludeLoader) {
-        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, settingsLoader, mediaLoader];
+        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, settingsLoader, emojiLoader, mediaLoader];
         for (var i = 0; i < loaders.length; i++) {
             var l = loaders[i];
             if (l !== excludeLoader && l.loaded && l.item) l.item.active = false;
@@ -90,40 +92,15 @@ QtObject {
         trayMenuPopup.closeTimer.restart();
     }
 
-    function quickSwitchAltTab() {
-        if (altTab) {
-            altTab.quickSwitch();
+    function switchWindow(offset) {
+        if (!altTab) return;
+        if (!altTab.active) {
+            closeAllPopupsExcept(null);
+            altTab.active = true;
+            altTab.selectedIndex = 0;
         }
-    }
-
-    function toggleAltTab() {
-        if (altTab) {
-            if (altTab.active) {
-                if (typeof altTab.nextWindow === "function") altTab.nextWindow();
-            } else {
-                closeAllPopupsExcept(null);
-                altTab.active = true;
-                if (altTab.clientsList && altTab.clientsList.length > 1) {
-                    altTab.selectedIndex = 1;
-                }
-            }
-            updateCenterPopupWidth();
-        }
-    }
-
-    function toggleAltTabPrev() {
-        if (altTab) {
-            if (altTab.active) {
-                if (typeof altTab.previousWindow === "function") altTab.previousWindow();
-            } else {
-                closeAllPopupsExcept(null);
-                altTab.active = true;
-                if (altTab.clientsList && altTab.clientsList.length > 1) {
-                    altTab.selectedIndex = altTab.clientsList.length - 1;
-                }
-            }
-            updateCenterPopupWidth();
-        }
+        altTab.advance(offset);
+        updateCenterPopupWidth();
     }
 
     function toggleLoaderActive(loader, targetXVal) {
@@ -153,14 +130,14 @@ QtObject {
             Qt.callLater(() => {
                 if (loader.item) {
                     if (targetXVal !== undefined && "targetX" in loader.item) loader.item.targetX = targetXVal;
-                    if (loader.item.closeTimer && typeof loader.item.closeTimer.stop === "function") loader.item.closeTimer.stop();
+                    loader.item.closeTimer?.stop?.();
                     loader.item.active = true;
                 }
                 updateCenterPopupWidth();
             });
         } else if (loader.item) {
             if (targetXVal !== undefined && "targetX" in loader.item) loader.item.targetX = targetXVal;
-            if (loader.item.closeTimer && typeof loader.item.closeTimer.stop === "function") loader.item.closeTimer.stop();
+            loader.item.closeTimer?.stop?.();
             loader.item.active = true;
             updateCenterPopupWidth();
         }
@@ -229,6 +206,10 @@ QtObject {
                 sysStats: popupManager.sysStats
                 appService: popupManager.appService
             }
+        },
+        AutoUnloadLoader {
+            id: emojiLoader
+            sourceComponent: EmojiPicker { theme: popupManager.theme }
         },
         AltTab {
             id: altTab

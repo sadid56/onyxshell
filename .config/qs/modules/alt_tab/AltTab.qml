@@ -13,7 +13,7 @@ LayerWindow {
     property bool active: false
     visible: active
 
-    property var theme
+    property var theme: rootTheme
     property int selectedIndex: 0
     property var clientsList: []
 
@@ -50,20 +50,17 @@ LayerWindow {
         clientsList = windows.sort((a, b) => a.rank - b.rank);
     }
 
-    function nextWindow() {
-        if (clientsList.length === 0) return;
-        selectedIndex = (selectedIndex + 1) % clientsList.length;
+    function advance(offset) {
+        const count = clientsList.length;
+        if (count) selectedIndex = ((selectedIndex + offset) % count + count) % count;
     }
 
-    function previousWindow() {
-        if (clientsList.length === 0) return;
-        selectedIndex = (selectedIndex - 1 + clientsList.length) % clientsList.length;
-    }
-
-    function quickSwitch() {
-        altTabWindow.active = false;
+    function switchNow(offset) {
+        active = false;
         refreshClients();
-        if (clientsList.length > 1) clientsList[1].top?.activate();
+        selectedIndex = 0;
+        advance(offset);
+        clientsList[selectedIndex]?.top?.activate();
     }
 
     function selectAndClose() {
@@ -109,9 +106,9 @@ LayerWindow {
             width: Math.min(altTabWindow.width * 0.85, Math.max(cardsRow.implicitWidth + 32, 280))
             height: 250
             radius: 20
-            color: altTabWindow.theme ? altTabWindow.theme.getColor("surface") : "#1b1111"
+            color: altTabWindow.theme.getColor("surface")
             border.width: 1
-            border.color: altTabWindow.theme ? altTabWindow.theme.getColor("outline") : "#574142"
+            border.color: altTabWindow.theme.getColor("outline")
 
             layer.enabled: altTabWindow.active
             layer.effect: MultiEffect {

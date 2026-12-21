@@ -12,7 +12,7 @@ Item {
 
     property var parentListView
     property var wifiWindow
-    property var theme
+    property var theme: rootTheme
     readonly property var netInfo: modelData
     readonly property bool isHighlighted: parentListView ? parentListView.isItemHighlighted(index) : false
 
@@ -28,9 +28,9 @@ Item {
     }
 
     readonly property color statusColor: {
-        if (isFailed) return (delegateWrapper.theme ? delegateWrapper.theme.getColor("error") : "#ff5449");
-        if (isConnecting || delegateWrapper.netInfo.active || delegateWrapper.netInfo.saved) return (delegateWrapper.theme ? delegateWrapper.theme.getColor("primary") : "#adc6ff");
-        return (delegateWrapper.theme ? delegateWrapper.theme.getColor("outline") : "#aaaaaa");
+        if (isFailed) return delegateWrapper.theme.getColor("error");
+        if (isConnecting || delegateWrapper.netInfo.active || delegateWrapper.netInfo.saved) return delegateWrapper.theme.getColor("primary");
+        return delegateWrapper.theme.getColor("outline");
     }
 
     signal itemClicked(var info)
@@ -78,17 +78,17 @@ Item {
             height: 28
             radius: 14
             color: (delegateWrapper.netInfo.active || delegateWrapper.isConnecting)
-                ? (delegateWrapper.theme ? Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.20) : "#40adc6ff")
+                ? Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.20)
                 : (delegateWrapper.isFailed
-                    ? (delegateWrapper.theme ? Qt.alpha(delegateWrapper.theme.getColor("error"), 0.20) : "#40ff5449")
-                    : (delegateWrapper.theme ? Qt.alpha(delegateWrapper.theme.getColor("surfaceVariant"), 0.60) : "#20ffffff"))
+                    ? Qt.alpha(delegateWrapper.theme.getColor("error"), 0.20)
+                    : Qt.alpha(delegateWrapper.theme.getColor("surfaceVariant"), 0.60))
             Layout.alignment: Qt.AlignVCenter
 
             IconImage {
                 anchors.centerIn: parent
                 width: 14
                 height: 14
-                source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getWifiIcon(delegateWrapper.netInfo.signal, true, true)
+                source: shellConfig.getWifiIcon(delegateWrapper.netInfo.signal, true, true)
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     colorization: 1.0
@@ -103,8 +103,8 @@ Item {
             variant: "bodyMedium"
             font.bold: delegateWrapper.netInfo.active || delegateWrapper.netInfo.saved || delegateWrapper.isConnecting
             color: (delegateWrapper.netInfo.active || delegateWrapper.isConnecting)
-                ? (delegateWrapper.theme ? delegateWrapper.theme.getColor("primary") : "#adc6ff")
-                : (delegateWrapper.theme ? delegateWrapper.theme.getColor("onSurface") : "#ffffff")
+                ? delegateWrapper.theme.getColor("primary")
+                : delegateWrapper.theme.getColor("onSurface")
             Layout.fillWidth: true
             elide: Text.ElideRight
             Layout.alignment: Qt.AlignVCenter
@@ -118,7 +118,7 @@ Item {
             IconImage {
                 width: 12
                 height: 12
-                source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/arrow-clockwise-filled.svg")
+                source: shellConfig.getIcon("system/arrow-clockwise-filled.svg")
                 visible: delegateWrapper.isConnecting
                 Layout.alignment: Qt.AlignVCenter
                 layer.enabled: true
@@ -138,7 +138,7 @@ Item {
             IconImage {
                 width: 12
                 height: 12
-                source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("actions/dismiss.svg")
+                source: shellConfig.getIcon("actions/dismiss.svg")
                 visible: delegateWrapper.isFailed
                 Layout.alignment: Qt.AlignVCenter
                 layer.enabled: true
@@ -162,13 +162,13 @@ Item {
             IconImage {
                 width: 12
                 height: 12
-                source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/lock-closed.svg")
+                source: shellConfig.getIcon("system/lock-closed.svg")
                 visible: !delegateWrapper.netInfo.active && !delegateWrapper.netInfo.saved && !delegateWrapper.isConnecting && !delegateWrapper.isFailed && delegateWrapper.netInfo.security !== ""
                 Layout.alignment: Qt.AlignVCenter
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     colorization: 1.0
-                    colorizationColor: delegateWrapper.theme ? delegateWrapper.theme.getColor("outline") : "#aaaaaa"
+                    colorizationColor: delegateWrapper.theme.getColor("outline")
                 }
             }
         }

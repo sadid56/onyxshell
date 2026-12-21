@@ -5,7 +5,7 @@ import "../../../components/ui" as UI
 ColumnLayout {
     id: gridRoot
 
-    property var theme
+    property var theme: rootTheme
     property var calWindow
     property var daysList: []
     property var dayNames: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]

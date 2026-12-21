@@ -103,7 +103,7 @@ echo "Selecting hypr includes every hypr/onyx item. Partial removal can break sh
 
 available=()
 for item in hypr qs hypr/onyx/{kitty,fish,fastfetch,matugen,starship.toml} \
-            xdg-desktop-portal/hyprland-portals.conf chrome-flags.conf; do
+            xdg-desktop-portal/hyprland-portals.conf; do
     if recognized "$item"; then
         available+=("$item")
     elif [[ -e $config/$item || -L $config/$item ]]; then

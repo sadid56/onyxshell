@@ -70,12 +70,12 @@ RowLayout {
         implicitWidth: netIndicator.implicitWidth + 14
         radius: 12
         color: (barWindow && barWindow.wifiActive)
-            ? (barWindow.theme ? barWindow.theme.getColor("secondaryContainer") : "#3d3d4e")
+            ? barWindow.theme.getColor("secondaryContainer")
             : (netMouseArea.containsMouse
-                ? (barWindow && barWindow.theme ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7) : "#2b2b36")
+                ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7)
                 : "transparent")
         border.width: (barWindow && barWindow.wifiActive) ? 1 : 0
-        border.color: (barWindow && barWindow.theme) ? Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5) : "#505060"
+        border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
         Layout.alignment: Qt.AlignVCenter
 
         Behavior on color { ColorAnimation { duration: 160 } }
@@ -107,7 +107,7 @@ RowLayout {
         implicitWidth: sysStatsItem.implicitWidth + 14
         radius: 12
         color: statsMouseArea.containsMouse
-            ? (barWindow && barWindow.theme ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7) : "#2b2b36")
+            ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7)
             : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
@@ -146,17 +146,17 @@ RowLayout {
             anchors.fill: parent
             radius: 10
             color: (barWindow && barWindow.notifsActive)
-                ? (barWindow.theme ? barWindow.theme.getColor("secondaryContainer") : "#3d3d4e")
+                ? barWindow.theme.getColor("secondaryContainer")
                 : (notifButtonItem.containsMouse
-                    ? (barWindow && barWindow.theme ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7) : "#2b2b36")
+                    ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7)
                     : "transparent")
             border.width: (barWindow && barWindow.notifsActive) ? 1 : 0
-            border.color: (barWindow && barWindow.theme) ? Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5) : "#505060"
+            border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
             Behavior on color { ColorAnimation { duration: 160 } }
         }
 
         onClicked: {
-            if (typeof root !== "undefined" && root.toggleLoaderActive && typeof notifsLoader !== "undefined" && barWindow) {
+            if (root?.toggleLoaderActive && typeof notifsLoader !== "undefined" && barWindow) {
                 root.toggleLoaderActive(notifsLoader, barWindow.getNotifX());
             }
         }
@@ -165,9 +165,9 @@ RowLayout {
             anchors.centerIn: parent
             size: 16
             icon: {
-                var cfg = ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : (typeof root !== "undefined" ? root.shellConfig : null));
+                var cfg = shellConfig;
                 if (cfg && cfg.getNotificationIcon) {
-                    return cfg.getNotificationIcon((typeof root !== "undefined" && root.dndEnabled), (barWindow ? barWindow.notifCount : 0) > 0);
+                    return cfg.getNotificationIcon((root?.dndEnabled), (barWindow ? barWindow.notifCount : 0) > 0);
                 }
                 return "system/notification.svg";
             }

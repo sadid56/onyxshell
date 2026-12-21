@@ -10,17 +10,18 @@ LayerWindow {
     id: barWindow
     fillScreen: false
     exclusionPolicy: "normal"
-    readonly property bool isBottom: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barPosition === "bottom")
+    readonly property bool isBottom: (root?.settingsService && root.settingsService.barPosition === "bottom")
     anchors { top: !barWindow.isBottom; bottom: barWindow.isBottom; left: true; right: true }
     implicitHeight: Math.max(56, barHeight + barCornerRadius)
 
+    property bool userHidden: false
     readonly property bool isFullscreen: (Hyprland.focusedWorkspace && Boolean(Hyprland.focusedWorkspace.hasfullscreen || Hyprland.focusedWorkspace.hasFullscreen))
-    visible: !barWindow.isFullscreen
+    visible: !barWindow.isFullscreen && !barWindow.userHidden
 
     margins { top: 0; left: 0; right: 0 }
-    exclusiveZone: isFullscreen ? 0 : barHeight
+    exclusiveZone: visible ? barHeight : 0
 
-    property var theme
+    property var theme: rootTheme
     property var sysStats
     property var mediaService
     property var popupManager: null
@@ -38,14 +39,14 @@ LayerWindow {
     readonly property bool mediaActive: Boolean(popupManager && popupManager.mediaLoader && popupManager.mediaLoader.isPopupActive)
     readonly property bool dashboardActive: Boolean(popupManager && popupManager.dashboardLoader && popupManager.dashboardLoader.isPopupActive)
 
-    property int barHeight: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 40
-    property int barCornerRadius: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.cornerRadius !== undefined) ? root.settingsService.cornerRadius : ((typeof root !== "undefined" && root && root.shellConfig) ? root.shellConfig.cornerRadius : 16)
-    readonly property color barSurfaceColor: barWindow.theme ? barWindow.theme.getColor("surface") : "#1e1e2e"
+    property int barHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 40
+    property int barCornerRadius: (root?.settingsService && root.settingsService.cornerRadius !== undefined) ? root.settingsService.cornerRadius : ((root?.shellConfig) ? root.shellConfig.cornerRadius : 16)
+    readonly property color barSurfaceColor: barWindow.theme.getColor("surface")
     readonly property real rightIslandBaseWidth: 230
 
     function showNotification(notif) {
         if (!notif) return;
-        if (typeof root !== "undefined" && root.toastNotificationPopup) {
+        if (root?.toastNotificationPopup) {
             root.toastNotificationPopup.showNotification(notif);
         }
     }

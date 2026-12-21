@@ -10,7 +10,7 @@ RowLayout {
     Layout.preferredHeight: 38
     spacing: 10
 
-    property var theme
+    property var theme: rootTheme
     property string uptimeStr: "Up 0m"
     property string currentProfile: "performance"
     property bool powerProfileExpanded: false
@@ -23,9 +23,9 @@ RowLayout {
         Layout.preferredHeight: 34
         implicitWidth: uptimeRow.implicitWidth + 24
         radius: 17
-        color: headerRoot.theme ? Qt.alpha(headerRoot.theme.getColor("surfaceVariant"), 0.55) : "#302626"
+        color: Qt.alpha(headerRoot.theme.getColor("surfaceVariant"), 0.55)
         border.width: 1
-        border.color: headerRoot.theme ? Qt.alpha(headerRoot.theme.getColor("outlineVariant"), 0.3) : "#453838"
+        border.color: Qt.alpha(headerRoot.theme.getColor("outlineVariant"), 0.3)
 
         Row {
             id: uptimeRow
@@ -35,7 +35,7 @@ RowLayout {
             UI.Icon {
                 size: 14
                 icon: "system/power.svg"
-                color: headerRoot.theme ? headerRoot.theme.getColor("primary") : "#ffb3b4"
+                color: headerRoot.theme.getColor("primary")
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -56,9 +56,9 @@ RowLayout {
         Layout.preferredHeight: 34
         implicitWidth: toolsRow.width + 12
         radius: 17
-        color: headerRoot.theme ? Qt.alpha(headerRoot.theme.getColor("surfaceVariant"), 0.55) : "#302626"
+        color: Qt.alpha(headerRoot.theme.getColor("surfaceVariant"), 0.55)
         border.width: 1
-        border.color: headerRoot.theme ? Qt.alpha(headerRoot.theme.getColor("outlineVariant"), 0.3) : "#453838"
+        border.color: Qt.alpha(headerRoot.theme.getColor("outlineVariant"), 0.3)
 
         Row {
             id: toolsRow
@@ -70,7 +70,7 @@ RowLayout {
                 height: 28
                 radius: 14
                 color: eyedropperMouse.containsMouse
-                    ? (headerRoot.theme ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18) : "#453838")
+                    ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
                     : "transparent"
 
                 Behavior on color { ColorAnimation { duration: 120 } }
@@ -80,8 +80,8 @@ RowLayout {
                     size: 15
                     icon: "actions/eyedropper-filled.svg"
                     color: eyedropperMouse.containsMouse
-                        ? (headerRoot.theme ? headerRoot.theme.getColor("primary") : "#ffb3b4")
-                        : (headerRoot.theme ? headerRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8")
+                        ? headerRoot.theme.getColor("primary")
+                        : headerRoot.theme.getColor("onSurfaceVariant")
                 }
 
                 MouseArea {
@@ -101,7 +101,7 @@ RowLayout {
                 height: 28
                 radius: 14
                 color: cropMouse.containsMouse
-                    ? (headerRoot.theme ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18) : "#453838")
+                    ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
                     : "transparent"
 
                 Behavior on color { ColorAnimation { duration: 120 } }
@@ -111,8 +111,8 @@ RowLayout {
                     size: 15
                     icon: "actions/crop.svg"
                     color: cropMouse.containsMouse
-                        ? (headerRoot.theme ? headerRoot.theme.getColor("primary") : "#ffb3b4")
-                        : (headerRoot.theme ? headerRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8")
+                        ? headerRoot.theme.getColor("primary")
+                        : headerRoot.theme.getColor("onSurfaceVariant")
                 }
 
                 MouseArea {
@@ -133,9 +133,9 @@ RowLayout {
                 radius: 14
                 visible: headerRoot.currentProfile !== ""
                 color: headerRoot.powerProfileExpanded
-                    ? (headerRoot.theme ? headerRoot.theme.getColor("primary") : "#ffb3b4")
+                    ? headerRoot.theme.getColor("primary")
                     : (perfMouse.containsMouse
-                        ? (headerRoot.theme ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18) : "#453838")
+                        ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
                         : "transparent")
 
                 Behavior on color { ColorAnimation { duration: 120 } }
@@ -150,10 +150,10 @@ RowLayout {
                     }
                     visible: headerRoot.currentProfile !== ""
                 color: headerRoot.powerProfileExpanded
-                        ? (headerRoot.theme ? headerRoot.theme.getColor("onPrimary") : "#000000")
+                        ? headerRoot.theme.getColor("onPrimary")
                         : (perfMouse.containsMouse
-                            ? (headerRoot.theme ? headerRoot.theme.getColor("primary") : "#ffb3b4")
-                            : (headerRoot.theme ? headerRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8"))
+                            ? headerRoot.theme.getColor("primary")
+                            : headerRoot.theme.getColor("onSurfaceVariant"))
                 }
 
                 MouseArea {
@@ -170,7 +170,7 @@ RowLayout {
                 height: 28
                 radius: 14
                 color: settingsBtnMouse.containsMouse
-                    ? (headerRoot.theme ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18) : "#453838")
+                    ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
                     : "transparent"
 
                 Behavior on color { ColorAnimation { duration: 120 } }
@@ -180,8 +180,8 @@ RowLayout {
                     size: 15
                     icon: "categories/category-settings.svg"
                     color: settingsBtnMouse.containsMouse
-                        ? (headerRoot.theme ? headerRoot.theme.getColor("primary") : "#ffb3b4")
-                        : (headerRoot.theme ? headerRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8")
+                        ? headerRoot.theme.getColor("primary")
+                        : headerRoot.theme.getColor("onSurfaceVariant")
                 }
 
                 MouseArea {

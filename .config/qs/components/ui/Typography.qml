@@ -3,7 +3,7 @@ import QtQuick
 Text {
     id: typoRoot
 
-    property var theme: (typeof root !== "undefined" && root && root.theme) ? root.theme : null
+    property var theme: root.theme ?? null
     property string colorRole: ""
     property bool mono: false
     property string variant: ""
@@ -12,7 +12,7 @@ Text {
         if (typoRoot.theme && typoRoot.theme.fontFamily && typoRoot.theme.fontFamily !== "") {
             return typoRoot.theme.fontFamily;
         }
-        if (typeof root !== "undefined" && root && root.settingsService && root.settingsService.fontFamily) {
+        if (root?.settingsService && root.settingsService.fontFamily) {
             return root.settingsService.fontFamily;
         }
         return "";
@@ -20,7 +20,7 @@ Text {
 
     readonly property int baseSize: {
         if (typoRoot.theme && typoRoot.theme.fontSize > 0) return typoRoot.theme.fontSize;
-        if (typeof root !== "undefined" && root && root.settingsService && root.settingsService.fontSize > 0) return root.settingsService.fontSize;
+        if (root?.settingsService && root.settingsService.fontSize > 0) return root.settingsService.fontSize;
         return 12;
     }
 
@@ -72,12 +72,12 @@ Text {
             return typoRoot.theme.getColor(colorRole);
         }
         if (variant === "bodySmall" || variant === "caption" || variant === "labelSmall") {
-            return typoRoot.theme ? typoRoot.theme.getColor("onSurfaceVariant") : "#919096";
+            return typoRoot.theme.getColor("onSurfaceVariant");
         }
         if (variant === "mono") {
-            return typoRoot.theme ? typoRoot.theme.getColor("primary") : "#c5c5d8";
+            return typoRoot.theme.getColor("primary");
         }
-        return typoRoot.theme ? typoRoot.theme.getColor("onSurface") : "#ffffff";
+        return typoRoot.theme.getColor("onSurface");
     }
 
     renderType: Text.QtRendering

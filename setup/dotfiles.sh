@@ -14,7 +14,7 @@ install_dotfiles() {
     if confirm "Back up and replace Hyprland, qs and the Hyprland portal config?"; then
         mkdir -p "$config"
         backup_dir=$(mktemp -d "$config/onyxshell_backup_$(date +%Y%m%d_%H%M%S)_XXXXXX")
-        for item in hypr qs "$portal" chrome-flags.conf; do
+        for item in hypr qs "$portal"; do
             if [[ -e "$config/$item" || -L "$config/$item" ]]; then
                 mkdir -p "$(dirname "$backup_dir/$item")"
                 mv "$config/$item" "$backup_dir/$item"
@@ -34,7 +34,9 @@ install_dotfiles() {
         cp -R "$script_dir/.config/hypr" "$script_dir/.config/qs" "$config/"
         mkdir -p "$private" "$config/xdg-desktop-portal" "${XDG_CACHE_HOME:-$HOME/.cache}/qs"
         cp "$script_dir/.config/$portal" "$config/$portal"
-        cp "$script_dir/.config/chrome-flags.conf" "$config/chrome-flags.conf"
+        if has_plasma && [[ ! -e $config/chrome-flags.conf && ! -L $config/chrome-flags.conf ]]; then
+            cp "$script_dir/.config/chrome-flags.conf" "$config/chrome-flags.conf"
+        fi
         for item in kitty fish fastfetch matugen starship.toml; do
             cp -R "$script_dir/.config/$item" "$private/"
         done

@@ -9,7 +9,7 @@ UI.AnimatedListView {
     spacing: 4
     pillMargin: 4
     pillRadius: 16
-    pillColor: entriesListRoot.theme ? entriesListRoot.theme.getColor("secondaryContainer") : "#3d3a48"
+    pillColor: entriesListRoot.theme.getColor("secondaryContainer")
 
     property var clipService
     property string searchQuery: ""

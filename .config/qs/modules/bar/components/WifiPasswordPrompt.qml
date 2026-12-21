@@ -9,7 +9,7 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 14
 
-    property var theme
+    property var theme: rootTheme
     property string selectedSsid: ""
     property string errorMessage: ""
     property bool isConnecting: false
@@ -59,7 +59,7 @@ ColumnLayout {
         id: passwordInput
         theme: promptRoot.theme
         placeholder: "Enter password (min 8 chars)..."
-        icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/lock-closed.svg")
+        icon: shellConfig.getIcon("system/lock-closed.svg")
         echoMode: TextInput.Password
         onTextChanged: {
             if (promptRoot.errorMessage !== "") {
@@ -88,12 +88,12 @@ ColumnLayout {
         IconImage {
             width: 14
             height: 14
-            source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("notifications/alert.svg")
+            source: shellConfig.getIcon("notifications/alert.svg")
             Layout.alignment: Qt.AlignVCenter
             layer.enabled: true
             layer.effect: MultiEffect {
                 colorization: 1.0
-                colorizationColor: promptRoot.theme ? promptRoot.theme.getColor("error") : "#FF5555"
+                colorizationColor: promptRoot.theme.getColor("error")
             }
         }
 
@@ -117,7 +117,7 @@ ColumnLayout {
             Layout.fillWidth: true
             height: 36
             radius: 8
-            color: promptRoot.theme ? promptRoot.theme.getColor("surfaceVariant") : "#333333"
+            color: promptRoot.theme.getColor("surfaceVariant")
 
             UI.Typography {
                 theme: promptRoot.theme
@@ -145,8 +145,8 @@ ColumnLayout {
             height: 36
             radius: 8
             color: promptRoot.isValidPassword
-                   ? (promptRoot.theme ? promptRoot.theme.getColor("primary") : "#ADC6FF")
-                   : (promptRoot.theme ? promptRoot.theme.getColor("surfaceVariant") : "#333333")
+                   ? promptRoot.theme.getColor("primary")
+                   : promptRoot.theme.getColor("surfaceVariant")
             opacity: (promptRoot.isValidPassword && !promptRoot.isConnecting) ? 1.0 : 0.45
 
             Behavior on opacity { NumberAnimation { duration: 150 } }
@@ -159,8 +159,8 @@ ColumnLayout {
                 variant: "labelMedium"
                 font.bold: true
                 color: promptRoot.isValidPassword
-                       ? (promptRoot.theme ? promptRoot.theme.getColor("onPrimary") : "#000000")
-                       : (promptRoot.theme ? promptRoot.theme.getColor("outline") : "#777777")
+                       ? promptRoot.theme.getColor("onPrimary")
+                       : promptRoot.theme.getColor("outline")
             }
 
             MouseArea {

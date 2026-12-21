@@ -3,7 +3,8 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Hyprland
+import Quickshell.Wayland
+import "../../../core/Activation.js" as Activation
 
 Rectangle {
     id: cardItem
@@ -13,12 +14,12 @@ Rectangle {
     Layout.preferredHeight: implicitHeight
     height: implicitHeight
     radius: 14
-    color: cardItem.theme ? cardItem.theme.getColor("surface") : "#1e1e1e"
+    color: cardItem.theme.getColor("surface")
     border.width: 0
     opacity: 1.0
     clip: true
 
-    property var theme
+    property var theme: rootTheme
     property var notifItem: modelData
     property var parentList
     property bool expanded: false
@@ -42,34 +43,7 @@ Rectangle {
     }
 
     function redirectToApp() {
-        var raw = notifItem ? notifItem.rawNotif : null;
-        if (raw) {
-            var invoked = false;
-            if (raw.actions && raw.actions.length > 0) {
-                for (var i = 0; i < raw.actions.length; i++) {
-                    var act = raw.actions[i];
-                    if (act && (act.id === "default" || act.id === "0" || act.id === "default-action" || act.id === "open" || act.text === "Open" || act.text === "Default")) {
-                        try { act.invoke(); invoked = true; } catch(e) {}
-                        break;
-                    }
-                }
-                if (!invoked && raw.actions[0]) {
-                    try { raw.actions[0].invoke(); invoked = true; } catch(e) {}
-                }
-            }
-            if (!invoked) {
-                if (typeof raw.invokeDefault === "function") {
-                    try { raw.invokeDefault(); } catch(e) {}
-                } else if (typeof raw.invoke === "function") {
-                    try { raw.invoke("default"); } catch(e) {}
-                }
-            }
-        }
-
-        var app = (appName || summaryText || "").trim();
-        if (app !== "") {
-            Hyprland.dispatch("focuswindow " + app);
-        }
+        Activation.openNotification(ToplevelManager.toplevels.values, notifItem?.rawNotif);
     }
 
     function startDismiss() {

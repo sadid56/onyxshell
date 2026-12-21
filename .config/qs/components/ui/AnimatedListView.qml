@@ -5,10 +5,8 @@ import "../../core"
 ListView {
     id: listViewRoot
 
-    property var theme
-    property color pillColor: (listViewRoot.theme && typeof listViewRoot.theme.getColor === "function")
-        ? listViewRoot.theme.getColor("surfaceVariant")
-        : ((typeof root !== "undefined" && root.theme) ? root.theme.getColor("surfaceVariant") : "#2b2a27")
+    property var theme: root.theme
+    property color pillColor: listViewRoot.theme.getColor("surfaceVariant")
     property real pillRadius: 12
     property real pillMargin: 6
     property real defaultItemHeight: 52
@@ -180,9 +178,7 @@ ListView {
         enabled: false
         visible: listViewRoot.showBottomFade && listViewRoot.count > 3 && (listViewRoot.contentHeight > listViewRoot.height + 8)
 
-        readonly property color surfaceColor: (listViewRoot.theme && typeof listViewRoot.theme.getColor === "function")
-            ? listViewRoot.theme.getColor("surface")
-            : ((typeof root !== "undefined" && root.theme) ? root.theme.getColor("surface") : "#1b1b1b")
+        readonly property color surfaceColor: listViewRoot.theme.getColor("surface")
 
         gradient: Gradient {
             GradientStop { position: 0.0; color: Qt.rgba(bottomScrollFadeRect.surfaceColor.r, bottomScrollFadeRect.surfaceColor.g, bottomScrollFadeRect.surfaceColor.b, 0.0) }

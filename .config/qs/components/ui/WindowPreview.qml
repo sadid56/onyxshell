@@ -59,7 +59,7 @@ Item {
             id: screencopy
             anchors.fill: parent
             captureSource: windowPreviewRoot.resolvedToplevel
-            live: windowPreviewRoot.live && (captureSource !== null)
+            live: windowPreviewRoot.live && windowPreviewRoot.visible && (captureSource !== null)
             visible: captureSource !== null
         }
 
@@ -72,15 +72,7 @@ Item {
 
             IconImage {
                 anchors.fill: parent
-                source: {
-                    var ic = windowPreviewRoot.fallbackIcon;
-                    if (!ic) return "";
-                    if (ic.indexOf("/") === 0) return "file://" + ic;
-                    if (ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("qrc:/")) return ic;
-                    var cfg = ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : (typeof root !== "undefined" ? root.shellConfig : null));
-                    var def = (cfg && cfg.defaultAppIcon) ? cfg.defaultAppIcon : (Quickshell.env("HOME") + "/.config/qs/assets/icons/system/default-app.svg");
-                    return "file://" + def;
-                }
+                source: shellConfig.getIcon(windowPreviewRoot.fallbackIcon || shellConfig.defaultAppIcon)
             }
         }
     }

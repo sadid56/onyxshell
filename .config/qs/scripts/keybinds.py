@@ -14,8 +14,12 @@ IPC_LABELS = {
     "toggleNotifications": "Quick Settings & Notifications",
     "toggleWallpaperSelector": "Wallpaper Selector",
     "confirmShutdown": "Confirm Shutdown",
-    "toggleAltTab": "Switch Windows (Next)",
-    "toggleAltTabPrev": "Switch Windows (Previous)",
+    "clearClipboard": "Clear Clipboard, Pins and History",
+    "media next": "Media Next",
+    "media previous": "Media Previous",
+    "media toggle": "Media Play / Pause",
+    "brightness up": "Brightness Up",
+    "brightness down": "Brightness Down",
 }
 
 DIR_LABELS = {"l": "Left", "r": "Right", "u": "Up", "d": "Down"}
@@ -42,10 +46,12 @@ def clean_keys(expr: str, mods: dict[str, str]) -> str:
 def describe_action(action: str) -> str:
     a = " ".join(action.split())
 
-    if m := re.search(r"qs ipc call shell (\w+)", a):
+    if m := re.search(r"qs ipc call shell (\w+(?: \w+)?)", a):
         return IPC_LABELS.get(m.group(1), m.group(1))
-    if m := re.search(r'triggerAltTab\(["\'](\w+)["\']\)', a):
-        return IPC_LABELS.get(m.group(1), "Switch Windows")
+    if "step(-1)" in a:
+        return "Switch Windows (Previous)"
+    if "step(1)" in a:
+        return "Switch Windows (Next)"
     if "toggleDropdown" in a:
         return "Toggle Dropdown Terminal"
     if "hl.dsp.exec_cmd(terminal)" in a:
@@ -58,8 +64,6 @@ def describe_action(action: str) -> str:
         return "Lock Screen"
     if "reload.sh" in a:
         return "Reload Hyprland & Shell"
-    if "clipboard.py wipe" in a:
-        return "Wipe Clipboard History"
     if "toggle_float.py all" in a:
         return "Toggle Floating (Workspace)"
     if "toggle_float.py" in a:
@@ -78,16 +82,6 @@ def describe_action(action: str) -> str:
         return "Mute Audio"
     if "wpctl set-mute @DEFAULT_AUDIO_SOURCE@" in a:
         return "Mute Microphone"
-    if "brightnessctl" in a and "+" in a:
-        return "Brightness Up"
-    if "brightnessctl" in a and "-" in a:
-        return "Brightness Down"
-    if "playerctl next" in a:
-        return "Media Next"
-    if "playerctl previous" in a:
-        return "Media Previous"
-    if "playerctl play-pause" in a:
-        return "Media Play / Pause"
     if "hl.dsp.window.close" in a:
         return "Close Focused Window"
     if "hl.dsp.window.fullscreen" in a:
@@ -173,7 +167,6 @@ def parse_keybinds(path: Path) -> list[dict[str, str]]:
     group = "General"
 
     # Track section headings and hl.bind(...) spans
-    pos = 0
     lines = text.splitlines(keepends=True)
     line_offsets = []
     acc = 0
@@ -221,7 +214,7 @@ def parse_keybinds(path: Path) -> list[dict[str, str]]:
 
         body = text[start : i - 1]
         key_expr, rest = split_top_level(body)
-        if not key_expr or not rest:
+        if not key_expr or not rest or key_expr == "key":
             continue
 
         keys = clean_keys(key_expr, mods)

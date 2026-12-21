@@ -3,7 +3,8 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Hyprland
+import Quickshell.Wayland
+import "../../core/Activation.js" as Activation
 import "../../components/containers"
 import "../../components/ui" as UI
 
@@ -11,16 +12,20 @@ LayerWindow {
     id: toastWindow
     fillScreen: false
 
+    readonly property bool bottomBar: root?.settingsService?.barPosition === "bottom"
+
     anchors {
-        top: true
+        top: !bottomBar
+        bottom: bottomBar
         right: true
     }
 
-    readonly property int currentBarHeight: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 40
+    readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 40
     readonly property int hyprGap: 8
 
     margins {
-        top: currentBarHeight + hyprGap
+        top: bottomBar ? 0 : currentBarHeight + hyprGap
+        bottom: bottomBar ? currentBarHeight + hyprGap : 0
         right: hyprGap
     }
 
@@ -29,7 +34,7 @@ LayerWindow {
 
     visible: toastModel.count > 0
 
-    property var theme
+    property var theme: rootTheme
     property var toastObjects: ({})
 
     ListModel {
@@ -38,7 +43,7 @@ LayerWindow {
 
     function showNotification(notif) {
         if (!notif) return;
-        var uid = notif._uid || ("toast_" + Date.now() + "_" + Math.floor(Math.random() * 10000));
+        var uid = notif.id ? String(notif.id) : ("toast_" + Date.now() + "_" + Math.floor(Math.random() * 10000));
         var app = (notif.appName || notif.applicationName || "Notification").trim();
         var sum = (notif.summary || "Notification").trim();
         var bdy = (notif.body || "").replace(/\n/g, " ").trim();
@@ -50,7 +55,7 @@ LayerWindow {
         if (notif.actions && notif.actions.length > 0) {
             for (var i = 0; i < notif.actions.length; i++) {
                 var a = notif.actions[i];
-                if (a && a.text && a.text.toLowerCase() !== "default") {
+                if (a && a.text && a.identifier !== "default") {
                     actionsList.push(a);
                 }
             }
@@ -92,40 +97,12 @@ LayerWindow {
         toastObjects = map;
     }
 
-    function redirectToApp(uid, appName) {
-        var obj = toastObjects[uid];
-        if (obj && obj.rawNotif) {
-            var raw = obj.rawNotif;
-            var invoked = false;
-            if (raw.actions && raw.actions.length > 0) {
-                for (var i = 0; i < raw.actions.length; i++) {
-                    var act = raw.actions[i];
-                    if (act && (act.id === "default" || act.id === "0" || act.id === "default-action" || act.id === "open" || act.text === "Open" || act.text === "Default")) {
-                        try { act.invoke(); invoked = true; } catch(e) {}
-                        break;
-                    }
-                }
-                if (!invoked && raw.actions[0]) {
-                    try { raw.actions[0].invoke(); invoked = true; } catch(e) {}
-                }
-            }
-            if (!invoked) {
-                if (typeof raw.invokeDefault === "function") {
-                    try { raw.invokeDefault(); } catch(e) {}
-                } else if (typeof raw.invoke === "function") {
-                    try { raw.invoke("default"); } catch(e) {}
-                }
-            }
-        }
-
-        var app = (appName || "").trim();
-        if (app !== "") {
-            Hyprland.dispatch("focuswindow " + app);
-        }
+    function redirectToApp(uid) {
+        Activation.openNotification(ToplevelManager.toplevels.values, toastObjects[uid]?.rawNotif);
     }
 
     function resolveIcon(appIcon, appName, summary) {
-        var cfg = ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : (typeof root !== "undefined" ? root.shellConfig : null));
+        var cfg = shellConfig;
         var app = (appName || "").toLowerCase();
         var sum = (summary || "").toLowerCase();
 
@@ -224,8 +201,8 @@ LayerWindow {
                         : "#1d1c24"
                     border.width: 1
                     border.color: cardMouse.containsMouse
-                        ? (toastWindow.theme ? Qt.alpha(toastWindow.theme.getColor("primary"), 0.45) : "#5e5768")
-                        : (toastWindow.theme ? Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.3) : "#353440")
+                        ? Qt.alpha(toastWindow.theme.getColor("primary"), 0.45)
+                        : Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.3)
                     clip: true
 
                     Behavior on border.color { ColorAnimation { duration: 150 } }
@@ -256,7 +233,7 @@ LayerWindow {
                         }
 
                         onClicked: {
-                            toastWindow.redirectToApp(itemUid, itemAppName);
+                            toastWindow.redirectToApp(itemUid);
                             if (!exitAnim.running) exitAnim.start();
                         }
                     }
@@ -304,7 +281,7 @@ LayerWindow {
                                 font.pixelSize: 11
                                 font.weight: Font.Bold
                                 font.letterSpacing: 0.6
-                                color: toastWindow.theme ? toastWindow.theme.getColor("onSurfaceVariant") : "#c2bdcf"
+                                color: toastWindow.theme.getColor("onSurfaceVariant")
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
                                 Layout.alignment: Qt.AlignVCenter
@@ -313,7 +290,7 @@ LayerWindow {
                             UI.Typography {
                                 text: "now"
                                 font.pixelSize: 11
-                                color: toastWindow.theme ? Qt.alpha(toastWindow.theme.getColor("onSurfaceVariant"), 0.6) : "#7d798a"
+                                color: Qt.alpha(toastWindow.theme.getColor("onSurfaceVariant"), 0.6)
                                 Layout.alignment: Qt.AlignVCenter
                             }
 
@@ -329,7 +306,7 @@ LayerWindow {
                                     anchors.fill: parent
                                     radius: 11
                                     color: closeBtn.containsMouse
-                                        ? (toastWindow.theme ? Qt.alpha(toastWindow.theme.getColor("onSurface"), 0.12) : "#353440")
+                                        ? Qt.alpha(toastWindow.theme.getColor("onSurface"), 0.12)
                                         : "transparent"
                                     Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -338,8 +315,8 @@ LayerWindow {
                                         size: 11
                                         icon: "actions/dismiss.svg"
                                         color: closeBtn.containsMouse
-                                            ? (toastWindow.theme ? toastWindow.theme.getColor("primary") : "#ffb3b4")
-                                            : (toastWindow.theme ? toastWindow.theme.getColor("onSurfaceVariant") : "#a5a0b2")
+                                            ? toastWindow.theme.getColor("primary")
+                                            : toastWindow.theme.getColor("onSurfaceVariant")
                                     }
                                 }
 
@@ -353,7 +330,7 @@ LayerWindow {
                             text: itemSummary
                             font.pixelSize: 14
                             font.weight: Font.DemiBold
-                            color: toastWindow.theme ? toastWindow.theme.getColor("onSurface") : "#ffffff"
+                            color: toastWindow.theme.getColor("onSurface")
                             Layout.fillWidth: true
                             elide: Text.ElideRight
                             maximumLineCount: 1
@@ -362,7 +339,7 @@ LayerWindow {
                         UI.Typography {
                             text: itemBody
                             font.pixelSize: 12
-                            color: toastWindow.theme ? Qt.alpha(toastWindow.theme.getColor("onSurface"), 0.8) : "#ded9e7"
+                            color: Qt.alpha(toastWindow.theme.getColor("onSurface"), 0.8)
                             Layout.fillWidth: true
                             wrapMode: Text.Wrap
                             maximumLineCount: 3
@@ -385,10 +362,10 @@ LayerWindow {
                                     implicitWidth: actionText.implicitWidth + 20
                                     radius: 8
                                     color: actionMouse.containsMouse
-                                        ? (toastWindow.theme ? Qt.alpha(toastWindow.theme.getColor("primary"), 0.25) : "#453846")
-                                        : (toastWindow.theme ? Qt.alpha(toastWindow.theme.getColor("surfaceVariant"), 0.65) : "#2c2b36")
+                                        ? Qt.alpha(toastWindow.theme.getColor("primary"), 0.25)
+                                        : Qt.alpha(toastWindow.theme.getColor("surfaceVariant"), 0.65)
                                     border.width: 1
-                                    border.color: toastWindow.theme ? Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.25) : "#434250"
+                                    border.color: Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.25)
 
                                     Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -399,8 +376,8 @@ LayerWindow {
                                         font.pixelSize: 12
                                         font.weight: Font.Medium
                                         color: actionMouse.containsMouse
-                                            ? (toastWindow.theme ? toastWindow.theme.getColor("primary") : "#ffb3b4")
-                                            : (toastWindow.theme ? toastWindow.theme.getColor("onSurface") : "#ffffff")
+                                            ? toastWindow.theme.getColor("primary")
+                                            : toastWindow.theme.getColor("onSurface")
                                     }
 
                                     MouseArea {

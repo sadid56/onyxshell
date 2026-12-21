@@ -12,7 +12,7 @@ Item {
     visible: expanded || opacity > 0.01
     clip: true
 
-    property var theme
+    property var theme: rootTheme
     property bool expanded: false
 
     readonly property var sinks: {
@@ -37,7 +37,7 @@ Item {
         anchors.top: parent.top
         implicitHeight: sinkCol.implicitHeight + 16
         radius: 14
-        color: audioMenuRoot.theme ? Qt.alpha(audioMenuRoot.theme.getColor("surfaceVariant"), 0.45) : "#2a272b"
+        color: Qt.alpha(audioMenuRoot.theme.getColor("surfaceVariant"), 0.45)
 
         ColumnLayout {
             id: sinkCol
@@ -65,9 +65,9 @@ Item {
                     radius: 10
                     readonly property bool isDefault: Pipewire.defaultAudioSink === modelData
                     color: isDefault
-                        ? (audioMenuRoot.theme ? audioMenuRoot.theme.getColor("primary") : "#ffb3b4")
+                        ? audioMenuRoot.theme.getColor("primary")
                         : (sinkMouse.containsMouse
-                            ? (audioMenuRoot.theme ? Qt.alpha(audioMenuRoot.theme.getColor("surfaceVariant"), 0.85) : "#3d383c")
+                            ? Qt.alpha(audioMenuRoot.theme.getColor("surfaceVariant"), 0.85)
                             : "transparent")
 
                     Behavior on color { ColorAnimation { duration: 120 } }
@@ -82,8 +82,8 @@ Item {
                             size: 15
                             icon: "audio/speaker.svg"
                             color: sinkItem.isDefault
-                                ? (audioMenuRoot.theme ? audioMenuRoot.theme.getColor("onPrimary") : "#1b1111")
-                                : (audioMenuRoot.theme ? audioMenuRoot.theme.getColor("onSurfaceVariant") : "#c8c5cc")
+                                ? audioMenuRoot.theme.getColor("onPrimary")
+                                : audioMenuRoot.theme.getColor("onSurfaceVariant")
                         }
 
                         UI.Typography {
@@ -93,8 +93,8 @@ Item {
                             variant: "labelMedium"
                             font.bold: sinkItem.isDefault
                             color: sinkItem.isDefault
-                                ? (audioMenuRoot.theme ? audioMenuRoot.theme.getColor("onPrimary") : "#1b1111")
-                                : (audioMenuRoot.theme ? audioMenuRoot.theme.getColor("onSurface") : "#e5e1e3")
+                                ? audioMenuRoot.theme.getColor("onPrimary")
+                                : audioMenuRoot.theme.getColor("onSurface")
                             elide: Text.ElideRight
                         }
 
@@ -102,7 +102,7 @@ Item {
                             visible: sinkItem.isDefault
                             size: 14
                             icon: "actions/check.svg"
-                            color: audioMenuRoot.theme ? audioMenuRoot.theme.getColor("onPrimary") : "#1b1111"
+                            color: audioMenuRoot.theme.getColor("onPrimary")
                         }
                     }
 

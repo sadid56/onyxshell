@@ -1,5 +1,6 @@
-local has_ov, ov = pcall(require, "lua.overrides")
-local anim_enabled = not (has_ov and type(ov) == "table" and ov.animations_enabled == false)
+
+local ov = require("lua.overrides")
+local anim_enabled = ov.animations_enabled ~= false
 
 hl.config({
     animations = {

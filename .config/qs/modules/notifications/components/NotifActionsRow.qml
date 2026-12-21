@@ -12,8 +12,7 @@ Item {
     opacity: cardItem.expanded ? 1.0 : 0.0
 
     property var cardItem
-    property var theme
-
+    property var theme: rootTheme
     Behavior on implicitHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
     Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
 
@@ -31,8 +30,8 @@ Item {
             height: 30
             radius: 10
             color: delMouse.containsMouse
-                ? (actionColWrapper.theme ? Qt.alpha(actionColWrapper.theme.getColor("error"), 0.22) : "#4a2525")
-                : (actionColWrapper.theme ? Qt.alpha(actionColWrapper.theme.getColor("surfaceVariant"), 0.72) : "#302d32")
+                ? Qt.alpha(actionColWrapper.theme.getColor("error"), 0.22)
+                : Qt.alpha(actionColWrapper.theme.getColor("surfaceVariant"), 0.72)
 
             Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -41,8 +40,8 @@ Item {
                 size: 14
                 icon: "actions/dismiss.svg"
                 color: delMouse.containsMouse
-                    ? (actionColWrapper.theme ? actionColWrapper.theme.getColor("error") : "#ffb4ab")
-                    : (actionColWrapper.theme ? actionColWrapper.theme.getColor("onSurface") : "#e5e1e3")
+                    ? actionColWrapper.theme.getColor("error")
+                    : actionColWrapper.theme.getColor("onSurface")
             }
 
             MouseArea {
@@ -59,8 +58,8 @@ Item {
             height: 30
             radius: 10
             color: copyMouse.containsMouse
-                ? (actionColWrapper.theme ? Qt.alpha(actionColWrapper.theme.getColor("primary"), 0.22) : "#3b3540")
-                : (actionColWrapper.theme ? Qt.alpha(actionColWrapper.theme.getColor("surfaceVariant"), 0.72) : "#302d32")
+                ? Qt.alpha(actionColWrapper.theme.getColor("primary"), 0.22)
+                : Qt.alpha(actionColWrapper.theme.getColor("surfaceVariant"), 0.72)
 
             Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -69,8 +68,8 @@ Item {
                 size: 14
                 icon: actionColWrapper.cardItem.copiedFeedback ? "actions/check.svg" : "actions/image-copy.svg"
                 color: actionColWrapper.cardItem.copiedFeedback
-                    ? (actionColWrapper.theme ? actionColWrapper.theme.getColor("primary") : "#ffb3b4")
-                    : (actionColWrapper.theme ? actionColWrapper.theme.getColor("onSurface") : "#e5e1e3")
+                    ? actionColWrapper.theme.getColor("primary")
+                    : actionColWrapper.theme.getColor("onSurface")
             }
 
             MouseArea {

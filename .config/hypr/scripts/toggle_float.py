@@ -98,7 +98,6 @@ def cache_keys(window):
     app = window.get("class", "")
     yield window["address"]
     if app:
-        yield f"{app}:{window.get('title', '')}"
         yield app
 
 

@@ -8,8 +8,7 @@ ColumnLayout {
     id: listRoot
 
     property var wifiWindow
-    property var theme
-
+    property var theme: rootTheme
     spacing: 8
     Layout.fillWidth: true
     Layout.fillHeight: true
@@ -34,10 +33,10 @@ ColumnLayout {
         IconImage {
             width: 32
             height: 32
-            source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("wifi/wifi-off.svg")
+            source: shellConfig.getIcon("wifi/wifi-off.svg")
             Layout.alignment: Qt.AlignHCenter
             layer.enabled: true
-            layer.effect: MultiEffect { colorization: 1.0; colorizationColor: listRoot.theme ? listRoot.theme.getColor("outline") : "#777777" }
+            layer.effect: MultiEffect { colorization: 1.0; colorizationColor: listRoot.theme.getColor("outline") }
         }
 
         UI.Typography {
@@ -58,7 +57,7 @@ ColumnLayout {
         Layout.fillHeight: true
         visible: wifiWindow && wifiWindow.wifiList.length > 0
         clip: true
-        pillColor: listRoot.theme ? listRoot.theme.getColor("surfaceVariant") : "#2b2a27"
+        pillColor: listRoot.theme.getColor("surfaceVariant")
         pillRadius: 14
         pillMargin: 4
         defaultItemHeight: 46

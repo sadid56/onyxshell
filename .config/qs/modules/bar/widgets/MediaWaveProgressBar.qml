@@ -2,7 +2,7 @@ import QtQuick
 
 Canvas {
     id: waveCanvas
-    property var theme
+    property var theme: rootTheme
     property var mediaService
     property bool isPlaying: false
     property bool isWindowActive: true
@@ -37,8 +37,8 @@ Canvas {
 
         var midY = height / 2;
         var pX = Math.min(width, Math.max(0, width * progressRatio));
-        var waveColor = waveCanvas.theme ? waveCanvas.theme.getColor("primary") : "#a8c88e";
-        var trackColor = waveCanvas.theme ? waveCanvas.theme.getColor("outline") : "#555555";
+        var waveColor = waveCanvas.theme.getColor("primary");
+        var trackColor = waveCanvas.theme.getColor("outline");
 
         if (pX > 2) {
             ctx.beginPath();

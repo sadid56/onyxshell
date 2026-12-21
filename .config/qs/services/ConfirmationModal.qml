@@ -14,7 +14,7 @@ LayerWindow {
     property bool active: false
     visible: active
 
-    property var theme
+    property var theme: rootTheme
     property string title: "Confirm Action"
     property string message: "Are you sure you want to proceed?"
     property string icon: "system/power.svg"
@@ -87,7 +87,7 @@ LayerWindow {
             width: 360
             height: modalContentCol.implicitHeight + 48
             radius: 24
-            color: confirmModalRoot.theme ? confirmModalRoot.theme.getColor("surface") : "#232323"
+            color: confirmModalRoot.theme.getColor("surface")
             border.width: 0
 
             scale: confirmModalRoot.active ? 1.0 : 0.92
@@ -128,20 +128,20 @@ LayerWindow {
                     radius: 29
                     border.width: 0
                     color: confirmModalRoot.isDanger
-                           ? (confirmModalRoot.theme ? Qt.rgba(confirmModalRoot.theme.getColor("error").r, confirmModalRoot.theme.getColor("error").g, confirmModalRoot.theme.getColor("error").b, 0.16) : "#33ff0000")
-                           : (confirmModalRoot.theme ? Qt.rgba(confirmModalRoot.theme.getColor("primary").r, confirmModalRoot.theme.getColor("primary").g, confirmModalRoot.theme.getColor("primary").b, 0.16) : "#330088ff")
+                           ? Qt.alpha(confirmModalRoot.theme.getColor("error"), 0.16)
+                           : Qt.alpha(confirmModalRoot.theme.getColor("primary"), 0.16)
 
                     IconImage {
                         anchors.centerIn: parent
                         width: 28
                         height: 28
-                        source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon(confirmModalRoot.icon)
+                        source: shellConfig.getIcon(confirmModalRoot.icon)
                         layer.enabled: true
                         layer.effect: MultiEffect {
                             colorization: 1.0
                             colorizationColor: confirmModalRoot.isDanger
-                                               ? (confirmModalRoot.theme ? confirmModalRoot.theme.getColor("error") : "#FF5555")
-                                               : (confirmModalRoot.theme ? confirmModalRoot.theme.getColor("primary") : "#ADC6FF")
+                                               ? confirmModalRoot.theme.getColor("error")
+                                               : confirmModalRoot.theme.getColor("primary")
                         }
                     }
                 }
@@ -185,8 +185,8 @@ LayerWindow {
                         radius: 12
                         border.width: 0
                         color: cancelMouse.containsMouse
-                               ? (confirmModalRoot.theme ? Qt.lighter(confirmModalRoot.theme.getColor("surfaceVariant"), 1.08) : "#383838")
-                               : (confirmModalRoot.theme ? confirmModalRoot.theme.getColor("surfaceVariant") : "#2b2a27")
+                               ? Qt.lighter(confirmModalRoot.theme.getColor("surfaceVariant"), 1.08)
+                               : confirmModalRoot.theme.getColor("surfaceVariant")
 
                         Behavior on color { ColorAnimation { duration: 140 } }
 
@@ -217,11 +217,11 @@ LayerWindow {
                         border.width: 0
                         color: confirmModalRoot.isDanger
                                ? (confirmActionMouse.containsMouse
-                                  ? (confirmModalRoot.theme ? Qt.darker(confirmModalRoot.theme.getColor("error"), 1.12) : "#cc3333")
-                                  : (confirmModalRoot.theme ? confirmModalRoot.theme.getColor("error") : "#e04444"))
+                                  ? Qt.darker(confirmModalRoot.theme.getColor("error"), 1.12)
+                                  : confirmModalRoot.theme.getColor("error"))
                                : (confirmActionMouse.containsMouse
-                                  ? (confirmModalRoot.theme ? Qt.darker(confirmModalRoot.theme.getColor("primary"), 1.1) : "#9ab8ff")
-                                  : (confirmModalRoot.theme ? confirmModalRoot.theme.getColor("primary") : "#adc6ff"))
+                                  ? Qt.darker(confirmModalRoot.theme.getColor("primary"), 1.1)
+                                  : confirmModalRoot.theme.getColor("primary"))
 
                         Behavior on color { ColorAnimation { duration: 140 } }
 
@@ -233,8 +233,8 @@ LayerWindow {
                             font.pixelSize: 13
                             font.bold: true
                             color: confirmModalRoot.isDanger
-                                   ? (confirmModalRoot.theme ? confirmModalRoot.theme.getColor("onError") : "#FFFFFF")
-                                   : (confirmModalRoot.theme ? confirmModalRoot.theme.getColor("onPrimary") : "#000000")
+                                   ? confirmModalRoot.theme.getColor("onError")
+                                   : confirmModalRoot.theme.getColor("onPrimary")
                         }
 
                         MouseArea {

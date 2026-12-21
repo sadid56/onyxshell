@@ -4,7 +4,7 @@ import QtQuick.Layouts
 Item {
     id: skeletonRoot
 
-    property var theme
+    property var theme: rootTheme
     property int count: 4
     property int itemHeight: 44
     property int itemRadius: 10
@@ -39,7 +39,7 @@ Item {
                 width: skeletonRoot.width
                 height: skeletonRoot.itemHeight
                 radius: skeletonRoot.itemRadius
-                color: skeletonRoot.theme ? Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.3) : "#20ffffff"
+                color: Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.3)
 
                 RowLayout {
                     anchors.fill: parent
@@ -52,7 +52,7 @@ Item {
                         width: 14
                         height: 10
                         radius: 3
-                        color: skeletonRoot.theme ? Qt.alpha(skeletonRoot.theme.getColor("outline"), 0.4) : "#30ffffff"
+                        color: Qt.alpha(skeletonRoot.theme.getColor("outline"), 0.4)
                         Layout.alignment: Qt.AlignVCenter
                     }
 
@@ -61,7 +61,7 @@ Item {
                         width: skeletonRoot.iconSize
                         height: skeletonRoot.iconSize
                         radius: skeletonRoot.iconRadius
-                        color: skeletonRoot.theme ? Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.85) : "#353545"
+                        color: Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.85)
                         Layout.alignment: Qt.AlignVCenter
                     }
 
@@ -74,7 +74,7 @@ Item {
                             height: 10
                             width: (index % 3 === 0) ? 110 : ((index % 2 === 0) ? 80 : 130)
                             radius: 4
-                            color: skeletonRoot.theme ? Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.9) : "#454558"
+                            color: Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.9)
                         }
 
                         Rectangle {
@@ -82,7 +82,7 @@ Item {
                             height: 7
                             width: 60
                             radius: 3
-                            color: skeletonRoot.theme ? Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.5) : "#303040"
+                            color: Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.5)
                         }
                     }
 
@@ -91,7 +91,7 @@ Item {
                         height: 10
                         width: 38
                         radius: 3
-                        color: skeletonRoot.theme ? Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.7) : "#353545"
+                        color: Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.7)
                         Layout.alignment: Qt.AlignVCenter
                     }
 
@@ -100,7 +100,7 @@ Item {
                         height: 10
                         width: 48
                         radius: 3
-                        color: skeletonRoot.theme ? Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.7) : "#353545"
+                        color: Qt.alpha(skeletonRoot.theme.getColor("surfaceVariant"), 0.7)
                         Layout.alignment: Qt.AlignVCenter
                     }
                 }

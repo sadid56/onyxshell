@@ -1,27 +1,31 @@
-local has_ov, ov = pcall(require, "lua.overrides")
-ov = (has_ov and type(ov) == "table") and ov or {}
+local ov = require("lua.overrides")
 
-local rounded = type(ov.corner_radius) == "number" and ov.corner_radius or (tonumber(os.getenv("ROUNDED")) or 16)
+local rounded = ov.corner_radius or tonumber(os.getenv("ROUNDED")) or 16
 local border_width = 0
-local gaps_in = type(ov.gaps_in) == "number" and ov.gaps_in or 5
-local gaps_out = type(ov.gaps_out) == "number" and ov.gaps_out or 8
+local gaps_in = ov.gaps_in or 5
+local gaps_out = ov.gaps_out or 8
 local blur_enabled = ov.blur_enabled ~= false
 local allow_tearing = ov.allow_tearing ~= false
-local vrr_mode = type(ov.vrr_mode) == "number" and ov.vrr_mode or 1
+local vrr_mode = ov.vrr_mode or 1
 local active_opacity = 1.0
 local inactive_opacity = 1.0
 local layout_mode = "dwindle"
 
 package.loaded["theme.colors"] = nil
-local has_colors, colors = pcall(require, "theme.colors")
-local active_col = (has_colors and colors.primary) and ("rgb(" .. colors.primary:gsub("#", "") .. ")") or "rgb(ffb3b4)"
-local inactive_col = (has_colors and colors.outline_variant) and ("rgb(" .. colors.outline_variant:gsub("#", "") .. ")")
-    or "rgb(574142)"
-local group_active_col = (has_colors and colors.primary) and ("rgba(" .. colors.primary:gsub("#", "") .. "cc)")
-    or "rgba(ffb3b4cc)"
-local group_inactive_col = (has_colors and colors.outline_variant)
-        and ("rgba(" .. colors.outline_variant:gsub("#", "") .. "55)")
-    or "rgba(47464c55)"
+local loaded, colors = pcall(require, "theme.colors")
+if not loaded or type(colors) ~= "table" then colors = {} end
+
+local function hex(value, fallback)
+    return type(value) == "string" and value:match("^#(%x%x%x%x%x%x)$") or fallback
+end
+
+local primary = hex(colors.primary, "c2c8bf")
+local outline = hex(colors.outline_variant, "444843")
+
+local active_col = "rgb(" .. primary .. ")"
+local inactive_col = "rgb(" .. outline .. ")"
+local group_active_col = "rgba(" .. primary .. "cc)"
+local group_inactive_col = "rgba(" .. outline .. "55)"
 
 hl.config({
     xwayland = {

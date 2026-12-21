@@ -9,7 +9,7 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 12
 
-    property var theme
+    property var theme: rootTheme
     property string searchQuery: ""
     property var shortcuts: []
     property bool loaded: false
@@ -53,7 +53,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 36
         radius: 18
-        color: kbRoot.theme ? Qt.alpha(kbRoot.theme.getColor("surfaceVariant"), 0.65) : "#2a272b"
+        color: Qt.alpha(kbRoot.theme.getColor("surfaceVariant"), 0.65)
 
         RowLayout {
             anchors.fill: parent
@@ -64,13 +64,13 @@ ColumnLayout {
             UI.Icon {
                 size: 15
                 icon: "actions/search.svg"
-                color: kbRoot.theme ? kbRoot.theme.getColor("onSurfaceVariant") : "#c8c5cc"
+                color: kbRoot.theme.getColor("onSurfaceVariant")
             }
 
             TextInput {
                 id: filterInput
                 Layout.fillWidth: true
-                color: kbRoot.theme ? kbRoot.theme.getColor("onSurface") : "#e5e1e3"
+                color: kbRoot.theme.getColor("onSurface")
                 font.family: kbRoot.theme ? kbRoot.theme.getFont() : "Noto Sans"
                 font.pixelSize: 13
                 selectByMouse: true
@@ -121,7 +121,7 @@ ColumnLayout {
                     Layout.preferredHeight: 24
                     implicitWidth: keyText.implicitWidth + 14
                     radius: 8
-                    color: kbRoot.theme ? Qt.alpha(kbRoot.theme.getColor("surfaceVariant"), 0.85) : "#343238"
+                    color: Qt.alpha(kbRoot.theme.getColor("surfaceVariant"), 0.85)
 
                     UI.Typography {
                         id: keyText
@@ -131,7 +131,7 @@ ColumnLayout {
                         mono: true
                         variant: "labelSmall"
                         font.bold: true
-                        color: kbRoot.theme ? kbRoot.theme.getColor("primary") : "#ffb3b4"
+                        color: kbRoot.theme.getColor("primary")
                     }
                 }
             }

@@ -10,13 +10,13 @@ Item {
     implicitWidth: clockText.implicitWidth
     implicitHeight: clockText.implicitHeight
 
-    property var theme
+    property var theme: rootTheme
     property var toggleCalendar
     property var toggleNotifications: null
     property int notifCount: 0
     property bool hasNotif: false
     property alias containsMouse: clockArea.containsMouse
-    readonly property bool use24h: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.clock24h === true)
+    readonly property bool use24h: (root?.settingsService && root.settingsService.clock24h === true)
 
     function updateTime() {
         var date = new Date();

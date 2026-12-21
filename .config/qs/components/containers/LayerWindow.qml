@@ -5,7 +5,6 @@ import Quickshell.Wayland
 PanelWindow {
     id: layerWindow
 
-    // Single source of truth for PanelWindow + WlrLayershell APIs across Onyxshell.
     property bool fillScreen: true
     property string layerRole: "overlay"        // "overlay" | "top" | "bottom" | "background"
     property string focusPolicy: "none"         // "none" | "ondemand" | "exclusive"

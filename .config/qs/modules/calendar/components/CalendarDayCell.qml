@@ -28,15 +28,15 @@ Item {
         Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
 
         color: cellRoot.isTodayDate
-            ? (calWindow.theme ? calWindow.theme.getColor("primary") : "#ffb3b4")
+            ? calWindow.theme.getColor("primary")
             : (cellRoot.isSelectedDate
-                ? (calWindow.theme ? Qt.alpha(calWindow.theme.getColor("primaryContainer") || calWindow.theme.getColor("surfaceVariant"), 0.85) : "#3d3a48")
+                ? Qt.alpha(calWindow.theme.getColor("primaryContainer"), 0.85)
                 : (cellHover.hovered
-                    ? (calWindow.theme ? Qt.alpha(calWindow.theme.getColor("primary"), 0.16) : "#332a2a")
+                    ? Qt.alpha(calWindow.theme.getColor("primary"), 0.16)
                     : "transparent"))
 
         border.width: (cellRoot.isSelectedDate && !cellRoot.isTodayDate) ? 2 : 0
-        border.color: calWindow.theme ? calWindow.theme.getColor("primary") : "#ffb3b4"
+        border.color: calWindow.theme.getColor("primary")
 
         Behavior on color { ColorAnimation { duration: 140 } }
         Behavior on border.width { NumberAnimation { duration: 120 } }
@@ -49,14 +49,14 @@ Item {
             font.bold: cellRoot.isTodayDate || cellRoot.isSelectedDate || modelData.isCurrentMonth
             font.pixelSize: 15
             color: cellRoot.isTodayDate
-                ? (calWindow.theme ? calWindow.theme.getColor("onPrimary") : "#000000")
+                ? calWindow.theme.getColor("onPrimary")
                 : (cellRoot.isSelectedDate
-                    ? (calWindow.theme ? calWindow.theme.getColor("primary") : "#ffb3b4")
+                    ? calWindow.theme.getColor("primary")
                     : (modelData.isCurrentMonth
                         ? (cellHover.hovered
-                            ? (calWindow.theme ? calWindow.theme.getColor("primary") : "#ffb3b4")
-                            : (calWindow.theme ? calWindow.theme.getColor("onSurface") : "#ffffff"))
-                        : (calWindow.theme ? Qt.alpha(calWindow.theme.getColor("outline"), 0.5) : "#757680")))
+                            ? calWindow.theme.getColor("primary")
+                            : calWindow.theme.getColor("onSurface"))
+                        : Qt.alpha(calWindow.theme.getColor("outline"), 0.5)))
 
             Behavior on color { ColorAnimation { duration: 120 } }
         }

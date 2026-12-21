@@ -16,7 +16,7 @@ LayerWindow {
     property bool active: false
     visible: active || morphContainer.opacity > 0.01
 
-    property var theme
+    property var theme: rootTheme
     property real targetX: -1
     property var statusBar: null
 
@@ -25,7 +25,7 @@ LayerWindow {
     readonly property int collapsedWidth: (statusBar && statusBar.rightIslandBaseWidth > 0) ? statusBar.rightIslandBaseWidth : 230
     readonly property int expandedHeight: 630
 
-    readonly property var activeNotifs: (typeof root !== "undefined" && root.activeNotifs) ? root.activeNotifs : ((typeof popupManager !== "undefined" && popupManager.activeNotifs) ? popupManager.activeNotifs : [])
+    readonly property var activeNotifs: (root?.activeNotifs) ? root.activeNotifs : ((typeof popupManager !== "undefined" && popupManager.activeNotifs) ? popupManager.activeNotifs : [])
     property int notifCount: activeNotifs.length
     property bool powerProfileExpanded: false
     property bool soundExpanded: false
@@ -71,9 +71,11 @@ LayerWindow {
         onClicked: notifWindow.active = false
     }
 
-    readonly property int currentBarHeight: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
+    readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
     readonly property int hyprGap: 8
-    readonly property int popupTopY: currentBarHeight + hyprGap
+    readonly property int popupTopY: root?.settingsService?.barPosition === "bottom"
+        ? Math.max(hyprGap, height - currentBarHeight - hyprGap - expandedHeight)
+        : currentBarHeight + hyprGap
 
     Rectangle {
         id: morphContainer
@@ -82,9 +84,9 @@ LayerWindow {
         width: notifWindow.expandedWidth
         height: notifWindow.expandedHeight
         radius: 16
-        color: notifWindow.theme ? notifWindow.theme.getColor("surface") : "#1e1e2e"
+        color: notifWindow.theme.getColor("surface")
         border.width: 1
-        border.color: notifWindow.theme ? Qt.alpha(notifWindow.theme.getColor("outlineVariant"), 0.3) : "#404040"
+        border.color: Qt.alpha(notifWindow.theme.getColor("outlineVariant"), 0.3)
         clip: true
         opacity: notifWindow.active ? 1.0 : 0.0
         scale: notifWindow.active ? 1.0 : 0.96
@@ -126,7 +128,7 @@ LayerWindow {
                 }
                 onOpenSettings: {
                     notifWindow.active = false;
-                    if (typeof root !== "undefined" && root && root.settingsLoader) {
+                    if (root?.settingsLoader) {
                         root.toggleLoaderActive(root.settingsLoader);
                     }
                 }
@@ -183,8 +185,8 @@ LayerWindow {
                 opacity: notifWindow.nightLightExpanded ? 1.0 : 0.0
                 clip: !notifWindow.nightLightExpanded || opacity < 0.99
                 theme: notifWindow.theme
-                icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/moon.svg")
-                trailingIcon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/temperature.svg")
+                icon: shellConfig.getIcon("system/moon.svg")
+                trailingIcon: shellConfig.getIcon("system/temperature.svg")
                 value: stats.nightLightValue
                 onMoved: val => stats.setNightLight(true, val)
                 Behavior on Layout.preferredHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
@@ -200,7 +202,7 @@ LayerWindow {
                 opacity: notifWindow.micExpanded ? 1.0 : 0.0
                 clip: !notifWindow.micExpanded || opacity < 0.99
                 theme: notifWindow.theme
-                icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getMicIcon(stats.micVolume === 0)
+                icon: shellConfig.getMicIcon(stats.micVolume === 0)
                 value: stats.micVolume
                 onMoved: val => stats.setMic(val)
                 Behavior on Layout.preferredHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }

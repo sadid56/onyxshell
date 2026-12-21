@@ -10,12 +10,12 @@ Rectangle {
     height: 200
     radius: 14
     color: isSelected
-           ? (altTabWindow.theme ? altTabWindow.theme.getColor("surfaceVariant") : "#2b1c1d")
-           : (altTabWindow.theme ? altTabWindow.theme.getColor("surface") : "#1b1111")
+           ? altTabWindow.theme.getColor("surfaceVariant")
+           : altTabWindow.theme.getColor("surface")
     border.width: isSelected ? 2 : 1
     border.color: isSelected
-                  ? (altTabWindow.theme ? altTabWindow.theme.getColor("primary") : "#ffb3b4")
-                  : (altTabWindow.theme ? altTabWindow.theme.getColor("outlineVariant") : "#574142")
+                  ? altTabWindow.theme.getColor("primary")
+                  : altTabWindow.theme.getColor("outlineVariant")
 
     Behavior on border.color { ColorAnimation { duration: 150 } }
     Behavior on color { ColorAnimation { duration: 150 } }
@@ -32,7 +32,7 @@ Rectangle {
             cornerRadius: 10
             fallbackIcon: {
                 if (!modelData) return "";
-                var cfg = ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : (typeof root !== "undefined" ? root.shellConfig : null));
+                var cfg = shellConfig;
                 return cfg ? ("file://" + cfg.defaultAppIcon) : "";
             }
         }

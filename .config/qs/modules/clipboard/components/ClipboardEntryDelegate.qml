@@ -7,7 +7,7 @@ import "../../../components/ui" as UI
 Item {
     id: delegateWrapper
 
-    property var theme
+    property var theme: rootTheme
     property var clipService
     property var rawEntryData: ""
     property bool isSelected: false
@@ -68,8 +68,8 @@ Item {
             height: 38
             radius: 7
             color: delegateWrapper.isSelected
-                ? (delegateWrapper.theme ? Qt.alpha(delegateWrapper.theme.getColor("onSecondaryContainer") || "#ffffff", 0.15) : "#35ffffff")
-                : (delegateWrapper.theme ? Qt.alpha(delegateWrapper.theme.getColor("surfaceVariant"), 0.70) : "#282836")
+                ? Qt.alpha(delegateWrapper.theme.getColor("onSecondaryContainer"), 0.15)
+                : Qt.alpha(delegateWrapper.theme.getColor("surfaceVariant"), 0.70)
             Layout.alignment: Qt.AlignVCenter
 
             Image {
@@ -86,14 +86,14 @@ Item {
                 anchors.centerIn: parent
                 width: 18
                 height: 18
-                source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon(delegateWrapper.isImage ? "actions/image.svg" : "actions/image-copy.svg")
+                source: shellConfig.getIcon(delegateWrapper.isImage ? "actions/image.svg" : "actions/image-copy.svg")
                 visible: !delegateWrapper.isImage || delegateWrapper.imageSource === ""
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     colorization: 1.0
                     colorizationColor: delegateWrapper.isSelected
-                        ? (delegateWrapper.theme ? delegateWrapper.theme.getColor("onSecondaryContainer") : "#ffffff")
-                        : (delegateWrapper.theme ? delegateWrapper.theme.getColor("onSurfaceVariant") : "#aaaaaa")
+                        ? delegateWrapper.theme.getColor("onSecondaryContainer")
+                        : delegateWrapper.theme.getColor("onSurfaceVariant")
                 }
             }
         }
@@ -123,9 +123,9 @@ Item {
                 clip: true
                 z: 10
                 color: pinMouse.containsMouse
-                    ? (delegateWrapper.theme ? Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.25) : "#44ffffff")
+                    ? Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.25)
                     : (delegateWrapper.isPinned
-                        ? (delegateWrapper.theme ? Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.15) : "#33ffffff")
+                        ? Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.15)
                         : "transparent")
                 opacity: (delegateWrapper.isPinned || delegateWrapper.isSelected || delegateWrapper.isHovered) ? 1.0 : 0.0
                 Layout.alignment: Qt.AlignVCenter
@@ -138,13 +138,13 @@ Item {
                     anchors.centerIn: parent
                     width: 14
                     height: 14
-                    source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon(delegateWrapper.isPinned ? "actions/pin-filled.svg" : "actions/pin.svg")
+                    source: shellConfig.getIcon(delegateWrapper.isPinned ? "actions/pin-filled.svg" : "actions/pin.svg")
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         colorization: 1.0
                         colorizationColor: delegateWrapper.isPinned
-                            ? (delegateWrapper.theme ? delegateWrapper.theme.getColor("primary") : "#ffb3b4")
-                            : (delegateWrapper.theme ? delegateWrapper.theme.getColor("onSurfaceVariant") : "#aaaaaa")
+                            ? delegateWrapper.theme.getColor("primary")
+                            : delegateWrapper.theme.getColor("onSurfaceVariant")
                     }
                 }
 
@@ -176,7 +176,7 @@ Item {
                 clip: true
                 z: 10
                 color: deleteMouse.containsMouse
-                    ? (delegateWrapper.theme ? Qt.alpha(delegateWrapper.theme.getColor("error"), 0.25) : "#44ff5555")
+                    ? Qt.alpha(delegateWrapper.theme.getColor("error"), 0.25)
                     : "transparent"
                 opacity: (delegateWrapper.isSelected || delegateWrapper.isHovered) ? 1.0 : 0.0
                 Layout.alignment: Qt.AlignVCenter
@@ -189,13 +189,13 @@ Item {
                     anchors.centerIn: parent
                     width: 14
                     height: 14
-                    source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/trash.svg")
+                    source: shellConfig.getIcon("system/trash.svg")
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         colorization: 1.0
                         colorizationColor: deleteMouse.containsMouse
-                            ? (delegateWrapper.theme ? delegateWrapper.theme.getColor("error") : "#ff5449")
-                            : (delegateWrapper.theme ? delegateWrapper.theme.getColor("onSurfaceVariant") : "#aaaaaa")
+                            ? delegateWrapper.theme.getColor("error")
+                            : delegateWrapper.theme.getColor("onSurfaceVariant")
                     }
                 }
 

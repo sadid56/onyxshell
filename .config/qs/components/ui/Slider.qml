@@ -9,7 +9,7 @@ Item {
     implicitHeight: 38
     height: 38
 
-    property var theme
+    property var theme: rootTheme
     property string title: ""
     property string icon: ""
     property string trailingIcon: ""
@@ -29,10 +29,10 @@ Item {
     readonly property int handleGap: 5
     readonly property real trackHeight: 34
     readonly property real handleCenterX: Math.max(handleWidth / 2, Math.min(trackArea.width - handleWidth / 2, ratio * trackArea.width))
-    readonly property color activeColor: theme ? theme.getColor("primary") : "#ffb3b4"
-    readonly property color onActiveColor: theme ? theme.getColor("onPrimary") : "#1b1111"
-    readonly property color inactiveColor: theme ? Qt.alpha(theme.getColor("surfaceVariant"), 0.85) : "#3a3030"
-    readonly property color onInactiveColor: theme ? theme.getColor("onSurfaceVariant") : "#c8c5cc"
+    readonly property color activeColor: theme.getColor("primary")
+    readonly property color onActiveColor: theme.getColor("onPrimary")
+    readonly property color inactiveColor: Qt.alpha(theme.getColor("surfaceVariant"), 0.85)
+    readonly property color onInactiveColor: theme.getColor("onSurfaceVariant")
 
     Item {
         id: trackArea
@@ -82,7 +82,7 @@ Item {
                     }
                     GradientStop {
                         position: Math.max(0.2, Math.min(0.75, (100.0 - sliderRoot.min) / Math.max(1, sliderRoot.value - sliderRoot.min)))
-                        color: sliderRoot.theme ? (sliderRoot.theme.getColor("tertiary") || "#ffb875") : "#ffb875"
+                        color: sliderRoot.theme.getColor("tertiary")
                     }
                     GradientStop {
                         position: 1.0
@@ -175,7 +175,7 @@ Item {
                 text: sliderRoot.title
                 variant: "labelMedium"
                 font.bold: true
-                color: activeSegment.width > 95 ? sliderRoot.onActiveColor : (sliderRoot.theme ? sliderRoot.theme.getColor("onSurface") : "#ffffff")
+                color: activeSegment.width > 95 ? sliderRoot.onActiveColor : sliderRoot.theme.getColor("onSurface")
                 visible: sliderRoot.title !== ""
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -217,7 +217,7 @@ Item {
             height: 24
             width: Math.max(40, pillText.implicitWidth + 16)
             radius: 12
-            color: sliderRoot.theme ? sliderRoot.theme.getColor("onSurface") : "#e5e1e3"
+            color: sliderRoot.theme.getColor("onSurface")
             x: Math.max(0, Math.min(trackArea.width - width, sliderRoot.handleCenterX - width / 2))
             y: -height - 6
             z: 10
@@ -232,7 +232,7 @@ Item {
                 text: sliderRoot.value + sliderRoot.suffix
                 variant: "labelSmall"
                 font.bold: true
-                color: sliderRoot.theme ? sliderRoot.theme.getColor("surface") : "#131314"
+                color: sliderRoot.theme.getColor("surface")
             }
         }
 

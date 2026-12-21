@@ -8,10 +8,10 @@ Rectangle {
     implicitHeight: subtitle !== "" ? 46 : 38
     radius: 12
     color: rowMouse.containsMouse
-        ? (theme ? Qt.alpha(theme.getColor("surfaceVariant"), 0.45) : "#2d2a2e")
+        ? Qt.alpha(theme.getColor("surfaceVariant"), 0.45)
         : "transparent"
 
-    property var theme
+    property var theme: rootTheme
     property string icon: ""
     property string title: ""
     property string subtitle: ""
@@ -32,8 +32,8 @@ Rectangle {
             size: 16
             icon: switchRow.icon
             color: switchRow.checked
-                ? (switchRow.theme ? switchRow.theme.getColor("primary") : "#ffb3b4")
-                : (switchRow.theme ? switchRow.theme.getColor("onSurfaceVariant") : "#c8c5cc")
+                ? switchRow.theme.getColor("primary")
+                : switchRow.theme.getColor("onSurfaceVariant")
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -71,10 +71,10 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             radius: 12
             color: switchRow.checked
-                ? (switchRow.theme ? switchRow.theme.getColor("primary") : "#ffb3b4")
+                ? switchRow.theme.getColor("primary")
                 : "transparent"
             border.width: switchRow.checked ? 0 : 1.5
-            border.color: switchRow.theme ? Qt.alpha(switchRow.theme.getColor("outline"), 0.75) : "#777777"
+            border.color: Qt.alpha(switchRow.theme.getColor("outline"), 0.75)
 
             Behavior on color { ColorAnimation { duration: 150 } }
 
@@ -86,8 +86,8 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 x: switchRow.checked ? (parent.width - width - 3) : 5
                 color: switchRow.checked
-                    ? (switchRow.theme ? switchRow.theme.getColor("onPrimary") : "#1b1111")
-                    : (switchRow.theme ? switchRow.theme.getColor("outline") : "#919096")
+                    ? switchRow.theme.getColor("onPrimary")
+                    : switchRow.theme.getColor("outline")
 
                 Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                 Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }

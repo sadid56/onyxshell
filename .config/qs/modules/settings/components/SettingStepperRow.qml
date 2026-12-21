@@ -7,7 +7,7 @@ Item {
     Layout.fillWidth: true
     implicitHeight: 40
 
-    property var theme
+    property var theme: rootTheme
     property string icon: ""
     property string title: ""
     property string suffix: ""
@@ -26,7 +26,7 @@ Item {
             visible: stepperRow.icon !== ""
             size: 16
             icon: stepperRow.icon
-            color: stepperRow.theme ? stepperRow.theme.getColor("onSurfaceVariant") : "#c8c5cc"
+            color: stepperRow.theme.getColor("onSurfaceVariant")
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -45,7 +45,7 @@ Item {
             Layout.preferredHeight: 30
             implicitWidth: stepContent.implicitWidth + 10
             radius: 15
-            color: stepperRow.theme ? Qt.alpha(stepperRow.theme.getColor("surfaceVariant"), 0.65) : "#2d2a2e"
+            color: Qt.alpha(stepperRow.theme.getColor("surfaceVariant"), 0.65)
 
             RowLayout {
                 id: stepContent
@@ -57,7 +57,7 @@ Item {
                     height: 24
                     radius: 12
                     color: minusMouse.containsMouse
-                        ? (stepperRow.theme ? Qt.alpha(stepperRow.theme.getColor("primary"), 0.22) : "#443a3a")
+                        ? Qt.alpha(stepperRow.theme.getColor("primary"), 0.22)
                         : "transparent"
 
                     UI.Typography {
@@ -96,7 +96,7 @@ Item {
                     height: 24
                     radius: 12
                     color: plusMouse.containsMouse
-                        ? (stepperRow.theme ? Qt.alpha(stepperRow.theme.getColor("primary"), 0.22) : "#443a3a")
+                        ? Qt.alpha(stepperRow.theme.getColor("primary"), 0.22)
                         : "transparent"
 
                     UI.Typography {

@@ -29,23 +29,23 @@ Rectangle {
 
     function getCardBg() {
         if (isHighlighted) {
-            return tileRoot.theme ? (tileRoot.theme.getColor("primary") || "#adc6ff") : "#adc6ff";
+            return tileRoot.theme.getColor("primary");
         }
-        return tileRoot.theme ? Qt.alpha(tileRoot.theme.getColor("surfaceVariant"), 0.55) : "#2c2834";
+        return Qt.alpha(tileRoot.theme.getColor("surfaceVariant"), 0.55);
     }
 
     function getOnCardColor() {
         if (!isHighlighted) {
-            return tileRoot.theme ? tileRoot.theme.getColor("onSurface") : "#ffffff";
+            return tileRoot.theme.getColor("onSurface");
         }
-        return tileRoot.theme ? (tileRoot.theme.getColor("onPrimary") || "#000000") : "#000000";
+        return tileRoot.theme.getColor("onPrimary");
     }
 
     color: getCardBg()
     border.width: 1
     border.color: isHighlighted
         ? Qt.alpha(getOnCardColor(), 0.3)
-        : (tileRoot.theme ? Qt.alpha(tileRoot.theme.getColor("outlineVariant"), 0.20) : "#15ffffff")
+        : Qt.alpha(tileRoot.theme.getColor("outlineVariant"), 0.20)
 
     Behavior on color { ColorAnimation { duration: 260; easing.type: Easing.OutQuad } }
     Behavior on border.color { ColorAnimation { duration: 260; easing.type: Easing.OutQuad } }
@@ -67,7 +67,7 @@ Rectangle {
             radius: width / 2
             color: isHighlighted
                 ? Qt.alpha(getOnCardColor(), 0.18)
-                : (tileRoot.theme ? Qt.alpha(tileRoot.theme.getColor("surface"), 0.65) : "#20000000")
+                : Qt.alpha(tileRoot.theme.getColor("surface"), 0.65)
 
             Behavior on Layout.preferredWidth { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
             Behavior on Layout.preferredHeight { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
@@ -86,7 +86,7 @@ Rectangle {
                     anchors.fill: parent
                     source: {
                         if (!tileRoot.itemData || !tileRoot.itemData.icon) return "";
-                        var cfg = (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig);
+                        var cfg = shellConfig;
                         return cfg ? cfg.getIcon(tileRoot.itemData.icon) : "";
                     }
                     layer.enabled: true

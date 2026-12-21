@@ -14,7 +14,7 @@ LayerWindow {
     property bool active: false
     visible: active || modalBackdrop.opacity > 0.01
 
-    property var theme: (typeof root !== "undefined" && root && root.theme) ? root.theme : null
+    property var theme: root.theme ?? null
     property real targetX: -1
     property var statusBar: null
     property int selectedIndex: 0

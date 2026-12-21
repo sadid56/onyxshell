@@ -21,7 +21,7 @@ hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("qs ipc call shell toggleSettings"))
 -- Clipboard & notifications
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs ipc call shell toggleClipboard"))
 hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("qs ipc call shell toggleEmoji"))
-hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("~/.config/qs/scripts/clipboard.py wipe && notify-send 'Clipboard cleared'"))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("qs ipc call shell clearClipboard"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs ipc call shell toggleNotifications"))
 
 -- Window management
@@ -33,61 +33,43 @@ hl.bind(mainMod .. " + backslash", hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 
 -- Delay the switcher so a quick Alt+Tab swaps windows immediately.
-local altTabTimer = nil
-local altHoldTimer = nil
-local altTabCount = 0
-local altPopupActive = false
+local hold, offset
+local switching = false
 
-local function isAltDown()
-    return hl.is_key_down("Alt_L") or hl.is_key_down(64) or hl.is_key_down("Alt_R") or hl.is_key_down(108)
+local function showSwitcher()
+    hold = nil
+    switching = true
+    hl.exec_cmd("qs ipc call shell switchWindow " .. offset)
 end
 
-local function showAltTabPopup()
-    if not altHoldTimer then return end
-    altHoldTimer = nil
-    if isAltDown() then
-        altPopupActive = true
-        hl.exec_cmd("qs ipc call shell toggleAltTab")
-    end
-end
-
-local function checkAltReleased()
-    if not isAltDown() then
-        if altHoldTimer then
-            altHoldTimer = nil
-            hl.exec_cmd("qs ipc call shell quickSwitchAltTab")
-        elseif altPopupActive then
-            hl.exec_cmd("qs ipc call shell closeAltTab")
-        end
-        altPopupActive = false
-        altTabCount = 0
-        altTabTimer = nil
+local function step(direction)
+    if switching then
+        hl.exec_cmd("qs ipc call shell switchWindow " .. direction)
+    elseif hold then
+        offset = offset + direction
     else
-        altTabTimer = hl.timer(checkAltReleased, { type = "oneshot", timeout = 25 })
+        offset = direction
+        hold = hl.timer(showSwitcher, { type = "oneshot", timeout = 180 })
     end
 end
 
-local function triggerAltTab(stepCmd)
-    altTabCount = altTabCount + 1
-    if altTabCount == 1 then
-        altPopupActive = false
-        altHoldTimer = hl.timer(showAltTabPopup, { type = "oneshot", timeout = 200 })
-        if not altTabTimer then
-            altTabTimer = hl.timer(checkAltReleased, { type = "oneshot", timeout = 25 })
-        end
-        return
+local function finish()
+    if hold then
+        hold:set_enabled(false)
+        hold = nil
+        hl.exec_cmd("qs ipc call shell switchNow " .. offset)
+    elseif switching then
+        switching = false
+        hl.exec_cmd("qs ipc call shell closeAltTab")
     end
-
-    if altHoldTimer then
-        altHoldTimer = nil
-        altPopupActive = true
-        hl.exec_cmd("qs ipc call shell toggleAltTab")
-    end
-    hl.exec_cmd("qs ipc call shell " .. stepCmd)
 end
 
-hl.bind(secondMod .. " + Tab", function() triggerAltTab("toggleAltTab") end)
-hl.bind(secondMod .. " + SHIFT + Tab", function() triggerAltTab("toggleAltTabPrev") end)
+hl.bind(secondMod .. " + Tab", function() step(1) end)
+hl.bind(secondMod .. " + SHIFT + Tab", function() step(-1) end)
+
+for _, key in ipairs({ "Alt_L", "Alt_R" }) do
+    hl.bind(key, finish, { release = true, non_consuming = true, ignore_mods = true })
+end
 
 hl.bind(mainMod .. " + G", hl.dsp.group.toggle())
 hl.bind(mainMod .. " + bracketright", hl.dsp.group.next())
@@ -184,10 +166,10 @@ hl.bind(
     { repeating = true, locked = true }
 )
 
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("sh -c 'brightnessctl -e4 -n2 set 5%+ && pct=$(brightnessctl -m | cut -d, -f4 | tr -d %); qs ipc call shell showOsd brightness \"$pct\"'"), { repeating = true, locked = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("sh -c 'brightnessctl -e4 -n2 set 5%- && pct=$(brightnessctl -m | cut -d, -f4 | tr -d %); qs ipc call shell showOsd brightness \"$pct\"'"), { repeating = true, locked = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("qs ipc call shell brightness up"), { repeating = true, locked = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("qs ipc call shell brightness down"), { repeating = true, locked = true })
 
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("qs ipc call shell media next"), { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("qs ipc call shell media toggle"), { locked = true })
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("qs ipc call shell media toggle"), { locked = true })
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("qs ipc call shell media previous"), { locked = true })

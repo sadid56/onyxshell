@@ -13,12 +13,12 @@ Item {
         anchors.fill: parent
         radius: 12
         color: (barWindow && barWindow.calendarActive)
-            ? (barWindow.theme ? barWindow.theme.getColor("secondaryContainer") : "#3d3d4e")
+            ? barWindow.theme.getColor("secondaryContainer")
             : (clockTextItem.containsMouse
-                ? (barWindow && barWindow.theme ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7) : "#2b2b36")
+                ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7)
                 : "transparent")
         border.width: (barWindow && barWindow.calendarActive) ? 1 : 0
-        border.color: (barWindow && barWindow.theme) ? Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5) : "#505060"
+        border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
         Behavior on color { ColorAnimation { duration: 160 } }
         Behavior on border.width { NumberAnimation { duration: 160 } }
         Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutQuint } }

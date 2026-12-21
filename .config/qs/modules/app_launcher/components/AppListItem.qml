@@ -11,8 +11,7 @@ Item {
 
     property var appItem: model
     property bool isSelected: false
-    property var theme
-
+    property var theme: rootTheme
     signal clicked()
     signal hovered(real yPos, real itemHeight)
     signal unhovered()
@@ -55,8 +54,8 @@ Item {
             height: 38
             radius: 19
             color: appItemRoot.isSelected
-                ? (appItemRoot.theme ? Qt.alpha(appItemRoot.theme.getColor("onSecondaryContainer") || "#ffffff", 0.15) : "#35ffffff")
-                : (appItemRoot.theme ? Qt.alpha(appItemRoot.theme.getColor("surfaceVariant"), 0.70) : "#2b2b35")
+                ? Qt.alpha(appItemRoot.theme.getColor("onSecondaryContainer"), 0.15)
+                : Qt.alpha(appItemRoot.theme.getColor("surfaceVariant"), 0.70)
             clip: true
             Layout.alignment: Qt.AlignVCenter
             opacity: 1.0
@@ -68,15 +67,10 @@ Item {
                 width: 24
                 height: 24
                 opacity: 1.0
-                source: {
-                    var ic = (appItem && appItem.icon) ? String(appItem.icon) : "";
-                    if (!ic) return "file://" + shellConfig.defaultAppIcon;
-                    if (ic.indexOf("/") === 0) return "file://" + ic;
-                    if (ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("qrc:/")) return ic;
-                    return "image://icon/" + ic;
-                }
+                asynchronous: true
+                source: shellConfig.getAppIcon(appItem?.icon)
                 onStatusChanged: {
-                    if (status === Image.Error && source !== "file://" + shellConfig.defaultAppIcon) {
+                    if (status === Image.Error && String(source) !== "file://" + shellConfig.defaultAppIcon) {
                         source = "file://" + shellConfig.defaultAppIcon;
                     }
                 }

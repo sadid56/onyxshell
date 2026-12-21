@@ -11,7 +11,7 @@ LayerWindow {
     property bool active: false
     visible: active || contentRect.opacity > 0.01
 
-    property var theme
+    property var theme: rootTheme
     property real targetX: -1
     property alias closeTimer: closeTimer
     property alias contentRect: contentRect
@@ -28,7 +28,7 @@ LayerWindow {
     property int contentMargin: 16
 
     readonly property int safeWidth: popupWindow.width > 0 ? popupWindow.width : 1920
-    readonly property int currentBarHeight: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
+    readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
     readonly property int hyprGap: 8
     readonly property int popupTopY: currentBarHeight + hyprGap
 
@@ -75,9 +75,9 @@ LayerWindow {
         height: popupWindow.popupHeight
 
         radius: 16
-        color: popupWindow.theme ? popupWindow.theme.getColor("surface") : "#1b1111"
+        color: popupWindow.theme.getColor("surface")
         border.width: 1
-        border.color: popupWindow.theme ? Qt.alpha(popupWindow.theme.getColor("outlineVariant"), 0.3) : "#404040"
+        border.color: Qt.alpha(popupWindow.theme.getColor("outlineVariant"), 0.3)
         clip: true
 
         Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }

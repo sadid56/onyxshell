@@ -77,7 +77,7 @@ Item {
     function setBrightness(value) {
         if (!device) return;
         brightness = value;
-        if (typeof root !== "undefined" && root && root.osdPopup) root.osdPopup.showBrightness(value);
+        if (root?.osdPopup) root.osdPopup.showBrightness(value);
         brightnessDelay.restart();
     }
 
@@ -140,7 +140,7 @@ Item {
     function setNightLight(enabled, value) {
         nightLightEnabled = enabled;
         nightLightValue = Math.round(value);
-        if (typeof root !== "undefined" && root && root.osdPopup) root.osdPopup.showNightLight(nightLightValue, enabled);
+        if (root?.osdPopup) root.osdPopup.showNightLight(nightLightValue, enabled);
         nightDelay.restart();
     }
 

@@ -11,21 +11,15 @@ QtObject {
     property var imagePreviews: ({})
     property var pinnedEntries: []
 
-    function getEntryContent(entryText) {
-        if (!entryText) return "";
-        var tabIdx = entryText.indexOf("\t");
-        return tabIdx !== -1 ? entryText.substring(tabIdx + 1) : entryText;
-    }
-
     function isPinned(entryText) {
         if (!entryText) return false;
-        var content = getEntryContent(entryText);
+        const content = entryId(entryText);
         return root.pinnedEntries.indexOf(content) !== -1;
     }
 
     function togglePin(entryText) {
         if (!entryText) return;
-        var content = getEntryContent(entryText);
+        const content = entryId(entryText);
         var arr = root.pinnedEntries.slice();
         var idx = arr.indexOf(content);
         if (idx !== -1) {
@@ -41,7 +35,7 @@ QtObject {
     readonly property string pinnedFilePath: cacheDir + "/pinned_clips.json"
 
     function savePinned() {
-        var jsonStr = JSON.stringify(root.pinnedEntries);
+        var jsonStr = JSON.stringify({ ids: root.pinnedEntries });
         pinnedFile.setText(jsonStr);
     }
 
@@ -49,16 +43,26 @@ QtObject {
         id: pinnedFile
         path: root.pinnedFilePath
         watchChanges: true
-        onTextChanged: {
-            var txt = (typeof pinnedFile.text === "function") ? pinnedFile.text() : pinnedFile.text;
-            if (txt && txt.trim().length > 0) {
-                try {
-                    var parsed = JSON.parse(txt);
-                    if (Array.isArray(parsed)) {
-                        root.pinnedEntries = parsed;
-                    }
-                } catch(e) {}
+        onFileChanged: reload()
+        onSaveFailed: error => console.error("Clipboard pins save failed", error)
+        onTextChanged: root.loadPins()
+    }
+
+    function loadPins() {
+        const text = pinnedFile.text();
+        if (!text) return;
+        try {
+            const data = JSON.parse(text);
+            if (Array.isArray(data)) {
+                if (!entries.length) return;
+                pinnedEntries = entries.filter(line => data.includes(line.slice(line.indexOf("\t") + 1)))
+                                       .map(line => entryId(line));
+                savePinned();
+            } else if (Array.isArray(data.ids)) {
+                pinnedEntries = data.ids.filter(id => /^\d+$/.test(id));
             }
+        } catch (error) {
+            console.error("Invalid clipboard pins", error);
         }
     }
 
@@ -93,10 +97,23 @@ QtObject {
     }
 
     function wipe() {
-        root.entries = [];
-        root.imagePreviews = ({});
-        Quickshell.execDetached([paths.clipboard, "wipe"]);
-        refreshTimer.restart();
+        if (!wipeProcess.running) wipeProcess.running = true;
+    }
+
+    property var wipeProcess: Process {
+        id: wipeProcess
+        command: [root.paths.clipboard, "wipe"]
+        onExited: code => {
+            if (code === 0) {
+                root.entries = [];
+                root.imagePreviews = ({});
+                root.pinnedEntries = [];
+                root.savePinned();
+            } else {
+                console.error("Clipboard wipe failed", code);
+            }
+            refreshTimer.restart();
+        }
     }
 
     function getImagePreview(entry) {
@@ -116,7 +133,10 @@ QtObject {
             onRead: line => {
                 if (!line.trim()) return;
                 const result = JSON.parse(line);
-                if (result.entries) root.entries = result.entries;
+                if (result.entries) {
+                    root.entries = result.entries;
+                    root.loadPins();
+                }
                 if (result.images) root.imagePreviews = result.images;
             }
         }
@@ -139,15 +159,6 @@ QtObject {
     }
 
     Component.onCompleted: {
-        var txt = (typeof pinnedFile.text === "function") ? pinnedFile.text() : pinnedFile.text;
-        if (txt && txt.trim().length > 0) {
-            try {
-                var parsed = JSON.parse(txt);
-                if (Array.isArray(parsed)) {
-                    root.pinnedEntries = parsed;
-                }
-            } catch(e) {}
-        }
         refresh();
     }
 }

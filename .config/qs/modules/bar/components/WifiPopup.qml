@@ -15,7 +15,7 @@ LayerWindow {
     property bool active: false
     visible: active || morphContainer.opacity > 0.01
 
-    property var theme
+    property var theme: rootTheme
     property real targetX: -1
 
     readonly property int safeWidth: wifiWindow.width > 0 ? wifiWindow.width : 1920
@@ -197,9 +197,11 @@ LayerWindow {
         onClicked: wifiWindow.active = false
     }
 
-    readonly property int currentBarHeight: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
+    readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
     readonly property int hyprGap: 8
-    readonly property int popupTopY: currentBarHeight + hyprGap
+    readonly property int popupTopY: root?.settingsService?.barPosition === "bottom"
+        ? Math.max(hyprGap, height - currentBarHeight - hyprGap - expandedHeight)
+        : currentBarHeight + hyprGap
 
     Rectangle {
         id: morphContainer
@@ -208,9 +210,9 @@ LayerWindow {
         width: wifiWindow.expandedWidth
         height: wifiWindow.expandedHeight
         radius: 16
-        color: wifiWindow.theme ? wifiWindow.theme.getColor("surface") : "#1e1e2e"
+        color: wifiWindow.theme.getColor("surface")
         border.width: 1
-        border.color: wifiWindow.theme ? Qt.alpha(wifiWindow.theme.getColor("outlineVariant"), 0.3) : "#404040"
+        border.color: Qt.alpha(wifiWindow.theme.getColor("outlineVariant"), 0.3)
         clip: true
         opacity: wifiWindow.active ? 1.0 : 0.0
         scale: wifiWindow.active ? 1.0 : 0.95
@@ -252,9 +254,9 @@ LayerWindow {
                     IconImage {
                         width: 16
                         height: 16
-                        source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/globe.svg")
+                        source: shellConfig.getIcon("system/globe.svg")
                         layer.enabled: true
-                        layer.effect: MultiEffect { colorization: 1.0; colorizationColor: wifiWindow.theme ? wifiWindow.theme.getColor("primary") : "#adc6ff" }
+                        layer.effect: MultiEffect { colorization: 1.0; colorizationColor: wifiWindow.theme.getColor("primary") }
                     }
 
                     UI.Typography {
@@ -272,9 +274,9 @@ LayerWindow {
                 IconImage {
                     width: 16
                     height: 16
-                    source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/arrow-clockwise-filled.svg")
+                    source: shellConfig.getIcon("system/arrow-clockwise-filled.svg")
                     layer.enabled: true
-                    layer.effect: MultiEffect { colorization: 1.0; colorizationColor: wifiWindow.theme ? wifiWindow.theme.getColor("primary") : "#adc6ff" }
+                    layer.effect: MultiEffect { colorization: 1.0; colorizationColor: wifiWindow.theme.getColor("primary") }
                     RotationAnimation on rotation { running: wifiWindow.isScanning; from: 0; to: 360; duration: 1000; loops: Animation.Infinite }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: wifiWindow.refreshWifi() }
                 }
@@ -283,7 +285,7 @@ LayerWindow {
             Rectangle {
                 Layout.fillWidth: true
                 height: 1
-                color: wifiWindow.theme ? wifiWindow.theme.getColor("outlineVariant") : "#20FFFFFF"
+                color: wifiWindow.theme.getColor("outlineVariant")
                 opacity: 0.35
             }
 

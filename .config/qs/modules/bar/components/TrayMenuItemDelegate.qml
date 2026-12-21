@@ -8,7 +8,7 @@ import "../../../components/ui" as UI
 Item {
     id: entryDelegate
 
-    property var theme
+    property var theme: rootTheme
     property var itemModel
     property var popupWindow
     property var menuOpener
@@ -62,7 +62,7 @@ Item {
         anchors.centerIn: parent
         width: parent.width - 12
         height: 1
-        color: entryDelegate.theme ? entryDelegate.theme.getColor("outlineVariant") : "#ffffff"
+        color: entryDelegate.theme.getColor("outlineVariant")
         opacity: 0.25
         z: 1
     }
@@ -82,11 +82,11 @@ Item {
             width: 14
             height: 14
             visible: entryDelegate.isCheckmark && entryDelegate.itemModel && entryDelegate.itemModel.checkState === Qt.Checked
-            source: ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : root.shellConfig).getIcon("actions/check.svg")
+            source: shellConfig.getIcon("actions/check.svg")
             layer.enabled: true
             layer.effect: MultiEffect {
                 colorization: 1.0
-                colorizationColor: entryDelegate.theme ? entryDelegate.theme.getColor("primary") : "#ffb3b4"
+                colorizationColor: entryDelegate.theme.getColor("primary")
             }
         }
 
@@ -96,7 +96,7 @@ Item {
             height: 6
             radius: 3
             visible: entryDelegate.isRadio && entryDelegate.itemModel && entryDelegate.itemModel.checkState === Qt.Checked
-            color: entryDelegate.theme ? entryDelegate.theme.getColor("primary") : "#ffb3b4"
+            color: entryDelegate.theme.getColor("primary")
         }
 
         IconImage {
@@ -136,11 +136,11 @@ Item {
         width: 10
         height: 10
         visible: !entryDelegate.isSeparator && entryDelegate.itemModel && Boolean(entryDelegate.itemModel.hasChildren)
-        source: ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : root.shellConfig).getIcon("actions/chevron-right.svg")
+        source: shellConfig.getIcon("actions/chevron-right.svg")
         layer.enabled: true
         layer.effect: MultiEffect {
             colorization: 1.0
-            colorizationColor: entryDelegate.theme ? entryDelegate.theme.getColor("onSurfaceVariant") : "#999999"
+            colorizationColor: entryDelegate.theme.getColor("onSurfaceVariant")
         }
         z: 2
     }
@@ -160,8 +160,8 @@ Item {
             entryDelegate.hovered(entryDelegate.y, entryDelegate.height);
 
             if (entryDelegate.itemModel && entryDelegate.itemModel.hasChildren) {
-                if (typeof entryDelegate.itemModel.sendOpened === "function") entryDelegate.itemModel.sendOpened();
-                if (typeof entryDelegate.itemModel.updateLayout === "function") entryDelegate.itemModel.updateLayout();
+                entryDelegate.itemModel?.sendOpened?.();
+                entryDelegate.itemModel?.updateLayout?.();
                 if (entryDelegate.popupWindow && typeof entryDelegate.popupWindow.openSubMenu === "function") {
                     var anchorPos = (entryDelegate.popupWindow.morphAnchorRef)
                         ? entryDelegate.mapToItem(entryDelegate.popupWindow.morphAnchorRef, 0, 0)
@@ -179,8 +179,8 @@ Item {
         }
         onClicked: {
             if (entryDelegate.itemModel && entryDelegate.itemModel.hasChildren) {
-                if (typeof entryDelegate.itemModel.sendOpened === "function") entryDelegate.itemModel.sendOpened();
-                if (typeof entryDelegate.itemModel.updateLayout === "function") entryDelegate.itemModel.updateLayout();
+                entryDelegate.itemModel?.sendOpened?.();
+                entryDelegate.itemModel?.updateLayout?.();
                 if (entryDelegate.popupWindow && typeof entryDelegate.popupWindow.openSubMenu === "function") {
                     var anchorPos = (entryDelegate.popupWindow.morphAnchorRef)
                         ? entryDelegate.mapToItem(entryDelegate.popupWindow.morphAnchorRef, 0, 0)

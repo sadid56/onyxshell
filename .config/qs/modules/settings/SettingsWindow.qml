@@ -14,7 +14,7 @@ LayerWindow {
     property bool active: false
     visible: active || modalCard.opacity > 0.01
 
-    property var theme
+    property var theme: rootTheme
     property var settingsService
     property var popupManager
     property var statusBar
@@ -103,9 +103,9 @@ LayerWindow {
         width: Math.min(parent.width - 48, 820)
         height: Math.min(parent.height - 80, 580)
         radius: 24
-        color: settingsWindow.theme ? settingsWindow.theme.getColor("surface") : "#131314"
+        color: settingsWindow.theme.getColor("surface")
         border.width: 1
-        border.color: settingsWindow.theme ? Qt.alpha(settingsWindow.theme.getColor("outlineVariant"), 0.35) : "#46464c"
+        border.color: Qt.alpha(settingsWindow.theme.getColor("outlineVariant"), 0.35)
         clip: true
 
         opacity: settingsWindow.active ? 1.0 : 0.0
@@ -149,14 +149,14 @@ LayerWindow {
                     height: 32
                     radius: 16
                     color: closeMouse.containsMouse
-                        ? (settingsWindow.theme ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.85) : "#3a3535")
+                        ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.85)
                         : "transparent"
 
                     UI.Icon {
                         anchors.centerIn: parent
                         size: 16
                         icon: "actions/dismiss.svg"
-                        color: settingsWindow.theme ? settingsWindow.theme.getColor("onSurfaceVariant") : "#c8c5cc"
+                        color: settingsWindow.theme.getColor("onSurfaceVariant")
                     }
 
                     MouseArea {
@@ -191,8 +191,8 @@ LayerWindow {
                         Layout.bottomMargin: 10
                         radius: 16
                         color: cfgBtnMouse.containsMouse
-                            ? (settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4")
-                            : (settingsWindow.theme ? settingsWindow.theme.getColor("primaryContainer") : "#434453")
+                            ? settingsWindow.theme.getColor("primary")
+                            : settingsWindow.theme.getColor("primaryContainer")
 
                         Behavior on color { ColorAnimation { duration: 140 } }
 
@@ -204,8 +204,8 @@ LayerWindow {
                                 size: 16
                                 icon: "system/terminal.svg"
                                 color: cfgBtnMouse.containsMouse
-                                    ? (settingsWindow.theme ? settingsWindow.theme.getColor("onPrimary") : "#1b1111")
-                                    : (settingsWindow.theme ? settingsWindow.theme.getColor("onPrimaryContainer") : "#e1dfe7")
+                                    ? settingsWindow.theme.getColor("onPrimary")
+                                    : settingsWindow.theme.getColor("onPrimaryContainer")
                             }
 
                             UI.Typography {
@@ -214,8 +214,8 @@ LayerWindow {
                                 variant: "labelLarge"
                                 font.bold: true
                                 color: cfgBtnMouse.containsMouse
-                                    ? (settingsWindow.theme ? settingsWindow.theme.getColor("onPrimary") : "#1b1111")
-                                    : (settingsWindow.theme ? settingsWindow.theme.getColor("onPrimaryContainer") : "#e1dfe7")
+                                    ? settingsWindow.theme.getColor("onPrimary")
+                                    : settingsWindow.theme.getColor("onPrimaryContainer")
                             }
                         }
 
@@ -242,9 +242,9 @@ LayerWindow {
                             radius: 20
                             readonly property bool selected: settingsWindow.activeTab === index
                             color: selected
-                                ? (settingsWindow.theme ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.95) : "#34353c")
+                                ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.95)
                                 : (navMouse.containsMouse
-                                    ? (settingsWindow.theme ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45) : "#26272c")
+                                    ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45)
                                     : "transparent")
 
                             Behavior on color { ColorAnimation { duration: 130 } }
@@ -259,8 +259,8 @@ LayerWindow {
                                     size: 17
                                     icon: modelData.icon
                                     color: navItem.selected
-                                        ? (settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4")
-                                        : (settingsWindow.theme ? settingsWindow.theme.getColor("onSurfaceVariant") : "#c8c5cc")
+                                        ? settingsWindow.theme.getColor("primary")
+                                        : settingsWindow.theme.getColor("onSurfaceVariant")
                                 }
 
                                 UI.Typography {
@@ -270,8 +270,8 @@ LayerWindow {
                                     variant: "labelLarge"
                                     font.bold: navItem.selected
                                     color: navItem.selected
-                                        ? (settingsWindow.theme ? settingsWindow.theme.getColor("onSurface") : "#e5e1e3")
-                                        : (settingsWindow.theme ? settingsWindow.theme.getColor("onSurfaceVariant") : "#c8c5cc")
+                                        ? settingsWindow.theme.getColor("onSurface")
+                                        : settingsWindow.theme.getColor("onSurfaceVariant")
                                     elide: Text.ElideRight
                                 }
                             }
@@ -294,8 +294,8 @@ LayerWindow {
                         Layout.preferredHeight: 34
                         radius: 17
                         color: reloadMouse.containsMouse
-                            ? (settingsWindow.theme ? Qt.alpha(settingsWindow.theme.getColor("primary"), 0.2) : "#383030")
-                            : (settingsWindow.theme ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45) : "#26262a")
+                            ? Qt.alpha(settingsWindow.theme.getColor("primary"), 0.2)
+                            : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45)
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -303,7 +303,7 @@ LayerWindow {
                             UI.Icon {
                                 size: 14
                                 icon: "system/arrow-clockwise-filled.svg"
-                                color: settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4"
+                                color: settingsWindow.theme.getColor("primary")
                             }
                             UI.Typography {
                                 theme: settingsWindow.theme
@@ -328,7 +328,7 @@ LayerWindow {
                         Layout.preferredHeight: 34
                         radius: 17
                         color: resetMouse.containsMouse
-                            ? (settingsWindow.theme ? Qt.alpha(settingsWindow.theme.getColor("error"), 0.18) : "#4a2525")
+                            ? Qt.alpha(settingsWindow.theme.getColor("error"), 0.18)
                             : "transparent"
 
                         RowLayout {
@@ -337,13 +337,13 @@ LayerWindow {
                             UI.Icon {
                                 size: 13
                                 icon: "system/trash.svg"
-                                color: settingsWindow.theme ? settingsWindow.theme.getColor("error") : "#ffb4ab"
+                                color: settingsWindow.theme.getColor("error")
                             }
                             UI.Typography {
                                 theme: settingsWindow.theme
                                 text: "Reset Defaults"
                                 variant: "labelSmall"
-                                color: settingsWindow.theme ? settingsWindow.theme.getColor("error") : "#ffb4ab"
+                                color: settingsWindow.theme.getColor("error")
                             }
                         }
 
@@ -379,7 +379,7 @@ LayerWindow {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     radius: 18
-                    color: settingsWindow.theme ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.28) : "#1b1c1f"
+                    color: Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.28)
                     clip: true
 
                     Flickable {
@@ -412,7 +412,7 @@ LayerWindow {
                                         UI.Icon {
                                             size: 16
                                             icon: "system/palette.svg"
-                                            color: settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4"
+                                            color: settingsWindow.theme.getColor("primary")
                                         }
                                         UI.Typography {
                                             Layout.fillWidth: true
@@ -427,8 +427,8 @@ LayerWindow {
                                             height: 28
                                             radius: 14
                                             color: wpMouse.containsMouse
-                                                ? (settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4")
-                                                : (settingsWindow.theme ? Qt.alpha(settingsWindow.theme.getColor("primary"), 0.16) : "#383030")
+                                                ? settingsWindow.theme.getColor("primary")
+                                                : Qt.alpha(settingsWindow.theme.getColor("primary"), 0.16)
 
                                             RowLayout {
                                                 id: wpBtnRow
@@ -438,8 +438,8 @@ LayerWindow {
                                                     size: 13
                                                     icon: "actions/image.svg"
                                                     color: wpMouse.containsMouse
-                                                        ? (settingsWindow.theme ? settingsWindow.theme.getColor("onPrimary") : "#1b1111")
-                                                        : (settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4")
+                                                        ? settingsWindow.theme.getColor("onPrimary")
+                                                        : settingsWindow.theme.getColor("primary")
                                                 }
                                                 UI.Typography {
                                                     theme: settingsWindow.theme
@@ -447,8 +447,8 @@ LayerWindow {
                                                     variant: "labelSmall"
                                                     font.bold: true
                                                     color: wpMouse.containsMouse
-                                                        ? (settingsWindow.theme ? settingsWindow.theme.getColor("onPrimary") : "#1b1111")
-                                                        : (settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4")
+                                                        ? settingsWindow.theme.getColor("onPrimary")
+                                                        : settingsWindow.theme.getColor("primary")
                                                 }
                                             }
                                             MouseArea {
@@ -475,8 +475,8 @@ LayerWindow {
                                             radius: 14
                                             readonly property bool isAuto: !settingsWindow.settingsService || settingsWindow.settingsService.accentColor === "auto"
                                             color: isAuto
-                                                ? (settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4")
-                                                : (settingsWindow.theme ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.65) : "#2a272b")
+                                                ? settingsWindow.theme.getColor("primary")
+                                                : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.65)
 
                                             UI.Typography {
                                                 anchors.centerIn: parent
@@ -485,8 +485,8 @@ LayerWindow {
                                                 variant: "labelSmall"
                                                 font.bold: true
                                                 color: parent.isAuto
-                                                    ? (settingsWindow.theme ? settingsWindow.theme.getColor("onPrimary") : "#1b1111")
-                                                    : (settingsWindow.theme ? settingsWindow.theme.getColor("onSurface") : "#e5e1e3")
+                                                    ? settingsWindow.theme.getColor("onPrimary")
+                                                    : settingsWindow.theme.getColor("onSurface")
                                             }
 
                                             MouseArea {
@@ -507,7 +507,7 @@ LayerWindow {
                                                 radius: 14
                                                 color: hex
                                                 border.width: isCurrent ? 3 : 0
-                                                border.color: settingsWindow.theme ? settingsWindow.theme.getColor("onSurface") : "#ffffff"
+                                                border.color: settingsWindow.theme.getColor("onSurface")
 
                                                 MouseArea {
                                                     anchors.fill: parent
@@ -529,7 +529,7 @@ LayerWindow {
                                         UI.Icon {
                                             size: 16
                                             icon: "system/font.svg"
-                                            color: settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4"
+                                            color: settingsWindow.theme.getColor("primary")
                                         }
                                         UI.Typography {
                                             theme: settingsWindow.theme
@@ -583,7 +583,7 @@ LayerWindow {
 
                                     UI.Slider {
                                         theme: settingsWindow.theme
-                                        icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/corner-radius.svg")
+                                        icon: shellConfig.getIcon("system/corner-radius.svg")
                                         title: "Corner Radius"
                                         suffix: "px"
                                         min: 0
@@ -609,7 +609,7 @@ LayerWindow {
                                     UI.Icon {
                                         size: 16
                                         icon: "system/layout.svg"
-                                        color: settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4"
+                                        color: settingsWindow.theme.getColor("primary")
                                     }
                                     UI.Typography {
                                         theme: settingsWindow.theme
@@ -664,7 +664,7 @@ LayerWindow {
 
                                 UI.Slider {
                                     theme: settingsWindow.theme
-                                    icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/layout.svg")
+                                    icon: shellConfig.getIcon("system/layout.svg")
                                     title: "Inner Gaps"
                                     suffix: "px"
                                     min: 0
@@ -679,7 +679,7 @@ LayerWindow {
 
                                 UI.Slider {
                                     theme: settingsWindow.theme
-                                    icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/layout.svg")
+                                    icon: shellConfig.getIcon("system/layout.svg")
                                     title: "Outer Gaps"
                                     suffix: "px"
                                     min: 0
@@ -698,7 +698,7 @@ LayerWindow {
                                     UI.Icon {
                                         size: 16
                                         icon: "system/sparkles.svg"
-                                        color: settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4"
+                                        color: settingsWindow.theme.getColor("primary")
                                     }
                                     UI.Typography {
                                         theme: settingsWindow.theme
@@ -773,7 +773,7 @@ LayerWindow {
                                     UI.Icon {
                                         size: 16
                                         icon: "system/monitor.svg"
-                                        color: settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4"
+                                        color: settingsWindow.theme.getColor("primary")
                                     }
                                     UI.Typography {
                                         theme: settingsWindow.theme
@@ -816,7 +816,7 @@ LayerWindow {
                                     UI.Icon {
                                         size: 16
                                         icon: "system/keyboard.svg"
-                                        color: settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4"
+                                        color: settingsWindow.theme.getColor("primary")
                                     }
                                     UI.Typography {
                                         theme: settingsWindow.theme
@@ -841,7 +841,7 @@ LayerWindow {
 
                                 UI.Slider {
                                     theme: settingsWindow.theme
-                                    icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/mouse.svg")
+                                    icon: shellConfig.getIcon("system/mouse.svg")
                                     title: "Touchpad Speed"
                                     suffix: "%"
                                     min: -100
@@ -892,7 +892,7 @@ LayerWindow {
                                     UI.Icon {
                                         size: 16
                                         icon: "system/lock-closed.svg"
-                                        color: settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4"
+                                        color: settingsWindow.theme.getColor("primary")
                                     }
                                     UI.Typography {
                                         theme: settingsWindow.theme
@@ -909,7 +909,7 @@ LayerWindow {
                                     title: "Dim Screen After"
                                     suffix: "m"
                                     min: 1
-                                    max: 30
+                                    max: Math.min(30, (settingsWindow.settingsService?.idleLockMins ?? 5) - 1)
                                     value: settingsWindow.settingsService ? settingsWindow.settingsService.idleDimMins : 3
                                     onChanged: val => {
                                         if (!settingsWindow.settingsService) return;
@@ -938,7 +938,7 @@ LayerWindow {
                                     icon: "system/power.svg"
                                     title: "Suspend on Battery After"
                                     suffix: "m"
-                                    min: 5
+                                    min: Math.max(5, (settingsWindow.settingsService?.idleLockMins ?? 5) + 2)
                                     max: 120
                                     step: 5
                                     value: settingsWindow.settingsService ? settingsWindow.settingsService.idleSuspendMins : 30
@@ -961,7 +961,7 @@ LayerWindow {
                                     UI.Icon {
                                         size: 16
                                         icon: "notifications/bell.svg"
-                                        color: settingsWindow.theme ? settingsWindow.theme.getColor("primary") : "#ffb3b4"
+                                        color: settingsWindow.theme.getColor("primary")
                                     }
                                     UI.Typography {
                                         theme: settingsWindow.theme

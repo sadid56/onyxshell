@@ -1,16 +1,21 @@
-local has_ov, ov = pcall(require, "lua.overrides")
-ov = (has_ov and type(ov) == "table") and ov or {}
+local ov = require("lua.overrides")
 
 local follow_mouse = 1
 local natural_scroll = ov.natural_scroll ~= false
-local touchpad_sens = type(ov.touchpad_sensitivity) == "number" and ov.touchpad_sensitivity or 0.8
-local repeat_rate = type(ov.repeat_rate) == "number" and ov.repeat_rate or 50
-local repeat_delay = type(ov.repeat_delay) == "number" and ov.repeat_delay or 250
+local touchpad_sens = ov.touchpad_sensitivity or 0.8
+local repeat_rate = ov.repeat_rate or 50
+local repeat_delay = ov.repeat_delay or 250
 
-hl.device({
-    name = "elan07d2:00-04f3:321a-touchpad",
-    sensitivity = touchpad_sens,
-})
+if hl.get_devices then
+    for _, dev in ipairs(hl.get_devices()) do
+        if dev.name and (dev.type == "touchpad" or dev.name:lower():find("touchpad")) then
+            hl.device({
+                name = dev.name,
+                sensitivity = touchpad_sens,
+            })
+        end
+    end
+end
 
 hl.gesture({
     fingers = 3,

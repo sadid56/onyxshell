@@ -17,13 +17,6 @@ hl.window_rule({
     float = true,
 })
 
-hl.layer_rule({
-    name = "quickshell-style",
-    match = { namespace = "^(quickshell)$" },
-    blur = true,
-    ignore_alpha = 0.3,
-    animation = "none",
-})
 
 hl.window_rule({
     name = "xdg-float",
@@ -39,8 +32,8 @@ hl.window_rule({
     match = { class = "^(kitty-dropdown)$" },
     workspace = "special:dropdown",
     float = true,
-    size = { 1520, 500 },
-    move = "200 570",
+    size = "(monitor_w*0.8) (monitor_h*0.45)",
+    move = "(monitor_w*0.1) (monitor_h*0.48)",
     opaque = true,
     opacity = 1.0,
 })

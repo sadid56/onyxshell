@@ -9,7 +9,7 @@ RowLayout {
     spacing: 8
     Layout.alignment: Qt.AlignVCenter
 
-    property var theme
+    property var theme: rootTheme
     property var sysStats
 
     function formatSpeed(raw) {
@@ -49,7 +49,7 @@ RowLayout {
         IconImage {
             width: 11
             height: 11
-            source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("actions/arrow-down.svg")
+            source: shellConfig.getIcon("actions/arrow-down.svg")
             Layout.alignment: Qt.AlignVCenter
             layer.enabled: true
             layer.effect: MultiEffect {
@@ -100,7 +100,7 @@ RowLayout {
         IconImage {
             width: 11
             height: 11
-            source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("actions/arrow-up.svg")
+            source: shellConfig.getIcon("actions/arrow-up.svg")
             Layout.alignment: Qt.AlignVCenter
             layer.enabled: true
             layer.effect: MultiEffect {
@@ -149,7 +149,7 @@ RowLayout {
         width: 16
         height: 16
         Layout.alignment: Qt.AlignVCenter
-        source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getWifiIcon(
+        source: shellConfig.getWifiIcon(
             netRow.sysStats.wifiSignal,
             netRow.sysStats.networkSsid !== "Disconnected" && netRow.sysStats.wifiSignal >= 0,
             true
@@ -158,8 +158,8 @@ RowLayout {
         layer.effect: MultiEffect {
             colorization: 1.0
             colorizationColor: (netRow.sysStats.networkSsid === "Disconnected" || netRow.sysStats.wifiSignal < 0)
-                ? (netRow.theme ? netRow.theme.getColor("error") : "#ff5555")
-                : (netRow.theme ? netRow.theme.getColor("onSurface") : "#FFFFFF")
+                ? netRow.theme.getColor("error")
+                : netRow.theme.getColor("onSurface")
         }
     }
 }

@@ -59,6 +59,20 @@ case "$DISTRO_FAMILY" in
         ;;
 esac
 
+missing=()
+for tool in Hyprland hyprctl hyprlock hypridle qs matugen awww awww-daemon cliphist \
+    wl-copy wl-paste brightnessctl wpctl kitty python3 flock systemctl systemd-run loginctl; do
+    command -v "$tool" >/dev/null || missing+=("$tool")
+done
+if (( ${#missing[@]} )); then
+    print_error "Missing required programs on $DISTRO_NAME - ${missing[*]}"
+    exit 1
+fi
+
+for tool in hyprshot hyprsunset notify-send nvim; do
+    command -v "$tool" >/dev/null || print_warn "Optional feature unavailable without $tool"
+done
+
 install_dotfiles "$SCRIPT_DIR"
 
 if has_plasma; then
@@ -73,6 +87,6 @@ echo ""
 echo -e "${GREEN}${BOLD}====================================================${RESET}"
 echo -e "${GREEN}${BOLD}      🎉   Onyxshell Installation Complete!  🎉${RESET}"
 echo -e "${GREEN}${BOLD}====================================================${RESET}"
-echo -e "${CYAN}Wallpapers (manual):${RESET} Put your wallpapers in ~/Pictures/wallpapers"
+echo -e "${CYAN}Wallpapers (manual):${RESET} Put your wallpapers in ~/Pictures/Wallpapers"
 echo -e "${CYAN}Reboot your system or start Hyprland to enjoy Onyxshell!${RESET}"
 echo ""

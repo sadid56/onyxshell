@@ -7,7 +7,7 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 7
 
-    property var theme
+    property var theme: rootTheme
     property string icon: ""
     property string title: ""
     property var options: [] // [{ label: "1.0x", value: 1.0 }, ...]
@@ -23,7 +23,7 @@ ColumnLayout {
             visible: segRow.icon !== ""
             size: 15
             icon: segRow.icon
-            color: segRow.theme ? segRow.theme.getColor("onSurfaceVariant") : "#c8c5cc"
+            color: segRow.theme.getColor("onSurfaceVariant")
         }
 
         UI.Typography {
@@ -52,10 +52,10 @@ ColumnLayout {
                 readonly property bool isLast: index === segRow.options.length - 1
                 radius: isSelected ? 17 : 8
                 color: isSelected
-                    ? (segRow.theme ? segRow.theme.getColor("primary") : "#ffb3b4")
+                    ? segRow.theme.getColor("primary")
                     : (chipMouse.containsMouse
-                        ? (segRow.theme ? Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.95) : "#3d383c")
-                        : (segRow.theme ? Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.55) : "#2a272b"))
+                        ? Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.95)
+                        : Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.55))
 
                 Behavior on color { ColorAnimation { duration: 140 } }
                 Behavior on radius { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
@@ -67,8 +67,8 @@ ColumnLayout {
                     variant: "labelMedium"
                     font.bold: chip.isSelected
                     color: chip.isSelected
-                        ? (segRow.theme ? segRow.theme.getColor("onPrimary") : "#1b1111")
-                        : (segRow.theme ? segRow.theme.getColor("onSurface") : "#e5e1e3")
+                        ? segRow.theme.getColor("onPrimary")
+                        : segRow.theme.getColor("onSurface")
                 }
 
                 MouseArea {

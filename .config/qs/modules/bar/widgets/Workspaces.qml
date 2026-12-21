@@ -8,8 +8,7 @@ Row {
     id: workspacesRoot
     spacing: 6
 
-    property var theme
-
+    property var theme: rootTheme
     AppIconUtils {
         id: iconUtils
     }
@@ -87,8 +86,8 @@ Row {
             radius: height / 2
 
             color: isActive
-                   ? (workspacesRoot.theme ? workspacesRoot.theme.getColor("primary") : "#D0BCFF")
-                   : (workspacesRoot.theme ? workspacesRoot.theme.getColor("surfaceVariant") : "#2AFFFFFF")
+                   ? workspacesRoot.theme.getColor("primary")
+                   : workspacesRoot.theme.getColor("surfaceVariant")
 
             Behavior on width {
                 NumberAnimation {
@@ -112,8 +111,8 @@ Row {
                 height: dot.isActive ? 8 : 6
                 radius: width / 2
                 color: dot.isActive
-                    ? (workspacesRoot.theme ? workspacesRoot.theme.getColor("onPrimary") : "#381E72")
-                    : (workspacesRoot.theme ? workspacesRoot.theme.getColor("onSurface") : "#E6E1E5")
+                    ? workspacesRoot.theme.getColor("onPrimary")
+                    : workspacesRoot.theme.getColor("onSurface")
                 opacity: dot.isActive ? 1.0 : 0.4
             }
 
@@ -131,8 +130,8 @@ Row {
                         font.pixelSize: 13
                         Layout.alignment: Qt.AlignVCenter
                         color: dot.isActive
-                            ? (workspacesRoot.theme ? workspacesRoot.theme.getColor("onPrimary") : "#381E72")
-                            : (workspacesRoot.theme ? workspacesRoot.theme.getColor("onSurface") : "#E6E1E5")
+                            ? workspacesRoot.theme.getColor("onPrimary")
+                            : workspacesRoot.theme.getColor("onSurface")
 
                         Behavior on color {
                             ColorAnimation { duration: 250 }
@@ -148,10 +147,7 @@ Row {
                     if (dot.wsData && typeof dot.wsData.activate === "function") {
                         dot.wsData.activate();
                     } else {
-                        Quickshell.execDetached([
-                            "hyprctl", "eval",
-                            "hl.dispatch(hl.dsp.focus({ workspace = " + dot.wsId + " }))"
-                        ]);
+                        Hyprland.dispatch("hl.dsp.focus({ workspace = " + dot.wsId + " })");
                     }
                 }
             }

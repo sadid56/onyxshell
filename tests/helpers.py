@@ -119,6 +119,7 @@ esac
             self.assertFalse(image.exists())
             run("list")
             run("wipe")
+            self.assertEqual((home / "copied").read_bytes(), b"")
             self.assertFalse(image.exists())
 
 

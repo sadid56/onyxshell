@@ -11,7 +11,7 @@ ColumnLayout {
     Layout.topMargin: 20
     Layout.bottomMargin: 24
 
-    property var theme
+    property var theme: rootTheme
     property string icon: ""
     property string defaultIcon: "actions/search.svg"
     property string title: ""
@@ -22,14 +22,14 @@ ColumnLayout {
         width: 48
         height: 48
         radius: 24
-        color: emptyStateRoot.theme ? emptyStateRoot.theme.getColor("surfaceVariant") : "#2b2b35"
+        color: emptyStateRoot.theme.getColor("surfaceVariant")
         Layout.alignment: Qt.AlignHCenter
 
         Icon {
             anchors.centerIn: parent
             size: 24
             icon: emptyStateRoot.icon !== "" ? emptyStateRoot.icon : emptyStateRoot.defaultIcon
-            color: emptyStateRoot.theme ? emptyStateRoot.theme.getColor("primary") : "#ffb3b4"
+            color: emptyStateRoot.theme.getColor("primary")
         }
     }
 

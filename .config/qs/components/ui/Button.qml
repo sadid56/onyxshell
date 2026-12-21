@@ -9,15 +9,15 @@ Rectangle {
     implicitHeight: 32
     radius: 10
     color: active
-        ? (buttonRoot.theme ? buttonRoot.theme.getColor("primary") : "#c5c5d8")
+        ? buttonRoot.theme.getColor("primary")
         : (hoverArea.containsMouse
-            ? (buttonRoot.theme ? buttonRoot.theme.getColor("surfaceVariant") : "#353642")
-            : (buttonRoot.theme ? buttonRoot.theme.getColor("surfaceVariant") + "66" : "#282932"))
+            ? buttonRoot.theme.getColor("surfaceVariant")
+            : Qt.alpha(buttonRoot.theme.getColor("surfaceVariant"), 0.4))
     opacity: 1.0
     border.width: 1
-    border.color: buttonRoot.theme ? buttonRoot.theme.getColor("outlineVariant") + "33" : "#ffffff15"
+    border.color: Qt.alpha(buttonRoot.theme.getColor("outlineVariant"), 0.2)
 
-    property var theme
+    property var theme: rootTheme
     property string icon: ""
     property string text: ""
     property bool active: false
@@ -27,18 +27,7 @@ Rectangle {
 
     Behavior on color { ColorAnimation { duration: 150 } }
 
-    readonly property string resolvedIcon: {
-        if (!icon || icon === "") return "";
-        if (icon.indexOf("/") === 0) return "file://" + icon;
-        if (icon.indexOf("file://") === 0 || icon.indexOf("http://") === 0 || icon.indexOf("https://") === 0 || icon.indexOf("qrc:/") === 0) {
-            return icon;
-        }
-        var cfg = (typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : ((typeof root !== "undefined" && root.shellConfig) ? root.shellConfig : null);
-        if (cfg && typeof cfg.getIcon === "function") {
-            return cfg.getIcon(icon);
-        }
-        return icon;
-    }
+    readonly property string resolvedIcon: shellConfig.getIcon(icon)
 
     readonly property bool isSvgIcon: resolvedIcon.endsWith(".svg") || resolvedIcon.startsWith("file://") || resolvedIcon.startsWith("/")
 
@@ -61,8 +50,8 @@ Rectangle {
             layer.effect: MultiEffect {
                 colorization: 1.0
                 colorizationColor: buttonRoot.active
-                    ? (buttonRoot.theme ? buttonRoot.theme.getColor("onPrimary") : "#1b1b22")
-                    : (buttonRoot.theme ? buttonRoot.theme.getColor("onSurface") : "#ffffff")
+                    ? buttonRoot.theme.getColor("onPrimary")
+                    : buttonRoot.theme.getColor("onSurface")
             }
         }
 
@@ -73,8 +62,8 @@ Rectangle {
             font.pixelSize: 14
             font.bold: true
             color: buttonRoot.active
-                ? (buttonRoot.theme ? buttonRoot.theme.getColor("onPrimary") : "#1b1b22")
-                : (buttonRoot.theme ? buttonRoot.theme.getColor("onSurface") : "#ffffff")
+                ? buttonRoot.theme.getColor("onPrimary")
+                : buttonRoot.theme.getColor("onSurface")
             visible: buttonRoot.icon !== "" && !buttonRoot.isSvgIcon
             Layout.alignment: Qt.AlignVCenter
         }
@@ -84,8 +73,8 @@ Rectangle {
             text: buttonRoot.text
             variant: "labelMedium"
             color: buttonRoot.active
-                ? (buttonRoot.theme ? buttonRoot.theme.getColor("onPrimary") : "#1b1b22")
-                : (buttonRoot.theme ? buttonRoot.theme.getColor("onSurface") : "#ffffff")
+                ? buttonRoot.theme.getColor("onPrimary")
+                : buttonRoot.theme.getColor("onSurface")
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             horizontalAlignment: Text.AlignLeft
@@ -107,8 +96,8 @@ Rectangle {
             layer.effect: MultiEffect {
                 colorization: 1.0
                 colorizationColor: buttonRoot.active
-                    ? (buttonRoot.theme ? buttonRoot.theme.getColor("onPrimary") : "#1b1b22")
-                    : (buttonRoot.theme ? buttonRoot.theme.getColor("onSurface") : "#ffffff")
+                    ? buttonRoot.theme.getColor("onPrimary")
+                    : buttonRoot.theme.getColor("onSurface")
             }
         }
 
@@ -120,8 +109,8 @@ Rectangle {
             font.pixelSize: 15
             font.bold: true
             color: buttonRoot.active
-                ? (buttonRoot.theme ? buttonRoot.theme.getColor("onPrimary") : "#1b1b22")
-                : (buttonRoot.theme ? buttonRoot.theme.getColor("onSurface") : "#ffffff")
+                ? buttonRoot.theme.getColor("onPrimary")
+                : buttonRoot.theme.getColor("onSurface")
             visible: buttonRoot.icon !== "" && !buttonRoot.isSvgIcon
         }
     }

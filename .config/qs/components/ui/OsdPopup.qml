@@ -13,7 +13,7 @@ LayerWindow {
     implicitWidth: 244
     implicitHeight: 58
 
-    property var theme
+    property var theme: rootTheme
     property bool active: false
     property string osdLabel: "Volume"
     property string osdIcon: "audio/speaker.svg"
@@ -32,7 +32,6 @@ LayerWindow {
         objects: osdWindow.sink ? [osdWindow.sink] : []
     }
 
-    // Avoid firing OSD on initial Quickshell startup
     Timer {
         interval: 800
         running: true
@@ -47,7 +46,6 @@ LayerWindow {
         onTriggered: osdWindow.active = false
     }
 
-    // Reusable entry point for Volume, Brightness, Night Light, Mic, etc.
     function show(label, icon, value, maxVal, muted) {
         osdLabel = label;
         osdIcon = icon;
@@ -70,7 +68,6 @@ LayerWindow {
         show("Night Light", "system/moon.svg", enabled ? value : 0, 100, !enabled);
     }
 
-    // Native reactive PipeWire listener so hardware volume keys auto-trigger OSD
     Connections {
         target: osdWindow.speaker
         ignoreUnknownSignals: true
@@ -92,9 +89,9 @@ LayerWindow {
         width: 236
         height: 54
         radius: 27
-        color: osdWindow.theme ? Qt.alpha(osdWindow.theme.getColor("surface"), 0.94) : "#131314"
+        color: Qt.alpha(osdWindow.theme.getColor("surface"), 0.94)
         border.width: 1
-        border.color: osdWindow.theme ? Qt.alpha(osdWindow.theme.getColor("outlineVariant"), 0.4) : "#46464c"
+        border.color: Qt.alpha(osdWindow.theme.getColor("outlineVariant"), 0.4)
 
         opacity: osdWindow.active ? 1.0 : 0.0
         scale: osdWindow.active ? 1.0 : 0.92
@@ -116,8 +113,8 @@ LayerWindow {
                 size: 22
                 icon: osdWindow.osdIcon
                 color: osdWindow.osdMuted
-                    ? (osdWindow.theme ? osdWindow.theme.getColor("onSurfaceVariant") : "#919096")
-                    : (osdWindow.theme ? osdWindow.theme.getColor("onSurface") : "#e5e1e3")
+                    ? osdWindow.theme.getColor("onSurfaceVariant")
+                    : osdWindow.theme.getColor("onSurface")
                 Layout.alignment: Qt.AlignVCenter
             }
 
@@ -146,11 +143,10 @@ LayerWindow {
                         font.bold: true
                         color: osdWindow.osdValue > 100
                             ? "#ff5252"
-                            : (osdWindow.theme ? osdWindow.theme.getColor("onSurface") : "#e5e1e3")
+                            : osdWindow.theme.getColor("onSurface")
                     }
                 }
 
-                // Material 3 Expressive thin split progress bar with end-dot
                 Item {
                     id: barTrack
                     Layout.fillWidth: true
@@ -167,7 +163,7 @@ LayerWindow {
                         width: barTrack.activeW
                         color: osdWindow.osdValue > 100
                             ? "#ff5252"
-                            : (osdWindow.theme ? osdWindow.theme.getColor("primary") : "#ffb3b4")
+                            : osdWindow.theme.getColor("primary")
 
                         Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
                     }
@@ -178,9 +174,8 @@ LayerWindow {
                         height: 5
                         radius: 2.5
                         width: Math.max(0, barTrack.width - barTrack.activeW - (barTrack.activeW > 0 ? barTrack.gap : 0))
-                        color: osdWindow.theme ? Qt.alpha(osdWindow.theme.getColor("surfaceVariant"), 0.85) : "#3a3030"
+                        color: Qt.alpha(osdWindow.theme.getColor("surfaceVariant"), 0.85)
 
-                        // Signature M3 Expressive end-dot
                         Rectangle {
                             width: 3
                             height: 3
@@ -189,7 +184,7 @@ LayerWindow {
                             anchors.rightMargin: 1.5
                             anchors.verticalCenter: parent.verticalCenter
                             visible: parent.width > 10
-                            color: osdWindow.theme ? osdWindow.theme.getColor("primary") : "#ffb3b4"
+                            color: osdWindow.theme.getColor("primary")
                         }
                     }
                 }

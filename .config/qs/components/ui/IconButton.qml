@@ -6,7 +6,7 @@ import Quickshell.Widgets
 Rectangle {
     id: btnRoot
 
-    property var theme
+    property var theme: rootTheme
     property string icon: ""
     property int iconSize: 16
     property int buttonSize: 28
@@ -14,7 +14,7 @@ Rectangle {
     property alias size: btnRoot.buttonSize
     property alias radius: btnRoot.customRadius
     radius: (customRadius >= 0) ? customRadius : (buttonSize / 2)
-    property color iconColor: theme ? theme.getColor("onSurface") : "#ffffff"
+    property color iconColor: theme.getColor("onSurface")
     property color hoverIconColor: theme ? theme.getColor("primary") : iconColor
     property color normalBgColor: "transparent"
     property color hoverBgColor: "transparent"
@@ -37,18 +37,7 @@ Rectangle {
         onClicked: btnRoot.clicked()
     }
 
-    readonly property string resolvedSource: {
-        if (!icon || icon === "") return "";
-        if (icon.indexOf("/") === 0) return "file://" + icon;
-        if (icon.indexOf("file://") === 0 || icon.indexOf("http://") === 0 || icon.indexOf("https://") === 0 || icon.indexOf("qrc:/") === 0) {
-            return icon;
-        }
-        var cfg = (typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : ((typeof root !== "undefined" && root.shellConfig) ? root.shellConfig : null);
-        if (cfg && typeof cfg.getIcon === "function") {
-            return cfg.getIcon(icon);
-        }
-        return icon;
-    }
+    readonly property string resolvedSource: shellConfig.getIcon(icon)
 
     readonly property color currentIconColor: (mouseArea.containsMouse || active) ? hoverIconColor : iconColor
 

@@ -9,7 +9,7 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 14
 
-    property var theme
+    property var theme: rootTheme
     property var sysStats
 
     property string osName: "Arch Linux"
@@ -64,7 +64,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: 78
         radius: 16
-        color: aboutRoot.theme ? Qt.alpha(aboutRoot.theme.getColor("primaryContainer"), 0.45) : "#2d2a32"
+        color: Qt.alpha(aboutRoot.theme.getColor("primaryContainer"), 0.45)
 
         RowLayout {
             anchors.fill: parent
@@ -75,13 +75,13 @@ ColumnLayout {
                 width: 46
                 height: 46
                 radius: 15
-                color: aboutRoot.theme ? aboutRoot.theme.getColor("primary") : "#ffb3b4"
+                color: aboutRoot.theme.getColor("primary")
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: 24
                     icon: "system/sparkles.svg"
-                    color: aboutRoot.theme ? aboutRoot.theme.getColor("onPrimary") : "#1b1111"
+                    color: aboutRoot.theme.getColor("onPrimary")
                 }
             }
 
@@ -117,7 +117,7 @@ ColumnLayout {
             UI.Icon {
                 size: 16
                 icon: "system/info.svg"
-                color: aboutRoot.theme ? aboutRoot.theme.getColor("primary") : "#ffb3b4"
+                color: aboutRoot.theme.getColor("primary")
             }
             UI.Typography {
                 theme: aboutRoot.theme
@@ -147,7 +147,7 @@ ColumnLayout {
                 UI.Icon {
                     size: 15
                     icon: modelData.icon
-                    color: aboutRoot.theme ? aboutRoot.theme.getColor("onSurfaceVariant") : "#c8c5cc"
+                    color: aboutRoot.theme.getColor("onSurfaceVariant")
                 }
 
                 UI.Typography {

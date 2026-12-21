@@ -12,7 +12,7 @@ ListView {
     flickDeceleration: 1600
     maximumFlickVelocity: 2800
 
-    property var theme
+    property var theme: rootTheme
     property var activeNotifsModel: []
     property var expandedGroupsMap: ({})
 
@@ -40,7 +40,7 @@ ListView {
             var notifObj = n.trackedNotification || n;
             var app = notifObj.appName || notifObj.applicationName || "Other";
             var icon = notifObj.appIcon || notifObj.icon || "";
-            var uid = notifObj._uid || (notifObj.id ? String(notifObj.id) : (notifObj.summary + "_" + notifObj.body + "_" + i));
+            var uid = (notifObj.id ? String(notifObj.id) : (notifObj.summary + "_" + notifObj.body + "_" + i));
 
             if (!groupsMap[app]) {
                 groupsMap[app] = {

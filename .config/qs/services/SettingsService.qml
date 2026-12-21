@@ -11,7 +11,7 @@ Item {
     property int barHeight: 40
     property string barPosition: "top"
     property bool clock24h: false
-    property int cornerRadius: (typeof root !== "undefined" && root.shellConfig) ? root.shellConfig.cornerRadius : (parseInt(Quickshell.env("ROUNDED")) || 16)
+    property int cornerRadius: (root?.shellConfig) ? root.shellConfig.cornerRadius : (parseInt(Quickshell.env("ROUNDED")) || 16)
     property string fontFamily: "Noto Sans"
     property string fontMono: "JetBrainsMono Nerd Font"
     property int fontSize: 12
@@ -42,7 +42,7 @@ Item {
     property var mutedApps: []
     property int notifTimeout: 5
 
-    readonly property string configDir: (typeof root !== "undefined" && root.shellConfig)
+    readonly property string configDir: (root?.shellConfig)
         ? root.shellConfig.quickshellDir
         : (Quickshell.env("HOME") + "/.config/qs")
     readonly property string settingsFilePath: configDir + "/user_settings.json"
@@ -53,6 +53,8 @@ Item {
         id: settingsFile
         path: settingsService.settingsFilePath
         watchChanges: true
+        onFileChanged: reload()
+        onSaveFailed: error => console.error("Settings save failed", error)
         onLoaded: loadSettings()
         onTextChanged: loadSettings()
     }
@@ -60,11 +62,23 @@ Item {
     FileView {
         id: hyprOverridesFile
         path: settingsService.hyprOverridesPath
+        onSaved: Quickshell.execDetached(["hyprctl", "reload"])
+        onSaveFailed: error => console.error("Hyprland settings save failed", error)
     }
 
     FileView {
         id: hypridleFile
         path: settingsService.hypridlePath
+        onSaved: idleRestart.running = true
+        onSaveFailed: error => console.error("Idle settings save failed", error)
+    }
+
+    Process {
+        id: idleRestart
+        command: [Quickshell.env("HOME") + "/.config/hypr/scripts/idle.sh", "reload"]
+        onExited: code => {
+            if (code !== 0) console.error("Failed to restart idle locking", code);
+        }
     }
 
     Timer {
@@ -73,7 +87,6 @@ Item {
         repeat: false
         onTriggered: {
             hyprOverridesFile.setText(buildHyprOverridesLua());
-            Quickshell.execDetached(["hyprctl", "reload"]);
         }
     }
 
@@ -83,7 +96,6 @@ Item {
         repeat: false
         onTriggered: {
             hypridleFile.setText(buildHypridleConf());
-            Quickshell.execDetached(["sh", "-c", "pkill -x hypridle 2>/dev/null || true; exec hypridle -c \"$HOME/.config/hypr/config/hypridle.conf\""]);
         }
     }
 
@@ -101,7 +113,7 @@ Item {
             }
             if (settingsService.rootTheme && typeof settingsService.rootTheme.reloadColors === "function") {
                 settingsService.rootTheme.reloadColors();
-            } else if (typeof root !== "undefined" && root.rootTheme && typeof root.rootTheme.reloadColors === "function") {
+            } else if (root?.rootTheme && typeof root.rootTheme.reloadColors === "function") {
                 root.rootTheme.reloadColors();
             }
         }
@@ -191,14 +203,15 @@ Item {
 
     function buildHypridleConf() {
         var dimSec = Math.max(30, Math.round(settingsService.idleDimMins * 60));
-        var lockSec = Math.max(dimSec + 30, Math.round(settingsService.idleLockMins * 60));
+        var lockSec = Math.max(60, Math.round(settingsService.idleLockMins * 60));
+        dimSec = Math.min(dimSec, lockSec - 30);
         var dpmsSec = lockSec + 30;
         var suspSec = Math.max(dpmsSec + 60, Math.round(settingsService.idleSuspendMins * 60));
-        var acCheck = "sh -c 'for p in /sys/class/power_supply/*; do [ \"$(cat \"$p/type\" 2>/dev/null)\" = \"Mains\" ] && [ \"$(cat \"$p/online\" 2>/dev/null)\" = \"0\" ] && exit 0; done; exit 1'";
+        var acCheck = "~/.config/hypr/scripts/idle.sh battery";
         return [
             "general {",
-            "    lock_cmd = pidof hyprlock || hyprlock -c ~/.config/hypr/config/hyprlock.conf",
-            "    before_sleep_cmd = loginctl lock-session",
+            "    lock_cmd = hyprlock -c ~/.config/hypr/config/hyprlock.conf",
+            "    before_sleep_cmd = ~/.config/hypr/scripts/idle.sh lock",
             "    after_sleep_cmd = hyprctl eval 'hl.dispatch(hl.dsp.dpms({ action = \"enable\" }))'",
             "    ignore_dbus_inhibit = false",
             "    ignore_systemd_inhibit = false",
@@ -218,7 +231,7 @@ Item {
             "",
             "listener {",
             "    timeout = " + lockSec,
-            "    on-timeout = loginctl lock-session",
+            "    on-timeout = ~/.config/hypr/scripts/idle.sh lock",
             "}",
             "",
             "listener {",
@@ -259,6 +272,10 @@ Item {
     }
 
     function saveSettings(syncHyprland, syncIdle) {
+        if (syncIdle) {
+            idleDimMins = Math.max(1, Math.min(idleDimMins, idleLockMins - 1));
+            idleSuspendMins = Math.max(idleSuspendMins, idleLockMins + 2);
+        }
         isInternalSave = true;
         var str = JSON.stringify(getSettingsObject(), null, 2);
         settingsFile.setText(str);
@@ -345,7 +362,7 @@ Item {
     function loadSettings() {
         var fileText = "";
         try {
-            fileText = (typeof settingsFile.text === "function") ? settingsFile.text() : settingsFile.text;
+            fileText = settingsFile.text();
         } catch (e) {}
 
         if (fileText && fileText.trim().length > 0) {

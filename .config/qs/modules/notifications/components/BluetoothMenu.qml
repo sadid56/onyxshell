@@ -12,7 +12,7 @@ Item {
     visible: expanded || opacity > 0.01
     clip: true
 
-    property var theme
+    property var theme: rootTheme
     property bool expanded: false
 
     readonly property var adapter: Bluetooth.defaultAdapter
@@ -41,7 +41,7 @@ Item {
         anchors.top: parent.top
         implicitHeight: btCol.implicitHeight + 16
         radius: 14
-        color: btMenuRoot.theme ? Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.45) : "#2a272b"
+        color: Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.45)
 
         ColumnLayout {
             id: btCol
@@ -71,9 +71,9 @@ Item {
                     radius: 10
                     readonly property bool isConn: modelData.connected
                     color: isConn
-                        ? (btMenuRoot.theme ? btMenuRoot.theme.getColor("primary") : "#ffb3b4")
+                        ? btMenuRoot.theme.getColor("primary")
                         : (devMouse.containsMouse
-                            ? (btMenuRoot.theme ? Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.85) : "#3d383c")
+                            ? Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.85)
                             : "transparent")
 
                     Behavior on color { ColorAnimation { duration: 120 } }
@@ -88,8 +88,8 @@ Item {
                             size: 15
                             icon: devItem.isConn ? "bluetooth/bluetooth.svg" : "bluetooth/bluetooth-disabled.svg"
                             color: devItem.isConn
-                                ? (btMenuRoot.theme ? btMenuRoot.theme.getColor("onPrimary") : "#1b1111")
-                                : (btMenuRoot.theme ? btMenuRoot.theme.getColor("onSurfaceVariant") : "#c8c5cc")
+                                ? btMenuRoot.theme.getColor("onPrimary")
+                                : btMenuRoot.theme.getColor("onSurfaceVariant")
                         }
 
                         UI.Typography {
@@ -99,8 +99,8 @@ Item {
                             variant: "labelMedium"
                             font.bold: devItem.isConn
                             color: devItem.isConn
-                                ? (btMenuRoot.theme ? btMenuRoot.theme.getColor("onPrimary") : "#1b1111")
-                                : (btMenuRoot.theme ? btMenuRoot.theme.getColor("onSurface") : "#e5e1e3")
+                                ? btMenuRoot.theme.getColor("onPrimary")
+                                : btMenuRoot.theme.getColor("onSurface")
                             elide: Text.ElideRight
                         }
 
@@ -110,7 +110,7 @@ Item {
                             text: Math.round(modelData.battery * 100) + "%"
                             variant: "labelSmall"
                             font.bold: true
-                            color: btMenuRoot.theme ? btMenuRoot.theme.getColor("onPrimary") : "#1b1111"
+                            color: btMenuRoot.theme.getColor("onPrimary")
                         }
                     }
 

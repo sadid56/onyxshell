@@ -5,7 +5,8 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 import Quickshell.DBusMenu
-import Quickshell.Hyprland
+import Quickshell.Wayland
+import "../../../core/Activation.js" as Activation
 import "../widgets"
 import "../../../components/containers"
 import "../../../components/ui" as UI
@@ -18,7 +19,7 @@ LayerWindow {
     property bool active: false
     visible: active || morphContainer.opacity > 0.01 || morphContainer.width > (collapsedWidth + 2)
 
-    property var theme
+    property var theme: rootTheme
     property real targetX: -1
     property var activeTrayItem: null
 
@@ -90,12 +91,7 @@ LayerWindow {
     }
 
     function focusTrayApp(trayItem) {
-        if (!trayItem) return;
-        var target = trayItem.id || trayItem.title || "";
-        if (target) {
-            var clean = target.split(".").pop().replace(/-desktop/g, "");
-            Hyprland.dispatch("focuswindow " + clean);
-        }
+        Activation.focus(ToplevelManager.toplevels.values, trayItem?.id || trayItem?.title);
     }
 
     onActiveChanged: {
@@ -120,9 +116,11 @@ LayerWindow {
         }
     }
 
-    readonly property int currentBarHeight: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
+    readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
     readonly property int hyprGap: 8
-    readonly property int popupTopY: currentBarHeight + hyprGap
+    readonly property int popupTopY: root?.settingsService?.barPosition === "bottom"
+        ? Math.max(hyprGap, height - currentBarHeight - hyprGap - expandedHeight)
+        : currentBarHeight + hyprGap
 
     Item {
         id: morphAnchor
@@ -140,7 +138,7 @@ LayerWindow {
             width: trayMenuWindow.active ? trayMenuWindow.expandedWidth : trayMenuWindow.collapsedWidth
             height: trayMenuWindow.active ? trayMenuWindow.expandedHeight : 34
             radius: trayMenuWindow.active ? 16 : 17
-            color: trayMenuWindow.theme ? trayMenuWindow.theme.getColor("surface") : "#1e1e2e"
+            color: trayMenuWindow.theme.getColor("surface")
             clip: true
             opacity: (trayMenuWindow.active || width > (trayMenuWindow.collapsedWidth + 2)) ? 1.0 : 0.0
 
@@ -224,7 +222,7 @@ LayerWindow {
                 Rectangle {
                     width: parent.width
                     height: 1
-                    color: trayMenuWindow.theme ? trayMenuWindow.theme.getColor("outlineVariant") : "#ffffff"
+                    color: trayMenuWindow.theme.getColor("outlineVariant")
                     opacity: 0.25
                 }
 
@@ -239,7 +237,7 @@ LayerWindow {
                     pillMargin: 2
                     pillRadius: 12
                     showBottomFade: false
-                    pillColor: trayMenuWindow.theme ? trayMenuWindow.theme.getColor("surfaceVariant") : "#302f38"
+                    pillColor: trayMenuWindow.theme.getColor("surfaceVariant")
                     model: menuOpener.children
 
                     delegate: TrayMenuItemDelegate {
@@ -267,7 +265,7 @@ LayerWindow {
             anchors.leftMargin: -0.5
             alignBottom: true
             alignRight: false
-            color: trayMenuWindow.theme ? trayMenuWindow.theme.getColor("surface") : "#1e1e2e"
+            color: trayMenuWindow.theme.getColor("surface")
             visible: subMenuContainer.visible && subMenuContainer.width > 20 && subMenuContainer.y > 4
             z: 2
         }
@@ -280,7 +278,7 @@ LayerWindow {
             anchors.leftMargin: -0.5
             alignBottom: false
             alignRight: false
-            color: trayMenuWindow.theme ? trayMenuWindow.theme.getColor("surface") : "#1e1e2e"
+            color: trayMenuWindow.theme.getColor("surface")
             visible: subMenuContainer.visible && subMenuContainer.width > 20 && (subMenuContainer.y + subMenuContainer.height < morphContainer.height - 4)
             z: 2
         }
@@ -293,7 +291,7 @@ LayerWindow {
             width: (trayMenuWindow.active && Boolean(trayMenuWindow.activeSubMenuItem)) ? trayMenuWindow.subMenuWidth : 0
             height: (trayMenuWindow.active && Boolean(trayMenuWindow.activeSubMenuItem)) ? Math.min(420, Math.max(40, (subMenuList ? subMenuList.contentHeight : 0) + 20)) : 0
             radius: 16
-            color: trayMenuWindow.theme ? trayMenuWindow.theme.getColor("surface") : "#1e1e2e"
+            color: trayMenuWindow.theme.getColor("surface")
             clip: true
             opacity: width > 10 ? 1.0 : 0.0
             visible: opacity > 0.01
@@ -349,7 +347,7 @@ LayerWindow {
                 pillMargin: 2
                 pillRadius: 12
                 showBottomFade: false
-                pillColor: trayMenuWindow.theme ? trayMenuWindow.theme.getColor("surfaceVariant") : "#302f38"
+                pillColor: trayMenuWindow.theme.getColor("surfaceVariant")
                 model: subMenuOpener.children
 
                 delegate: TrayMenuItemDelegate {

@@ -10,6 +10,8 @@ SHARED_BASE_PKGS=(
     nautilus
     firefox
     jq
+    neovim
+    cliphist
     socat
     kitty
     fish
@@ -46,7 +48,6 @@ get_distro_packages() {
                 quickshell
                 matugen
                 python
-                cliphist
                 satty
                 noto-fonts
                 noto-fonts-cjk
@@ -57,7 +58,6 @@ get_distro_packages() {
         fedora)
             pkgs+=(
                 NetworkManager
-                cliphist
                 python3
                 pipewire-pulseaudio
                 google-noto-sans-cjk-fonts

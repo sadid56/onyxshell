@@ -17,12 +17,12 @@ Popup {
 
     contentRectY: active ? Screen.height - popupHeight - 20 : Screen.height + 20
 
-    readonly property string quickshellDir: (typeof root !== "undefined" && root && root.shellConfig)
+    readonly property string quickshellDir: (root?.shellConfig)
         ? root.shellConfig.quickshellDir
         : (Quickshell.env("HOME") + "/.config/qs")
-    readonly property string wallpapersDir: (typeof root !== "undefined" && root && root.shellConfig)
-        ? (root.shellConfig.homeDir + "/Pictures/wallpapers")
-        : (Quickshell.env("HOME") + "/Pictures/wallpapers")
+    readonly property string wallpapersDir: (root?.shellConfig)
+        ? (root.shellConfig.homeDir + "/Pictures/Wallpapers")
+        : (Quickshell.env("HOME") + "/Pictures/Wallpapers")
 
     readonly property var wallpapersList: wallpaperIndex.images
     property bool animationsEnabled: false
@@ -31,6 +31,7 @@ Popup {
         id: currentWallpaperFile
         path: wallpaperWindow.quickshellDir + "/current_wallpaper"
         watchChanges: true
+        onFileChanged: reload()
         blockLoading: true
     }
 
@@ -69,7 +70,7 @@ Popup {
             if (currentWallpaperFile && typeof currentWallpaperFile.reload === "function") {
                 currentWallpaperFile.reload();
             }
-            var fileText = (typeof currentWallpaperFile.text === "function") ? currentWallpaperFile.text() : currentWallpaperFile.text;
+            var fileText = currentWallpaperFile.text();
             if (fileText) currentPath = fileText.trim();
         }
 
@@ -116,6 +117,8 @@ Popup {
                 awwwArgs = "--transition-type " + chosen + " --transition-angle " + angle + " --transition-duration 1.5 --transition-fps 144 --transition-bezier .54,0,.34,.99";
             }
             running = false;
+            const settings = root?.settingsService;
+            environment = { "ONYX_ACCENT": settings?.resolveColor(settings.accentColor) ?? "auto" };
             command = [Quickshell.env("HOME") + "/.config/hypr/scripts/palette.sh",
                        "wallpaper", filePath].concat(awwwArgs.split(" "));
             running = true;

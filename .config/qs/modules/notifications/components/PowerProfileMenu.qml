@@ -8,7 +8,7 @@ import "../../../components/ui" as UI
 Item {
     id: profileRoot
 
-    property var theme
+    property var theme: rootTheme
     property bool expanded: false
     property string currentProfile: "performance"
 
@@ -40,14 +40,14 @@ Item {
         anchors.right: parent.right
         height: 40
         radius: 12
-        color: profileRoot.theme ? profileRoot.theme.getColor("surfaceVariant") : "#524343"
+        color: profileRoot.theme.getColor("surfaceVariant")
 
         Rectangle {
             id: activePill
             height: parent.height - 6
             y: 3
             radius: 9
-            color: profileRoot.theme ? profileRoot.theme.getColor("primary") : "#ffb3b4"
+            color: profileRoot.theme.getColor("primary")
             z: 0
 
             readonly property real segWidth: (cardWrapper.width - 12) / 3
@@ -87,13 +87,13 @@ Item {
                         IconImage {
                             width: 17
                             height: 17
-                            source: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon(modelData.icon)
+                            source: shellConfig.getIcon(modelData.icon)
                             layer.enabled: true
                             layer.effect: MultiEffect {
                                 colorization: 1.0
                                 colorizationColor: profileRoot.currentProfile === modelData.profileId ?
-                                       (profileRoot.theme ? profileRoot.theme.getColor("onPrimary") : "#561d21") :
-                                       (profileRoot.theme ? profileRoot.theme.getColor("onSurface") : "#f0dede")
+                                       profileRoot.theme.getColor("onPrimary") :
+                                       profileRoot.theme.getColor("onSurface")
                             }
                         }
 
@@ -103,8 +103,8 @@ Item {
                             variant: "bodySmall"
                             font.bold: profileRoot.currentProfile === modelData.profileId
                             color: profileRoot.currentProfile === modelData.profileId ?
-                                   (profileRoot.theme ? profileRoot.theme.getColor("onPrimary") : "#561d21") :
-                                   (profileRoot.theme ? profileRoot.theme.getColor("onSurface") : "#f0dede")
+                                   profileRoot.theme.getColor("onPrimary") :
+                                   profileRoot.theme.getColor("onSurface")
 
                             Behavior on color { ColorAnimation { duration: 150 } }
                         }

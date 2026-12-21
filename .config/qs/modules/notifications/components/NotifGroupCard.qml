@@ -11,10 +11,10 @@ Rectangle {
     implicitHeight: groupMainCol.implicitHeight + 20
     height: implicitHeight
     radius: 16
-    color: groupCardRoot.theme ? Qt.alpha(groupCardRoot.theme.getColor("surfaceVariant"), 0.45) : "#262528"
+    color: Qt.alpha(groupCardRoot.theme.getColor("surfaceVariant"), 0.45)
     clip: true
 
-    property var theme
+    property var theme: rootTheme
     property var groupData: modelData
     property var parentList
     property bool isExpanded: parentList ? parentList.isGroupExpanded(groupName) : false
@@ -54,7 +54,7 @@ Rectangle {
                 width: 36
                 height: 36
                 radius: 18
-                color: groupCardRoot.theme ? Qt.alpha(groupCardRoot.theme.getColor("primaryContainer"), 0.55) : "#343238"
+                color: Qt.alpha(groupCardRoot.theme.getColor("primaryContainer"), 0.55)
                 Layout.alignment: Qt.AlignTop
 
                 IconImage {
@@ -92,8 +92,8 @@ Rectangle {
                         implicitWidth: Math.max(28, expandPillRow.implicitWidth + 12)
                         radius: 11
                         color: expandPillMouse.containsMouse
-                            ? (groupCardRoot.theme ? Qt.alpha(groupCardRoot.theme.getColor("surfaceVariant"), 0.95) : "#444248")
-                            : (groupCardRoot.theme ? Qt.alpha(groupCardRoot.theme.getColor("surface"), 0.65) : "#1d1c1f")
+                            ? Qt.alpha(groupCardRoot.theme.getColor("surfaceVariant"), 0.95)
+                            : Qt.alpha(groupCardRoot.theme.getColor("surface"), 0.65)
 
                         Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -114,7 +114,7 @@ Rectangle {
                             UI.Icon {
                                 size: 13
                                 icon: "actions/chevron-down.svg"
-                                color: groupCardRoot.theme ? groupCardRoot.theme.getColor("onSurface") : "#e5e1e3"
+                                color: groupCardRoot.theme.getColor("onSurface")
                                 rotation: groupCardRoot.isExpanded ? 180 : 0
                                 Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                             }

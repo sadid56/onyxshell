@@ -8,7 +8,7 @@ import "../../../components/ui" as UI
 Item {
     id: sysStatsRoot
 
-    property var theme
+    property var theme: rootTheme
     property var sysStats
     property var toggleNotifications: null
     property var toggleWifi: null
@@ -18,10 +18,10 @@ Item {
     implicitWidth: rowLayout.implicitWidth
 
     function pressureColor(value) {
-        if (value >= 90) return sysStatsRoot.theme ? sysStatsRoot.theme.getColor("error") : "#ff5555";
-        if (value >= 70) return sysStatsRoot.theme ? sysStatsRoot.theme.getColor("tertiary") : "#ffb74d";
-        if (value >= 50) return sysStatsRoot.theme ? sysStatsRoot.theme.getColor("primary") : "#D0BCFF";
-        return sysStatsRoot.theme ? sysStatsRoot.theme.getColor("onSurface") : "#FFFFFF";
+        if (value >= 90) return sysStatsRoot.theme.getColor("error");
+        if (value >= 70) return sysStatsRoot.theme.getColor("tertiary");
+        if (value >= 50) return sysStatsRoot.theme.getColor("primary");
+        return sysStatsRoot.theme.getColor("onSurface");
     }
 
     RowLayout {
@@ -34,7 +34,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             UI.Icon {
                 size: 15
-                icon: ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : root.shellConfig).getCpuIcon()
+                icon: shellConfig.getCpuIcon()
                 color: sysStatsRoot.pressureColor(sysStatsRoot.sysStats.cpuUsage)
                 Layout.alignment: Qt.AlignVCenter
                 Behavior on color { ColorAnimation { duration: 400 } }
@@ -60,7 +60,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             UI.Icon {
                 size: 15
-                icon: ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : root.shellConfig).getSwapIcon()
+                icon: shellConfig.getSwapIcon()
                 color: sysStatsRoot.pressureColor(sysStatsRoot.sysStats.swapUsage || 0)
                 Layout.alignment: Qt.AlignVCenter
                 Behavior on color { ColorAnimation { duration: 400 } }
@@ -86,7 +86,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             UI.Icon {
                 size: 15
-                icon: ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : root.shellConfig).getMemoryIcon()
+                icon: shellConfig.getMemoryIcon()
                 color: sysStatsRoot.pressureColor(sysStatsRoot.sysStats.memUsage)
                 Layout.alignment: Qt.AlignVCenter
                 Behavior on color { ColorAnimation { duration: 400 } }
@@ -113,13 +113,13 @@ Item {
 
             UI.Icon {
                 size: 22
-                icon: ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : root.shellConfig).getBatteryIcon(
+                icon: shellConfig.getBatteryIcon(
                     sysStatsRoot.sysStats.batteryPercentage,
                     sysStatsRoot.sysStats.batteryIsCharging
                 )
                 color: sysStatsRoot.sysStats.batteryPercentage < 20
-                    ? (sysStatsRoot.theme ? sysStatsRoot.theme.getColor("error") : "#ff5555")
-                    : (sysStatsRoot.theme ? sysStatsRoot.theme.getColor("onSurface") : "#FFFFFF")
+                    ? sysStatsRoot.theme.getColor("error")
+                    : sysStatsRoot.theme.getColor("onSurface")
                 Layout.alignment: Qt.AlignVCenter
             }
 
@@ -133,8 +133,8 @@ Item {
                 Layout.maximumWidth: 28
                 horizontalAlignment: Text.AlignLeft
                 color: sysStatsRoot.sysStats.batteryPercentage < 20
-                    ? (sysStatsRoot.theme ? sysStatsRoot.theme.getColor("error") : "#ff5555")
-                    : (sysStatsRoot.theme ? sysStatsRoot.theme.getColor("onSurface") : "#FFFFFF")
+                    ? sysStatsRoot.theme.getColor("error")
+                    : sysStatsRoot.theme.getColor("onSurface")
                 Layout.alignment: Qt.AlignVCenter
             }
         }

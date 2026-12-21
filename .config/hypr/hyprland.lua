@@ -11,6 +11,12 @@ package.loaded["lua.input"] = nil
 package.loaded["lua.animation"] = nil
 package.loaded["theme.colors"] = nil
 
+local ok, overrides = pcall(require, "lua.overrides")
+if not ok or type(overrides) ~= "table" then
+    if not ok then print("Ignoring invalid overrides: " .. tostring(overrides)) end
+    package.loaded["lua.overrides"] = {}
+end
+
 require("lua.monitors")
 require("lua.programs")
 require("lua.env")

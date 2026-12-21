@@ -37,7 +37,8 @@ config="$HOME/.config"
 private="$config/hypr/onyx"
 if [[ ! -f "$private/matugen/config.toml" || ! -f "$config/qs/shell.qml" ||
       ! -f "$config/hypr/lua/dropdown.lua" || ! -f "$config/hypr/scripts/toggle_float.py" ||
-      ! -f "$config/qs/scripts/clipboard.py" ]]; then
+      ! -f "$config/hypr/scripts/idle.sh" || ! -f "$config/qs/core/Activation.js" ||
+      ! -f "$config/qs/modules/emoji/EmojiPicker.qml" || ! -f "$config/qs/scripts/clipboard.py" ]]; then
     print_error "Current Onyxshell helpers missing. Skipping sync to protect the repository."
     exit 1
 fi
@@ -45,7 +46,8 @@ fi
 # Never import shared desktop settings or generated terminal palettes.
 for dir in hypr qs; do
     rsync -av --delete --exclude=/onyx/ --exclude=/c_tools/ --exclude=__pycache__/ \
-        --exclude='test_*.qml' --exclude=current_wallpaper \
+        --exclude='test_*.qml' --exclude=current_wallpaper --exclude=user_settings.json --exclude=/lua/overrides.lua --exclude=/monitors.local.lua \
+        --exclude=/config/hypridle.conf --exclude=/theme/colors.lua --exclude=/colors.json \
         "$config/$dir/" "$REPO_DIR/.config/$dir/"
 done
 for dir in kitty fish fastfetch matugen; do
@@ -55,9 +57,6 @@ done
 cp "$private/starship.toml" "$REPO_DIR/.config/starship.toml"
 portal=xdg-desktop-portal/hyprland-portals.conf
 cp "$config/$portal" "$REPO_DIR/.config/$portal"
-if [ -f "$config/chrome-flags.conf" ]; then
-    cp "$config/chrome-flags.conf" "$REPO_DIR/.config/chrome-flags.conf"
-fi
 
 echo ""
 echo -e "${GREEN}✨ Dotfiles synchronization completed successfully!${RESET}"

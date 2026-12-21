@@ -4,7 +4,7 @@ import QtQuick.Layouts
 Rectangle {
     id: dividerRoot
 
-    property var theme
+    property var theme: rootTheme
     property bool horizontal: false
     property real dividerOpacity: 0.45
     property string customColor: ""
@@ -22,6 +22,6 @@ Rectangle {
     Layout.leftMargin: 6
     Layout.rightMargin: 6
 
-    color: (customColor && customColor !== "") ? customColor : (dividerRoot.theme ? dividerRoot.theme.getColor("outline") : "#9f8c8c")
+    color: (customColor && customColor !== "") ? customColor : dividerRoot.theme.getColor("outline")
     opacity: dividerOpacity
 }

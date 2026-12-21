@@ -15,7 +15,7 @@ LayerWindow {
     property bool active: false
     visible: active || morphContainer.opacity > 0.01
 
-    property var theme
+    property var theme: rootTheme
     property real targetX: -1
     property var mediaService: typeof root !== "undefined" ? root.mediaService : null
 
@@ -56,9 +56,11 @@ LayerWindow {
         onClicked: mediaWindow.active = false
     }
 
-    readonly property int currentBarHeight: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
+    readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
     readonly property int hyprGap: 8
-    readonly property int popupTopY: currentBarHeight + hyprGap
+    readonly property int popupTopY: root?.settingsService?.barPosition === "bottom"
+        ? Math.max(hyprGap, height - currentBarHeight - hyprGap - popupHeight)
+        : currentBarHeight + hyprGap
 
     Rectangle {
         id: morphContainer
@@ -69,9 +71,9 @@ LayerWindow {
         width: mediaWindow.popupWidth
         height: mediaWindow.popupHeight
         radius: 16
-        color: mediaWindow.theme ? mediaWindow.theme.getColor("surface") : "#1e1e2e"
+        color: mediaWindow.theme.getColor("surface")
         border.width: 1
-        border.color: mediaWindow.theme ? Qt.alpha(mediaWindow.theme.getColor("outlineVariant"), 0.3) : "#404040"
+        border.color: Qt.alpha(mediaWindow.theme.getColor("outlineVariant"), 0.3)
         clip: true
 
         opacity: mediaWindow.active ? 1.0 : 0.0

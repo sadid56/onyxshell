@@ -12,7 +12,7 @@ GridLayout {
     rowSpacing: 8
     columnSpacing: 8
 
-    property var theme
+    property var theme: rootTheme
     property bool isMuted: false
     property bool isMicMuted: false
     property bool soundExpanded: false
@@ -49,10 +49,10 @@ GridLayout {
         Layout.preferredHeight: 52
         radius: 14
         color: muteMouse.containsMouse
-            ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85) : "#3a3030")
-            : (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50) : "#2d2424")
+            ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
+            : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50)
         border.width: 1
-        border.color: quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3) : "#453838"
+        border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
         Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -67,18 +67,18 @@ GridLayout {
                 Layout.alignment: Qt.AlignVCenter
                 radius: 18
                 color: !quickActionsRoot.isMuted
-                    ? (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("primary") : "#ffb3b4")
-                    : (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4) : "#403535")
+                    ? quickActionsRoot.theme.getColor("primary")
+                    : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
                 Behavior on color { ColorAnimation { duration: 160 } }
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: 18
-                    icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getSpeakerIcon(quickActionsRoot.isMuted)
+                    icon: shellConfig.getSpeakerIcon(quickActionsRoot.isMuted)
                     color: !quickActionsRoot.isMuted
-                        ? (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onPrimary") : "#000000")
-                        : (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8")
+                        ? quickActionsRoot.theme.getColor("onPrimary")
+                        : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
             }
 
@@ -114,14 +114,14 @@ GridLayout {
                 Layout.alignment: Qt.AlignVCenter
                 radius: 13
                 color: soundExpandMouse.containsMouse
-                    ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("primary"), 0.2) : "#453838")
+                    ? Qt.alpha(quickActionsRoot.theme.getColor("primary"), 0.2)
                     : "transparent"
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: 13
                     icon: "actions/chevron-down.svg"
-                    color: quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8"
+                    color: quickActionsRoot.theme.getColor("onSurfaceVariant")
                     rotation: quickActionsRoot.soundExpanded ? 180 : 0
                     Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 }
@@ -155,10 +155,10 @@ GridLayout {
         Layout.preferredHeight: 52
         radius: 14
         color: btMouse.containsMouse
-            ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85) : "#3a3030")
-            : (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50) : "#2d2424")
+            ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
+            : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50)
         border.width: 1
-        border.color: quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3) : "#453838"
+        border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
         Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -173,8 +173,8 @@ GridLayout {
                 Layout.alignment: Qt.AlignVCenter
                 radius: 18
                 color: quickActionsRoot.btEnabled
-                    ? (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("primary") : "#ffb3b4")
-                    : (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4) : "#403535")
+                    ? quickActionsRoot.theme.getColor("primary")
+                    : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
                 Behavior on color { ColorAnimation { duration: 160 } }
 
@@ -183,8 +183,8 @@ GridLayout {
                     size: 18
                     icon: quickActionsRoot.btEnabled ? "bluetooth/bluetooth.svg" : "bluetooth/bluetooth-disabled.svg"
                     color: quickActionsRoot.btEnabled
-                        ? (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onPrimary") : "#000000")
-                        : (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8")
+                        ? quickActionsRoot.theme.getColor("onPrimary")
+                        : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
             }
 
@@ -220,14 +220,14 @@ GridLayout {
                 Layout.alignment: Qt.AlignVCenter
                 radius: 13
                 color: btExpandMouse.containsMouse
-                    ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("primary"), 0.2) : "#453838")
+                    ? Qt.alpha(quickActionsRoot.theme.getColor("primary"), 0.2)
                     : "transparent"
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: 13
                     icon: "actions/chevron-down.svg"
-                    color: quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8"
+                    color: quickActionsRoot.theme.getColor("onSurfaceVariant")
                     rotation: quickActionsRoot.bluetoothExpanded ? 180 : 0
                     Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                 }
@@ -265,10 +265,10 @@ GridLayout {
         Layout.preferredHeight: 52
         radius: 14
         color: nightLightMouse.containsMouse
-            ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85) : "#3a3030")
-            : (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50) : "#2d2424")
+            ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
+            : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50)
         border.width: 1
-        border.color: quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3) : "#453838"
+        border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
         Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -283,18 +283,18 @@ GridLayout {
                 Layout.alignment: Qt.AlignVCenter
                 radius: 18
                 color: quickActionsRoot.nightLightEnabled
-                    ? (quickActionsRoot.theme ? (quickActionsRoot.theme.getColor("tertiary") || "#ffb875") : "#ffb875")
-                    : (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4) : "#403535")
+                    ? quickActionsRoot.theme.getColor("tertiary")
+                    : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
                 Behavior on color { ColorAnimation { duration: 160 } }
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: 18
-                    icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/moon.svg")
+                    icon: shellConfig.getIcon("system/moon.svg")
                     color: quickActionsRoot.nightLightEnabled
                         ? "#000000"
-                        : (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8")
+                        : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
             }
 
@@ -345,8 +345,8 @@ GridLayout {
                     rotation: quickActionsRoot.nightLightExpanded ? 90 : 0
                     Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                     color: quickActionsRoot.nightLightExpanded
-                        ? (quickActionsRoot.theme ? (quickActionsRoot.theme.getColor("tertiary") || "#ffb875") : "#ffb875")
-                        : (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8")
+                        ? quickActionsRoot.theme.getColor("tertiary")
+                        : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
 
                 MouseArea {
@@ -380,10 +380,10 @@ GridLayout {
         Layout.preferredHeight: 52
         radius: 14
         color: micMouse.containsMouse
-            ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85) : "#3a3030")
-            : (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50) : "#2d2424")
+            ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
+            : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50)
         border.width: 1
-        border.color: quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3) : "#453838"
+        border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
         Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -398,18 +398,18 @@ GridLayout {
                 Layout.alignment: Qt.AlignVCenter
                 radius: 18
                 color: !quickActionsRoot.isMicMuted
-                    ? (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("primary") : "#ffb3b4")
-                    : (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4) : "#403535")
+                    ? quickActionsRoot.theme.getColor("primary")
+                    : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
                 Behavior on color { ColorAnimation { duration: 160 } }
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: 18
-                    icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getMicIcon(quickActionsRoot.isMicMuted)
+                    icon: shellConfig.getMicIcon(quickActionsRoot.isMicMuted)
                     color: !quickActionsRoot.isMicMuted
-                        ? (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onPrimary") : "#000000")
-                        : (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8")
+                        ? quickActionsRoot.theme.getColor("onPrimary")
+                        : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
             }
 
@@ -460,8 +460,8 @@ GridLayout {
                     rotation: quickActionsRoot.micExpanded ? 90 : 0
                     Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                     color: quickActionsRoot.micExpanded
-                        ? (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("primary") : "#ffb3b4")
-                        : (quickActionsRoot.theme ? quickActionsRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8")
+                        ? quickActionsRoot.theme.getColor("primary")
+                        : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
 
                 MouseArea {

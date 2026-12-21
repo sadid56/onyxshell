@@ -9,6 +9,28 @@ QtObject {
     property var statusBar: null
     property var theme: null
 
+    property var brightnessWriter: Process {
+        id: writer
+        property int pending: 0
+
+        function flush() {
+            if (running || !pending) return;
+            const amount = Math.min(100, Math.abs(pending) * 5);
+            command = ["brightnessctl", "-m", "-e4", "-n2", "set", amount + (pending > 0 ? "%+" : "%-")];
+            pending = 0;
+            running = true;
+        }
+
+        stdout: SplitParser {
+            onRead: line => {
+                const percent = parseInt(line.split(",")[3], 10);
+                if (Number.isFinite(percent)) ipcServiceRoot.popupManager?.osdPopup?.showBrightness(percent);
+            }
+        }
+
+        onExited: Qt.callLater(writer.flush)
+    }
+
     property var handler: IpcHandler {
         target: "shell"
 
@@ -39,6 +61,22 @@ QtObject {
             }
         }
 
+        function clearClipboard(): void {
+            ipcServiceRoot.popupManager?.clipboardService?.wipe();
+        }
+
+        function brightness(direction: string): void {
+            writer.pending += direction === "up" ? 1 : -1;
+            writer.flush();
+        }
+
+        function media(action: string): void {
+            const player = ipcServiceRoot.popupManager?.mediaService;
+            if (action === "next") player?.next();
+            else if (action === "previous") player?.previous();
+            else if (action === "toggle") player?.playPause();
+        }
+
         function toggleClipboard(): void {
             if (ipcServiceRoot.popupManager) {
                 ipcServiceRoot.popupManager.toggleLoaderActive(ipcServiceRoot.popupManager.clipboardLoader);
@@ -46,6 +84,9 @@ QtObject {
         }
 
         function toggleEmoji(): void {
+            if (ipcServiceRoot.popupManager) {
+                ipcServiceRoot.popupManager.toggleLoaderActive(ipcServiceRoot.popupManager.emojiLoader);
+            }
         }
 
         function toggleWallpaperSelector(): void {
@@ -56,7 +97,7 @@ QtObject {
 
         function toggleBar(): void {
             if (ipcServiceRoot.statusBar) {
-                ipcServiceRoot.statusBar.visible = !ipcServiceRoot.statusBar.visible;
+                ipcServiceRoot.statusBar.userHidden = !ipcServiceRoot.statusBar.userHidden;
             }
         }
 
@@ -81,22 +122,12 @@ QtObject {
             else osd.show(kind, "system/info.svg", value, 100, false);
         }
 
-        function toggleAltTab(): void {
-            if (ipcServiceRoot.popupManager) {
-                ipcServiceRoot.popupManager.toggleAltTab();
-            }
+        function switchWindow(offset: int): void {
+            ipcServiceRoot.popupManager?.switchWindow(offset);
         }
 
-        function toggleAltTabPrev(): void {
-            if (ipcServiceRoot.popupManager) {
-                ipcServiceRoot.popupManager.toggleAltTabPrev();
-            }
-        }
-
-        function quickSwitchAltTab(): void {
-            if (ipcServiceRoot.popupManager) {
-                ipcServiceRoot.popupManager.quickSwitchAltTab();
-            }
+        function switchNow(offset: int): void {
+            ipcServiceRoot.popupManager?.altTab?.switchNow(offset);
         }
 
         function closeAltTab(): void {
@@ -106,9 +137,7 @@ QtObject {
         }
 
         function reloadTheme(): void {
-            if (ipcServiceRoot.theme && typeof ipcServiceRoot.theme.reloadColors === "function") {
-                ipcServiceRoot.theme.reloadColors();
-            }
+            ipcServiceRoot.theme?.reloadColors();
         }
 
         function confirmShutdown(): void {
@@ -122,8 +151,7 @@ QtObject {
                     cancelText: "Cancel",
                     isDanger: true,
                     onConfirm: () => {
-                        var home = Quickshell.env("HOME") || "/home";
-                        Quickshell.execDetached(["bash", home + "/.config/hypr/scripts/shutdown.sh"]);
+                        Quickshell.execDetached([shellConfig.homeDir + "/.config/hypr/scripts/shutdown.sh"]);
                     }
                 });
             }

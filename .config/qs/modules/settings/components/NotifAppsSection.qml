@@ -8,7 +8,7 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 8
 
-    property var theme
+    property var theme: rootTheme
     property var settingsService
     property var appService
 
@@ -59,7 +59,7 @@ ColumnLayout {
         UI.Icon {
             size: 16
             icon: "notifications/bell.svg"
-            color: notifAppsRoot.theme ? notifAppsRoot.theme.getColor("primary") : "#ffb3b4"
+            color: notifAppsRoot.theme.getColor("primary")
         }
         UI.Typography {
             theme: notifAppsRoot.theme
@@ -93,7 +93,7 @@ ColumnLayout {
                 readonly property bool isMuted: notifAppsRoot.settingsService ? notifAppsRoot.settingsService.isAppMuted(modelData.name) : false
                 readonly property bool allowed: !isMuted
                 color: appRowMouse.containsMouse
-                    ? (notifAppsRoot.theme ? Qt.alpha(notifAppsRoot.theme.getColor("surfaceVariant"), 0.45) : "#2d2a2e")
+                    ? Qt.alpha(notifAppsRoot.theme.getColor("surfaceVariant"), 0.45)
                     : "transparent"
 
                 Behavior on color { ColorAnimation { duration: 120 } }
@@ -116,7 +116,7 @@ ColumnLayout {
                         size: 20
                         icon: "system/default-app.svg"
                         visible: (modelData.icon || "") === ""
-                        color: notifAppsRoot.theme ? notifAppsRoot.theme.getColor("onSurfaceVariant") : "#c8c5cc"
+                        color: notifAppsRoot.theme.getColor("onSurfaceVariant")
                         Layout.alignment: Qt.AlignVCenter
                     }
 
@@ -137,10 +137,10 @@ ColumnLayout {
                         Layout.alignment: Qt.AlignVCenter
                         radius: 12
                         color: appRow.allowed
-                            ? (notifAppsRoot.theme ? notifAppsRoot.theme.getColor("primary") : "#ffb3b4")
+                            ? notifAppsRoot.theme.getColor("primary")
                             : "transparent"
                         border.width: appRow.allowed ? 0 : 1.5
-                        border.color: notifAppsRoot.theme ? Qt.alpha(notifAppsRoot.theme.getColor("outline"), 0.75) : "#777777"
+                        border.color: Qt.alpha(notifAppsRoot.theme.getColor("outline"), 0.75)
 
                         Behavior on color { ColorAnimation { duration: 150 } }
 
@@ -151,8 +151,8 @@ ColumnLayout {
                             anchors.verticalCenter: parent.verticalCenter
                             x: appRow.allowed ? (parent.width - width - 3) : 5
                             color: appRow.allowed
-                                ? (notifAppsRoot.theme ? notifAppsRoot.theme.getColor("onPrimary") : "#1b1111")
-                                : (notifAppsRoot.theme ? notifAppsRoot.theme.getColor("outline") : "#919096")
+                                ? notifAppsRoot.theme.getColor("onPrimary")
+                                : notifAppsRoot.theme.getColor("outline")
 
                             Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                             Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }

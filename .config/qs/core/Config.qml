@@ -38,7 +38,21 @@ QtObject {
 
     function getIcon(iconPath) {
         if (!iconPath) return "";
+        if (iconPath.startsWith("/")) return "file://" + iconPath;
+        if (iconPath.startsWith("file://") || iconPath.startsWith("image://") || iconPath.startsWith("http://") || iconPath.startsWith("https://") || iconPath.startsWith("qrc:/")) {
+            return iconPath;
+        }
         return "file://" + iconsDir + "/" + iconPath;
+    }
+
+    function getAppIcon(iconName) {
+        var ic = iconName ? String(iconName).trim() : "";
+        if (!ic) return "file://" + defaultAppIcon;
+        if (ic.startsWith("/")) return "file://" + ic;
+        if (ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("http://") || ic.startsWith("https://") || ic.startsWith("qrc:/")) {
+            return ic;
+        }
+        return "image://icon/" + ic;
     }
 
     function getDistroIcon(distroId) {

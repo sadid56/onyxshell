@@ -147,7 +147,7 @@ Popup {
             Layout.rightMargin: 2
             theme: clipWindow.theme
             placeholder: "Search clipboard... (type >pin for pin item)"
-            icon: ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : root.shellConfig).getIcon("actions/search.svg")
+            icon: shellConfig.getIcon("actions/search.svg")
 
             onTextChanged: {
                 clipWindow.searchQuery = text;
@@ -187,7 +187,7 @@ Popup {
             Layout.topMargin: 4
             Layout.bottomMargin: 4
             height: 1
-            color: clipWindow.theme ? clipWindow.theme.getColor("outlineVariant") : "#20FFFFFF"
+            color: clipWindow.theme.getColor("outlineVariant")
             opacity: 0.35
         }
 

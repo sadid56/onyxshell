@@ -23,7 +23,7 @@ QtObject {
         repeat: false
         onTriggered: root.isReady = true
     }
-    property var activeNotifs: []
+    readonly property var activeNotifs: notifServer.trackedNotifications.values
     property var clipboardService: clipService
     property MediaService mediaService: MediaService { id: mediaService }
     property Config shellConfig: Config { id: shellConfig }
@@ -43,6 +43,7 @@ QtObject {
     property alias wallpaperSelectorLoader: popupManager.wallpaperSelectorLoader
     property alias powerMenuLoader: popupManager.powerMenuLoader
     property alias settingsLoader: popupManager.settingsLoader
+    property alias emojiLoader: popupManager.emojiLoader
     property alias altTab: popupManager.altTab
     property alias toastNotificationPopup: toastPopup
 
@@ -82,41 +83,12 @@ QtObject {
     }
 
     function clearAllNotifications() {
-        var toDismiss = root.activeNotifs.slice();
-
-        root.activeNotifs = [];
-
-        for (var i = 0; i < toDismiss.length; i++) {
-            var n = toDismiss[i];
-            if (n && typeof n.dismiss === "function") {
-                n.dismiss();
-            }
-        }
+        for (const notification of root.activeNotifs.slice()) notification.dismiss();
     }
 
     function clearNotificationGroup(groupName) {
-        var remaining = [];
-        var toDismiss = [];
-        var source = root.activeNotifs;
-        for (var i = 0; i < source.length; i++) {
-            var n = source[i];
-            if (!n) continue;
-            var notifObj = n.trackedNotification || n;
-            var app = notifObj.appName || notifObj.applicationName || "Other";
-            if (app === groupName) {
-                toDismiss.push(n);
-            } else {
-                remaining.push(n);
-            }
-        }
-
-        root.activeNotifs = remaining;
-
-        for (var j = 0; j < toDismiss.length; j++) {
-            var d = toDismiss[j];
-            if (d && typeof d.dismiss === "function") {
-                d.dismiss();
-            }
+        for (const notification of root.activeNotifs.slice()) {
+            if ((notification.appName || "Other") === groupName) notification.dismiss();
         }
     }
 
@@ -137,7 +109,7 @@ QtObject {
             Quickshell.inhibitReloadPopup();
             Qt.callLater(() => {
                 if (statusBar && typeof statusBar.showNotification === "function") {
-                    var cfg = ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig : root.shellConfig);
+                    var cfg = shellConfig;
                     statusBar.showNotification({
                         appName: "Quickshell",
                         summary: "Configuration Reloaded",
@@ -207,7 +179,8 @@ QtObject {
 
         ScreenCorners {
             id: screenCorners
-            showTop: false
+            showTop: settingsService.barPosition === "bottom"
+            showBottom: !showTop
             radius: (settingsService && settingsService.cornerRadius !== undefined) ? settingsService.cornerRadius : shellConfig.cornerRadius
             color: rootTheme.getColor("surface")
         },
@@ -219,51 +192,32 @@ QtObject {
 
         NotificationServer {
             id: notifServer
-            property int _notifSeq: 1
             bodySupported: true
             actionsSupported: true
             imageSupported: true
             onNotification: notification => {
                 if (!root.isReady) {
-                    if (typeof notification.dismiss === "function") notification.dismiss();
+                    notification?.dismiss?.();
                     return;
                 }
 
                 if (settingsService && (settingsService.isAppMuted(notification) || settingsService.isAppMuted(notification.appName) || settingsService.isAppMuted(notification.applicationName) || settingsService.isAppMuted(notification.desktopEntry) || settingsService.isAppMuted(notification.appIcon))) {
-                    if (typeof notification.dismiss === "function") notification.dismiss();
+                    notification?.dismiss?.();
                     return;
                 }
 
                 if (root.dndEnabled || (settingsService && settingsService.dndEnabled)) {
-                    if (typeof notification.dismiss === "function") notification.dismiss();
+                    notification?.dismiss?.();
                     return;
                 }
 
                 notification.tracked = true;
-                notification._uid = "notif_id_" + (notifServer._notifSeq++);
-                var arr = root.activeNotifs.slice();
-                if (arr.length >= 50) {
-                    var old = arr.shift();
-                    if (old && typeof old.dismiss === "function") old.dismiss();
-                }
-                arr.push(notification);
-                root.activeNotifs = arr;
+                if (root.activeNotifs.length >= 50) root.activeNotifs[0].dismiss();
                 if (toastPopup) {
                     toastPopup.showNotification(notification);
                 } else if (statusBar && typeof statusBar.showNotification === "function") {
                     statusBar.showNotification(notification);
                 }
-
-                notification.closed.connect(() => {
-                    var cur = root.activeNotifs;
-                    if (!cur || cur.length === 0) return;
-                    var idx = cur.indexOf(notification);
-                    if (idx !== -1) {
-                        var temp = cur.slice();
-                        temp.splice(idx, 1);
-                        root.activeNotifs = temp;
-                    }
-                });
             }
         }
     ]

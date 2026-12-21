@@ -6,7 +6,7 @@ import "../../../components/ui" as UI
 Item {
     id: mediaBarRoot
 
-    property var theme
+    property var theme: rootTheme
     property var mediaService
     property var toggleMedia
     property bool showDivider: false
@@ -35,7 +35,7 @@ Item {
         onClicked: {
             if (mediaBarRoot.toggleMedia) {
                 mediaBarRoot.toggleMedia();
-            } else if (typeof root !== "undefined" && root.toggleLoaderActive && typeof mediaLoader !== "undefined" && typeof statusBar !== "undefined") {
+            } else if (root?.toggleLoaderActive && typeof mediaLoader !== "undefined" && typeof statusBar !== "undefined") {
                 root.toggleLoaderActive(mediaLoader, statusBar.getMediaX());
             }
         }
@@ -53,7 +53,7 @@ Item {
             width: 1
             height: 16
             radius: 0.5
-            color: mediaBarRoot.theme ? mediaBarRoot.theme.getColor("outline") : "#9f8c8c"
+            color: mediaBarRoot.theme.getColor("outline")
             opacity: 0.45
             Layout.alignment: Qt.AlignVCenter
             Layout.rightMargin: 2

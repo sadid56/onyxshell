@@ -16,6 +16,8 @@ Item {
         "onSecondary": "#303036",
         "secondaryContainer": "#46464d",
         "onSecondaryContainer": "#e1dfe7",
+        "tertiary": "#ffb875",
+        "onTertiary": "#3a2510",
         "error": "#ffb4ab",
         "onError": "#690005",
         "errorContainer": "#93000a",
@@ -31,15 +33,15 @@ Item {
         "shadow": "#000000"
     }
 
-    property string fontFamily: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.fontFamily)
+    property string fontFamily: (root?.settingsService && root.settingsService.fontFamily)
         ? root.settingsService.fontFamily
-        : ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig.defaultFont : "")
+        : (shellConfig?.defaultFont ?? "")
 
-    property string fontMono: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.fontMono)
+    property string fontMono: (root?.settingsService && root.settingsService.fontMono)
         ? root.settingsService.fontMono
-        : ((typeof shellConfig !== "undefined" && shellConfig) ? shellConfig.defaultFontMono : "")
+        : (shellConfig?.defaultFontMono ?? "")
 
-    property int fontSize: (typeof root !== "undefined" && root && root.settingsService && root.settingsService.fontSize)
+    property int fontSize: (root?.settingsService && root.settingsService.fontSize)
         ? root.settingsService.fontSize
         : 12
 
@@ -58,7 +60,7 @@ Item {
         return defaults[key];
     }
 
-    readonly property string colorsJsonPath: ((typeof root !== "undefined" && root && root.shellConfig) ? root.shellConfig.quickshellDir : (Quickshell.env("HOME") + "/.config/qs")) + "/colors.json"
+    readonly property string colorsJsonPath: ((root?.shellConfig) ? root.shellConfig.quickshellDir : (Quickshell.env("HOME") + "/.config/qs")) + "/colors.json"
 
     FileView {
         id: colorsFile
@@ -70,7 +72,7 @@ Item {
     }
 
     function loadFromFile() {
-        var fileText = (typeof colorsFile.text === "function") ? colorsFile.text() : colorsFile.text;
+        var fileText = colorsFile.text();
         if (fileText && fileText.trim().length > 0) {
             try {
                 theme.colors = JSON.parse(fileText.trim());
@@ -90,7 +92,7 @@ Item {
     function reloadColors() {
         if (colorsFile && typeof colorsFile.reload === "function") {
             colorsFile.reload();
-            var fileText = (typeof colorsFile.text === "function") ? colorsFile.text() : colorsFile.text;
+            var fileText = colorsFile.text();
             if (fileText && fileText.trim().length > 0) {
                 try {
                     theme.colors = JSON.parse(fileText.trim());

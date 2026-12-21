@@ -25,9 +25,15 @@ install_fedora_packages() {
     print_step "Installing repository packages via dnf..."
     sudo dnf install -y --skip-broken "${FEDORA_PKGS[@]}"
 
+    for package in quickshell matugen awww hyprsunset hyprshot hyprpolkitagent; do
+        if ! rpm -q "$package" >/dev/null 2>&1; then
+            sudo dnf install -y "$package" || print_warn "Could not install $package"
+        fi
+    done
+
     print_step "Checking for Quickshell & Matugen on Fedora..."
-    if ! command -v quickshell &>/dev/null; then
-        print_info "Quickshell can be installed via COPR, cargo, or prebuilt binaries on Fedora."
+    if ! command -v qs &>/dev/null; then
+        print_info "Quickshell can be installed via COPR or prebuilt binaries on Fedora."
     fi
     if ! command -v matugen &>/dev/null && command -v cargo &>/dev/null; then
         if confirm "Install matugen using cargo?"; then

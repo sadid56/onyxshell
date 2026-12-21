@@ -6,7 +6,7 @@ import "../containers"
 Item {
     id: root
 
-    property int radius: (typeof shellConfig !== "undefined" && shellConfig) ? shellConfig.cornerRadius : 16
+    property int radius: shellConfig?.cornerRadius ?? 16
     property color color: "black"
     property bool showTop: true
     property bool showBottom: true
