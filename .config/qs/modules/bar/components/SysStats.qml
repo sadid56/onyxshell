@@ -15,7 +15,7 @@ Item {
     property double swapUsedMb: 0.0
     property double swapTotalMb: 0.0
     property int batteryPercentage: (UPower.displayDevice && UPower.displayDevice.ready) ? Math.round(UPower.displayDevice.percentage * 100) : 100
-    property bool batteryIsCharging: (UPower.displayDevice && UPower.displayDevice.ready) ? (UPower.displayDevice.state === 1) : false
+    property bool batteryIsCharging: (UPower.displayDevice && UPower.displayDevice.ready) ? (UPower.displayDevice.state === UPowerDeviceState.Charging) : false
 
     property string networkDown: "0 B/s"
     property string networkUp: "0 B/s"

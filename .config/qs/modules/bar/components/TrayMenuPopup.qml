@@ -3,23 +3,17 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Wayland
 import Quickshell.Services.SystemTray
 import Quickshell.DBusMenu
 import Quickshell.Hyprland
 import "../widgets"
+import "../../../components/containers"
 import "../../../components/ui" as UI
 
-PanelWindow {
+LayerWindow {
     id: trayMenuWindow
 
-    anchors { top: true; bottom: true; left: true; right: true }
-    color: "transparent"
-
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.keyboardFocus: active ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    exclusiveZone: 0
+    focusPolicy: active ? "ondemand" : "none"
 
     property bool active: false
     visible: active || morphContainer.opacity > 0.01 || morphContainer.width > (collapsedWidth + 2)
@@ -155,7 +149,7 @@ PanelWindow {
             Behavior on radius { NumberAnimation { duration: 160; easing.type: Easing.OutQuint } }
             Behavior on opacity { NumberAnimation { duration: 70; easing.type: Easing.OutQuad } }
 
-            layer.enabled: true
+            layer.enabled: trayMenuWindow.visible
             layer.effect: MultiEffect {
                 shadowEnabled: trayMenuWindow.active
                 shadowColor: "#60000000"
@@ -309,7 +303,7 @@ PanelWindow {
             Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
             Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutQuad } }
 
-            layer.enabled: true
+            layer.enabled: trayMenuWindow.visible && subMenuContainer.opacity > 0.01
             layer.effect: MultiEffect {
                 shadowEnabled: trayMenuWindow.active && subMenuContainer.opacity > 0.5
                 shadowColor: "#60000000"

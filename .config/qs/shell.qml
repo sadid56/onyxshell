@@ -42,6 +42,7 @@ QtObject {
     property alias clipboardLoader: popupManager.clipboardLoader
     property alias wallpaperSelectorLoader: popupManager.wallpaperSelectorLoader
     property alias powerMenuLoader: popupManager.powerMenuLoader
+    property alias settingsLoader: popupManager.settingsLoader
     property alias altTab: popupManager.altTab
     property alias toastNotificationPopup: toastPopup
 

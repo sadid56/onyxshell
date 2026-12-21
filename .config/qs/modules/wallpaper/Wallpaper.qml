@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Io
+import "../../components/containers"
 
 Scope {
     id: wallpaperRoot
@@ -54,21 +54,11 @@ Scope {
 
     Variants {
         model: Quickshell.screens
-        delegate: PanelWindow {
+        delegate: LayerWindow {
             id: wallpaperWindow
             property var modelData
             screen: modelData
-
-            anchors {
-                top: true
-                bottom: true
-                left: true
-                right: true
-            }
-            WlrLayershell.layer: WlrLayer.Background
-            WlrLayershell.exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-            exclusiveZone: 0
+            layerRole: "background"
             color: "#1b1111"
             visible: true
 

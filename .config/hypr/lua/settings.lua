@@ -1,7 +1,13 @@
-local rounded = tonumber(os.getenv("ROUNDED")) or 16
+local has_ov, ov = pcall(require, "lua.overrides")
+ov = (has_ov and type(ov) == "table") and ov or {}
+
+local rounded = type(ov.corner_radius) == "number" and ov.corner_radius or (tonumber(os.getenv("ROUNDED")) or 16)
 local border_width = 0
-local gaps_in = 5
-local gaps_out = 8
+local gaps_in = type(ov.gaps_in) == "number" and ov.gaps_in or 5
+local gaps_out = type(ov.gaps_out) == "number" and ov.gaps_out or 8
+local blur_enabled = ov.blur_enabled ~= false
+local allow_tearing = ov.allow_tearing ~= false
+local vrr_mode = type(ov.vrr_mode) == "number" and ov.vrr_mode or 1
 local active_opacity = 1.0
 local inactive_opacity = 1.0
 local layout_mode = "dwindle"
@@ -31,7 +37,7 @@ hl.config({
             inactive_border = inactive_col,
         },
         resize_on_border = false,
-        allow_tearing = true,
+        allow_tearing = allow_tearing,
         layout = layout_mode,
     },
 
@@ -60,7 +66,7 @@ hl.config({
         dim_special = 0.65,
 
         blur = {
-            enabled = true,
+            enabled = blur_enabled,
             size = 6,
             passes = 2,
             vibrancy = 0.1696,
@@ -71,7 +77,7 @@ hl.config({
     },
 
     misc = {
-        vrr = 1,
+        vrr = vrr_mode,
         animate_manual_resizes = false,
         animate_mouse_windowdragging = false,
         disable_hyprland_logo = true,

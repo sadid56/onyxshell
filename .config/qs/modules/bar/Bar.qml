@@ -1,17 +1,17 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Hyprland
+import "../../components/containers"
 import "./widgets"
 import "./components"
 
-PanelWindow {
+LayerWindow {
     id: barWindow
+    fillScreen: false
+    exclusionPolicy: "normal"
     anchors { top: true; left: true; right: true }
     implicitHeight: Math.max(56, barHeight + barCornerRadius)
-    color: "transparent"
-    WlrLayershell.layer: WlrLayer.Overlay
 
     readonly property bool isFullscreen: (Hyprland.focusedWorkspace && Boolean(Hyprland.focusedWorkspace.hasfullscreen || Hyprland.focusedWorkspace.hasFullscreen))
     visible: !barWindow.isFullscreen

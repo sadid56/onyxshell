@@ -32,7 +32,7 @@ install_dotfiles() {
 
         print_info "Previous configs saved in $backup_dir"
         cp -R "$script_dir/.config/hypr" "$script_dir/.config/qs" "$config/"
-        mkdir -p "$private" "$config/xdg-desktop-portal"
+        mkdir -p "$private" "$config/xdg-desktop-portal" "${XDG_CACHE_HOME:-$HOME/.cache}/qs"
         cp "$script_dir/.config/$portal" "$config/$portal"
         cp "$script_dir/.config/chrome-flags.conf" "$config/chrome-flags.conf"
         for item in kitty fish fastfetch matugen starship.toml; do

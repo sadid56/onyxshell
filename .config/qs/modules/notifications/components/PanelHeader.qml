@@ -16,6 +16,7 @@ RowLayout {
     property bool powerProfileExpanded: false
 
     signal togglePowerProfile()
+    signal openSettings()
     signal closeRequested()
 
     Rectangle {
@@ -161,6 +162,34 @@ RowLayout {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: headerRoot.togglePowerProfile()
+                }
+            }
+
+            Rectangle {
+                width: 28
+                height: 28
+                radius: 14
+                color: settingsBtnMouse.containsMouse
+                    ? (headerRoot.theme ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18) : "#453838")
+                    : "transparent"
+
+                Behavior on color { ColorAnimation { duration: 120 } }
+
+                UI.Icon {
+                    anchors.centerIn: parent
+                    size: 15
+                    icon: "categories/category-settings.svg"
+                    color: settingsBtnMouse.containsMouse
+                        ? (headerRoot.theme ? headerRoot.theme.getColor("primary") : "#ffb3b4")
+                        : (headerRoot.theme ? headerRoot.theme.getColor("onSurfaceVariant") : "#c5c5d8")
+                }
+
+                MouseArea {
+                    id: settingsBtnMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: headerRoot.openSettings()
                 }
             }
         }

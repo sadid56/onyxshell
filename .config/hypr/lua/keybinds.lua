@@ -10,12 +10,13 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(secondMod .. " + SPACE", hl.dsp.exec_cmd("qs ipc call shell toggleDashboard"))
 
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock -c ~/.config/hypr/config/hyprlock.conf"))
+hl.bind(mainMod .. " + " .. secondMod .. " + L", hl.dsp.exec_cmd("hyprlock -c ~/.config/hypr/config/hyprlock.conf"))
 
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("~/.config/hypr/scripts/reload.sh"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("qs ipc call shell toggleBar"))
 
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("qs ipc call shell togglePowerMenu"))
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("qs ipc call shell toggleSettings"))
 
 -- Clipboard & notifications
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs ipc call shell toggleClipboard"))
@@ -37,16 +38,21 @@ local altHoldTimer = nil
 local altTabCount = 0
 local altPopupActive = false
 
+local function isAltDown()
+    return hl.is_key_down("Alt_L") or hl.is_key_down(64) or hl.is_key_down("Alt_R") or hl.is_key_down(108)
+end
+
 local function showAltTabPopup()
-    if hl.is_key_down("Alt_L") or hl.is_key_down(64) or hl.is_key_down("Alt_R") or hl.is_key_down(108) then
+    if not altHoldTimer then return end
+    altHoldTimer = nil
+    if isAltDown() then
         altPopupActive = true
         hl.exec_cmd("qs ipc call shell toggleAltTab")
     end
-    altHoldTimer = nil
 end
 
 local function checkAltReleased()
-    if not hl.is_key_down("Alt_L") and not hl.is_key_down(64) and not hl.is_key_down("Alt_R") and not hl.is_key_down(108) then
+    if not isAltDown() then
         if altHoldTimer then
             altHoldTimer = nil
             hl.exec_cmd("qs ipc call shell quickSwitchAltTab")
@@ -61,48 +67,27 @@ local function checkAltReleased()
     end
 end
 
-hl.bind(
-    secondMod .. " + Tab",
-    function()
-        altTabCount = altTabCount + 1
-        if altTabCount == 1 then
-            altPopupActive = false
-            altHoldTimer = hl.timer(showAltTabPopup, { type = "oneshot", timeout = 200 })
-            if not altTabTimer then
-                altTabTimer = hl.timer(checkAltReleased, { type = "oneshot", timeout = 25 })
-            end
-        else
-            if altHoldTimer then
-                altHoldTimer = nil
-                altPopupActive = true
-                hl.exec_cmd("qs ipc call shell toggleAltTab")
-            end
-            hl.exec_cmd("qs ipc call shell toggleAltTab")
+local function triggerAltTab(stepCmd)
+    altTabCount = altTabCount + 1
+    if altTabCount == 1 then
+        altPopupActive = false
+        altHoldTimer = hl.timer(showAltTabPopup, { type = "oneshot", timeout = 200 })
+        if not altTabTimer then
+            altTabTimer = hl.timer(checkAltReleased, { type = "oneshot", timeout = 25 })
         end
+        return
     end
-)
 
-hl.bind(
-    secondMod .. " + SHIFT + Tab",
-    function()
-        altTabCount = altTabCount + 1
-        if altTabCount == 1 then
-            altPopupActive = false
-            altHoldTimer = hl.timer(showAltTabPopup, { type = "oneshot", timeout = 200 })
-            if not altTabTimer then
-                altTabTimer = hl.timer(checkAltReleased, { type = "oneshot", timeout = 25 })
-            end
-        else
-            if altHoldTimer then
-                altHoldTimer = nil
-                altPopupActive = true
-                hl.exec_cmd("qs ipc call shell toggleAltTabPrev")
-            else
-                hl.exec_cmd("qs ipc call shell toggleAltTabPrev")
-            end
-        end
+    if altHoldTimer then
+        altHoldTimer = nil
+        altPopupActive = true
+        hl.exec_cmd("qs ipc call shell toggleAltTab")
     end
-)
+    hl.exec_cmd("qs ipc call shell " .. stepCmd)
+end
+
+hl.bind(secondMod .. " + Tab", function() triggerAltTab("toggleAltTab") end)
+hl.bind(secondMod .. " + SHIFT + Tab", function() triggerAltTab("toggleAltTabPrev") end)
 
 hl.bind(mainMod .. " + G", hl.dsp.group.toggle())
 hl.bind(mainMod .. " + bracketright", hl.dsp.group.next())

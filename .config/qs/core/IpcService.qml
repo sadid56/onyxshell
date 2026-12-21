@@ -66,6 +66,12 @@ QtObject {
             }
         }
 
+        function toggleSettings(): void {
+            if (ipcServiceRoot.popupManager) {
+                ipcServiceRoot.popupManager.toggleLoaderActive(ipcServiceRoot.popupManager.settingsLoader);
+            }
+        }
+
         function toggleAltTab(): void {
             if (ipcServiceRoot.popupManager) {
                 ipcServiceRoot.popupManager.toggleAltTab();

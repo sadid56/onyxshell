@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Hyprland
+import "../containers"
 
 Item {
     id: root
@@ -14,13 +14,11 @@ Item {
 
     visible: !isFullscreen
 
-    PanelWindow {
+    LayerWindow {
+        fillScreen: false
         implicitWidth: root.radius
         implicitHeight: root.radius
         anchors { top: true; left: true }
-        color: "transparent"
-        exclusiveZone: 0
-        WlrLayershell.layer: WlrLayer.Overlay
         visible: root.visible && root.showTop && !root.isFullscreen
 
         Canvas {
@@ -54,13 +52,11 @@ Item {
         }
     }
 
-    PanelWindow {
+    LayerWindow {
+        fillScreen: false
         implicitWidth: root.radius
         implicitHeight: root.radius
         anchors { top: true; right: true }
-        color: "transparent"
-        exclusiveZone: 0
-        WlrLayershell.layer: WlrLayer.Overlay
         visible: root.visible && root.showTop && !root.isFullscreen
 
         Canvas {
@@ -94,13 +90,11 @@ Item {
         }
     }
 
-    PanelWindow {
+    LayerWindow {
+        fillScreen: false
         implicitWidth: root.radius
         implicitHeight: root.radius
         anchors { bottom: true; left: true }
-        color: "transparent"
-        exclusiveZone: 0
-        WlrLayershell.layer: WlrLayer.Overlay
         visible: root.visible && root.showBottom && !root.isFullscreen
 
         Canvas {
@@ -133,13 +127,11 @@ Item {
         }
     }
 
-    PanelWindow {
+    LayerWindow {
+        fillScreen: false
         implicitWidth: root.radius
         implicitHeight: root.radius
         anchors { bottom: true; right: true }
-        color: "transparent"
-        exclusiveZone: 0
-        WlrLayershell.layer: WlrLayer.Overlay
         visible: root.visible && root.showBottom && !root.isFullscreen
 
         Canvas {

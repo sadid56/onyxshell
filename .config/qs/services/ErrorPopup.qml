@@ -132,7 +132,7 @@ Popup {
                 }
                 MouseArea {
                     id: copyBtnHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                    onClicked: { Quickshell.execDetached(["bash", "-c", "printf '%s' \"$1\" | wl-copy", "copy-error", errorWindow.errorText]); errorWindow.isCopied = true; copyTimer.restart(); }
+                    onClicked: { Quickshell.execDetached(["wl-copy", "--", errorWindow.errorText]); errorWindow.isCopied = true; copyTimer.restart(); }
                 }
             }
 

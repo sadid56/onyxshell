@@ -3,12 +3,13 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Wayland
 import Quickshell.Hyprland
+import "../../components/containers"
 import "../../components/ui" as UI
 
-PanelWindow {
+LayerWindow {
     id: toastWindow
+    fillScreen: false
 
     anchors {
         top: true
@@ -25,12 +26,6 @@ PanelWindow {
 
     implicitWidth: 380
     implicitHeight: Math.max(1, toastColumn.implicitHeight + 16)
-    color: "transparent"
-
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    exclusiveZone: 0
 
     visible: toastModel.count > 0
 

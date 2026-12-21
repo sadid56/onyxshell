@@ -3,18 +3,13 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Wayland
+import "../components/containers"
 import "../components/ui" as UI
 
-PanelWindow {
+LayerWindow {
     id: confirmModalRoot
 
-    anchors { top: true; bottom: true; left: true; right: true }
-    color: "transparent"
-
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: active ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    exclusiveZone: 0
+    focusPolicy: active ? "exclusive" : "none"
 
     property bool active: false
     visible: active

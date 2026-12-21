@@ -3,20 +3,14 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Wayland
+import "../../../components/containers"
 import "../../../components/ui" as UI
 import "../widgets"
 
-PanelWindow {
+LayerWindow {
     id: mediaWindow
 
-    anchors { top: true; bottom: true; left: true; right: true }
-    color: "transparent"
-
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.keyboardFocus: active ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    exclusiveZone: 0
+    focusPolicy: active ? "ondemand" : "none"
 
     property bool active: false
     visible: active || morphContainer.opacity > 0.01
@@ -88,7 +82,7 @@ PanelWindow {
         Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
         Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
 
-        layer.enabled: true
+        layer.enabled: mediaWindow.visible
         layer.effect: MultiEffect {
             shadowEnabled: mediaWindow.active
             shadowColor: "#60000000"

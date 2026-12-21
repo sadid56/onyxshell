@@ -3,6 +3,7 @@ import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
 
 Item {
     id: stats
@@ -17,7 +18,12 @@ Item {
 
     property int brightness: 0
     property string uptime: ""
-    property string profile: ""
+    readonly property string profile: {
+        if (PowerProfiles.profile === PowerProfile.Performance) return "performance";
+        if (PowerProfiles.profile === PowerProfile.PowerSaver) return "power-saver";
+        if (PowerProfiles.profile === PowerProfile.Balanced) return "balanced";
+        return "";
+    }
     property bool nightLightEnabled: false
     property int nightLightValue: 50
     readonly property string nightScript: Quickshell.env("HOME") + "/.config/qs/scripts/nightlight.sh"
@@ -120,23 +126,14 @@ Item {
         onTriggered: level.reload()
     }
 
-    Process {
-        id: profileReader
-        command: ["powerprofilesctl", "get"]
-        stdout: StdioCollector {
-            onStreamFinished: stats.profile = text.trim()
-        }
-    }
-
     function setProfile(name) {
-        if (profileWriter.running) return;
-        profileWriter.command = ["powerprofilesctl", "set", name];
-        profileWriter.running = true;
-    }
-
-    Process {
-        id: profileWriter
-        onExited: profileReader.running = true
+        if (name === "performance" && PowerProfiles.hasPerformanceProfile) {
+            PowerProfiles.profile = PowerProfile.Performance;
+        } else if (name === "power-saver") {
+            PowerProfiles.profile = PowerProfile.PowerSaver;
+        } else if (name === "balanced") {
+            PowerProfiles.profile = PowerProfile.Balanced;
+        }
     }
 
     function setNightLight(enabled, value) {
@@ -181,7 +178,6 @@ Item {
 
     onActiveChanged: {
         if (active) {
-            profileReader.running = true;
             nightReader.running = true;
         }
     }

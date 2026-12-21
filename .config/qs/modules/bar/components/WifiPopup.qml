@@ -3,20 +3,14 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Wayland
 import Quickshell.Networking
+import "../../../components/containers"
 import "../../../components/ui" as UI
 
-PanelWindow {
+LayerWindow {
     id: wifiWindow
 
-    anchors { top: true; bottom: true; left: true; right: true }
-    color: "transparent"
-
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.keyboardFocus: active ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    exclusiveZone: 0
+    focusPolicy: active ? "ondemand" : "none"
 
     property bool active: false
     visible: active || morphContainer.opacity > 0.01
@@ -227,7 +221,7 @@ PanelWindow {
         Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutQuad } }
         Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutQuint } }
 
-        layer.enabled: true
+        layer.enabled: wifiWindow.visible
         layer.effect: MultiEffect {
             shadowEnabled: wifiWindow.active
             shadowColor: "#60000000"

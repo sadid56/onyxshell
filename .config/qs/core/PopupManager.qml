@@ -7,6 +7,7 @@ import "../modules/clipboard"
 import "../modules/alt_tab"
 import "../modules/app_launcher"
 import "../modules/power_menu"
+import "../modules/settings"
 import "../modules/bar/components"
 import "../services"
 
@@ -30,6 +31,7 @@ QtObject {
     property alias clipboardLoader: clipboardLoader
     property alias wallpaperSelectorLoader: wallpaperSelectorLoader
     property alias powerMenuLoader: powerMenuLoader
+    property alias settingsLoader: settingsLoader
     property alias altTab: altTab
     property alias errorPopup: errorPopup
     property alias trayMenuPopup: trayMenuPopup
@@ -60,7 +62,7 @@ QtObject {
     }
 
     function closeAllPopupsExcept(excludeLoader) {
-        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, mediaLoader];
+        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, settingsLoader, mediaLoader];
         for (var i = 0; i < loaders.length; i++) {
             var l = loaders[i];
             if (l !== excludeLoader && l.loaded && l.item) l.item.active = false;
@@ -214,6 +216,15 @@ QtObject {
         AutoUnloadLoader {
             id: powerMenuLoader
             sourceComponent: PowerMenuPopup { theme: popupManager.theme; statusBar: popupManager.statusBar }
+        },
+        AutoUnloadLoader {
+            id: settingsLoader
+            sourceComponent: SettingsWindow {
+                theme: popupManager.theme
+                settingsService: popupManager.settingsService
+                popupManager: popupManager
+                statusBar: popupManager.statusBar
+            }
         },
         AltTab {
             id: altTab

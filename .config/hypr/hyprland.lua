@@ -1,3 +1,4 @@
+package.loaded["lua.overrides"] = nil
 package.loaded["lua.monitors"] = nil
 package.loaded["lua.programs"] = nil
 package.loaded["lua.env"] = nil

@@ -3,21 +3,15 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Wayland
+import "../../components/containers"
 import "../../components/ui" as UI
 import "../bar/widgets"
 import "./components"
 
-PanelWindow {
+LayerWindow {
     id: notifWindow
 
-    anchors { top: true; bottom: true; left: true; right: true }
-    color: "transparent"
-
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.keyboardFocus: active ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    exclusiveZone: 0
+    focusPolicy: active ? "ondemand" : "none"
 
     property bool active: false
     visible: active || morphContainer.opacity > 0.01
@@ -98,7 +92,7 @@ PanelWindow {
         Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
         Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutQuad } }
 
-        layer.enabled: true
+        layer.enabled: notifWindow.visible
         layer.effect: MultiEffect {
             shadowEnabled: notifWindow.active
             shadowColor: "#60000000"
@@ -128,6 +122,12 @@ PanelWindow {
                 onTogglePowerProfile: {
                     notifWindow.powerProfileExpanded = !notifWindow.powerProfileExpanded;
                 }
+                onOpenSettings: {
+                    notifWindow.active = false;
+                    if (typeof root !== "undefined" && root && root.settingsLoader) {
+                        root.toggleLoaderActive(root.settingsLoader);
+                    }
+                }
                 onCloseRequested: notifWindow.active = false
             }
 
@@ -155,13 +155,14 @@ PanelWindow {
             UI.Slider {
                 id: bottomNightLightSlider
                 Layout.fillWidth: true
-                Layout.preferredHeight: notifWindow.nightLightExpanded ? 32 : 0
-                implicitHeight: notifWindow.nightLightExpanded ? 32 : 0
+                Layout.preferredHeight: notifWindow.nightLightExpanded ? 38 : 0
+                implicitHeight: notifWindow.nightLightExpanded ? 38 : 0
                 visible: notifWindow.nightLightExpanded || opacity > 0.0
                 opacity: notifWindow.nightLightExpanded ? 1.0 : 0.0
                 clip: !notifWindow.nightLightExpanded || opacity < 0.99
                 theme: notifWindow.theme
                 icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/moon.svg")
+                trailingIcon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/temperature.svg")
                 value: stats.nightLightValue
                 onMoved: val => stats.setNightLight(true, val)
                 Behavior on Layout.preferredHeight { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
@@ -171,8 +172,8 @@ PanelWindow {
             UI.Slider {
                 id: bottomMicSlider
                 Layout.fillWidth: true
-                Layout.preferredHeight: notifWindow.micExpanded ? 32 : 0
-                implicitHeight: notifWindow.micExpanded ? 32 : 0
+                Layout.preferredHeight: notifWindow.micExpanded ? 38 : 0
+                implicitHeight: notifWindow.micExpanded ? 38 : 0
                 visible: notifWindow.micExpanded || opacity > 0.0
                 opacity: notifWindow.micExpanded ? 1.0 : 0.0
                 clip: !notifWindow.micExpanded || opacity < 0.99

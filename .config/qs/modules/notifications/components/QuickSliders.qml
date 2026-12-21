@@ -17,6 +17,7 @@ ColumnLayout {
     UISliders.Slider {
         theme: quickSlidersRoot.theme
         icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getSpeakerIcon(quickSlidersRoot.volumeValue === 0)
+        trailingIcon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("audio/speaker.svg")
         value: quickSlidersRoot.volumeValue
         max: 150
         onMoved: val => quickSlidersRoot.volumeMoved(val)
@@ -24,7 +25,8 @@ ColumnLayout {
 
     UISliders.Slider {
         theme: quickSlidersRoot.theme
-        icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/brightness.svg")
+        icon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/sun.svg")
+        trailingIcon: (typeof shellConfig !== "undefined" ? shellConfig : root.shellConfig).getIcon("system/brightness.svg")
         value: quickSlidersRoot.brightnessValue
         onMoved: val => quickSlidersRoot.brightnessMoved(val)
     }

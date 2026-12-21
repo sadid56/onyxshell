@@ -16,10 +16,11 @@ Comprehensive list of all default keyboard shortcuts and mouse gestures configur
 | `SUPER + RETURN` | Open Default Terminal (Kitty) |
 | `ALT + SPACE` | **Open Quickshell Application Launcher** |
 | `SUPER + Q` | Toggle Dropdown Scratchpad Terminal |
-| `SUPER + E` | Open File Manager (Nautilus) |
+| `SUPER + E` | Open File Manager (Dolphin / Nautilus) |
 | `SUPER + B` | Launch Default Browser |
-| `SUPER + L` | Lock Screen (Hyprlock) |
+| `SUPER + ALT + L` | Lock Screen (Hyprlock) |
 | `SUPER + M` | Open Power Menu |
+| `SUPER + I` | Open Onyxshell Settings |
 | `SUPER + SHIFT + R` | Reload Hyprland & Desktop Shell |
 | `SUPER + SHIFT + B` | Toggle Top Bar Visibility |
 

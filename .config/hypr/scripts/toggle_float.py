@@ -82,17 +82,24 @@ def load_cache(path):
 
 def save_cache(path, cache):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with NamedTemporaryFile("w", dir=path.parent, delete=False) as tmp:
-        json.dump(dict(list(cache.items())[-512:]), tmp, indent=2)
-    os.replace(tmp.name, path)
+    tmp_path = None
+    try:
+        with NamedTemporaryFile("w", dir=path.parent, delete=False) as tmp:
+            tmp_path = tmp.name
+            json.dump(dict(list(cache.items())[-512:]), tmp, indent=2)
+        os.replace(tmp_path, path)
+    except Exception:
+        if tmp_path:
+            Path(tmp_path).unlink(missing_ok=True)
+        raise
 
 
 def cache_keys(window):
     app = window.get("class", "")
     yield window["address"]
     if app:
-        yield app
         yield f"{app}:{window.get('title', '')}"
+        yield app
 
 
 def toggle(instance, all_windows):

@@ -42,7 +42,7 @@ QtObject {
 
     function savePinned() {
         var jsonStr = JSON.stringify(root.pinnedEntries);
-        Quickshell.execDetached(["bash", "-c", "mkdir -p \"$2\" && printf '%s' \"$1\" > \"$2/pinned_clips.json\"", "save-pinned", jsonStr, root.cacheDir]);
+        pinnedFile.setText(jsonStr);
     }
 
     property var pinnedFile: FileView {

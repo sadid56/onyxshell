@@ -4,17 +4,11 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import "../../components/containers"
 import "./components"
 
-PanelWindow {
+LayerWindow {
     id: altTabWindow
-
-    anchors { top: true; bottom: true; left: true; right: true }
-    color: "transparent"
-
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    exclusiveZone: 0
 
     property bool active: false
     visible: active
@@ -31,7 +25,8 @@ PanelWindow {
         function onActiveToplevelChanged() {
             const top = ToplevelManager.activeToplevel;
             if (!top) return;
-            altTabWindow.recent = [top, ...altTabWindow.recent.filter(item => item && item !== top)];
+            const live = ToplevelManager.toplevels.values;
+            altTabWindow.recent = [top, ...altTabWindow.recent.filter(item => item && item !== top && live.indexOf(item) !== -1)].slice(0, 32);
         }
     }
 

@@ -2,19 +2,11 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Wayland
 
-PanelWindow {
+LayerWindow {
     id: popupWindow
 
-    anchors { top: true; bottom: true; left: true; right: true }
-    color: "transparent"
-
-    WlrLayershell.layer: WlrLayer.Overlay
-
-    WlrLayershell.exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.keyboardFocus: active ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    exclusiveZone: 0
+    focusPolicy: active ? "ondemand" : "none"
 
     property bool active: false
     visible: active || contentRect.opacity > 0.01
@@ -97,7 +89,7 @@ PanelWindow {
         scale: popupWindow.active ? 1.0 : 0.95
         transformOrigin: Item.Top
 
-        layer.enabled: true
+        layer.enabled: popupWindow.active || contentRect.opacity > 0.01
         layer.effect: MultiEffect {
             shadowEnabled: popupWindow.active
             shadowColor: "#60000000"
