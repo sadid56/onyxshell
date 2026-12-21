@@ -7,7 +7,8 @@ hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + Q", toggleDropdown)
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 
-hl.bind("Super_L", hl.dsp.exec_cmd("qs ipc call shell toggleOverview"), { release = true, non_consuming = true })
+hl.bind("Super_L", hl.dsp.exec_cmd("qs ipc call shell toggleOverview current"), { release = true, non_consuming = true })
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("qs ipc call shell toggleOverview all"))
 hl.bind(secondMod .. " + SPACE", hl.dsp.exec_cmd("qs ipc call shell toggleDashboard"))
 
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))

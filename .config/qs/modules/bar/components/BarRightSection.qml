@@ -18,6 +18,10 @@ RowLayout {
     spacing: Design.space.sm
     Layout.alignment: Qt.AlignVCenter
 
+    BarStatusIndicators {
+        barWindow: rightSectionRoot.barWindow
+    }
+
     Row {
         id: trayRow
         spacing: Design.space.tight
@@ -168,9 +172,10 @@ RowLayout {
             icon: {
                 var cfg = shellConfig;
                 if (cfg && cfg.getNotificationIcon) {
-                    return cfg.getNotificationIcon((root?.dndEnabled), (barWindow ? barWindow.notifCount : 0) > 0);
+                    var dnd = Boolean(root?.shellState ? root.shellState.effectiveDnd : root?.dndEnabled);
+                    return cfg.getNotificationIcon(dnd, (barWindow ? barWindow.notifCount : 0) > 0);
                 }
-                return "system/notification.svg";
+                return "notifications/bell.svg";
             }
             color: (barWindow && barWindow.notifCount > 0)
                 ? ((barWindow && barWindow.theme) ? barWindow.theme.getColor("primary") : "#ffb3b4")

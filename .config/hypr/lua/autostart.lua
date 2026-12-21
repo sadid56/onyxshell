@@ -13,8 +13,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/hypr/scripts/palette.sh restore")
     hl.exec_cmd("~/.config/hypr/scripts/start_qs.sh")
     hl.exec_cmd("~/.config/hypr/scripts/idle.sh start")
-    hl.exec_cmd("wl-paste --type text --watch cliphist store")
-    hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    hl.exec_cmd("~/.config/hypr/scripts/clipboard_watch.sh start")
     if file_exists("/usr/lib/hyprpolkitagent/hyprpolkitagent") then
         hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
     elseif file_exists("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1") then

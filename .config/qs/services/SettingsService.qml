@@ -39,8 +39,31 @@ Item {
 
     // Notifications
     property bool dndEnabled: false
+    property bool fullscreenAutoDnd: true
+    property bool batteryNotifications: true
     property var mutedApps: []
     property int notifTimeout: 5
+
+    // Gaming Mode
+    property bool gamingDisableAnimations: true
+    property bool gamingDisableBlur: true
+    property bool gamingDisableShadows: true
+    property bool gamingAutoDnd: true
+    property bool gamingIdleInhibit: true
+    property bool gamingPerformanceProfile: false
+
+    // Privacy Indicators
+    property bool showMicIndicator: true
+    property bool showScreenCaptureIndicator: true
+
+    // Recording
+    property string recordingDir: ""
+    property bool recordingSystemAudio: true
+    property bool recordingMicAudio: false
+    property string recordingQuality: "standard"
+
+    // Confirmed per-monitor refresh rate overrides { "DP-1": "2560x1440@144.00" }
+    property var monitorModes: ({})
 
     readonly property string configDir: (root?.shellConfig)
         ? root.shellConfig.quickshellDir
@@ -173,10 +196,49 @@ Item {
             idleLockMins: settingsService.idleLockMins,
             idleSuspendMins: settingsService.idleSuspendMins,
             dndEnabled: settingsService.dndEnabled,
+            fullscreenAutoDnd: settingsService.fullscreenAutoDnd,
+            batteryNotifications: settingsService.batteryNotifications,
             mutedApps: settingsService.mutedApps,
             notifTimeout: settingsService.notifTimeout,
+            gamingDisableAnimations: settingsService.gamingDisableAnimations,
+            gamingDisableBlur: settingsService.gamingDisableBlur,
+            gamingDisableShadows: settingsService.gamingDisableShadows,
+            gamingAutoDnd: settingsService.gamingAutoDnd,
+            gamingIdleInhibit: settingsService.gamingIdleInhibit,
+            gamingPerformanceProfile: settingsService.gamingPerformanceProfile,
+            showMicIndicator: settingsService.showMicIndicator,
+            showScreenCaptureIndicator: settingsService.showScreenCaptureIndicator,
+            recordingDir: settingsService.recordingDir,
+            recordingSystemAudio: settingsService.recordingSystemAudio,
+            recordingMicAudio: settingsService.recordingMicAudio,
+            recordingQuality: settingsService.recordingQuality,
+            monitorModes: settingsService.monitorModes,
             catppuccinAccents: settingsService.catppuccinPalette
         };
+    }
+
+    function setMonitorMode(output, mode) {
+        if (!output || !mode) return;
+        if (!/^[A-Za-z0-9_.:-]+$/.test(output) || !/^\d+x\d+@\d+(?:\.\d+)?$/.test(mode)) return;
+        var next = Object.assign({}, settingsService.monitorModes || {});
+        next[output] = mode;
+        settingsService.monitorModes = next;
+        saveSettings(true, false);
+    }
+
+    function buildMonitorsLua() {
+        var map = settingsService.monitorModes || {};
+        var keys = Object.keys(map);
+        if (keys.length === 0) return "{}";
+        var entries = [];
+        for (var i = 0; i < keys.length; i++) {
+            var k = keys[i];
+            var v = String(map[k] || "");
+            if (/^[A-Za-z0-9_.:-]+$/.test(k) && /^\d+x\d+@\d+(?:\.\d+)?$/.test(v)) {
+                entries.push('["' + k + '"] = "' + v + '"');
+            }
+        }
+        return entries.length > 0 ? ("{ " + entries.join(", ") + " }") : "{}";
     }
 
     function buildHyprOverridesLua() {
@@ -196,6 +258,7 @@ Item {
             "    repeat_rate = " + Math.round(settingsService.repeatRate) + ",",
             "    repeat_delay = " + Math.round(settingsService.repeatDelay) + ",",
             "    monitor_scale = " + Number(settingsService.monitorScale).toFixed(2) + ",",
+            "    monitors = " + buildMonitorsLua() + ",",
             "}",
             ""
         ].join("\n");
@@ -313,7 +376,22 @@ Item {
         idleLockMins = 5;
         idleSuspendMins = 30;
         dndEnabled = false;
+        fullscreenAutoDnd = true;
+        batteryNotifications = true;
         notifTimeout = 5;
+        gamingDisableAnimations = true;
+        gamingDisableBlur = true;
+        gamingDisableShadows = true;
+        gamingAutoDnd = true;
+        gamingIdleInhibit = true;
+        gamingPerformanceProfile = false;
+        showMicIndicator = true;
+        showScreenCaptureIndicator = true;
+        recordingDir = "";
+        recordingSystemAudio = true;
+        recordingMicAudio = false;
+        recordingQuality = "standard";
+        monitorModes = ({});
         saveSettings(true, true);
         triggerMatugenUpdate("auto");
     }
@@ -347,8 +425,23 @@ Item {
             if (data.idleLockMins !== undefined && data.idleLockMins > 0) settingsService.idleLockMins = data.idleLockMins;
             if (data.idleSuspendMins !== undefined && data.idleSuspendMins > 0) settingsService.idleSuspendMins = data.idleSuspendMins;
             if (data.dndEnabled !== undefined) settingsService.dndEnabled = !!data.dndEnabled;
+            if (data.fullscreenAutoDnd !== undefined) settingsService.fullscreenAutoDnd = !!data.fullscreenAutoDnd;
+            if (data.batteryNotifications !== undefined) settingsService.batteryNotifications = !!data.batteryNotifications;
             if (Array.isArray(data.mutedApps)) settingsService.mutedApps = data.mutedApps;
             if (data.notifTimeout !== undefined) settingsService.notifTimeout = data.notifTimeout;
+            if (data.gamingDisableAnimations !== undefined) settingsService.gamingDisableAnimations = !!data.gamingDisableAnimations;
+            if (data.gamingDisableBlur !== undefined) settingsService.gamingDisableBlur = !!data.gamingDisableBlur;
+            if (data.gamingDisableShadows !== undefined) settingsService.gamingDisableShadows = !!data.gamingDisableShadows;
+            if (data.gamingAutoDnd !== undefined) settingsService.gamingAutoDnd = !!data.gamingAutoDnd;
+            if (data.gamingIdleInhibit !== undefined) settingsService.gamingIdleInhibit = !!data.gamingIdleInhibit;
+            if (data.gamingPerformanceProfile !== undefined) settingsService.gamingPerformanceProfile = !!data.gamingPerformanceProfile;
+            if (data.showMicIndicator !== undefined) settingsService.showMicIndicator = !!data.showMicIndicator;
+            if (data.showScreenCaptureIndicator !== undefined) settingsService.showScreenCaptureIndicator = !!data.showScreenCaptureIndicator;
+            if (data.recordingDir !== undefined) settingsService.recordingDir = String(data.recordingDir || "");
+            if (data.recordingSystemAudio !== undefined) settingsService.recordingSystemAudio = !!data.recordingSystemAudio;
+            if (data.recordingMicAudio !== undefined) settingsService.recordingMicAudio = !!data.recordingMicAudio;
+            if (data.recordingQuality === "high" || data.recordingQuality === "standard") settingsService.recordingQuality = data.recordingQuality;
+            if (data.monitorModes && typeof data.monitorModes === "object") settingsService.monitorModes = data.monitorModes;
             if (data.catppuccinAccents && typeof data.catppuccinAccents === "object") {
                 settingsService.catppuccinPalette = Object.assign({}, settingsService.catppuccinPalette, data.catppuccinAccents);
             }

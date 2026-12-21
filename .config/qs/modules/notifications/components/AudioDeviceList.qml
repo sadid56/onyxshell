@@ -1,0 +1,153 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell.Services.Pipewire
+import "../../../core/PrivacyLogic.js" as PrivacyLogic
+import "../../../components/ui" as UI
+import "../../../design"
+
+Item {
+    id: deviceListRoot
+    Layout.fillWidth: true
+    implicitHeight: expanded ? cardWrapper.implicitHeight : 0
+    Layout.preferredHeight: implicitHeight
+    opacity: expanded ? 1.0 : 0.0
+    visible: expanded || opacity > 0.01
+    clip: true
+
+    property var theme: rootTheme
+    property bool expanded: false
+    property string mode: "output"
+
+    readonly property bool isInput: mode === "input"
+
+    readonly property var devices: {
+        var list = [];
+        var nodes = Pipewire.ready && Pipewire.nodes ? Pipewire.nodes.values : [];
+        for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            if (isInput ? PrivacyLogic.isInputSourceDevice(n) : PrivacyLogic.isOutputSinkDevice(n)) {
+                list.push(n);
+            }
+        }
+        return list;
+    }
+
+    function isBluetoothDevice(node) {
+        if (!node) return false;
+        var name = String(node.name || "").toLowerCase();
+        var props = node.properties || ({});
+        var bus = String(props["device.bus"] || "").toLowerCase();
+        var api = String(props["device.api"] || "").toLowerCase();
+        return bus === "bluetooth" || api === "bluez5" || name.indexOf("bluez") !== -1;
+    }
+
+    function deviceIcon(node) {
+        if (isBluetoothDevice(node)) return "bluetooth/bluetooth.svg";
+        return isInput ? "audio/mic.svg" : "audio/speaker.svg";
+    }
+
+    function isDefaultDevice(node) {
+        return isInput
+            ? (Pipewire.defaultAudioSource === node)
+            : (Pipewire.defaultAudioSink === node);
+    }
+
+    function selectDevice(node) {
+        if (!node) return;
+        if (isInput) {
+            Pipewire.preferredDefaultAudioSource = node;
+        } else {
+            Pipewire.preferredDefaultAudioSink = node;
+        }
+    }
+
+    Behavior on implicitHeight { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+    Behavior on opacity { NumberAnimation { duration: Design.motion.fast } }
+
+    Rectangle {
+        id: cardWrapper
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        implicitHeight: deviceCol.implicitHeight + 16
+        radius: Design.radius.card
+        color: Qt.alpha(deviceListRoot.theme.getColor("surfaceVariant"), 0.45)
+
+        ColumnLayout {
+            id: deviceCol
+            anchors.fill: parent
+            anchors.margins: Design.space.sm
+            spacing: Design.space.xs
+
+            UI.Typography {
+                visible: deviceListRoot.devices.length === 0
+                Layout.fillWidth: true
+                Layout.margins: Design.space.tight
+                theme: deviceListRoot.theme
+                text: deviceListRoot.isInput ? "No audio inputs found" : "No audio outputs found"
+                variant: "bodySmall"
+                colorRole: "onSurfaceVariant"
+            }
+
+            Repeater {
+                model: deviceListRoot.devices
+
+                delegate: Rectangle {
+                    id: deviceItem
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 34
+                    radius: Design.radius.control
+                    readonly property bool isDefault: deviceListRoot.isDefaultDevice(modelData)
+                    color: isDefault
+                        ? deviceListRoot.theme.getColor("primary")
+                        : (deviceArea.containsMouse
+                            ? Qt.alpha(deviceListRoot.theme.getColor("surfaceVariant"), 0.85)
+                            : "transparent")
+
+                    Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: Design.space.compact
+                        anchors.rightMargin: Design.space.compact
+                        spacing: Design.space.sm
+
+                        UI.Icon {
+                            size: Design.icon.md
+                            icon: deviceListRoot.deviceIcon(modelData)
+                            color: deviceItem.isDefault
+                                ? deviceListRoot.theme.getColor("onPrimary")
+                                : deviceListRoot.theme.getColor("onSurfaceVariant")
+                        }
+
+                        UI.Typography {
+                            Layout.fillWidth: true
+                            theme: deviceListRoot.theme
+                            text: modelData.description || modelData.nickname || modelData.name || (deviceListRoot.isInput ? "Input" : "Output")
+                            variant: "labelMedium"
+                            font.bold: deviceItem.isDefault
+                            color: deviceItem.isDefault
+                                ? deviceListRoot.theme.getColor("onPrimary")
+                                : deviceListRoot.theme.getColor("onSurface")
+                            elide: Text.ElideRight
+                        }
+
+                        UI.Icon {
+                            visible: deviceItem.isDefault
+                            size: Design.icon.sm
+                            icon: "actions/check.svg"
+                            color: deviceListRoot.theme.getColor("onPrimary")
+                        }
+                    }
+
+                    UI.ActionArea {
+                        id: deviceArea
+                        anchors.fill: parent
+                        label: (deviceListRoot.isInput ? "Select microphone " : "Select speaker ") + (modelData.description || modelData.nickname || modelData.name || "")
+                        onActivated: deviceListRoot.selectDevice(modelData)
+                    }
+                }
+            }
+        }
+    }
+}

@@ -141,43 +141,57 @@ Popup {
         Layout.fillHeight: true
         spacing: Design.space.sm
 
-        UI.Input {
-            id: searchInput
+        RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: Design.space.micro
-            Layout.rightMargin: Design.space.micro
-            theme: clipWindow.theme
-            placeholder: "Search clipboard... (type >pin for pin item)"
-            icon: shellConfig.getIcon("actions/search.svg")
+            spacing: Design.space.sm
 
-            onTextChanged: {
-                clipWindow.searchQuery = text;
-                clipWindow.updateFilteredList();
-            }
-            onEscapePressed: clipWindow.active = false
+            UI.Input {
+                id: searchInput
+                Layout.fillWidth: true
+                Layout.leftMargin: Design.space.micro
+                theme: clipWindow.theme
+                placeholder: clipWindow.clipService?.sensitiveMode
+                    ? "Sensitive mode active (history paused)"
+                    : "Search clipboard... (type >pin for pin item)"
+                icon: shellConfig.getIcon("actions/search.svg")
 
-            onDownPressed: {
-                if (entriesList.count > 0) {
-                    entriesList.currentIndex = Math.min(entriesList.count - 1, (entriesList.currentIndex < 0 ? 0 : entriesList.currentIndex + 1));
-                    entriesList.forceActiveFocus();
+                onTextChanged: {
+                    clipWindow.searchQuery = text;
+                    clipWindow.updateFilteredList();
                 }
-            }
+                onEscapePressed: clipWindow.active = false
 
-            onUpPressed: {
-                if (entriesList.count > 0) {
-                    entriesList.currentIndex = Math.max(0, entriesList.currentIndex - 1);
-                }
-            }
-
-            onReturnPressed: {
-                if (entriesList.count > 0) {
-                    var targetIdx = (entriesList.currentIndex >= 0 && entriesList.currentIndex < entriesList.count) ? entriesList.currentIndex : 0;
-                    var entry = entriesList.getEntryAt(targetIdx);
-                    if (entry) {
-                        clipWindow.clipService.copyEntry(entry);
-                        clipWindow.active = false;
+                onDownPressed: {
+                    if (entriesList.count > 0) {
+                        entriesList.currentIndex = Math.min(entriesList.count - 1, (entriesList.currentIndex < 0 ? 0 : entriesList.currentIndex + 1));
+                        entriesList.forceActiveFocus();
                     }
                 }
+
+                onUpPressed: {
+                    if (entriesList.count > 0) {
+                        entriesList.currentIndex = Math.max(0, entriesList.currentIndex - 1);
+                    }
+                }
+
+                onReturnPressed: {
+                    if (entriesList.count > 0) {
+                        var targetIdx = (entriesList.currentIndex >= 0 && entriesList.currentIndex < entriesList.count) ? entriesList.currentIndex : 0;
+                        var entry = entriesList.getEntryAt(targetIdx);
+                        if (entry) {
+                            clipWindow.clipService.copyEntry(entry);
+                            clipWindow.active = false;
+                        }
+                    }
+                }
+            }
+
+            UI.IconButton {
+                theme: clipWindow.theme
+                icon: "system/lock-closed.svg"
+                active: Boolean(clipWindow.clipService?.sensitiveMode)
+                accessibleName: active ? "Disable clipboard sensitive mode" : "Enable clipboard sensitive mode"
+                onClicked: clipWindow.clipService?.toggleSensitiveMode()
             }
         }
 

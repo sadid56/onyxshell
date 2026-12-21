@@ -8,6 +8,8 @@ QtObject {
     property var popupManager: null
     property var statusBar: null
     property var theme: null
+    property var shellState: null
+    property var recordingService: null
 
     property var brightnessWriter: Process {
         id: writer
@@ -42,9 +44,8 @@ QtObject {
             toggleDashboard();
         }
 
-        function toggleOverview(): void {
-            const manager = ipcServiceRoot.popupManager;
-            if (manager) manager.toggleLoaderActive(manager.overviewLoader);
+        function toggleOverview(mode: string): void {
+            ipcServiceRoot.popupManager?.toggleOverview(mode);
         }
 
         function toggleDashboard(): void {
@@ -86,6 +87,22 @@ QtObject {
             if (ipcServiceRoot.popupManager) {
                 ipcServiceRoot.popupManager.toggleLoaderActive(ipcServiceRoot.popupManager.clipboardLoader);
             }
+        }
+
+        function toggleClipboardSensitive(): void {
+            ipcServiceRoot.popupManager?.clipboardService?.toggleSensitiveMode();
+        }
+
+        function toggleCaffeine(): void {
+            ipcServiceRoot.shellState?.toggleCaffeine();
+        }
+
+        function toggleGamingMode(): void {
+            ipcServiceRoot.shellState?.toggleGamingMode();
+        }
+
+        function toggleRecording(): void {
+            ipcServiceRoot.recordingService?.toggleRecording();
         }
 
         function toggleEmoji(): void {

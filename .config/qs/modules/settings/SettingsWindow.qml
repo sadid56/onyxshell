@@ -29,6 +29,8 @@ LayerWindow {
         { label: "Layout", icon: "system/layout.svg" },
         { label: "Input & Display", icon: "system/monitor.svg" },
         { label: "Notifications", icon: "notifications/bell.svg" },
+        { label: "Gaming & Privacy", icon: "system/zap.svg" },
+        { label: "Recording", icon: "actions/crop.svg" },
         { label: "Keybinds", icon: "system/keyboard.svg" },
         { label: "About", icon: "system/info.svg" }
     ]
@@ -826,6 +828,10 @@ LayerWindow {
                                     }
                                 }
 
+                                DisplayModesSection {
+                                    theme: settingsWindow.theme
+                                }
+
                                 RowLayout {
                                     Layout.topMargin: Design.space.xs
                                     spacing: Design.space.sm
@@ -1000,6 +1006,32 @@ LayerWindow {
                                     }
                                 }
 
+                                SettingSwitchRow {
+                                    theme: settingsWindow.theme
+                                    icon: "system/app-window.svg"
+                                    title: "Fullscreen Automatic DND"
+                                    subtitle: "Suppress ordinary toasts while a fullscreen app or game is active"
+                                    checked: settingsWindow.settingsService ? settingsWindow.settingsService.fullscreenAutoDnd : true
+                                    onToggled: val => {
+                                        if (!settingsWindow.settingsService) return;
+                                        settingsWindow.settingsService.fullscreenAutoDnd = val;
+                                        settingsWindow.settingsService.saveSettings(false);
+                                    }
+                                }
+
+                                SettingSwitchRow {
+                                    theme: settingsWindow.theme
+                                    icon: "battery/battery-2.svg"
+                                    title: "Low Battery Notifications"
+                                    subtitle: "Warn at 20%, 10% and 5% (critical alerts bypass DND)"
+                                    checked: settingsWindow.settingsService ? settingsWindow.settingsService.batteryNotifications : true
+                                    onToggled: val => {
+                                        if (!settingsWindow.settingsService) return;
+                                        settingsWindow.settingsService.batteryNotifications = val;
+                                        settingsWindow.settingsService.saveSettings(false);
+                                    }
+                                }
+
                                 SettingStepperRow {
                                     theme: settingsWindow.theme
                                     icon: "system/clock.svg"
@@ -1022,13 +1054,25 @@ LayerWindow {
                                 }
                             }
 
-                            KeybindsSection {
+                            GamingPrivacySection {
                                 visible: settingsWindow.activeTab === 4
+                                theme: settingsWindow.theme
+                                settingsService: settingsWindow.settingsService
+                            }
+
+                            RecordingSection {
+                                visible: settingsWindow.activeTab === 5
+                                theme: settingsWindow.theme
+                                settingsService: settingsWindow.settingsService
+                            }
+
+                            KeybindsSection {
+                                visible: settingsWindow.activeTab === 6
                                 theme: settingsWindow.theme
                             }
 
                             AboutSection {
-                                visible: settingsWindow.activeTab === 5
+                                visible: settingsWindow.activeTab === 7
                                 theme: settingsWindow.theme
                                 sysStats: settingsWindow.sysStats
                             }

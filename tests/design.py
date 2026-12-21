@@ -98,7 +98,7 @@ Window {
         const rows = [];
         for (let i = 0; i < 25; i++) {
             rows.push({
-                client: { handle: { workspace: { id: i === 24 ? -1 : i + 1 } } },
+                client: { address: (i + 1).toString(16), handle: { workspace: { id: i === 24 ? -1 : i + 1 } } },
                 title: "Editor " + i, appId: i === 3 ? "Music" : "Code",
                 activate: () => test.chosen = i, close: () => test.closed = i
             });
@@ -106,7 +106,7 @@ Window {
         ToplevelManager.toplevels = { values: rows };
     }
     readonly property int localCount: sharedWindows.windows(true).length
-    function showOverview() { panel.active = false; overview.active = true; }
+    function showOverview(mode) { panel.active = false; overview.mode = mode || "all"; overview.active = true; }
     function focusSlider() { slider.forceActiveFocus(); }
 }
 """
@@ -143,7 +143,7 @@ def run():
         )
         (widgets.parent / "qmldir").write_text("module Quickshell\nsingleton Quickshell 1.0 Quickshell.qml\n")
         (widgets.parent / "Quickshell.qml").write_text(
-            "pragma Singleton\nimport QtQuick\nQtObject { property var screens: []; property int captures: 0 }\n"
+            "pragma Singleton\nimport QtQuick\nQtObject { property var screens: []; property int captures: 0; function env(k) { return ''; } function execDetached(cmd) {} }\n"
         )
         with (widgets / "qmldir").open("a") as types:
             types.write("ClippingRectangle 1.0 ClippingRectangle.qml\n")
@@ -166,9 +166,9 @@ def run():
             (directory / "qmldir").write_text(f"module Quickshell.{module}\n{kind}{name} 1.0 {name}.qml\n")
             pragma = "pragma Singleton\n" if singleton else ""
             (directory / f"{name}.qml").write_text(pragma + "import QtQuick\nimport Quickshell\n" + source)
-        for section in ("KeybindsSection", "AboutSection"):
+        for section in ("KeybindsSection", "AboutSection", "DisplayModesSection", "GamingPrivacySection", "RecordingSection"):
             (scene / f"modules/settings/components/{section}.qml").write_text(
-                "import QtQuick\nItem { property var theme; property var sysStats }\n"
+                "import QtQuick\nItem { property var theme; property var sysStats; property var settingsService }\n"
             )
 
         wayland = widgets.parent / "Wayland"
@@ -224,10 +224,15 @@ def run():
                 assert window.property("compact") == (width < 680)
         window.setProperty("animated", True)
         window.resize(1200, 800)
-        window.showOverview()
-        QTest.qWait(250)
+        window.showOverview("current")
+        QTest.qWait(150)
         assert window.property("localCount") == 1
+        assert window.property("results") == 1
+        assert find_control(window.contentItem(), "Move Editor 0 to another workspace") is not None
+        window.showOverview("all")
+        QTest.qWait(250)
         assert window.property("results") == 24
+        assert find_control(window.contentItem(), "Move Editor 0 to another workspace") is None
         close = find_control(window.contentItem(), "Close Editor 0")
         assert close is not None
         center = close.mapToScene(QPointF(close.width() / 2, close.height() / 2))

@@ -26,6 +26,10 @@ SHARED_BASE_PKGS=(
     libsecret
     grim
     slurp
+    udisks2
+    upower
+    power-profiles-daemon
+    xdg-utils
     gnome-themes-extra
 )
 
@@ -48,6 +52,7 @@ get_distro_packages() {
                 quickshell
                 matugen
                 python
+                libnotify
                 satty
                 noto-fonts
                 noto-fonts-cjk
@@ -59,6 +64,7 @@ get_distro_packages() {
             pkgs+=(
                 NetworkManager
                 python3
+                libnotify
                 pipewire-pulseaudio
                 google-noto-sans-cjk-fonts
                 google-noto-color-emoji-fonts
@@ -69,6 +75,7 @@ get_distro_packages() {
             pkgs+=(
                 NetworkManager
                 python3
+                libnotify-tools
                 pipewire-pulseaudio
                 noto-sans-fonts
                 noto-coloremoji-fonts

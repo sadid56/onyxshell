@@ -5,7 +5,8 @@ QtObject {
     id: design
 
     property QtObject preferences
-    readonly property bool animated: preferences?.animationsEnabled ?? true
+    property bool reduceMotionOverride: false
+    readonly property bool animated: (preferences?.animationsEnabled ?? true) && !reduceMotionOverride
     readonly property int baseSize: Math.max(10, Math.min(16, preferences?.fontSize ?? 12))
     readonly property real disabledOpacity: 0.48
     readonly property int focusWidth: 2

@@ -37,6 +37,7 @@ QtObject {
     property alias settingsLoader: settingsLoader
     property alias emojiLoader: emojiLoader
     property alias overviewLoader: overviewLoader
+    property alias usbStorageLoader: usbStorageLoader
     property alias altTab: altTab
     property alias errorPopup: errorPopup
     property alias trayMenuPopup: trayMenuPopup
@@ -68,7 +69,7 @@ QtObject {
     }
 
     function closeAllPopupsExcept(excludeLoader) {
-        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, settingsLoader, emojiLoader, mediaLoader, overviewLoader];
+        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, settingsLoader, emojiLoader, mediaLoader, overviewLoader, usbStorageLoader];
         for (var i = 0; i < loaders.length; i++) {
             var l = loaders[i];
             if (l !== excludeLoader && l.loaded && l.item) l.item.active = false;
@@ -102,6 +103,32 @@ QtObject {
             altTab.selectedIndex = 0;
         }
         altTab.advance(offset);
+        updateCenterPopupWidth();
+    }
+
+    function toggleOverview(mode) {
+        const targetMode = mode === "all" ? "all" : "current";
+        if (!overviewLoader.loaded) {
+            closeAllPopupsExcept(overviewLoader);
+            overviewLoader.loaded = true;
+            Qt.callLater(() => {
+                if (overviewLoader.item) {
+                    overviewLoader.item.mode = targetMode;
+                    overviewLoader.item.active = true;
+                }
+                updateCenterPopupWidth();
+            });
+            return;
+        }
+        const item = overviewLoader.item;
+        if (!item) return;
+        if (item.active && item.mode === targetMode) {
+            item.active = false;
+        } else {
+            if (!item.active) closeAllPopupsExcept(overviewLoader);
+            item.mode = targetMode;
+            item.active = true;
+        }
         updateCenterPopupWidth();
     }
 
@@ -149,6 +176,15 @@ QtObject {
         if (loader.loaded && loader.item && loader.item.closeTimer && typeof loader.item.closeTimer.restart === "function") {
             loader.item.closeTimer.restart();
         }
+    }
+
+    function openMicControls(targetXVal) {
+        stopLoaderTimerAndActivate(notifsLoader, targetXVal);
+        Qt.callLater(() => {
+            if (notifsLoader.item) {
+                notifsLoader.item.micExpanded = true;
+            }
+        });
     }
 
     function setLoaderInactive(loader) {
@@ -220,6 +256,12 @@ QtObject {
                 theme: popupManager.theme
                 windowService: windows
                 appService: popupManager.appService
+            }
+        },
+        AutoUnloadLoader {
+            id: usbStorageLoader
+            sourceComponent: UsbStoragePopup {
+                theme: popupManager.theme
             }
         },
         AltTab {

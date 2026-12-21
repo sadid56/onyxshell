@@ -1,8 +1,10 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import Quickshell.Services.Notifications
 import "core"
+import "core/StateLogic.js" as StateLogic
 import "theme"
 import "design"
 import "services"
@@ -21,6 +23,12 @@ QtObject {
         value: root.settingsService
     }
 
+    property Binding gamingMotionOverride: Binding {
+        target: Design
+        property: "reduceMotionOverride"
+        value: !shellState.effectiveAnimationsEnabled
+    }
+
     property bool dndEnabled: false
     property bool isReady: false
     property var startupGraceTimer: Timer {
@@ -32,6 +40,12 @@ QtObject {
     }
     readonly property var activeNotifs: notifServer.trackedNotifications.values
     property var clipboardService: clipService
+    property var shellState: shellState
+    property var batteryMonitor: batteryMonitor
+    property var privacyService: privacyService
+    property var recordingService: recordingService
+    property var displayService: displayService
+    property var usbStorageService: usbStorageService
     property MediaService mediaService: MediaService { id: mediaService }
     property Config shellConfig: Config { id: shellConfig }
     property Paths paths: Paths { id: paths }
@@ -51,6 +65,7 @@ QtObject {
     property alias powerMenuLoader: popupManager.powerMenuLoader
     property alias settingsLoader: popupManager.settingsLoader
     property alias emojiLoader: popupManager.emojiLoader
+    property alias usbStorageLoader: popupManager.usbStorageLoader
     property alias altTab: popupManager.altTab
     property alias toastNotificationPopup: toastPopup
 
@@ -150,6 +165,47 @@ QtObject {
             id: appService
         },
 
+        ShellStateService {
+            id: shellState
+            settingsService: settingsService
+            manualDndOverride: root.dndEnabled
+        },
+
+        RecordingService {
+            id: recordingService
+            settingsService: settingsService
+            notifyCallback: payload => {
+                if (toastPopup) toastPopup.showNotification(payload);
+            }
+        },
+
+        PrivacyService {
+            id: privacyService
+            recordingService: recordingService
+        },
+
+        BatteryMonitor {
+            id: batteryMonitor
+            settingsService: settingsService
+            shellState: shellState
+            toastPopup: toastPopup
+        },
+
+        DisplayService {
+            id: displayService
+            settingsService: settingsService
+        },
+
+        UsbStorageService {
+            id: usbStorageService
+        },
+
+        IdleInhibitor {
+            id: idleInhibitor
+            window: statusBar
+            enabled: shellState.effectiveIdleInhibit
+        },
+
         PopupManager {
             id: popupManager
             theme: rootTheme
@@ -167,6 +223,8 @@ QtObject {
             popupManager: popupManager
             statusBar: statusBar
             theme: rootTheme
+            shellState: shellState
+            recordingService: recordingService
         },
 
         Bar {
@@ -213,13 +271,20 @@ QtObject {
                     return;
                 }
 
-                if (root.dndEnabled || (settingsService && settingsService.dndEnabled)) {
+                var isCritical = notification.urgency === NotificationUrgency.Critical;
+                var manualDnd = root.dndEnabled || Boolean(settingsService && settingsService.dndEnabled);
+                if (manualDnd && !isCritical) {
                     notification?.dismiss?.();
                     return;
                 }
 
                 notification.tracked = true;
                 if (root.activeNotifs.length >= 50) root.activeNotifs[0].dismiss();
+
+                if (!StateLogic.shouldShowNotificationToast(shellState.effectiveDnd, isCritical)) {
+                    return;
+                }
+
                 if (toastPopup) {
                     toastPopup.showNotification(notification);
                 } else if (statusBar && typeof statusBar.showNotification === "function") {

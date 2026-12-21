@@ -6,11 +6,17 @@ from pathlib import Path
 
 IPC_LABELS = {
     "toggleOverview": "Window Overview",
+    "toggleOverview current": "Window Overview (Current Workspace)",
+    "toggleOverview all": "Window Overview (All Workspaces)",
     "toggleDashboard": "Application Launcher",
     "toggleBar": "Toggle Bar Visibility",
     "togglePowerMenu": "Power Menu",
     "toggleSettings": "Onyxshell Settings",
     "toggleClipboard": "Clipboard History",
+    "toggleClipboardSensitive": "Toggle Clipboard Sensitive Mode",
+    "toggleCaffeine": "Toggle Caffeine (Idle Inhibitor)",
+    "toggleGamingMode": "Toggle Gaming Mode",
+    "toggleRecording": "Toggle Screen Recording",
     "toggleEmoji": "Emoji Picker",
     "toggleNotifications": "Quick Settings & Notifications",
     "toggleWallpaperSelector": "Wallpaper Selector",

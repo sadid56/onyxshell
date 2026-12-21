@@ -51,6 +51,8 @@ LayerWindow {
         var ic = notif.appIcon || notif.icon || "";
         var isEmoji = Boolean(notif.isEmoji);
         var emojiChar = notif.emojiChar || "";
+        var isCritical = Boolean(notif.isCritical || notif.urgency === 2);
+        var role = notif.semanticRole || (isCritical ? "error" : "primary");
 
         var actionsList = [];
         if (notif.actions && notif.actions.length > 0) {
@@ -82,6 +84,8 @@ LayerWindow {
             "appIcon": ic,
             "isEmoji": isEmoji,
             "emojiChar": emojiChar,
+            "isCritical": isCritical,
+            "semanticRole": role,
             "hasActions": actionsList.length > 0
         });
     }
@@ -146,7 +150,12 @@ LayerWindow {
                 readonly property string itemAppIcon: appIcon
                 readonly property bool itemIsEmoji: isEmoji
                 readonly property string itemEmojiChar: emojiChar
+                readonly property bool itemIsCritical: isCritical
+                readonly property string itemRole: semanticRole
                 readonly property bool itemHasActions: hasActions
+                readonly property color accentColor: itemRole === "error"
+                    ? toastWindow.theme.getColor("error")
+                    : (itemRole === "tertiary" ? toastWindow.theme.getColor("tertiary") : toastWindow.theme.getColor("primary"))
 
                 readonly property var extraData: toastWindow.toastObjects[itemUid] || null
                 readonly property var notifActions: (extraData && extraData.actions) ? extraData.actions : []
@@ -182,7 +191,7 @@ LayerWindow {
 
                 Timer {
                     id: autoDismissTimer
-                    interval: Math.max(1, root.settingsService?.notifTimeout ?? 5) * 1000
+                    interval: Math.max(1, (itemIsCritical ? 10 : (root.settingsService?.notifTimeout ?? 5))) * 1000
                     running: true
                     repeat: false
                     onTriggered: {
@@ -197,12 +206,12 @@ LayerWindow {
                     anchors.right: parent.right
                     implicitHeight: contentCol.implicitHeight + 24
                     radius: Design.radius.panel
-                    color: toastWindow.theme
-                        ? Qt.alpha(toastWindow.theme.getColor("surface"), 0.95)
-                        : "#1d1c24"
-                    border.width: 1
-                    border.color: cardMouse.containsMouse
-                        ? Qt.alpha(toastWindow.theme.getColor("primary"), 0.45)
+                    color: itemRole === "error"
+                        ? Qt.alpha(toastWindow.theme.getColor("errorContainer"), 0.96)
+                        : Qt.alpha(toastWindow.theme.getColor("surface"), 0.95)
+                    border.width: itemIsCritical ? 2 : 1
+                    border.color: (cardMouse.containsMouse || itemIsCritical)
+                        ? Qt.alpha(toastCardRoot.accentColor, itemIsCritical ? 0.8 : 0.45)
                         : Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.3)
                     clip: true
 
@@ -254,9 +263,9 @@ LayerWindow {
                                 width: 26
                                 height: 26
                                 radius: Design.radius.sm
-                                color: toastWindow.theme
-                                    ? Qt.alpha(toastWindow.theme.getColor("primaryContainer"), 0.45)
-                                    : "#342c3a"
+                                color: itemRole === "error"
+                                    ? Qt.alpha(toastWindow.theme.getColor("error"), 0.28)
+                                    : Qt.alpha(toastWindow.theme.getColor("primaryContainer"), 0.45)
                                 Layout.alignment: Qt.AlignVCenter
                                 clip: true
 
@@ -404,9 +413,7 @@ LayerWindow {
                         anchors.left: parent.left
                         height: 2
                         radius: height / 2
-                        color: toastWindow.theme
-                            ? Qt.alpha(toastWindow.theme.getColor("primary"), 0.5)
-                            : "#ffb3b4"
+                        color: Qt.alpha(toastCardRoot.accentColor, 0.7)
 
                         PropertyAnimation on width {
                             from: cardContainer.width

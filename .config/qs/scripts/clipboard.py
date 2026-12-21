@@ -22,7 +22,14 @@ def copy(entry):
         subprocess.run(["wl-copy"], stdin=data, check=True)
 
 
-def previews(cache, entries):
+def is_sensitive_mode():
+    base = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp"))
+    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", "")
+    state_dir = base / "hypr" / sig if sig else base / "onyxshell"
+    return (state_dir / "onyx-clipboard-sensitive").exists()
+
+
+def previews(cache, entries, allow_decode=True):
     images = {}
     for line in entries:
         entry, _, label = line.partition("\t")
@@ -31,6 +38,8 @@ def previews(cache, entries):
 
         image = cache / entry
         if not image.exists():
+            if not allow_decode:
+                continue
             with NamedTemporaryFile(dir=cache) as tmp:
                 try:
                     cliphist("decode", entry, tmp)
@@ -63,12 +72,12 @@ def main(args):
         if action == "list":
             entries = cliphist("list").decode(errors="replace").splitlines()
             print(json.dumps({"entries": entries}), flush=True)
-            print(json.dumps({"images": previews(cache, entries)}))
+            print(json.dumps({"images": previews(cache, entries, allow_decode=not is_sensitive_mode())}))
         elif action == "delete":
             cliphist("delete", entry)
             (cache / entry).unlink(missing_ok=True)
         elif action == "wipe":
-            subprocess.run(["wl-copy", "--clear"], check=True)
+            subprocess.run(["wl-copy", "--clear"], stdin=subprocess.DEVNULL, check=True)
             cliphist("wipe")
             previews(cache, [])
         else:

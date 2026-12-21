@@ -13,14 +13,16 @@ Comprehensive list of all default keyboard shortcuts and mouse gestures configur
 
 | Keybinding | Action |
 | :--- | :--- |
-| `Left SUPER` (tap) | Toggle Window Overview across workspaces |
+| `Left SUPER` (tap alone) | Toggle **Current Workspace Overview** (with Move to Workspace 1–9 selector) |
+| `SUPER + A` | Toggle **All Workspaces Overview** (grouped by workspace, search by app/title/workspace) |
+| `ESC` (in Overview) | Close expanded workspace selector first, then close Overview |
 | `SUPER + RETURN` | Open Default Terminal (Kitty) |
 | `ALT + SPACE` | **Open Quickshell Application Launcher** |
 | `SUPER + Q` | Toggle Dropdown Scratchpad Terminal |
 | `SUPER + E` | Open File Manager (Dolphin / Nautilus) |
 | `SUPER + B` | Launch Default Browser |
 | `SUPER + ALT + L` | Lock Screen (Hyprlock) |
-| `SUPER + M` | Open Power Menu |
+| `SUPER + M` | Open Power Menu (`L` Lock, `S` Suspend, `O` Logout, `R` Reboot, `P` Power Off) |
 | `SUPER + I` | Open Onyxshell Settings |
 | `SUPER + SHIFT + R` | Reload Hyprland & Desktop Shell |
 | `SUPER + SHIFT + B` | Toggle Top Bar Visibility |

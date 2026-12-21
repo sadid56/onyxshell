@@ -21,6 +21,12 @@ GridLayout {
     property bool micExpanded: false
     property bool nightLightEnabled: false
     property bool nightLightExpanded: false
+    property bool caffeineActive: false
+    property bool gamingActive: false
+    property bool clipboardPrivate: false
+    property bool recordingActive: false
+    property bool recordExpanded: false
+    property string recordingDuration: ""
 
     readonly property var btAdapter: Bluetooth.defaultAdapter
     readonly property bool btEnabled: btAdapter ? btAdapter.enabled : false
@@ -43,6 +49,10 @@ GridLayout {
     signal toggleMicMute()
     signal toggleNightLightExpanded()
     signal toggleNightLight()
+    signal toggleCaffeine()
+    signal toggleGaming()
+    signal toggleClipboardPrivate()
+    signal toggleRecordExpanded()
 
     Rectangle {
         id: soundCard
@@ -479,6 +489,79 @@ GridLayout {
             anchors.right: parent.right
             anchors.rightMargin: 38
             onActivated: quickActionsRoot.toggleMicMute()
+        }
+    }
+
+    RowLayout {
+        Layout.columnSpan: 2
+        Layout.fillWidth: true
+        spacing: Design.space.xs
+
+        Repeater {
+            model: [
+                { id: "caffeine", label: "Caffeine", icon: "system/sun.svg", active: quickActionsRoot.caffeineActive, role: "tertiary" },
+                { id: "gaming", label: "Gaming", icon: "system/zap.svg", active: quickActionsRoot.gamingActive, role: "primary" },
+                { id: "clip", label: "Private", icon: "system/lock-closed.svg", active: quickActionsRoot.clipboardPrivate, role: "primary" },
+                { id: "record", label: quickActionsRoot.recordingActive ? quickActionsRoot.recordingDuration : "Record", icon: "actions/crop.svg", active: quickActionsRoot.recordingActive || quickActionsRoot.recordExpanded, role: quickActionsRoot.recordingActive ? "error" : "primary" }
+            ]
+
+            delegate: Rectangle {
+                id: modeChip
+                Layout.fillWidth: true
+                Layout.preferredHeight: 32
+                radius: Design.radius.control
+                readonly property color activeBg: modelData.role === "error"
+                    ? quickActionsRoot.theme.getColor("error")
+                    : (modelData.role === "tertiary"
+                        ? quickActionsRoot.theme.getColor("tertiary")
+                        : quickActionsRoot.theme.getColor("primary"))
+                readonly property color activeFg: modelData.role === "error"
+                    ? quickActionsRoot.theme.getColor("onError")
+                    : (modelData.role === "tertiary"
+                        ? quickActionsRoot.theme.getColor("onTertiary")
+                        : quickActionsRoot.theme.getColor("onPrimary"))
+
+                color: modelData.active
+                    ? activeBg
+                    : (chipArea.containsMouse
+                        ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
+                        : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.5))
+                border.width: modelData.active ? 0 : 1
+                border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
+
+                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+
+                RowLayout {
+                    anchors.centerIn: parent
+                    spacing: Design.space.xs
+
+                    UI.Icon {
+                        size: Design.icon.sm
+                        icon: modelData.icon
+                        color: modelData.active ? modeChip.activeFg : quickActionsRoot.theme.getColor("onSurfaceVariant")
+                    }
+
+                    UI.Typography {
+                        theme: quickActionsRoot.theme
+                        text: modelData.label
+                        variant: "labelSmall"
+                        font.bold: modelData.active
+                        color: modelData.active ? modeChip.activeFg : quickActionsRoot.theme.getColor("onSurface")
+                    }
+                }
+
+                UI.ActionArea {
+                    id: chipArea
+                    anchors.fill: parent
+                    label: modelData.label
+                    onActivated: {
+                        if (modelData.id === "caffeine") quickActionsRoot.toggleCaffeine();
+                        else if (modelData.id === "gaming") quickActionsRoot.toggleGaming();
+                        else if (modelData.id === "clip") quickActionsRoot.toggleClipboardPrivate();
+                        else if (modelData.id === "record") quickActionsRoot.toggleRecordExpanded();
+                    }
+                }
+            }
         }
     }
 }

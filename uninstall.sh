@@ -144,7 +144,8 @@ if [[ -n $backend ]] && command -v "$backend" >/dev/null; then
     # Deliberate allowlist, independent of future installer dependencies.
     for pkg in hyprland hypridle hyprlock hyprpicker hyprpolkitagent hyprshot hyprsunset \
                xdg-desktop-portal-hyprland quickshell matugen awww cliphist grim slurp \
-               satty wl-clipboard kitty starship fastfetch cava htop nautilus firefox; do
+               satty wf-recorder gpu-screen-recorder wl-clipboard kitty starship fastfetch \
+               cava htop nautilus firefox; do
         if installed "$pkg"; then
             available+=("$pkg")
         fi
