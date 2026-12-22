@@ -18,7 +18,7 @@ QtObject {
         function flush() {
             if (running || !pending) return;
             const amount = Math.min(100, Math.abs(pending) * 5);
-            command = ["brightnessctl", "-m", "-e4", "-n2", "set", amount + (pending > 0 ? "%+" : "%-")];
+            command = ["brightnessctl", "-m", "set", amount + (pending > 0 ? "%+" : "%-")];
             pending = 0;
             running = true;
         }

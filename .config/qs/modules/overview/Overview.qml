@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
@@ -124,16 +125,35 @@ LayerWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: Qt.alpha(overview.theme.getColor("background"), 0.85)
+        color: overview.theme.getColor("background")
+        clip: true
 
         Image {
+            id: wallpaperBg
             anchors.fill: parent
             source: overview.wallpaperUrl
             cache: true
             sourceSize.width: Math.min(1920, overview.width > 0 ? overview.width : 1920)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
-            opacity: status === Image.Ready ? 0.72 : 0
+            visible: false
+            layer.enabled: status === Image.Ready
+        }
+
+        MultiEffect {
+            anchors.fill: wallpaperBg
+            source: wallpaperBg
+            visible: wallpaperBg.status === Image.Ready
+            blurEnabled: true
+            blur: 0.65
+            blurMax: 48
+            autoPaddingEnabled: false
+            opacity: 0.92
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.alpha("#000000", 0.25)
         }
 
         MouseArea {
@@ -174,14 +194,26 @@ LayerWindow {
                 onDownPressed: overview.moveSelection(grid.columns)
             }
 
-            UI.Typography {
+            Rectangle {
                 Layout.alignment: Qt.AlignHCenter
-                theme: overview.theme
-                variant: "labelSmall"
-                colorRole: "onSurfaceVariant"
-                text: overview.isCurrentMode
-                    ? "Workspace " + (Hyprland.focusedWorkspace?.id ?? 1) + " • Super+A for all workspaces"
-                    : "All Workspaces • Super for current workspace"
+                height: 26
+                implicitWidth: hintText.implicitWidth + 20
+                radius: height / 2
+                color: Qt.alpha(overview.theme.getColor("surface"), 0.92)
+                border.width: 1
+                border.color: Qt.alpha(overview.theme.getColor("outlineVariant"), 0.35)
+
+                UI.Typography {
+                    id: hintText
+                    anchors.centerIn: parent
+                    theme: overview.theme
+                    variant: "labelSmall"
+                    font.weight: Font.Medium
+                    colorRole: "onSurfaceVariant"
+                    text: overview.isCurrentMode
+                        ? "Workspace " + (Hyprland.focusedWorkspace?.id ?? 1) + " • Super+A for all workspaces"
+                        : "All Workspaces • Super for current workspace"
+                }
             }
         }
 

@@ -244,6 +244,8 @@ QtObject {
         WindowService { id: windowServiceObj },
         AutoUnloadLoader {
             id: overviewLoader
+            loaded: true
+            autoUnloadEnabled: false
             sourceComponent: Overview {
                 theme: popupManager.theme
                 windowService: windowServiceObj

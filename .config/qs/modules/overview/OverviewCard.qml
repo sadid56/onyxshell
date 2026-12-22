@@ -36,7 +36,6 @@ Item {
         color: card.theme.getColor("surface")
         border.width: card.selected ? Design.focusWidth : 1
         border.color: card.theme.getColor(card.selected ? "primary" : (card.modelData?.active ? "secondary" : "outlineVariant"))
-        Behavior on border.color { ColorAnimation { duration: Design.motion.instant } }
 
         MouseArea {
             anchors.fill: parent
@@ -81,7 +80,9 @@ Item {
                 height: 22
                 implicitWidth: Math.max(24, wsLabel.implicitWidth + Design.space.sm)
                 radius: height / 2
-                color: Qt.alpha(card.theme.getColor("surfaceVariant"), 0.8)
+                color: card.selected
+                    ? card.theme.getColor("primary")
+                    : card.theme.getColor("secondaryContainer")
 
                 UI.Typography {
                     id: wsLabel
@@ -89,7 +90,9 @@ Item {
                     theme: card.theme
                     variant: "labelSmall"
                     font.bold: true
-                    colorRole: "onSurfaceVariant"
+                    color: card.selected
+                        ? card.theme.getColor("onPrimary")
+                        : card.theme.getColor("onSecondaryContainer")
                     text: String(card.modelData.workspace)
                     Accessible.name: "Workspace " + text
                 }
