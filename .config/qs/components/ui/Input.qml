@@ -15,9 +15,6 @@ Rectangle {
     border.color: textInput.activeFocus ? inputRoot.theme.getColor("primary") : "transparent"
     border.width: textInput.activeFocus ? Design.focusWidth : 0
 
-    Behavior on border.color { ColorAnimation { duration: Design.motion.normal } }
-    Behavior on color { ColorAnimation { duration: Design.motion.normal } }
-
     property var theme: rootTheme
     property alias text: textInput.text
     property string placeholder: "Search..."
@@ -57,17 +54,12 @@ Rectangle {
         anchors.rightMargin: Design.space.inset
         spacing: Design.space.compact
 
-        IconImage {
-            width: 16
-            height: 16
+        Icon {
+            size: 16
             source: inputRoot.resolveIcon(inputRoot.icon)
             visible: inputRoot.icon !== "" && inputRoot.icon.length > 2
             Layout.alignment: Qt.AlignVCenter
-            layer.enabled: true
-            layer.effect: MultiEffect {
-                colorization: 1.0
-                colorizationColor: textInput.activeFocus ? inputRoot.theme.getColor("primary") : inputRoot.theme.getColor("outline")
-            }
+            color: textInput.activeFocus ? inputRoot.theme.getColor("primary") : inputRoot.theme.getColor("outline")
         }
 
         Typography {
@@ -100,7 +92,7 @@ Rectangle {
                 text: inputRoot.placeholder
                 font.pixelSize: Design.typeScale.bodyMedium
                 colorRole: "outline"
-                visible: !textInput.text && !textInput.activeFocus
+                visible: !textInput.text
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -138,16 +130,11 @@ Rectangle {
 
             Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
-            IconImage {
+            Icon {
                 anchors.centerIn: parent
-                width: 12
-                height: 12
+                size: 12
                 source: inputRoot.resolveIcon("actions/dismiss.svg")
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    colorization: 1.0
-                    colorizationColor: clearMouse.containsMouse ? inputRoot.theme.getColor("primary") : inputRoot.theme.getColor("outline")
-                }
+                color: clearMouse.containsMouse ? inputRoot.theme.getColor("primary") : inputRoot.theme.getColor("outline")
             }
 
             ActionArea {

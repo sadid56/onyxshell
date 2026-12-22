@@ -4,7 +4,6 @@ import Quickshell.Wayland
 import "../modules/notifications"
 import "../modules/calendar"
 import "../modules/clipboard"
-import "../modules/alt_tab"
 import "../modules/overview"
 import "../modules/app_launcher"
 import "../modules/power_menu"
@@ -41,7 +40,6 @@ QtObject {
     property alias emojiLoader: emojiLoader
     property alias overviewLoader: overviewLoader
     property alias usbStorageLoader: usbStorageLoader
-    property alias altTab: altTab
     property alias errorPopup: errorPopup
     property alias trayMenuPopup: trayMenuPopup
     property alias confirmationModal: confirmationModal
@@ -77,9 +75,6 @@ QtObject {
             var l = loaders[i];
             if (l !== excludeLoader && l.loaded && l.item) l.item.active = false;
         }
-        if (altTab && altTab !== excludeLoader && altTab.active) {
-            altTab.active = false;
-        }
         if (trayMenuPopup && trayMenuPopup !== excludeLoader && trayMenuPopup.active) {
             trayMenuPopup.active = false;
         }
@@ -97,17 +92,6 @@ QtObject {
 
     function hideTrayMenu() {
         trayMenuPopup.closeTimer.restart();
-    }
-
-    function switchWindow(offset) {
-        if (!altTab) return;
-        if (!altTab.active) {
-            closeAllPopupsExcept(null);
-            altTab.active = true;
-            altTab.selectedIndex = 0;
-        }
-        altTab.advance(offset);
-        updateCenterPopupWidth();
     }
 
     function toggleOverview(mode) {
@@ -271,11 +255,6 @@ QtObject {
             sourceComponent: UsbStoragePopup {
                 theme: popupManager.theme
             }
-        },
-        AltTab {
-            id: altTab
-            windowService: windowServiceObj
-            theme: popupManager.theme
         },
         ErrorPopup { id: errorPopup; theme: popupManager.theme },
         TrayMenuPopup { id: trayMenuPopup; theme: popupManager.theme },

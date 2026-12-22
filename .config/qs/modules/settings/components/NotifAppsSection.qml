@@ -54,22 +54,12 @@ ColumnLayout {
         return list;
     }
 
-    RowLayout {
-        Layout.topMargin: Design.space.md
-        Layout.bottomMargin: Design.space.micro
-        spacing: Design.space.sm
-        UI.Icon {
-            size: Design.icon.md
-            icon: "notifications/bell.svg"
-            color: notifAppsRoot.theme.getColor("primary")
-        }
-        UI.Typography {
-            theme: notifAppsRoot.theme
-            text: "App Notifications"
-            variant: "titleSmall"
-            font.bold: true
-            colorRole: "onSurface"
-        }
+    UI.Divider {
+        theme: notifAppsRoot.theme
+        horizontal: true
+        Layout.fillWidth: true
+        Layout.topMargin: Design.space.sm
+        Layout.bottomMargin: Design.space.xs
     }
 
     UI.Typography {

@@ -12,8 +12,23 @@ QtObject {
     property var settingsService: null
     property bool manualDndOverride: false
     property bool manualCaffeine: false
+    property int caffeineElapsedSeconds: 0
     property bool gamingMode: false
     readonly property bool caffeineEnabled: manualCaffeine
+    readonly property string caffeineDurationText: {
+        const total = Math.max(0, caffeineElapsedSeconds);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        const pad = n => (n < 10 ? "0" : "") + n;
+        return h > 0 ? (h + ":" + pad(m) + ":" + pad(s)) : (pad(m) + ":" + pad(s));
+    }
+    property var _caffeineTimer: Timer {
+        interval: 1000
+        repeat: true
+        running: stateService.manualCaffeine
+        onTriggered: stateService.caffeineElapsedSeconds += 1
+    }
     readonly property bool gamingModeEnabled: gamingMode
     property bool _gamingOwnedPowerProfile: false
     property string _previousPowerProfile: ""
@@ -52,6 +67,14 @@ QtObject {
             return false;
         }
         return userAnim;
+    }
+
+    readonly property bool effectiveShadowsEnabled: {
+        const userShadows = settingsService ? settingsService.shadowsEnabled : true;
+        if (gamingMode && (!settingsService || settingsService.gamingDisableShadows !== false)) {
+            return false;
+        }
+        return userShadows;
     }
 
     function currentPowerProfileName() {
@@ -99,7 +122,7 @@ QtObject {
             const blurVal = (cfg ? cfg.blurEnabled : true) ? "true" : "false";
             Quickshell.execDetached([
                 "hyprctl", "eval",
-                "hl.config({ animations = { enabled = " + animVal + " }, decoration = { blur = { enabled = " + blurVal + " }, shadow = { enabled = false } } })"
+                "hl.config({ animations = { enabled = " + animVal + " }, decoration = { blur = { enabled = " + blurVal + " }, shadow = { enabled = true } } })"
             ]);
         }
     }
@@ -147,6 +170,7 @@ QtObject {
 
     function toggleCaffeine() {
         manualCaffeine = !manualCaffeine;
+        caffeineElapsedSeconds = 0;
     }
 
     property var gamingStateFile: FileView {

@@ -7,8 +7,8 @@ import "../../design"
 Item {
     id: sliderRoot
     Layout.fillWidth: true
-    implicitHeight: 38
-    height: 38
+    implicitHeight: sliderRoot.title !== "" ? 58 : 38
+    height: implicitHeight
 
     property var theme: rootTheme
     property string title: ""
@@ -61,11 +61,43 @@ Item {
     readonly property color inactiveColor: Qt.alpha(theme.getColor("surfaceVariant"), 0.85)
     readonly property color onInactiveColor: theme.getColor("onSurfaceVariant")
 
+    RowLayout {
+        id: titleRow
+        visible: sliderRoot.title !== ""
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        spacing: Design.space.sm
+
+        Icon {
+            size: 15
+            source: sliderRoot.icon.length > 2 ? sliderRoot.icon : ""
+            visible: sliderRoot.icon !== "" && sliderRoot.icon.length > 2
+            Layout.alignment: Qt.AlignVCenter
+            color: sliderRoot.value > sliderRoot.min
+                ? sliderRoot.theme.getColor("primary")
+                : sliderRoot.theme.getColor("onSurfaceVariant")
+        }
+
+        Typography {
+            Layout.fillWidth: true
+            theme: sliderRoot.theme
+            text: sliderRoot.title
+            variant: "labelMedium"
+            font.bold: true
+            color: sliderRoot.value > sliderRoot.min
+                ? sliderRoot.theme.getColor("primary")
+                : sliderRoot.theme.getColor("onSurfaceVariant")
+            elide: Text.ElideRight
+        }
+    }
+
     Item {
         id: trackArea
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.bottom: parent.bottom
+        anchors.verticalCenter: sliderRoot.title !== "" ? undefined : parent.verticalCenter
         height: sliderRoot.trackHeight
 
         // Left active segment (outer-left pill 12px, inner-right tight 4px)
@@ -160,17 +192,12 @@ Item {
             spacing: Design.space.sm
             z: 1
 
-            IconImage {
-                width: 17
-                height: 17
+            Icon {
+                size: 17
                 source: sliderRoot.icon.length > 2 ? sliderRoot.icon : ""
-                visible: sliderRoot.icon !== "" && sliderRoot.icon.length > 2
+                visible: sliderRoot.title === "" && sliderRoot.icon !== "" && sliderRoot.icon.length > 2
                 Layout.alignment: Qt.AlignVCenter
-                layer.enabled: visible
-                layer.effect: MultiEffect {
-                    colorization: 1.0
-                    colorizationColor: activeSegment.width > 30 ? sliderRoot.onActiveColor : sliderRoot.onInactiveColor
-                }
+                color: activeSegment.width > 30 ? sliderRoot.onActiveColor : sliderRoot.theme.getColor("primary")
             }
 
             Typography {
@@ -179,33 +206,18 @@ Item {
                 mono: true
                 font.pixelSize: Design.typeScale.titleMedium
                 color: activeSegment.width > 30 ? sliderRoot.onActiveColor : sliderRoot.onInactiveColor
-                visible: sliderRoot.icon !== "" && sliderRoot.icon.length <= 2
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            Typography {
-                theme: sliderRoot.theme
-                text: sliderRoot.title
-                variant: "labelMedium"
-                font.bold: true
-                color: activeSegment.width > 95 ? sliderRoot.onActiveColor : sliderRoot.theme.getColor("onSurface")
-                visible: sliderRoot.title !== ""
+                visible: sliderRoot.title === "" && sliderRoot.icon !== "" && sliderRoot.icon.length <= 2
                 Layout.alignment: Qt.AlignVCenter
             }
 
             Item { Layout.fillWidth: true }
 
-            IconImage {
-                width: 17
-                height: 17
+            Icon {
+                size: 17
                 source: sliderRoot.trailingIcon.length > 2 ? sliderRoot.trailingIcon : ""
                 visible: sliderRoot.trailingIcon !== "" && sliderRoot.trailingIcon.length > 2
                 Layout.alignment: Qt.AlignVCenter
-                layer.enabled: visible
-                layer.effect: MultiEffect {
-                    colorization: 1.0
-                    colorizationColor: inactiveSegment.width > 30 ? sliderRoot.onInactiveColor : sliderRoot.onActiveColor
-                }
+                color: inactiveSegment.width > 30 ? sliderRoot.theme.getColor("primary") : sliderRoot.onActiveColor
             }
 
             Typography {
@@ -215,8 +227,8 @@ Item {
                 font.bold: true
                 visible: sliderRoot.trailingIcon === ""
                 color: inactiveSegment.width > 42
-                    ? (sliderRoot.value > 100 && sliderRoot.max > 100 ? sliderRoot.theme.getColor("error") : sliderRoot.onInactiveColor)
-                    : sliderRoot.onActiveColor
+                    ? (sliderRoot.value > 100 && sliderRoot.max > 100 ? sliderRoot.theme.getColor("error") : sliderRoot.theme.getColor("primary"))
+                    : sliderRoot.theme.getColor("onPrimary")
                 Layout.alignment: Qt.AlignVCenter
             }
         }

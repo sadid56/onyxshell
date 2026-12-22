@@ -113,7 +113,7 @@ Item {
         visible: selectorRoot.expanded
         clip: true
 
-        layer.enabled: expandedPill.visible
+        layer.enabled: Design.shadowsEnabled && expandedPill.visible
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: Qt.alpha(selectorRoot.theme.getColor("shadow"), 0.45)

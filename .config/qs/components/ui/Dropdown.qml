@@ -105,7 +105,7 @@ Item {
         border.color: Qt.alpha(dropdownRoot.theme.getColor("outlineVariant"), 0.45)
         clip: true
 
-        layer.enabled: menuPanel.visible
+        layer.enabled: Design.shadowsEnabled && menuPanel.visible
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: Qt.alpha(dropdownRoot.theme.getColor("shadow"), 0.4)

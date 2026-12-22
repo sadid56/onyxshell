@@ -90,7 +90,7 @@ LayerWindow {
         Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.standard } }
         Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
 
-        layer.enabled: kbPopup.visible
+        layer.enabled: Design.shadowsEnabled && kbPopup.visible
         layer.effect: MultiEffect {
             shadowEnabled: kbPopup.active
             shadowColor: "#75000000"

@@ -157,7 +157,7 @@ LayerWindow {
             Behavior on radius { NumberAnimation { duration: Design.motion.fast; easing.type: Easing.OutQuint } }
             Behavior on opacity { NumberAnimation { duration: Design.motion.instant; easing.type: Design.motion.standard } }
 
-            layer.enabled: trayMenuWindow.visible
+            layer.enabled: Design.shadowsEnabled && trayMenuWindow.visible
             layer.effect: MultiEffect {
                 shadowEnabled: trayMenuWindow.active
                 shadowColor: "#60000000"
@@ -311,7 +311,7 @@ LayerWindow {
             Behavior on height { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
             Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
 
-            layer.enabled: trayMenuWindow.visible && subMenuContainer.opacity > 0.01
+            layer.enabled: Design.shadowsEnabled && trayMenuWindow.visible && subMenuContainer.opacity > 0.01
             layer.effect: MultiEffect {
                 shadowEnabled: trayMenuWindow.active && subMenuContainer.opacity > 0.5
                 shadowColor: "#60000000"

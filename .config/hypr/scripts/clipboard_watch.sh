@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ACTION="${1:-status}"
+ACTION="${1:-start}"
 RUNTIME_BASE="${XDG_RUNTIME_DIR:-/tmp}"
 if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
     STATE_DIR="$RUNTIME_BASE/hypr/$HYPRLAND_INSTANCE_SIGNATURE"
@@ -11,7 +11,6 @@ fi
 
 mkdir -p -m 700 "$STATE_DIR"
 PID_FILE="$STATE_DIR/onyx-clip-watch.pids"
-SENSITIVE_FLAG="$STATE_DIR/onyx-clipboard-sensitive"
 
 stop_owned_watchers() {
     if [[ ! -f "$PID_FILE" ]]; then
@@ -42,9 +41,6 @@ watchers_running() {
 }
 
 start_watchers() {
-    if [[ -f "$SENSITIVE_FLAG" ]]; then
-        return 0
-    fi
     if watchers_running; then
         return 0
     fi
@@ -52,45 +48,29 @@ start_watchers() {
     command -v wl-paste >/dev/null 2>&1 || exit 0
     command -v cliphist >/dev/null 2>&1 || exit 0
 
-    # Skip the initial trigger on resume so clipboard contents copied during sensitive mode are not stored.
-    if [[ "${2:-}" == "--skip-initial" ]]; then
-        wl-paste --type text --watch sh -c 'if [ ! -f "$1" ]; then touch "$1"; exit 0; fi; exec cliphist store' _ "$STATE_DIR/.clip-skip-text" >/dev/null 2>&1 &
-        local p1=$!
-        wl-paste --type image --watch sh -c 'if [ ! -f "$1" ]; then touch "$1"; exit 0; fi; exec cliphist store' _ "$STATE_DIR/.clip-skip-img" >/dev/null 2>&1 &
-        local p2=$!
-        printf '%s\n%s\n' "$p1" "$p2" > "$PID_FILE"
-    else
-        wl-paste --type text --watch cliphist store >/dev/null 2>&1 &
-        local p1=$!
-        wl-paste --type image --watch cliphist store >/dev/null 2>&1 &
-        local p2=$!
-        printf '%s\n%s\n' "$p1" "$p2" > "$PID_FILE"
-    fi
+    wl-paste --type text --watch cliphist store >/dev/null 2>&1 &
+    local p1=$!
+    wl-paste --type image --watch cliphist store >/dev/null 2>&1 &
+    local p2=$!
+    printf '%s\n%s\n' "$p1" "$p2" > "$PID_FILE"
 }
 
 case "$ACTION" in
     start)
-        rm -f "$STATE_DIR/.clip-skip-text" "$STATE_DIR/.clip-skip-img"
         start_watchers
         ;;
-    pause|sensitive-on)
-        : > "$SENSITIVE_FLAG"
+    stop)
         stop_owned_watchers
-        rm -f "$STATE_DIR/.clip-skip-text" "$STATE_DIR/.clip-skip-img"
-        ;;
-    resume|sensitive-off)
-        rm -f "$SENSITIVE_FLAG" "$STATE_DIR/.clip-skip-text" "$STATE_DIR/.clip-skip-img"
-        start_watchers "" --skip-initial
         ;;
     status)
-        if [[ -f "$SENSITIVE_FLAG" ]]; then
-            echo "sensitive"
-        else
+        if watchers_running; then
             echo "active"
+        else
+            echo "stopped"
         fi
         ;;
     *)
-        echo "Usage: $0 {start|pause|resume|status}" >&2
+        echo "Usage: $0 {start|stop|status}" >&2
         exit 2
         ;;
 esac

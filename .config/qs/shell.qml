@@ -29,6 +29,12 @@ QtObject {
         value: !shellState.effectiveAnimationsEnabled
     }
 
+    property Binding shadowsEnabledBinding: Binding {
+        target: Design
+        property: "shadowsEnabled"
+        value: shellState.effectiveShadowsEnabled
+    }
+
     property bool dndEnabled: false
     property bool isReady: false
     property var startupGraceTimer: Timer {
@@ -67,7 +73,6 @@ QtObject {
     property alias keybindsLoader: popupManager.keybindsLoader
     property alias emojiLoader: popupManager.emojiLoader
     property alias usbStorageLoader: popupManager.usbStorageLoader
-    property alias altTab: popupManager.altTab
     property alias toastNotificationPopup: toastPopup
 
     property alias errorPopup: popupManager.errorPopup

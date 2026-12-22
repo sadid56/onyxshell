@@ -89,10 +89,6 @@ QtObject {
             }
         }
 
-        function toggleClipboardSensitive(): void {
-            ipcServiceRoot.popupManager?.clipboardService?.toggleSensitiveMode();
-        }
-
         function toggleCaffeine(): void {
             ipcServiceRoot.shellState?.toggleCaffeine();
         }
@@ -148,20 +144,6 @@ QtObject {
             else if (kind === "nightlight") osd.showNightLight(value, value > 0);
             else if (kind === "volume") osd.showVolume(value, value === 0);
             else osd.show(kind, "system/info.svg", value, 100, false);
-        }
-
-        function switchWindow(offset: int): void {
-            ipcServiceRoot.popupManager?.switchWindow(offset);
-        }
-
-        function switchNow(offset: int): void {
-            ipcServiceRoot.popupManager?.altTab?.switchNow(offset);
-        }
-
-        function closeAltTab(): void {
-            if (ipcServiceRoot.popupManager && ipcServiceRoot.popupManager.altTab) {
-                ipcServiceRoot.popupManager.altTab.selectAndClose();
-            }
         }
 
         function reloadTheme(): void {

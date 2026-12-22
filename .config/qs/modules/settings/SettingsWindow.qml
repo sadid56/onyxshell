@@ -118,7 +118,7 @@ LayerWindow {
         Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.standard } }
         Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
 
-        layer.enabled: settingsWindow.visible
+        layer.enabled: Design.shadowsEnabled && settingsWindow.visible
         layer.effect: MultiEffect {
             shadowEnabled: settingsWindow.active
             shadowColor: "#75000000"
@@ -393,21 +393,8 @@ LayerWindow {
 
                                     RowLayout {
                                         Layout.fillWidth: true
-                                        Layout.bottomMargin: Design.space.micro
                                         spacing: Design.space.sm
-                                        UI.Icon {
-                                            size: Design.icon.md
-                                            icon: "system/palette.svg"
-                                            color: settingsWindow.theme.getColor("primary")
-                                        }
-                                        UI.Typography {
-                                            Layout.fillWidth: true
-                                            theme: settingsWindow.theme
-                                            text: "Material You Accent"
-                                            variant: "titleSmall"
-                                            font.bold: true
-                                            colorRole: "onSurface"
-                                        }
+                                        Item { Layout.fillWidth: true }
                                         Rectangle {
                                             implicitWidth: wpBtnRow.implicitWidth + 18
                                             height: 28
@@ -509,24 +496,6 @@ LayerWindow {
                                     Layout.fillWidth: true
                                     spacing: Design.space.inset
 
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        Layout.bottomMargin: Design.space.xs
-                                        spacing: Design.space.sm
-                                        UI.Icon {
-                                            size: Design.icon.md
-                                            icon: "system/font.svg"
-                                            color: settingsWindow.theme.getColor("primary")
-                                        }
-                                        UI.Typography {
-                                            theme: settingsWindow.theme
-                                            text: "Typography & Shape"
-                                            variant: "titleSmall"
-                                            font.bold: true
-                                            colorRole: "onSurface"
-                                        }
-                                    }
-
                                     SettingSegmentRow {
                                         theme: settingsWindow.theme
                                         icon: "system/font.svg"
@@ -591,24 +560,9 @@ LayerWindow {
 
                                     RowLayout {
                                         Layout.fillWidth: true
-                                        Layout.bottomMargin: Design.space.micro
+                                        visible: Boolean(settingsWindow.settingsService && settingsWindow.settingsService.iconThemeRestartNeeded)
                                         spacing: Design.space.sm
-
-                                        UI.Icon {
-                                            size: Design.icon.md
-                                            icon: "system/sparkles.svg"
-                                            color: settingsWindow.theme.getColor("primary")
-                                        }
-
-                                        UI.Typography {
-                                            Layout.fillWidth: true
-                                            theme: settingsWindow.theme
-                                            text: "Icon Theme"
-                                            variant: "titleSmall"
-                                            font.bold: true
-                                            colorRole: "onSurface"
-                                        }
-
+                                        Item { Layout.fillWidth: true }
                                         Rectangle {
                                             visible: Boolean(settingsWindow.settingsService && settingsWindow.settingsService.iconThemeRestartNeeded)
                                             implicitWidth: restartIconRow.implicitWidth + 18
@@ -736,27 +690,6 @@ LayerWindow {
                                     Layout.fillWidth: true
                                     spacing: Design.space.md
 
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        Layout.bottomMargin: Design.space.micro
-                                        spacing: Design.space.sm
-
-                                        UI.Icon {
-                                            size: Design.icon.md
-                                            icon: "system/mouse.svg"
-                                            color: settingsWindow.theme.getColor("primary")
-                                        }
-
-                                        UI.Typography {
-                                            Layout.fillWidth: true
-                                            theme: settingsWindow.theme
-                                            text: "Cursor Theme"
-                                            variant: "titleSmall"
-                                            font.bold: true
-                                            colorRole: "onSurface"
-                                        }
-                                    }
-
                                     Flow {
                                         Layout.fillWidth: true
                                         spacing: Design.space.sm
@@ -835,22 +768,6 @@ LayerWindow {
                                 visible: settingsWindow.activeTab === 1
                                 spacing: Design.space.inset
 
-                                RowLayout {
-                                    spacing: Design.space.sm
-                                    UI.Icon {
-                                        size: Design.icon.md
-                                        icon: "system/layout.svg"
-                                        color: settingsWindow.theme.getColor("primary")
-                                    }
-                                    UI.Typography {
-                                        theme: settingsWindow.theme
-                                        text: "Bar & Gaps"
-                                        variant: "titleSmall"
-                                        font.bold: true
-                                        colorRole: "onSurface"
-                                    }
-                                }
-
                                 SettingStepperRow {
                                     theme: settingsWindow.theme
                                     icon: "system/app-window.svg"
@@ -923,22 +840,12 @@ LayerWindow {
                                     }
                                 }
 
-                                RowLayout {
-                                    Layout.topMargin: Design.space.md
-                                    Layout.bottomMargin: Design.space.micro
-                                    spacing: Design.space.sm
-                                    UI.Icon {
-                                        size: Design.icon.md
-                                        icon: "system/sparkles.svg"
-                                        color: settingsWindow.theme.getColor("primary")
-                                    }
-                                    UI.Typography {
-                                        theme: settingsWindow.theme
-                                        text: "Effects & Gaming"
-                                        variant: "titleSmall"
-                                        font.bold: true
-                                        colorRole: "onSurface"
-                                    }
+                                UI.Divider {
+                                    theme: settingsWindow.theme
+                                    horizontal: true
+                                    Layout.fillWidth: true
+                                    Layout.topMargin: Design.space.sm
+                                    Layout.bottomMargin: Design.space.xs
                                 }
 
                                 SettingSwitchRow {
@@ -951,6 +858,19 @@ LayerWindow {
                                         if (!settingsWindow.settingsService) return;
                                         settingsWindow.settingsService.blurEnabled = val;
                                         settingsWindow.settingsService.saveSettings(true);
+                                    }
+                                }
+
+                                SettingSwitchRow {
+                                    theme: settingsWindow.theme
+                                    icon: "system/layout.svg"
+                                    title: "Popup Shadows"
+                                    subtitle: "Uses extra GPU layer pass while popups are open"
+                                    checked: settingsWindow.settingsService ? settingsWindow.settingsService.shadowsEnabled : true
+                                    onToggled: val => {
+                                        if (!settingsWindow.settingsService) return;
+                                        settingsWindow.settingsService.shadowsEnabled = val;
+                                        settingsWindow.settingsService.saveSettings(false);
                                     }
                                 }
 
@@ -999,22 +919,6 @@ LayerWindow {
                                 visible: settingsWindow.activeTab === 2
                                 spacing: Design.space.inset
 
-                                RowLayout {
-                                    spacing: Design.space.sm
-                                    UI.Icon {
-                                        size: Design.icon.md
-                                        icon: "system/monitor.svg"
-                                        color: settingsWindow.theme.getColor("primary")
-                                    }
-                                    UI.Typography {
-                                        theme: settingsWindow.theme
-                                        text: "Display"
-                                        variant: "titleSmall"
-                                        font.bold: true
-                                        colorRole: "onSurface"
-                                    }
-                                }
-
                                 SettingSegmentRow {
                                     theme: settingsWindow.theme
                                     icon: "system/monitor.svg"
@@ -1045,22 +949,12 @@ LayerWindow {
                                     theme: settingsWindow.theme
                                 }
 
-                                RowLayout {
-                                    Layout.topMargin: Design.space.md
-                                    Layout.bottomMargin: Design.space.micro
-                                    spacing: Design.space.sm
-                                    UI.Icon {
-                                        size: Design.icon.md
-                                        icon: "system/keyboard.svg"
-                                        color: settingsWindow.theme.getColor("primary")
-                                    }
-                                    UI.Typography {
-                                        theme: settingsWindow.theme
-                                        text: "Touchpad & Keyboard"
-                                        variant: "titleSmall"
-                                        font.bold: true
-                                        colorRole: "onSurface"
-                                    }
+                                UI.Divider {
+                                    theme: settingsWindow.theme
+                                    horizontal: true
+                                    Layout.fillWidth: true
+                                    Layout.topMargin: Design.space.sm
+                                    Layout.bottomMargin: Design.space.xs
                                 }
 
                                 SettingSwitchRow {
@@ -1086,6 +980,21 @@ LayerWindow {
                                     onMoved: val => {
                                         if (!settingsWindow.settingsService) return;
                                         settingsWindow.settingsService.touchpadSensitivity = val / 100.0;
+                                        settingsWindow.settingsService.saveSettings(true);
+                                    }
+                                }
+
+                                UI.Slider {
+                                    theme: settingsWindow.theme
+                                    icon: shellConfig.getIcon("system/mouse.svg")
+                                    title: "Mouse Scroll Speed"
+                                    suffix: "%"
+                                    min: 50
+                                    max: 300
+                                    value: settingsWindow.settingsService ? Math.round(settingsWindow.settingsService.scrollFactor * 100) : 100
+                                    onMoved: val => {
+                                        if (!settingsWindow.settingsService) return;
+                                        settingsWindow.settingsService.scrollFactor = val / 100.0;
                                         settingsWindow.settingsService.saveSettings(true);
                                     }
                                 }
@@ -1122,22 +1031,12 @@ LayerWindow {
                                     }
                                 }
 
-                                RowLayout {
-                                    Layout.topMargin: Design.space.md
-                                    Layout.bottomMargin: Design.space.micro
-                                    spacing: Design.space.sm
-                                    UI.Icon {
-                                        size: Design.icon.md
-                                        icon: "system/lock-closed.svg"
-                                        color: settingsWindow.theme.getColor("primary")
-                                    }
-                                    UI.Typography {
-                                        theme: settingsWindow.theme
-                                        text: "Idle & Lock Timeouts"
-                                        variant: "titleSmall"
-                                        font.bold: true
-                                        colorRole: "onSurface"
-                                    }
+                                UI.Divider {
+                                    theme: settingsWindow.theme
+                                    horizontal: true
+                                    Layout.fillWidth: true
+                                    Layout.topMargin: Design.space.sm
+                                    Layout.bottomMargin: Design.space.xs
                                 }
 
                                 SettingStepperRow {
@@ -1191,22 +1090,6 @@ LayerWindow {
                                 Layout.fillWidth: true
                                 visible: settingsWindow.activeTab === 3
                                 spacing: Design.space.inset
-
-                                RowLayout {
-                                    spacing: Design.space.sm
-                                    UI.Icon {
-                                        size: Design.icon.md
-                                        icon: "notifications/bell.svg"
-                                        color: settingsWindow.theme.getColor("primary")
-                                    }
-                                    UI.Typography {
-                                        theme: settingsWindow.theme
-                                        text: "Behavior"
-                                        variant: "titleSmall"
-                                        font.bold: true
-                                        colorRole: "onSurface"
-                                    }
-                                }
 
                                 SettingSwitchRow {
                                     theme: settingsWindow.theme

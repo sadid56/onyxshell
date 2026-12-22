@@ -11,23 +11,6 @@ ColumnLayout {
     property var theme: rootTheme
     property var settingsService
     readonly property var shellState: root?.shellState ?? null
-    readonly property var clipboardService: root?.clipboardService ?? null
-
-    RowLayout {
-        spacing: Design.space.sm
-        UI.Icon {
-            size: Design.icon.md
-            icon: "system/zap.svg"
-            color: gamingPrivacyRoot.theme.getColor("primary")
-        }
-        UI.Typography {
-            theme: gamingPrivacyRoot.theme
-            text: "Gaming Mode"
-            variant: "titleSmall"
-            font.bold: true
-            colorRole: "onSurface"
-        }
-    }
 
     SettingSwitchRow {
         theme: gamingPrivacyRoot.theme
@@ -103,33 +86,12 @@ ColumnLayout {
         }
     }
 
-    RowLayout {
-        Layout.topMargin: Design.space.md
-        Layout.bottomMargin: Design.space.micro
-        spacing: Design.space.sm
-        UI.Icon {
-            size: Design.icon.md
-            icon: "system/lock-closed.svg"
-            color: gamingPrivacyRoot.theme.getColor("primary")
-        }
-        UI.Typography {
-            theme: gamingPrivacyRoot.theme
-            text: "Privacy & Indicators"
-            variant: "titleSmall"
-            font.bold: true
-            colorRole: "onSurface"
-        }
-    }
-
-    SettingSwitchRow {
+    UI.Divider {
         theme: gamingPrivacyRoot.theme
-        icon: "system/lock-closed.svg"
-        title: "Clipboard Sensitive Mode"
-        subtitle: "Pause new clipboard history and previews for this session"
-        checked: Boolean(gamingPrivacyRoot.clipboardService && gamingPrivacyRoot.clipboardService.sensitiveMode)
-        onToggled: val => {
-            if (gamingPrivacyRoot.clipboardService) gamingPrivacyRoot.clipboardService.setSensitiveMode(val);
-        }
+        horizontal: true
+        Layout.fillWidth: true
+        Layout.topMargin: Design.space.sm
+        Layout.bottomMargin: Design.space.xs
     }
 
     SettingSwitchRow {

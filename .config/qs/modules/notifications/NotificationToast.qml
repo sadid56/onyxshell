@@ -216,7 +216,7 @@ LayerWindow {
 
                     Behavior on border.color { ColorAnimation { duration: Design.motion.fast } }
 
-                    layer.enabled: true
+                    layer.enabled: Design.shadowsEnabled
                     layer.effect: MultiEffect {
                         shadowEnabled: true
                         shadowColor: "#65000000"

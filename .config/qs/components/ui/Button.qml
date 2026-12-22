@@ -8,25 +8,24 @@ Rectangle {
     id: buttonRoot
     implicitWidth: buttonRoot.text !== "" ? (btnRow.implicitWidth + 24) : 32
     implicitHeight: Design.targetSize
-    radius: Design.radius.control
+    radius: (customRadius >= 0) ? customRadius : (height / 2)
     color: active
         ? buttonRoot.theme.getColor("primary")
         : (hoverArea.containsMouse
             ? buttonRoot.theme.getColor("surfaceVariant")
-            : Qt.alpha(buttonRoot.theme.getColor("surfaceVariant"), 0.4))
+            : Qt.alpha(buttonRoot.theme.getColor("surfaceVariant"), 0.5))
     opacity: enabled ? 1 : Design.disabledOpacity
-    border.width: 1
-    border.color: Qt.alpha(buttonRoot.theme.getColor("outlineVariant"), 0.2)
+    border.width: active ? 0 : 1
+    border.color: Qt.alpha(buttonRoot.theme.getColor("outlineVariant"), 0.28)
 
     property var theme: rootTheme
     property string icon: ""
     property string text: ""
     property bool active: false
     property int iconSize: Design.icon.md
+    property real customRadius: -1
 
     signal clicked()
-
-    Behavior on color { ColorAnimation { duration: Design.motion.fast } }
 
     readonly property string resolvedIcon: shellConfig.getIcon(icon)
 
@@ -40,20 +39,14 @@ Rectangle {
         spacing: Design.space.sm
         visible: buttonRoot.text !== ""
 
-        IconImage {
-            width: buttonRoot.iconSize
-            height: buttonRoot.iconSize
+        Icon {
+            size: buttonRoot.iconSize
             source: buttonRoot.isSvgIcon ? buttonRoot.resolvedIcon : ""
             visible: buttonRoot.isSvgIcon
             Layout.alignment: Qt.AlignVCenter
-            asynchronous: true
-            layer.enabled: true
-            layer.effect: MultiEffect {
-                colorization: 1.0
-                colorizationColor: buttonRoot.active
-                    ? buttonRoot.theme.getColor("onPrimary")
-                    : buttonRoot.theme.getColor("onSurface")
-            }
+            color: buttonRoot.active
+                ? buttonRoot.theme.getColor("onPrimary")
+                : buttonRoot.theme.getColor("onSurface")
         }
 
         Typography {
@@ -88,18 +81,14 @@ Rectangle {
         height: buttonRoot.iconSize
         visible: buttonRoot.text === ""
 
-        IconImage {
+        Icon {
             anchors.fill: parent
+            size: buttonRoot.iconSize
             source: buttonRoot.isSvgIcon ? buttonRoot.resolvedIcon : ""
             visible: buttonRoot.isSvgIcon
-            asynchronous: true
-            layer.enabled: true
-            layer.effect: MultiEffect {
-                colorization: 1.0
-                colorizationColor: buttonRoot.active
-                    ? buttonRoot.theme.getColor("onPrimary")
-                    : buttonRoot.theme.getColor("onSurface")
-            }
+            color: buttonRoot.active
+                ? buttonRoot.theme.getColor("onPrimary")
+                : buttonRoot.theme.getColor("onSurface")
         }
 
         Typography {

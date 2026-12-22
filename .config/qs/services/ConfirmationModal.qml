@@ -101,7 +101,7 @@ LayerWindow {
                 NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
             }
 
-            layer.enabled: confirmModalRoot.active
+            layer.enabled: Design.shadowsEnabled && confirmModalRoot.active
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: "#40000000"

@@ -102,7 +102,7 @@ LayerWindow {
         scale: popupWindow.active ? 1.0 : 0.95
         transformOrigin: popupWindow.isBottomBar ? Item.Bottom : Item.Top
 
-        layer.enabled: popupWindow.active || contentRect.opacity > 0.01
+        layer.enabled: Design.shadowsEnabled && (popupWindow.active || contentRect.opacity > 0.01)
         layer.effect: MultiEffect {
             shadowEnabled: popupWindow.active
             shadowColor: Qt.alpha(popupWindow.theme.getColor("shadow"), 0.38)

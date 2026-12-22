@@ -42,18 +42,12 @@ Rectangle {
 
     readonly property color currentIconColor: (mouseArea.containsMouse || active) ? hoverIconColor : iconColor
 
-    IconImage {
+    Icon {
         anchors.centerIn: parent
-        width: btnRoot.iconSize
-        height: btnRoot.iconSize
+        size: btnRoot.iconSize
         source: btnRoot.resolvedSource
-        asynchronous: true
-        scale: Design.animated && mouseArea.containsMouse ? 1.1 : 1.0
-        Behavior on scale { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.spring } }
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            colorization: 1.0
-            colorizationColor: btnRoot.currentIconColor
-        }
+        color: btnRoot.currentIconColor
+        scale: Design.animated && mouseArea.containsMouse ? 1.08 : 1.0
+        Behavior on scale { NumberAnimation { duration: Design.motion.instant; easing.type: Design.motion.spring } }
     }
 }

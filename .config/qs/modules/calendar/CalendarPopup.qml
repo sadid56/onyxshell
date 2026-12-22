@@ -10,8 +10,9 @@ import "../../design"
 Popup {
     id: calWindow
 
-    popupWidth: 500
-    popupHeight: 480
+    popupWidth: 480
+    popupHeight: 470
+    contentMargin: Design.space.lg
 
     property date today: new Date()
     property date selectedDate: new Date()
@@ -93,6 +94,20 @@ Popup {
         }
     }
 
+    function jumpToToday() {
+        today = new Date();
+        selectedDate = new Date();
+        var dir = (today.getFullYear() > displayedYear || (today.getFullYear() === displayedYear && today.getMonth() > displayedMonth)) ? 1 : -1;
+        var changed = (displayedMonth !== today.getMonth() || displayedYear !== today.getFullYear());
+        displayedMonth = today.getMonth();
+        displayedYear = today.getFullYear();
+        daysList = generateDaysFor(displayedYear, displayedMonth);
+        if (changed) {
+            slideDir = dir;
+            monthSlideAnim.restart();
+        }
+    }
+
     onActiveChanged: {
         if (active) {
             today = new Date();
@@ -108,97 +123,160 @@ Popup {
 
     Shortcut { sequence: "Escape"; enabled: calWindow.active; onActivated: calWindow.active = false }
 
-    RowLayout {
+    Item {
         Layout.fillWidth: true
-        spacing: Design.space.md
+        Layout.preferredHeight: 46
+        Layout.leftMargin: Design.space.xs
+        Layout.rightMargin: Design.space.xs
 
         ColumnLayout {
-            Layout.fillWidth: true
-            spacing: Design.space.micro
+            anchors.left: parent.left
+            anchors.right: headerActions.left
+            anchors.rightMargin: Design.space.sm
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Design.space.hairline
 
             UI.Typography {
                 id: selectedFullDateText
+                Layout.fillWidth: true
                 theme: calWindow.theme
-                text: calWindow.dayFullNames[calWindow.selectedDate.getDay()] + ", " + calWindow.selectedDate.getDate() + " " + calWindow.monthNames[calWindow.selectedDate.getMonth()] + " " + calWindow.selectedDate.getFullYear()
+                text: calWindow.monthNames[calWindow.displayedMonth] + " " + calWindow.displayedYear
                 variant: "titleMedium"
                 font.bold: true
                 font.pixelSize: Design.typeScale.titleMedium
                 colorRole: "onSurface"
+                elide: Text.ElideRight
             }
 
             UI.Typography {
+                Layout.fillWidth: true
                 theme: calWindow.theme
-                text: (calWindow.displayedMonth !== calWindow.selectedDate.getMonth() || calWindow.displayedYear !== calWindow.selectedDate.getFullYear())
-                    ? ("Viewing: " + calWindow.monthNames[calWindow.displayedMonth] + " " + calWindow.displayedYear)
-                    : (calWindow.isTodaySelected ? "Today" : "Selected Date")
+                text: calWindow.dayFullNames[calWindow.selectedDate.getDay()] + ", " + calWindow.selectedDate.getDate() + " " + calWindow.monthNames[calWindow.selectedDate.getMonth()]
                 variant: "bodySmall"
-                font.bold: true
-                colorRole: "primary"
-                visible: text !== ""
+                font.bold: calWindow.isTodaySelected
+                colorRole: calWindow.isTodaySelected ? "primary" : "onSurfaceVariant"
+                elide: Text.ElideRight
             }
         }
 
-        Item { Layout.fillWidth: true }
+        Row {
+            id: headerActions
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Design.space.sm
 
-        RowLayout {
-            spacing: Design.space.tight
-
-            UI.IconButton {
-                theme: calWindow.theme
-                icon: "actions/chevron-left.svg"
-                accessibleName: "Previous month"
-                size: Design.targetSize
-                iconSize: Design.icon.sm
+            // Quick "Today" tonal pill (shown when viewing another month or date)
+            Rectangle {
+                visible: !calWindow.isTodaySelected || calWindow.displayedMonth !== calWindow.today.getMonth() || calWindow.displayedYear !== calWindow.today.getFullYear()
+                anchors.verticalCenter: parent.verticalCenter
+                width: todayLabel.implicitWidth + 24
+                height: 36
                 radius: height / 2
-                onClicked: calWindow.navigateMonth(-1)
+                color: todayMouse.containsMouse
+                    ? calWindow.theme.getColor("primary")
+                    : calWindow.theme.getColor("primaryContainer")
+
+                UI.Typography {
+                    id: todayLabel
+                    anchors.centerIn: parent
+                    theme: calWindow.theme
+                    text: "Today"
+                    variant: "labelMedium"
+                    font.bold: true
+                    color: todayMouse.containsMouse
+                        ? calWindow.theme.getColor("onPrimary")
+                        : calWindow.theme.getColor("onPrimaryContainer")
+                }
+
+                UI.ActionArea {
+                    id: todayMouse
+                    label: "Jump to today"
+                    anchors.fill: parent
+                    onActivated: calWindow.jumpToToday()
+                }
             }
 
-            UI.IconButton {
-                theme: calWindow.theme
-                icon: "actions/chevron-right.svg"
-                accessibleName: "Next month"
-                size: Design.targetSize
-                iconSize: Design.icon.sm
+            // Tonal grouped prev/next pill (locked to far right)
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: navRow.implicitWidth + 8
+                height: 40
                 radius: height / 2
-                onClicked: calWindow.navigateMonth(1)
+                color: Qt.alpha(calWindow.theme.getColor("surfaceVariant"), 0.55)
+
+                RowLayout {
+                    id: navRow
+                    anchors.centerIn: parent
+                    spacing: Design.space.xs
+
+                    UI.IconButton {
+                        theme: calWindow.theme
+                        icon: "actions/chevron-left.svg"
+                        accessibleName: "Previous month"
+                        size: 34
+                        iconSize: Design.icon.md
+                        radius: height / 2
+                        onClicked: calWindow.navigateMonth(-1)
+                    }
+
+                    UI.IconButton {
+                        theme: calWindow.theme
+                        icon: "actions/chevron-right.svg"
+                        accessibleName: "Next month"
+                        size: 34
+                        iconSize: Design.icon.md
+                        radius: height / 2
+                        onClicked: calWindow.navigateMonth(1)
+                    }
+                }
             }
         }
     }
 
-    Item {
-        id: gridViewport
+    Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        radius: Design.radius.card
+        color: Qt.alpha(calWindow.theme.getColor("surfaceVariant"), 0.24)
+        border.width: 1
+        border.color: Qt.alpha(calWindow.theme.getColor("outlineVariant"), 0.22)
         clip: true
 
-        ParallelAnimation {
-            id: monthSlideAnim
-            NumberAnimation {
-                target: gridTranslate
-                property: "x"
-                from: calWindow.slideDir * 70
-                to: 0
-                duration: Design.motion.slow
-                easing.type: Design.motion.enter
-            }
-            NumberAnimation {
-                target: gridContainer
-                property: "opacity"
-                from: 0.15
-                to: 1.0
-                duration: Design.motion.normal
-                easing.type: Design.motion.standard
-            }
-        }
-
-        CalendarMonthGrid {
-            id: gridContainer
+        Item {
+            id: gridViewport
             anchors.fill: parent
-            theme: calWindow.theme
-            calWindow: calWindow
-            daysList: calWindow.daysList
-            dayNames: calWindow.dayNames
-            transform: Translate { id: gridTranslate; x: 0 }
+            anchors.margins: Design.space.sm
+            clip: true
+
+            ParallelAnimation {
+                id: monthSlideAnim
+                NumberAnimation {
+                    target: gridTranslate
+                    property: "x"
+                    from: calWindow.slideDir * 56
+                    to: 0
+                    duration: Design.motion.normal
+                    easing.type: Design.motion.enter
+                }
+                NumberAnimation {
+                    target: gridContainer
+                    property: "opacity"
+                    from: 0.2
+                    to: 1.0
+                    duration: Design.motion.fast
+                    easing.type: Design.motion.standard
+                }
+            }
+
+            CalendarMonthGrid {
+                id: gridContainer
+                anchors.fill: parent
+                theme: calWindow.theme
+                calWindow: calWindow
+                daysList: calWindow.daysList
+                dayNames: calWindow.dayNames
+                transform: Translate { id: gridTranslate; x: 0 }
+            }
         }
     }
 }

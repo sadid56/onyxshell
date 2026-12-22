@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import "../../components/containers"
@@ -8,16 +7,13 @@ import "../../components/ui" as UI
 import "../../core/SearchUtils.js" as SearchUtils
 import "../../design"
 
-LayerWindow {
+Popup {
     id: emojiWindow
 
-    focusPolicy: active ? "ondemand" : "none"
+    popupWidth: 480
+    popupHeight: 460
+    closeOnHoverOutside: false
 
-    property bool active: false
-    visible: active || pickerCard.opacity > 0.01
-
-    property var theme: rootTheme
-    readonly property int popupWidth: Math.max(1, Math.min(420, width - 2 * Design.space.lg))
     property var allEmojis: []
     property string searchQuery: ""
 
@@ -46,137 +42,120 @@ LayerWindow {
         if (active) {
             searchInput.text = "";
             emojiWindow.searchQuery = "";
-            Qt.callLater(() => searchInput.forceActiveFocus());
+            emojiGrid.currentIndex = 0;
+            Qt.callLater(() => searchInput.forceFocus());
         }
     }
 
-    MouseArea {
-        anchors.fill: parent
-        onClicked: emojiWindow.active = false
+    Shortcut {
+        sequence: "Escape"
+        enabled: emojiWindow.active
+        onActivated: emojiWindow.active = false
     }
 
-    Rectangle {
-        id: pickerCard
-        anchors.centerIn: parent
-        width: emojiWindow.popupWidth
-        height: Math.max(1, Math.min(400, emojiWindow.height - 2 * Design.space.lg))
-        radius: Design.radius.dialog
-        color: emojiWindow.theme.getColor("surface")
-        border.width: 1
-        border.color: Qt.alpha(emojiWindow.theme.getColor("outlineVariant"), 0.4)
-        clip: true
+    ColumnLayout {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        spacing: Design.space.sm
 
-        opacity: emojiWindow.active ? 1.0 : 0.0
-        scale: emojiWindow.active ? 1.0 : 0.94
-        Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
-        Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        UI.Input {
+            id: searchInput
+            Layout.fillWidth: true
+            Layout.leftMargin: Design.space.micro
+            theme: emojiWindow.theme
+            placeholder: "Search emojis..."
+            icon: shellConfig.getIcon("actions/search.svg")
 
-        layer.enabled: emojiWindow.visible
-        layer.effect: MultiEffect {
-            shadowEnabled: emojiWindow.active
-            shadowColor: "#70000000"
-            shadowBlur: 1.0
-            shadowVerticalOffset: 8
-        }
-
-        MouseArea { anchors.fill: parent }
-
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: Design.space.inset
-            spacing: Design.space.compact
-
-            // M3 pill search input
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 40
-                radius: height / 2
-                color: Qt.alpha(emojiWindow.theme.getColor("surfaceVariant"), 0.65)
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Design.space.inset
-                    anchors.rightMargin: Design.space.inset
-                    spacing: Design.space.sm
-
-                    UI.Icon {
-                        size: Design.icon.md
-                        icon: "actions/search.svg"
-                        color: emojiWindow.theme.getColor("onSurfaceVariant")
-                    }
-
-                    TextInput {
-                        id: searchInput
-                        Layout.fillWidth: true
-                        color: emojiWindow.theme.getColor("onSurface")
-                        font.family: emojiWindow.theme ? emojiWindow.theme.getFont() : "Noto Sans"
-                        font.pixelSize: Design.typeScale.bodyMedium
-                        selectByMouse: true
-                        onTextChanged: emojiWindow.searchQuery = text
-                        Keys.onEscapePressed: emojiWindow.active = false
-                        Keys.onReturnPressed: {
-                            if (emojiWindow.filteredEmojis.length > 0) {
-                                emojiWindow.pickEmoji(emojiWindow.filteredEmojis[0].e);
-                            }
-                        }
-
-                        UI.Typography {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: !searchInput.text
-                            theme: emojiWindow.theme
-                            text: "Search emojis..."
-                            variant: "bodySmall"
-                            colorRole: "onSurfaceVariant"
-                        }
-                    }
-
-                    UI.Typography {
-                        visible: emojiWindow.filteredEmojis.length > 0
-                        theme: emojiWindow.theme
-                        text: String(emojiWindow.filteredEmojis.length)
-                        variant: "labelSmall"
-                        colorRole: "onSurfaceVariant"
-                    }
+            onTextChanged: {
+                emojiWindow.searchQuery = text;
+                emojiGrid.currentIndex = emojiWindow.filteredEmojis.length > 0 ? 0 : -1;
+            }
+            onEscapePressed: emojiWindow.active = false
+            onReturnPressed: {
+                var idx = (emojiGrid.currentIndex >= 0 && emojiGrid.currentIndex < emojiWindow.filteredEmojis.length) ? emojiGrid.currentIndex : 0;
+                if (emojiWindow.filteredEmojis.length > 0) {
+                    emojiWindow.pickEmoji(emojiWindow.filteredEmojis[idx].e);
                 }
             }
+            onDownPressed: {
+                if (emojiGrid.count > 0) {
+                    emojiGrid.currentIndex = Math.min(emojiGrid.count - 1, Math.max(0, emojiGrid.currentIndex));
+                    emojiGrid.forceActiveFocus();
+                }
+            }
+        }
 
-            GridView {
-                id: emojiGrid
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-                cellWidth: Math.max(1, Math.floor(width / Math.max(1, Math.min(8, Math.floor(width / 44)))))
-                cellHeight: 46
-                model: emojiWindow.filteredEmojis
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.leftMargin: -2
+            Layout.rightMargin: -2
+            Layout.topMargin: Design.space.xs
+            Layout.bottomMargin: Design.space.xs
+            height: 1
+            color: emojiWindow.theme.getColor("outlineVariant")
+            opacity: 0.35
+        }
 
-                delegate: Item {
-                    width: emojiGrid.cellWidth
-                    height: emojiGrid.cellHeight
+        UI.EmptyState {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            theme: emojiWindow.theme
+            searchQuery: emojiWindow.searchQuery
+            defaultIcon: "actions/search.svg"
+            title: "No emojis found"
+            subtitle: emojiWindow.searchQuery !== "" ? "Try searching for a different keyword" : ""
+            visible: emojiWindow.filteredEmojis.length === 0
+        }
 
-                    Rectangle {
+        GridView {
+            id: emojiGrid
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: emojiWindow.filteredEmojis.length > 0
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            readonly property int cols: Math.max(1, Math.min(8, Math.floor(width / 56)))
+            cellWidth: Math.max(1, Math.floor(width / cols))
+            cellHeight: 56
+            model: emojiWindow.filteredEmojis
+
+            Keys.onEscapePressed: emojiWindow.active = false
+            Keys.onReturnPressed: {
+                if (currentIndex >= 0 && currentIndex < emojiWindow.filteredEmojis.length) {
+                    emojiWindow.pickEmoji(emojiWindow.filteredEmojis[currentIndex].e);
+                }
+            }
+            Keys.onUpPressed: {
+                if (currentIndex < cols) searchInput.forceFocus();
+                else moveCurrentIndexUp();
+            }
+
+            delegate: Item {
+                width: emojiGrid.cellWidth
+                height: emojiGrid.cellHeight
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 48
+                    height: 48
+                    radius: Design.radius.md
+                    color: (cellMouse.containsMouse || emojiGrid.currentIndex === index)
+                        ? emojiWindow.theme.getColor("secondaryContainer")
+                        : "transparent"
+
+                    Text {
                         anchors.centerIn: parent
-                        width: 40
-                        height: 40
-                        radius: Design.radius.md
-                        color: cellMouse.containsMouse
-                            ? Qt.alpha(emojiWindow.theme.getColor("primary"), 0.22)
-                            : "transparent"
+                        text: modelData.e || ""
+                        font.pixelSize: Design.typeScale.displayLarge
+                    }
 
-                        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: modelData.e || ""
-                            font.pixelSize: Design.typeScale.titleLarge
-                        }
-
-                        MouseArea {
-                            id: cellMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: emojiWindow.pickEmoji(modelData.e)
-                        }
+                    MouseArea {
+                        id: cellMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onEntered: emojiGrid.currentIndex = index
+                        onClicked: emojiWindow.pickEmoji(modelData.e)
                     }
                 }
             }

@@ -113,7 +113,7 @@ LayerWindow {
         Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
         Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
 
-        layer.enabled: notifWindow.visible
+        layer.enabled: Design.shadowsEnabled && notifWindow.visible
         layer.effect: MultiEffect {
             shadowEnabled: notifWindow.active
             shadowColor: "#60000000"
@@ -169,8 +169,8 @@ LayerWindow {
                 nightLightEnabled: stats.nightLightEnabled
                 nightLightExpanded: notifWindow.nightLightExpanded
                 caffeineActive: Boolean(root?.shellState && root.shellState.caffeineEnabled)
+                caffeineDuration: root?.shellState ? root.shellState.caffeineDurationText : "00:00"
                 gamingActive: Boolean(root?.shellState && root.shellState.gamingModeEnabled)
-                clipboardPrivate: Boolean(root?.clipboardService && root.clipboardService.sensitiveMode)
                 recordingActive: Boolean(root?.recordingService && root.recordingService.isRecording)
                 recordingDuration: root?.recordingService ? root.recordingService.durationText : ""
                 recordExpanded: notifWindow.recordExpanded
@@ -199,7 +199,6 @@ LayerWindow {
                 onToggleNightLightExpanded: notifWindow.nightLightExpanded = !notifWindow.nightLightExpanded
                 onToggleCaffeine: if (root?.shellState) root.shellState.toggleCaffeine()
                 onToggleGaming: if (root?.shellState) root.shellState.toggleGamingMode()
-                onToggleClipboardPrivate: if (root?.clipboardService) root.clipboardService.toggleSensitiveMode()
                 onToggleRecordExpanded: {
                     if (root?.recordingService && root.recordingService.isRecording) {
                         root.recordingService.stopRecording();
@@ -263,17 +262,21 @@ LayerWindow {
 
                         UI.Button {
                             Layout.fillWidth: true
+                            radius: height / 2
                             theme: notifWindow.theme
+                            icon: notifWindow.recordSystemAudio ? "audio/speaker.svg" : "audio/speaker-off.svg"
                             active: notifWindow.recordSystemAudio
-                            text: notifWindow.recordSystemAudio ? "System Audio: On" : "System Audio: Off"
+                            text: notifWindow.recordSystemAudio ? "System Audio" : "Audio Off"
                             onClicked: notifWindow.recordSystemAudio = !notifWindow.recordSystemAudio
                         }
 
                         UI.Button {
                             Layout.fillWidth: true
+                            radius: height / 2
                             theme: notifWindow.theme
+                            icon: notifWindow.recordMicConsent ? "audio/mic.svg" : "audio/mic-off.svg"
                             active: notifWindow.recordMicConsent
-                            text: notifWindow.recordMicConsent ? "Mic Consent: On" : "Mic: Off"
+                            text: notifWindow.recordMicConsent ? "Mic On" : "Mic Off"
                             onClicked: notifWindow.recordMicConsent = !notifWindow.recordMicConsent
                         }
                     }
@@ -285,9 +288,11 @@ LayerWindow {
 
                         UI.Button {
                             Layout.fillWidth: true
+                            radius: height / 2
                             theme: notifWindow.theme
+                            icon: "system/monitor.svg"
                             active: true
-                            text: "Record Monitor"
+                            text: "Monitor"
                             onClicked: {
                                 notifWindow.recordExpanded = false;
                                 notifWindow.active = false;
@@ -298,8 +303,10 @@ LayerWindow {
                         UI.Button {
                             visible: Boolean(root?.recordingService && root.recordingService.regionSupported)
                             Layout.fillWidth: true
+                            radius: height / 2
                             theme: notifWindow.theme
-                            text: "Record Region"
+                            icon: "actions/crop.svg"
+                            text: "Region"
                             onClicked: {
                                 notifWindow.recordExpanded = false;
                                 notifWindow.active = false;

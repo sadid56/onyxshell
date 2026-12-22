@@ -113,23 +113,6 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Design.space.tight
 
-        RowLayout {
-            Layout.bottomMargin: Design.space.xs
-            spacing: Design.space.sm
-            UI.Icon {
-                size: Design.icon.md
-                icon: "system/info.svg"
-                color: aboutRoot.theme.getColor("primary")
-            }
-            UI.Typography {
-                theme: aboutRoot.theme
-                text: "System Information"
-                variant: "titleSmall"
-                font.bold: true
-                colorRole: "onSurface"
-            }
-        }
-
         Repeater {
             model: [
                 { icon: "system/monitor.svg", label: "OS", value: aboutRoot.osName },

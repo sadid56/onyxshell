@@ -3,6 +3,7 @@ local ov = require("lua.overrides")
 local follow_mouse = 1
 local natural_scroll = ov.natural_scroll ~= false
 local touchpad_sens = ov.touchpad_sensitivity or 0.8
+local scroll_factor = ov.scroll_factor or 1.0
 local repeat_rate = ov.repeat_rate or 50
 local repeat_delay = ov.repeat_delay or 250
 
@@ -28,6 +29,7 @@ hl.config({
         follow_mouse = follow_mouse,
         float_switch_override_focus = 0,
         mouse_refocus = true,
+        scroll_factor = scroll_factor,
         repeat_rate = repeat_rate,
         repeat_delay = repeat_delay,
         touchpad = {

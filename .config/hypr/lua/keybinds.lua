@@ -35,44 +35,19 @@ hl.bind(mainMod .. " + backslash", hl.dsp.layout("togglesplit"))
 
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 
--- Delay the switcher so a quick Alt+Tab swaps windows immediately.
-local hold, offset
-local switching = false
-
-local function showSwitcher()
-    hold = nil
-    switching = true
-    hl.exec_cmd("qs ipc call shell switchWindow " .. offset)
-end
-
-local function step(direction)
-    if switching then
-        hl.exec_cmd("qs ipc call shell switchWindow " .. direction)
-    elseif hold then
-        offset = offset + direction
-    else
-        offset = direction
-        hold = hl.timer(showSwitcher, { type = "oneshot", timeout = 180 })
+local function cycle_window(prev)
+    local before = hl.get_active_window()
+    local before_addr = before and before.address or nil
+    hl.dispatch(prev and hl.dsp.group.prev() or hl.dsp.group.next())
+    local after = hl.get_active_window()
+    local after_addr = after and after.address or nil
+    if not after_addr or after_addr == before_addr then
+        hl.dispatch(prev and hl.dsp.window.cycle_next({ prev = true }) or hl.dsp.window.cycle_next())
     end
 end
 
-local function finish()
-    if hold then
-        hold:set_enabled(false)
-        hold = nil
-        hl.exec_cmd("qs ipc call shell switchNow " .. offset)
-    elseif switching then
-        switching = false
-        hl.exec_cmd("qs ipc call shell closeAltTab")
-    end
-end
-
-hl.bind(secondMod .. " + Tab", function() step(1) end)
-hl.bind(secondMod .. " + SHIFT + Tab", function() step(-1) end)
-
-for _, key in ipairs({ "Alt_L", "Alt_R" }) do
-    hl.bind(key, finish, { release = true, non_consuming = true, ignore_mods = true, transparent = true })
-end
+hl.bind(secondMod .. " + Tab", function() cycle_window(false) end)
+hl.bind(secondMod .. " + SHIFT + Tab", function() cycle_window(true) end)
 
 hl.bind(mainMod .. " + G", hl.dsp.group.toggle())
 hl.bind(mainMod .. " + bracketright", hl.dsp.group.next())

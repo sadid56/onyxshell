@@ -22,8 +22,8 @@ GridLayout {
     property bool nightLightEnabled: false
     property bool nightLightExpanded: false
     property bool caffeineActive: false
+    property string caffeineDuration: "00:00"
     property bool gamingActive: false
-    property bool clipboardPrivate: false
     property bool recordingActive: false
     property bool recordExpanded: false
     property string recordingDuration: ""
@@ -51,7 +51,6 @@ GridLayout {
     signal toggleNightLight()
     signal toggleCaffeine()
     signal toggleGaming()
-    signal toggleClipboardPrivate()
     signal toggleRecordExpanded()
 
     Rectangle {
@@ -59,9 +58,13 @@ GridLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 52
         radius: Design.radius.card
-        color: muteMouse.containsMouse
-            ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
-            : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50)
+        color: !quickActionsRoot.isMuted
+            ? (muteMouse.containsMouse
+                ? Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.56)
+                : Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.38))
+            : (muteMouse.containsMouse
+                ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
+                : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50))
         border.width: 1
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
@@ -163,9 +166,13 @@ GridLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 52
         radius: Design.radius.card
-        color: btMouse.containsMouse
-            ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
-            : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50)
+        color: quickActionsRoot.btEnabled
+            ? (btMouse.containsMouse
+                ? Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.56)
+                : Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.38))
+            : (btMouse.containsMouse
+                ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
+                : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50))
         border.width: 1
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
@@ -273,9 +280,13 @@ GridLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 52
         radius: Design.radius.card
-        color: nightLightMouse.containsMouse
-            ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
-            : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50)
+        color: quickActionsRoot.nightLightEnabled
+            ? (nightLightMouse.containsMouse
+                ? Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.56)
+                : Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.38))
+            : (nightLightMouse.containsMouse
+                ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
+                : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50))
         border.width: 1
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
@@ -386,9 +397,13 @@ GridLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 52
         radius: Design.radius.card
-        color: micMouse.containsMouse
-            ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
-            : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50)
+        color: !quickActionsRoot.isMicMuted
+            ? (micMouse.containsMouse
+                ? Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.56)
+                : Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.38))
+            : (micMouse.containsMouse
+                ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
+                : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50))
         border.width: 1
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
@@ -501,9 +516,8 @@ GridLayout {
 
         Repeater {
             model: [
-                { id: "caffeine", label: "Caffeine", icon: "system/sun.svg", active: quickActionsRoot.caffeineActive, role: "tertiary" },
+                { id: "caffeine", label: quickActionsRoot.caffeineActive ? quickActionsRoot.caffeineDuration : "Caffeine", icon: "system/coffee.svg", active: quickActionsRoot.caffeineActive, role: "primary" },
                 { id: "gaming", label: "Gaming", icon: "system/zap.svg", active: quickActionsRoot.gamingActive, role: "primary" },
-                { id: "clip", label: "Private", icon: "system/lock-closed.svg", active: quickActionsRoot.clipboardPrivate, role: "primary" },
                 { id: "record", label: quickActionsRoot.recordingActive ? quickActionsRoot.recordingDuration : "Record", icon: "actions/crop.svg", active: quickActionsRoot.recordingActive || quickActionsRoot.recordExpanded, role: quickActionsRoot.recordingActive ? "error" : "primary" }
             ]
 
@@ -511,7 +525,7 @@ GridLayout {
                 id: modeChip
                 Layout.fillWidth: true
                 Layout.preferredHeight: 32
-                radius: Design.radius.control
+                radius: height / 2
                 readonly property color activeBg: modelData.role === "error"
                     ? quickActionsRoot.theme.getColor("error")
                     : (modelData.role === "tertiary"
@@ -559,7 +573,6 @@ GridLayout {
                     onActivated: {
                         if (modelData.id === "caffeine") quickActionsRoot.toggleCaffeine();
                         else if (modelData.id === "gaming") quickActionsRoot.toggleGaming();
-                        else if (modelData.id === "clip") quickActionsRoot.toggleClipboardPrivate();
                         else if (modelData.id === "record") quickActionsRoot.toggleRecordExpanded();
                     }
                 }

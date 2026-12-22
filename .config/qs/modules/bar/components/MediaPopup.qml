@@ -95,7 +95,7 @@ LayerWindow {
         Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
         Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
 
-        layer.enabled: mediaWindow.visible
+        layer.enabled: Design.shadowsEnabled && mediaWindow.visible
         layer.effect: MultiEffect {
             shadowEnabled: mediaWindow.active
             shadowColor: "#60000000"

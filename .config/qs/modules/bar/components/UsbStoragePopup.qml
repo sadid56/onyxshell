@@ -68,7 +68,7 @@ LayerWindow {
         Behavior on opacity { NumberAnimation { duration: Design.motion.fast } }
         Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
 
-        layer.enabled: usbPopup.visible
+        layer.enabled: Design.shadowsEnabled && usbPopup.visible
         layer.effect: MultiEffect {
             shadowEnabled: usbPopup.active
             shadowColor: "#60000000"

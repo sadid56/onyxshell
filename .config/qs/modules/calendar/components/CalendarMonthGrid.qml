@@ -17,8 +17,9 @@ ColumnLayout {
 
     GridLayout {
         Layout.fillWidth: true
+        Layout.bottomMargin: Design.space.micro
         columns: 7
-        columnSpacing: Design.space.tight
+        columnSpacing: Design.space.micro
 
         Repeater {
             model: gridRoot.dayNames
@@ -28,7 +29,7 @@ ColumnLayout {
                 text: modelData
                 variant: "labelSmall"
                 font.bold: true
-                colorRole: "outline"
+                colorRole: "onSurfaceVariant"
                 horizontalAlignment: Text.AlignHCenter
             }
         }
@@ -39,8 +40,8 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         columns: 7
-        rowSpacing: Design.space.xs
-        columnSpacing: Design.space.xs
+        rowSpacing: Design.space.micro
+        columnSpacing: Design.space.micro
 
         Repeater {
             model: gridRoot.daysList

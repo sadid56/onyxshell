@@ -233,7 +233,7 @@ LayerWindow {
         Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
         Behavior on height { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
 
-        layer.enabled: wifiWindow.visible
+        layer.enabled: Design.shadowsEnabled && wifiWindow.visible
         layer.effect: MultiEffect {
             shadowEnabled: wifiWindow.active
             shadowColor: "#60000000"

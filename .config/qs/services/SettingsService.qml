@@ -26,13 +26,15 @@ Item {
     property int gapsIn: 5
     property int gapsOut: 8
     property bool blurEnabled: true
+    property bool shadowsEnabled: true
     property bool animationsEnabled: true
     property bool allowTearing: true
-    property int vrrMode: 2
+    property int vrrMode: 1
 
     // Input & Display
     property bool naturalScroll: true
     property real touchpadSensitivity: 0.8
+    property real scrollFactor: 1.0
     property int repeatRate: 50
     property int repeatDelay: 250
     property real monitorScale: 1.0
@@ -235,11 +237,13 @@ Item {
             gapsIn: settingsService.gapsIn,
             gapsOut: settingsService.gapsOut,
             blurEnabled: settingsService.blurEnabled,
+            shadowsEnabled: settingsService.shadowsEnabled,
             animationsEnabled: settingsService.animationsEnabled,
             allowTearing: settingsService.allowTearing,
             vrrMode: settingsService.vrrMode,
             naturalScroll: settingsService.naturalScroll,
             touchpadSensitivity: settingsService.touchpadSensitivity,
+            scrollFactor: settingsService.scrollFactor,
             repeatRate: settingsService.repeatRate,
             repeatDelay: settingsService.repeatDelay,
             monitorScale: settingsService.monitorScale,
@@ -307,6 +311,7 @@ Item {
             "    vrr_mode = " + Math.round(settingsService.vrrMode) + ",",
             "    natural_scroll = " + (settingsService.naturalScroll ? "true" : "false") + ",",
             "    touchpad_sensitivity = " + Number(settingsService.touchpadSensitivity).toFixed(2) + ",",
+            "    scroll_factor = " + Number(settingsService.scrollFactor).toFixed(2) + ",",
             "    repeat_rate = " + Math.round(settingsService.repeatRate) + ",",
             "    repeat_delay = " + Math.round(settingsService.repeatDelay) + ",",
             "    monitor_scale = " + Number(settingsService.monitorScale).toFixed(2) + ",",
@@ -463,11 +468,13 @@ Item {
         gapsIn = 5;
         gapsOut = 8;
         blurEnabled = true;
+        shadowsEnabled = true;
         animationsEnabled = true;
         allowTearing = true;
-        vrrMode = 2;
+        vrrMode = 1;
         naturalScroll = true;
         touchpadSensitivity = 0.8;
+        scrollFactor = 1.0;
         repeatRate = 50;
         repeatDelay = 250;
         monitorScale = 1.0;
@@ -514,11 +521,13 @@ Item {
             if (data.gapsIn !== undefined && data.gapsIn >= 0) settingsService.gapsIn = data.gapsIn;
             if (data.gapsOut !== undefined && data.gapsOut >= 0) settingsService.gapsOut = data.gapsOut;
             if (data.blurEnabled !== undefined) settingsService.blurEnabled = !!data.blurEnabled;
+            if (data.shadowsEnabled !== undefined) settingsService.shadowsEnabled = !!data.shadowsEnabled;
             if (data.animationsEnabled !== undefined) settingsService.animationsEnabled = !!data.animationsEnabled;
             if (data.allowTearing !== undefined) settingsService.allowTearing = !!data.allowTearing;
             if (data.vrrMode !== undefined) settingsService.vrrMode = data.vrrMode;
             if (data.naturalScroll !== undefined) settingsService.naturalScroll = !!data.naturalScroll;
             if (data.touchpadSensitivity !== undefined) settingsService.touchpadSensitivity = Number(data.touchpadSensitivity);
+            if (data.scrollFactor !== undefined && data.scrollFactor > 0) settingsService.scrollFactor = Number(data.scrollFactor);
             if (data.repeatRate !== undefined && data.repeatRate > 0) settingsService.repeatRate = data.repeatRate;
             if (data.repeatDelay !== undefined && data.repeatDelay > 0) settingsService.repeatDelay = data.repeatDelay;
             if (data.monitorScale !== undefined && data.monitorScale > 0) settingsService.monitorScale = Number(data.monitorScale);

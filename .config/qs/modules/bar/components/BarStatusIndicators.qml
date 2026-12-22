@@ -15,7 +15,6 @@ RowLayout {
     readonly property var privacyService: root?.privacyService ?? null
     readonly property var recordingService: root?.recordingService ?? null
     readonly property var usbStorageService: root?.usbStorageService ?? null
-    readonly property var clipboardService: root?.clipboardService ?? null
     readonly property var settingsService: root?.settingsService ?? null
 
     readonly property bool showMic: Boolean(privacyService && privacyService.micActive && (!settingsService || settingsService.showMicIndicator))
@@ -23,46 +22,47 @@ RowLayout {
     readonly property bool showRecording: Boolean(recordingService && recordingService.isRecording)
     readonly property bool showCaffeine: Boolean(shellState && shellState.caffeineEnabled)
     readonly property bool showGaming: Boolean(shellState && shellState.gamingModeEnabled)
-    readonly property bool showClipPrivate: Boolean(clipboardService && clipboardService.sensitiveMode)
     readonly property bool showUsb: Boolean(usbStorageService && usbStorageService.hasDrives)
 
-    visible: showMic || showScreenShare || showRecording || showCaffeine || showGaming || showClipPrivate || showUsb
+    visible: showMic || showScreenShare || showRecording || showCaffeine || showGaming || showUsb
 
     Rectangle {
         id: recordPill
         visible: indicatorsRoot.showRecording
-        implicitHeight: 26
-        implicitWidth: recRow.implicitWidth + 14
-        radius: height / 2
+        implicitHeight: 30
+        implicitWidth: recRow.implicitWidth + 12
+        radius: Design.radius.md
         color: recArea.containsMouse
-            ? indicatorsRoot.theme.getColor("error")
-            : Qt.alpha(indicatorsRoot.theme.getColor("error"), 0.85)
+            ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
+            : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
         RowLayout {
             id: recRow
             anchors.centerIn: parent
-            spacing: Design.space.xs
+            spacing: Design.space.tight
 
             Rectangle {
-                width: 7
-                height: 7
-                radius: 4
-                color: indicatorsRoot.theme.getColor("onError")
+                width: 8
+                height: 8
+                radius: width / 2
+                color: indicatorsRoot.theme.getColor("error")
+
+                SequentialAnimation on opacity {
+                    loops: Animation.Infinite
+                    running: indicatorsRoot.showRecording && Design.animated
+                    NumberAnimation { to: 0.35; duration: Design.motion.pulse; easing.type: Easing.InOutQuad }
+                    NumberAnimation { to: 1.0; duration: Design.motion.pulse; easing.type: Easing.InOutQuad }
+                }
             }
 
             UI.Typography {
                 theme: indicatorsRoot.theme
                 text: indicatorsRoot.recordingService ? indicatorsRoot.recordingService.durationText : "00:00"
-                variant: "labelSmall"
-                font.bold: true
-                color: indicatorsRoot.theme.getColor("onError")
-            }
-
-            UI.Icon {
-                size: Design.icon.tiny
-                icon: "actions/dismiss.svg"
-                color: indicatorsRoot.theme.getColor("onError")
+                variant: "labelMedium"
+                font.weight: Font.Bold
+                font.letterSpacing: 0.5
+                color: indicatorsRoot.theme.getColor("onSurface")
             }
         }
 
@@ -81,17 +81,17 @@ RowLayout {
     Rectangle {
         id: screenSharePill
         visible: indicatorsRoot.showScreenShare
-        implicitHeight: 26
-        implicitWidth: 26
-        radius: height / 2
-        color: Qt.alpha(indicatorsRoot.theme.getColor("error"), 0.22)
-        border.width: 1
-        border.color: Qt.alpha(indicatorsRoot.theme.getColor("error"), 0.55)
+        implicitHeight: 30
+        implicitWidth: 30
+        radius: Design.radius.md
+        color: shareHover.hovered
+            ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
+            : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
         UI.Icon {
             anchors.centerIn: parent
-            size: Design.icon.sm
+            size: Design.icon.md
             icon: "system/monitor.svg"
             color: indicatorsRoot.theme.getColor("error")
         }
@@ -105,19 +105,17 @@ RowLayout {
     Rectangle {
         id: micPill
         visible: indicatorsRoot.showMic
-        implicitHeight: 26
-        implicitWidth: 26
-        radius: height / 2
+        implicitHeight: 30
+        implicitWidth: 30
+        radius: Design.radius.md
         color: micArea.containsMouse
-            ? Qt.alpha(indicatorsRoot.theme.getColor("tertiary"), 0.35)
-            : Qt.alpha(indicatorsRoot.theme.getColor("tertiary"), 0.2)
-        border.width: 1
-        border.color: Qt.alpha(indicatorsRoot.theme.getColor("tertiary"), 0.55)
+            ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
+            : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
         UI.Icon {
             anchors.centerIn: parent
-            size: Design.icon.sm
+            size: Design.icon.md
             icon: "audio/mic.svg"
             color: indicatorsRoot.theme.getColor("tertiary")
         }
@@ -136,36 +134,6 @@ RowLayout {
         ToolTip.visible: micArea.containsMouse
         ToolTip.delay: 250
         ToolTip.text: indicatorsRoot.privacyService ? indicatorsRoot.privacyService.micTooltip : "Microphone active"
-    }
-
-    Rectangle {
-        id: clipPrivatePill
-        visible: indicatorsRoot.showClipPrivate
-        implicitHeight: 26
-        implicitWidth: 26
-        radius: height / 2
-        color: clipArea.containsMouse
-            ? Qt.alpha(indicatorsRoot.theme.getColor("primary"), 0.3)
-            : Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.75)
-        Layout.alignment: Qt.AlignVCenter
-
-        UI.Icon {
-            anchors.centerIn: parent
-            size: Design.icon.sm
-            icon: "system/lock-closed.svg"
-            color: indicatorsRoot.theme.getColor("primary")
-        }
-
-        UI.ActionArea {
-            id: clipArea
-            anchors.fill: parent
-            label: "Disable clipboard sensitive mode"
-            onActivated: if (indicatorsRoot.clipboardService) indicatorsRoot.clipboardService.toggleSensitiveMode()
-        }
-
-        ToolTip.visible: clipArea.containsMouse
-        ToolTip.delay: 250
-        ToolTip.text: "Clipboard sensitive mode active (history paused) — click to resume"
     }
 
     Rectangle {
@@ -203,19 +171,33 @@ RowLayout {
     Rectangle {
         id: caffeinePill
         visible: indicatorsRoot.showCaffeine
-        implicitHeight: 26
-        implicitWidth: 26
-        radius: height / 2
+        implicitHeight: 30
+        implicitWidth: caffRow.implicitWidth + 12
+        radius: Design.radius.md
         color: caffArea.containsMouse
-            ? Qt.alpha(indicatorsRoot.theme.getColor("tertiary"), 0.35)
-            : Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.75)
+            ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
+            : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
-        UI.Icon {
+        RowLayout {
+            id: caffRow
             anchors.centerIn: parent
-            size: Design.icon.sm
-            icon: "system/sun.svg"
-            color: indicatorsRoot.theme.getColor("tertiary")
+            spacing: Design.space.tight
+
+            UI.Icon {
+                size: Design.icon.md
+                icon: "system/coffee.svg"
+                color: indicatorsRoot.theme.getColor("primary")
+            }
+
+            UI.Typography {
+                theme: indicatorsRoot.theme
+                text: indicatorsRoot.shellState ? indicatorsRoot.shellState.caffeineDurationText : "00:00"
+                variant: "labelMedium"
+                font.weight: Font.Bold
+                font.letterSpacing: 0.5
+                color: indicatorsRoot.theme.getColor("onSurface")
+            }
         }
 
         UI.ActionArea {
@@ -227,27 +209,27 @@ RowLayout {
 
         ToolTip.visible: caffArea.containsMouse
         ToolTip.delay: 250
-        ToolTip.text: "Caffeine active (automatic idle dimming, lock and suspend inhibited) — click to disable"
+        ToolTip.text: "Caffeine active (keep awake) — click to disable"
     }
 
     Rectangle {
         id: usbPill
         visible: indicatorsRoot.showUsb
-        implicitHeight: 26
+        implicitHeight: 30
         implicitWidth: usbRow.implicitWidth + 12
-        radius: height / 2
+        radius: Design.radius.md
         color: usbArea.containsMouse
-            ? Qt.alpha(indicatorsRoot.theme.getColor("primary"), 0.25)
-            : Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.75)
+            ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
+            : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
         RowLayout {
             id: usbRow
             anchors.centerIn: parent
-            spacing: Design.space.micro
+            spacing: Design.space.tight
 
             UI.Icon {
-                size: Design.icon.sm
+                size: Design.icon.md
                 icon: "system/swap.svg"
                 color: indicatorsRoot.theme.getColor("primary")
             }
@@ -256,7 +238,8 @@ RowLayout {
                 visible: (indicatorsRoot.usbStorageService?.driveCount ?? 0) > 1
                 theme: indicatorsRoot.theme
                 text: String(indicatorsRoot.usbStorageService?.driveCount ?? "")
-                variant: "labelSmall"
+                variant: "labelMedium"
+                font.weight: Font.Bold
                 colorRole: "onSurface"
             }
         }

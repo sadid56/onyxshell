@@ -17,22 +17,6 @@ ColumnLayout {
         { label: "High", value: "high" }
     ]
 
-    RowLayout {
-        spacing: Design.space.sm
-        UI.Icon {
-            size: Design.icon.md
-            icon: "actions/crop.svg"
-            color: recordingRoot.theme.getColor("primary")
-        }
-        UI.Typography {
-            theme: recordingRoot.theme
-            text: "Screen Recording"
-            variant: "titleSmall"
-            font.bold: true
-            colorRole: "onSurface"
-        }
-    }
-
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: backendText.implicitHeight + Design.space.md * 2

@@ -150,9 +150,7 @@ Popup {
                 Layout.fillWidth: true
                 Layout.leftMargin: Design.space.micro
                 theme: clipWindow.theme
-                placeholder: clipWindow.clipService?.sensitiveMode
-                    ? "Sensitive mode active (history paused)"
-                    : "Search clipboard... (type >pin for pin item)"
+                placeholder: "Search clipboard... (type >pin for pin item)"
                 icon: shellConfig.getIcon("actions/search.svg")
 
                 onTextChanged: {
@@ -184,14 +182,6 @@ Popup {
                         }
                     }
                 }
-            }
-
-            UI.IconButton {
-                theme: clipWindow.theme
-                icon: "system/lock-closed.svg"
-                active: Boolean(clipWindow.clipService?.sensitiveMode)
-                accessibleName: active ? "Disable clipboard sensitive mode" : "Enable clipboard sensitive mode"
-                onClicked: clipWindow.clipService?.toggleSensitiveMode()
             }
         }
 

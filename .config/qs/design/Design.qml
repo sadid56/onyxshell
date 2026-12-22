@@ -6,6 +6,7 @@ QtObject {
 
     property var preferences: null
     property bool reduceMotionOverride: false
+    property bool shadowsEnabled: true
     readonly property bool animated: Boolean(design.preferences?.animationsEnabled ?? true) && !design.reduceMotionOverride
     readonly property int baseSize: Math.max(10, Math.min(16, Math.round(Number(design.preferences?.fontSize ?? 12))))
     readonly property real disabledOpacity: 0.48

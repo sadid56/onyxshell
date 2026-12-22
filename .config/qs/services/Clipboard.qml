@@ -10,28 +10,6 @@ QtObject {
     property list<string> entries: []
     property var imagePreviews: ({})
     property var pinnedEntries: []
-    property bool sensitiveMode: false
-    readonly property string watchScript: (Quickshell.env("HOME") || "") + "/.config/hypr/scripts/clipboard_watch.sh"
-
-    function setSensitiveMode(enabled) {
-        const next = !!enabled;
-        sensitiveMode = next;
-        Quickshell.execDetached([watchScript, next ? "pause" : "resume"]);
-    }
-
-    function toggleSensitiveMode() {
-        setSensitiveMode(!sensitiveMode);
-    }
-
-    property var sensitiveStatusProc: Process {
-        id: sensitiveStatusProc
-        command: [root.watchScript, "status"]
-        stdout: SplitParser {
-            onRead: line => {
-                root.sensitiveMode = line.trim() === "sensitive";
-            }
-        }
-    }
 
     function isPinned(entryText) {
         if (!entryText) return false;
@@ -169,7 +147,7 @@ QtObject {
         target: Quickshell
 
         function onClipboardTextChanged() {
-            if (!root.sensitiveMode) refreshTimer.restart();
+            refreshTimer.restart();
         }
     }
 
@@ -182,7 +160,6 @@ QtObject {
     }
 
     Component.onCompleted: {
-        sensitiveStatusProc.running = true;
         refresh();
     }
 }
