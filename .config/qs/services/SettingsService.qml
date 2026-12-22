@@ -28,7 +28,7 @@ Item {
     property bool blurEnabled: true
     property bool animationsEnabled: true
     property bool allowTearing: true
-    property int vrrMode: 1
+    property int vrrMode: 2
 
     // Input & Display
     property bool naturalScroll: true
@@ -465,7 +465,7 @@ Item {
         blurEnabled = true;
         animationsEnabled = true;
         allowTearing = true;
-        vrrMode = 1;
+        vrrMode = 2;
         naturalScroll = true;
         touchpadSensitivity = 0.8;
         repeatRate = 50;

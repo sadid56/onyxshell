@@ -99,7 +99,7 @@ QtObject {
             const blurVal = (cfg ? cfg.blurEnabled : true) ? "true" : "false";
             Quickshell.execDetached([
                 "hyprctl", "eval",
-                "hl.config({ animations = { enabled = " + animVal + " }, decoration = { blur = { enabled = " + blurVal + " }, shadow = { enabled = true } } })"
+                "hl.config({ animations = { enabled = " + animVal + " }, decoration = { blur = { enabled = " + blurVal + " }, shadow = { enabled = false } } })"
             ]);
         }
     }

@@ -6,7 +6,7 @@ local gaps_in = ov.gaps_in or 5
 local gaps_out = ov.gaps_out or 8
 local blur_enabled = ov.blur_enabled ~= false
 local allow_tearing = ov.allow_tearing ~= false
-local vrr_mode = ov.vrr_mode or 1
+local vrr_mode = ov.vrr_mode or 2
 local active_opacity = 1.0
 local inactive_opacity = 1.0
 local layout_mode = "dwindle"
@@ -45,10 +45,6 @@ hl.config({
         layout = layout_mode,
     },
 
-    debug = {
-        vfr = true,
-    },
-
     render = {
         direct_scanout = 1,
     },
@@ -69,6 +65,10 @@ hl.config({
         inactive_opacity = inactive_opacity,
         dim_special = 0.65,
 
+        shadow = {
+            enabled = false,
+        },
+
         blur = {
             enabled = blur_enabled,
             size = 6,
@@ -81,6 +81,7 @@ hl.config({
     },
 
     misc = {
+        vfr = true,
         vrr = vrr_mode,
         animate_manual_resizes = false,
         animate_mouse_windowdragging = false,
