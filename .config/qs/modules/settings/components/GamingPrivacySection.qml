@@ -11,6 +11,11 @@ ColumnLayout {
     property var theme: rootTheme
     property var settingsService
     readonly property var shellState: root?.shellState ?? null
+    readonly property var vrrOptions: [
+        { label: "Off", value: 0 },
+        { label: "Always", value: 1 },
+        { label: "Fullscreen", value: 2 }
+    ]
 
     SettingSwitchRow {
         theme: gamingPrivacyRoot.theme
@@ -83,6 +88,32 @@ ColumnLayout {
             if (!gamingPrivacyRoot.settingsService) return;
             gamingPrivacyRoot.settingsService.gamingPerformanceProfile = val;
             gamingPrivacyRoot.settingsService.saveSettings(false);
+        }
+    }
+
+    SettingSwitchRow {
+        theme: gamingPrivacyRoot.theme
+        icon: "system/zap.svg"
+        title: "Allow Tearing (Gaming)"
+        subtitle: "Low-latency frames for fullscreen Steam / gamescope"
+        checked: gamingPrivacyRoot.settingsService ? gamingPrivacyRoot.settingsService.allowTearing : true
+        onToggled: val => {
+            if (!gamingPrivacyRoot.settingsService) return;
+            gamingPrivacyRoot.settingsService.allowTearing = val;
+            gamingPrivacyRoot.settingsService.saveSettings(true);
+        }
+    }
+
+    SettingSegmentRow {
+        theme: gamingPrivacyRoot.theme
+        icon: "system/gpu.svg"
+        title: "Adaptive Sync (VRR)"
+        options: gamingPrivacyRoot.vrrOptions
+        currentValue: gamingPrivacyRoot.settingsService ? gamingPrivacyRoot.settingsService.vrrMode : 1
+        onSelected: val => {
+            if (!gamingPrivacyRoot.settingsService) return;
+            gamingPrivacyRoot.settingsService.vrrMode = val;
+            gamingPrivacyRoot.settingsService.saveSettings(true);
         }
     }
 

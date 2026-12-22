@@ -61,7 +61,7 @@ esac
 
 missing=()
 for tool in Hyprland hyprctl hyprlock hypridle qs matugen awww awww-daemon cliphist \
-    wl-copy wl-paste brightnessctl wpctl kitty python3 flock systemctl systemd-run loginctl; do
+    wl-copy wl-paste brightnessctl wpctl kitty python3 flock systemctl systemd-run loginctl wf-recorder; do
     command -v "$tool" >/dev/null || missing+=("$tool")
 done
 if (( ${#missing[@]} )); then
@@ -72,9 +72,6 @@ fi
 for tool in hyprshot hyprsunset notify-send nvim udisksctl; do
     command -v "$tool" >/dev/null || print_warn "Optional feature unavailable without $tool"
 done
-if ! command -v gpu-screen-recorder >/dev/null && ! command -v wf-recorder >/dev/null; then
-    print_warn "Optional screen recording unavailable (install gpu-screen-recorder or wf-recorder)"
-fi
 
 install_dotfiles "$SCRIPT_DIR"
 

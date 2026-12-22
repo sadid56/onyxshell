@@ -7,7 +7,7 @@ Rectangle {
     id: switchRow
     opacity: enabled ? 1 : Design.disabledOpacity
     Layout.fillWidth: true
-    implicitHeight: subtitle !== "" ? 46 : 38
+    implicitHeight: subtitle !== "" ? 52 : 42
     radius: Design.radius.md
     color: rowMouse.containsMouse
         ? Qt.alpha(theme.getColor("surfaceVariant"), 0.45)
@@ -23,9 +23,9 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Design.space.tight
-        anchors.rightMargin: Design.space.tight
-        spacing: Design.space.compact
+        anchors.leftMargin: Design.space.md
+        anchors.rightMargin: Design.space.md
+        spacing: Design.space.md
 
         UI.Icon {
             visible: switchRow.icon !== ""

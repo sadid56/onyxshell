@@ -26,6 +26,7 @@ SHARED_BASE_PKGS=(
     libsecret
     grim
     slurp
+    wf-recorder
     udisks2
     upower
     power-profiles-daemon

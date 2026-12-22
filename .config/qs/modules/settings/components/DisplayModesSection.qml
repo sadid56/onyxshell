@@ -120,26 +120,15 @@ ColumnLayout {
                 anchors.rightMargin: Design.space.md
                 spacing: Design.space.md
 
-                ColumnLayout {
+                UI.Typography {
                     Layout.fillWidth: true
-                    spacing: Design.space.hairline
-
-                    UI.Typography {
-                        Layout.fillWidth: true
-                        theme: displayModesRoot.theme
-                        text: modelData.name + " · " + modelData.width + "×" + modelData.height
-                        variant: "labelMedium"
-                        font.bold: true
-                        colorRole: "onSurface"
-                        elide: Text.ElideRight
-                    }
-
-                    UI.Typography {
-                        theme: displayModesRoot.theme
-                        text: "Current: " + modelData.refreshRate.toFixed(2) + " Hz"
-                        variant: "bodySmall"
-                        color: displayModesRoot.theme.getColor("onSurfaceVariant")
-                    }
+                    theme: displayModesRoot.theme
+                    text: modelData.name + " · " + modelData.width + "×" + modelData.height
+                    variant: "labelMedium"
+                    font.bold: true
+                    colorRole: "onSurface"
+                    elide: Text.ElideRight
+                    Layout.alignment: Qt.AlignVCenter
                 }
 
                 UI.Dropdown {

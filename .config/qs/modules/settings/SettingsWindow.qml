@@ -353,8 +353,8 @@ LayerWindow {
                     Flickable {
                         id: contentFlick
                         anchors.fill: parent
-                        anchors.margins: settingsWindow.compact ? Design.space.md : Design.space.xl
-                        contentHeight: contentColumn.implicitHeight + Design.space.xl
+                        anchors.margins: Design.space.md
+                        contentHeight: contentColumn.implicitHeight + Design.space.lg
 
                         Connections {
                             target: contentFlick.Window.window
@@ -883,32 +883,6 @@ LayerWindow {
                                     onToggled: val => {
                                         if (!settingsWindow.settingsService) return;
                                         settingsWindow.settingsService.animationsEnabled = val;
-                                        settingsWindow.settingsService.saveSettings(true);
-                                    }
-                                }
-
-                                SettingSwitchRow {
-                                    theme: settingsWindow.theme
-                                    icon: "system/zap.svg"
-                                    title: "Allow Tearing (Gaming)"
-                                    subtitle: "Low-latency frames for fullscreen Steam / gamescope"
-                                    checked: settingsWindow.settingsService ? settingsWindow.settingsService.allowTearing : true
-                                    onToggled: val => {
-                                        if (!settingsWindow.settingsService) return;
-                                        settingsWindow.settingsService.allowTearing = val;
-                                        settingsWindow.settingsService.saveSettings(true);
-                                    }
-                                }
-
-                                SettingSegmentRow {
-                                    theme: settingsWindow.theme
-                                    icon: "system/gpu.svg"
-                                    title: "Adaptive Sync (VRR)"
-                                    options: settingsWindow.vrrOptions
-                                    currentValue: settingsWindow.settingsService ? settingsWindow.settingsService.vrrMode : 1
-                                    onSelected: val => {
-                                        if (!settingsWindow.settingsService) return;
-                                        settingsWindow.settingsService.vrrMode = val;
                                         settingsWindow.settingsService.saveSettings(true);
                                     }
                                 }

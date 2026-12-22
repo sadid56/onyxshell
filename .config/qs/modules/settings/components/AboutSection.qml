@@ -86,24 +86,15 @@ ColumnLayout {
                 }
             }
 
-            ColumnLayout {
+            UI.Typography {
                 Layout.fillWidth: true
-                spacing: Design.space.micro
-
-                UI.Typography {
-                    theme: aboutRoot.theme
-                    text: "Onyxshell"
-                    variant: "titleMedium"
-                    font.bold: true
-                    colorRole: "onSurface"
-                }
-
-                UI.Typography {
-                    theme: aboutRoot.theme
-                    text: "Hyprland (Lua) • Quickshell • Material You"
-                    variant: "bodySmall"
-                    colorRole: "onSurfaceVariant"
-                }
+                Layout.alignment: Qt.AlignVCenter
+                horizontalAlignment: Text.AlignLeft
+                theme: aboutRoot.theme
+                text: aboutRoot.osName
+                variant: "titleMedium"
+                font.bold: true
+                colorRole: "onSurface"
             }
         }
     }

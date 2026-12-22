@@ -2,7 +2,9 @@
 
 A minimal, fast **Hyprland + Quickshell** desktop setup with Material You theming (Matugen), Lua + Python helpers, and multi-distro support (**Arch**, **Fedora**, **openSUSE**).
 
-![Onyxshell Desktop](assets/desktop.png)
+| ![Quick Settings](assets/quick-settings.jpg) | ![Settings](assets/settings.jpg) |
+| :---: | :---: |
+| ![Window Overview](assets/overview.jpg) | ![Clipboard History](assets/clipboard.jpg) |
 
 ## Features
 
@@ -22,7 +24,6 @@ cd ~/onyxshell
 
 Detects your distro, installs official-repo packages (no AUR helper needed on Arch), and backs up existing configs to `~/.config/onyxshell_backup_<timestamp>`.
 
-- **Optional**: install `wf-recorder` or `gpu-screen-recorder` for screen recording.
 - **Note**: Screen capture indicator tracks PipeWire video capture streams (Portal/OBS/WebRTC) and excludes OnyxShell previews and webcams; direct compositor capture without PipeWire cannot be detected.
 
 ## KDE Plasma Coexistence

@@ -80,7 +80,7 @@ ColumnLayout {
             delegate: Rectangle {
                 id: appRow
                 Layout.fillWidth: true
-                Layout.preferredHeight: 42
+                Layout.preferredHeight: 44
                 radius: Design.radius.md
                 readonly property bool isMuted: notifAppsRoot.settingsService ? notifAppsRoot.settingsService.isAppMuted(modelData.name) : false
                 readonly property bool allowed: !isMuted
@@ -90,9 +90,9 @@ ColumnLayout {
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: Design.space.tight
-                    anchors.rightMargin: Design.space.tight
-                    spacing: Design.space.compact
+                    anchors.leftMargin: Design.space.md
+                    anchors.rightMargin: Design.space.md
+                    spacing: Design.space.md
 
                     IconImage {
                         width: 22
