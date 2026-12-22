@@ -376,13 +376,13 @@ LayerWindow {
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
 
-                        ColumnLayout {
+                        Column {
                             id: contentColumn
                             width: contentFlick.width
                             spacing: Design.space.xl
 
                             ColumnLayout {
-                                Layout.fillWidth: true
+                                width: contentColumn.width
                                 visible: settingsWindow.activeTab === 0
                                 spacing: Design.space.xxl
 
@@ -764,7 +764,7 @@ LayerWindow {
                             }
 
                             ColumnLayout {
-                                Layout.fillWidth: true
+                                width: contentColumn.width
                                 visible: settingsWindow.activeTab === 1
                                 spacing: Design.space.inset
 
@@ -889,7 +889,7 @@ LayerWindow {
                             }
 
                             ColumnLayout {
-                                Layout.fillWidth: true
+                                width: contentColumn.width
                                 visible: settingsWindow.activeTab === 2
                                 spacing: Design.space.inset
 
@@ -1061,7 +1061,7 @@ LayerWindow {
                             }
 
                             ColumnLayout {
-                                Layout.fillWidth: true
+                                width: contentColumn.width
                                 visible: settingsWindow.activeTab === 3
                                 spacing: Design.space.inset
 
@@ -1127,18 +1127,21 @@ LayerWindow {
                             }
 
                             GamingPrivacySection {
+                                width: contentColumn.width
                                 visible: settingsWindow.activeTab === 4
                                 theme: settingsWindow.theme
                                 settingsService: settingsWindow.settingsService
                             }
 
                             RecordingSection {
+                                width: contentColumn.width
                                 visible: settingsWindow.activeTab === 5
                                 theme: settingsWindow.theme
                                 settingsService: settingsWindow.settingsService
                             }
 
                             AboutSection {
+                                width: contentColumn.width
                                 visible: settingsWindow.activeTab === 6
                                 theme: settingsWindow.theme
                                 sysStats: settingsWindow.sysStats

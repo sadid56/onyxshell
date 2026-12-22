@@ -10,19 +10,17 @@ Rectangle {
     property real dividerOpacity: 0.45
     property string customColor: ""
 
-    width: horizontal ? implicitWidth : 1
-    height: horizontal ? 1 : 16
-    radius: Math.min(width, height) / 2
-
-    implicitWidth: horizontal ? (parent ? parent.width : 100) : 1
+    implicitWidth: horizontal ? 1 : 1
     implicitHeight: horizontal ? 1 : 16
 
     Layout.preferredWidth: horizontal ? -1 : 1
     Layout.preferredHeight: horizontal ? 1 : 16
+    Layout.fillWidth: horizontal
     Layout.alignment: Qt.AlignVCenter
     Layout.leftMargin: Design.space.tight
     Layout.rightMargin: Design.space.tight
 
+    radius: Math.min(width, height) / 2
     color: (customColor && customColor !== "") ? customColor : dividerRoot.theme.getColor("outline")
     opacity: dividerOpacity
 }

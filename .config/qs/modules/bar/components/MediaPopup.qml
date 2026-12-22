@@ -39,9 +39,6 @@ LayerWindow {
     onActiveChanged: {
         if (active) {
             closeTimer.stop();
-            if (mediaWindow.mediaService && typeof mediaWindow.mediaService.refresh === "function") {
-                mediaWindow.mediaService.refresh();
-            }
         }
     }
 

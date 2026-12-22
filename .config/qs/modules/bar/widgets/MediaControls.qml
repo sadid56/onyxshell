@@ -15,7 +15,16 @@ ClippingRectangle {
     property var mediaService: null
     property string mediaStatus: mediaService ? mediaService.mediaStatus : "Stopped"
     property bool optimisticPlaying: mediaStatus === "Playing"
-    onMediaStatusChanged: optimisticPlaying = (mediaStatus === "Playing")
+    onMediaStatusChanged: {
+        optimisticSyncTimer.stop();
+        optimisticPlaying = (mediaStatus === "Playing");
+    }
+    Timer {
+        id: optimisticSyncTimer
+        interval: 450
+        repeat: false
+        onTriggered: mediaRoot.optimisticPlaying = (mediaRoot.mediaStatus === "Playing")
+    }
     property string mediaTitle: mediaService ? mediaService.mediaTitle : "No media playing"
     property string mediaArtist: mediaService ? mediaService.mediaArtist : ""
     property string mediaArtUrl: mediaService ? mediaService.mediaArtUrl : ""
@@ -119,6 +128,7 @@ ClippingRectangle {
                         onExited: parent.scale = 1.0
                         onActivated: {
                             mediaRoot.optimisticPlaying = !mediaRoot.optimisticPlaying;
+                            optimisticSyncTimer.restart();
                             if (mediaRoot.mediaService) mediaRoot.mediaService.playPause();
                             mediaRoot.controlAction("play-pause");
                         }

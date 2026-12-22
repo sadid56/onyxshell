@@ -15,7 +15,8 @@ ColumnLayout {
 
     readonly property var notifCategories: [
         "InstantMessaging", "Chat", "Email", "WebBrowser", "Network",
-        "AudioVideo", "Music", "FileTransfer", "Calendar", "Feed", "News", "Game"
+        "AudioVideo", "Music", "FileTransfer", "Calendar", "Feed", "News", "Game",
+        "Development", "IDE"
     ]
 
     function supportsNotifications(app) {
@@ -45,10 +46,18 @@ ColumnLayout {
         if (settingsService && Array.isArray(settingsService.mutedApps)) {
             for (var j = 0; j < settingsService.mutedApps.length; j++) {
                 var mutedName = settingsService.mutedApps[j];
-                if (!mutedName || seen[mutedName.toLowerCase()]) continue;
+                if (!mutedName) continue;
                 var found = appService ? appService.findApp(mutedName) : null;
-                seen[mutedName.toLowerCase()] = true;
-                list.push(found || { name: mutedName, icon: "", desktopId: mutedName });
+                if (found) {
+                    var foundKey = (found.name || "").toLowerCase();
+                    if (seen[foundKey]) continue;
+                    seen[foundKey] = true;
+                    list.push(found);
+                } else {
+                    if (seen[mutedName.toLowerCase()]) continue;
+                    seen[mutedName.toLowerCase()] = true;
+                    list.push({ name: mutedName, icon: "", desktopId: mutedName });
+                }
             }
         }
         return list;
@@ -80,9 +89,14 @@ ColumnLayout {
             delegate: Rectangle {
                 id: appRow
                 Layout.fillWidth: true
-                Layout.preferredHeight: 44
+                implicitHeight: 44
                 radius: Design.radius.md
-                readonly property bool isMuted: notifAppsRoot.settingsService ? notifAppsRoot.settingsService.isAppMuted(modelData.name) : false
+                readonly property bool isMuted: {
+                    const settings = notifAppsRoot.settingsService;
+                    if (!settings) return false;
+                    const muted = settings.mutedApps;
+                    return settings.isAppMuted(modelData.name);
+                }
                 readonly property bool allowed: !isMuted
                 color: appRowMouse.containsMouse
                     ? Qt.alpha(notifAppsRoot.theme.getColor("surfaceVariant"), 0.45)

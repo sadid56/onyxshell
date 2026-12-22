@@ -27,6 +27,7 @@ GridLayout {
     property bool recordingActive: false
     property bool recordExpanded: false
     property string recordingDuration: ""
+    readonly property color brandBackground: Qt.alpha(theme.getColor("surfaceVariant"), 0.50)
 
     readonly property var btAdapter: Bluetooth.defaultAdapter
     readonly property bool btEnabled: btAdapter ? btAdapter.enabled : false
@@ -58,17 +59,9 @@ GridLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 52
         radius: Design.radius.card
-        color: !quickActionsRoot.isMuted
-            ? (muteMouse.containsMouse
-                ? Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.56)
-                : Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.38))
-            : (muteMouse.containsMouse
-                ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
-                : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50))
+        color: quickActionsRoot.brandBackground
         border.width: 1
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
-
-        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
         RowLayout {
             anchors.fill: parent
@@ -127,9 +120,7 @@ GridLayout {
                 Layout.preferredHeight: 26
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
-                color: soundExpandMouse.containsMouse
-                    ? Qt.alpha(quickActionsRoot.theme.getColor("primary"), 0.2)
-                    : "transparent"
+                color: "transparent"
 
                 UI.Icon {
                     anchors.centerIn: parent
@@ -166,17 +157,9 @@ GridLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 52
         radius: Design.radius.card
-        color: quickActionsRoot.btEnabled
-            ? (btMouse.containsMouse
-                ? Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.56)
-                : Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.38))
-            : (btMouse.containsMouse
-                ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
-                : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50))
+        color: quickActionsRoot.brandBackground
         border.width: 1
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
-
-        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
         RowLayout {
             anchors.fill: parent
@@ -235,9 +218,7 @@ GridLayout {
                 Layout.preferredHeight: 26
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
-                color: btExpandMouse.containsMouse
-                    ? Qt.alpha(quickActionsRoot.theme.getColor("primary"), 0.2)
-                    : "transparent"
+                color: "transparent"
 
                 UI.Icon {
                     anchors.centerIn: parent
@@ -280,17 +261,9 @@ GridLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 52
         radius: Design.radius.card
-        color: quickActionsRoot.nightLightEnabled
-            ? (nightLightMouse.containsMouse
-                ? Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.56)
-                : Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.38))
-            : (nightLightMouse.containsMouse
-                ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
-                : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50))
+        color: quickActionsRoot.brandBackground
         border.width: 1
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
-
-        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
         RowLayout {
             anchors.fill: parent
@@ -350,13 +323,7 @@ GridLayout {
                 Layout.preferredHeight: 26
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
-                color: nightLightArrowMouse.containsMouse
-                    ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("onSurface"), 0.14) : "rgba(255,255,255,0.14)")
-                    : (quickActionsRoot.nightLightExpanded
-                        ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("tertiary") || quickActionsRoot.theme.getColor("primary"), 0.15) : "rgba(255,255,255,0.1)")
-                        : "transparent")
-
-                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+                color: "transparent"
 
                 UI.Icon {
                     anchors.centerIn: parent
@@ -397,17 +364,9 @@ GridLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 52
         radius: Design.radius.card
-        color: !quickActionsRoot.isMicMuted
-            ? (micMouse.containsMouse
-                ? Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.56)
-                : Qt.alpha(quickActionsRoot.theme.getColor("primaryContainer"), 0.38))
-            : (micMouse.containsMouse
-                ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
-                : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.50))
+        color: quickActionsRoot.brandBackground
         border.width: 1
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
-
-        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
         RowLayout {
             anchors.fill: parent
@@ -467,13 +426,7 @@ GridLayout {
                 Layout.preferredHeight: 26
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
-                color: micArrowMouse.containsMouse
-                    ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("onSurface"), 0.14) : "rgba(255,255,255,0.14)")
-                    : (quickActionsRoot.micExpanded
-                        ? (quickActionsRoot.theme ? Qt.alpha(quickActionsRoot.theme.getColor("primary"), 0.15) : "rgba(255,255,255,0.1)")
-                        : "transparent")
-
-                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+                color: "transparent"
 
                 UI.Icon {
                     anchors.centerIn: parent
@@ -526,26 +479,15 @@ GridLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 32
                 radius: height / 2
-                readonly property color activeBg: modelData.role === "error"
+                readonly property color activeFg: modelData.role === "error"
                     ? quickActionsRoot.theme.getColor("error")
                     : (modelData.role === "tertiary"
                         ? quickActionsRoot.theme.getColor("tertiary")
                         : quickActionsRoot.theme.getColor("primary"))
-                readonly property color activeFg: modelData.role === "error"
-                    ? quickActionsRoot.theme.getColor("onError")
-                    : (modelData.role === "tertiary"
-                        ? quickActionsRoot.theme.getColor("onTertiary")
-                        : quickActionsRoot.theme.getColor("onPrimary"))
 
-                color: modelData.active
-                    ? activeBg
-                    : (chipArea.containsMouse
-                        ? Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.85)
-                        : Qt.alpha(quickActionsRoot.theme.getColor("surfaceVariant"), 0.5))
-                border.width: modelData.active ? 0 : 1
+                color: quickActionsRoot.brandBackground
+                border.width: 1
                 border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
-
-                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
 
                 RowLayout {
                     anchors.centerIn: parent

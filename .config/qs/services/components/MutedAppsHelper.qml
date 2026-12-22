@@ -3,36 +3,34 @@ import QtQuick
 QtObject {
     id: mutedHelper
 
+    function normalize(value) {
+        return String(value || "").toLowerCase().trim().replace(/\.desktop$/i, "").replace(/[_\-\s]+/g, "");
+    }
+
+    function matches(a, b) {
+        var lowerA = String(a || "").toLowerCase().trim();
+        var lowerB = String(b || "").toLowerCase().trim();
+        if (!lowerA || !lowerB) return false;
+        var cleanA = normalize(lowerA);
+        var cleanB = normalize(lowerB);
+        if (lowerA === lowerB || cleanA === cleanB) return true;
+        if (cleanB.length >= 3 && cleanA.indexOf(cleanB) !== -1) return true;
+        if (cleanA.length >= 3 && cleanB.indexOf(cleanA) !== -1) return true;
+        return lowerA.indexOf(lowerB) !== -1 || lowerB.indexOf(lowerA) !== -1;
+    }
+
     function isAppMuted(app, mutedApps) {
         if (!app || !mutedApps || mutedApps.length === 0) return false;
         if (typeof app === "object") {
-            if (app.appName && isAppMuted(app.appName, mutedApps)) return true;
-            if (app.applicationName && isAppMuted(app.applicationName, mutedApps)) return true;
-            if (app.desktopEntry && isAppMuted(app.desktopEntry, mutedApps)) return true;
-            if (app.appIcon && isAppMuted(app.appIcon, mutedApps)) return true;
-            if (app.icon && isAppMuted(app.icon, mutedApps)) return true;
-            if (app.id && isAppMuted(app.id, mutedApps)) return true;
-            if (app.name && isAppMuted(app.name, mutedApps)) return true;
-            if (Array.isArray(app.aliases)) {
-                for (var j = 0; j < app.aliases.length; j++) {
-                    if (isAppMuted(app.aliases[j], mutedApps)) return true;
-                }
+            var fields = [app.appName, app.applicationName, app.desktopEntry, app.appIcon, app.icon, app.id, app.name];
+            if (Array.isArray(app.aliases)) fields = fields.concat(app.aliases);
+            for (var j = 0; j < fields.length; j++) {
+                if (fields[j] && isAppMuted(fields[j], mutedApps)) return true;
             }
             return false;
         }
-
-        var lower = String(app).toLowerCase().trim();
-        if (!lower) return false;
-        var clean = lower.replace(/\.desktop$/i, "").replace(/[_\-\s]+/g, "");
-
         for (var i = 0; i < mutedApps.length; i++) {
-            var m = String(mutedApps[i]).toLowerCase().trim();
-            if (!m) continue;
-            var cleanM = m.replace(/\.desktop$/i, "").replace(/[_\-\s]+/g, "");
-            if (m === lower || clean === cleanM) return true;
-            if (cleanM.length >= 3 && clean.indexOf(cleanM) !== -1) return true;
-            if (clean.length >= 3 && cleanM.indexOf(clean) !== -1) return true;
-            if (lower.indexOf(m) !== -1 || m.indexOf(lower) !== -1) return true;
+            if (matches(app, mutedApps[i])) return true;
         }
         return false;
     }
@@ -41,29 +39,37 @@ QtObject {
         if (!app) return currentMuted || [];
         var keys = [];
         if (typeof app === "object") {
-            if (app.id) keys.push(app.id.toLowerCase().trim());
-            if (app.name) keys.push(app.name.toLowerCase().trim());
+            if (app.id) keys.push(app.id);
+            if (app.desktopId) keys.push(app.desktopId);
+            if (app.name) keys.push(app.name);
             if (Array.isArray(app.aliases)) {
                 for (var a = 0; a < app.aliases.length; a++) {
-                    if (app.aliases[a]) keys.push(app.aliases[a].toLowerCase().trim());
+                    if (app.aliases[a]) keys.push(app.aliases[a]);
                 }
             }
         } else {
-            keys.push(String(app).toLowerCase().trim());
+            keys.push(String(app));
         }
 
         var arr = currentMuted ? currentMuted.slice() : [];
         for (var k = 0; k < keys.length; k++) {
             var targetKey = keys[k];
-            var idx = -1;
-            for (var i = 0; i < arr.length; i++) {
-                if (String(arr[i]).toLowerCase().trim() === targetKey) {
-                    idx = i;
-                    break;
+            if (isMuted) {
+                var exists = false;
+                for (var i = 0; i < arr.length; i++) {
+                    if (matches(arr[i], targetKey)) {
+                        exists = true;
+                        break;
+                    }
                 }
+                if (!exists) arr.push(String(targetKey).toLowerCase().trim());
+            } else {
+                var next = [];
+                for (var j = 0; j < arr.length; j++) {
+                    if (!matches(arr[j], targetKey)) next.push(arr[j]);
+                }
+                arr = next;
             }
-            if (isMuted && idx === -1) arr.push(targetKey);
-            else if (!isMuted && idx !== -1) arr.splice(idx, 1);
         }
         return arr;
     }

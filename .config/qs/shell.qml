@@ -11,7 +11,6 @@ import "services"
 import "modules/bar"
 import "modules/bar/components"
 import "components/ui"
-import "modules/wallpaper"
 import "modules/notifications"
 
 QtObject {
