@@ -112,3 +112,9 @@ hl.window_rule({
     immediate = true,
     idle_inhibit = "fullscreen",
 })
+
+hl.window_rule({
+    name = "grouped-window-border",
+    match = { group = true },
+    border_size = 2,
+})

@@ -68,7 +68,7 @@ Item {
                 width: 24
                 height: 24
                 opacity: 1.0
-                asynchronous: true
+                asynchronous: false
                 source: shellConfig.getAppIcon(appItem?.icon)
                 onStatusChanged: {
                     if (status === Image.Error && String(source) !== "file://" + shellConfig.defaultAppIcon) {

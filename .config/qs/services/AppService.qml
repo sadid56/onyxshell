@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../core"
 
 Item {
@@ -12,6 +13,50 @@ Item {
     property bool isLoading: false
 
     signal appsReloaded()
+
+    property var resolvedIconMap: ({})
+
+    Process {
+        id: iconResolveProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const parsed = JSON.parse(text.trim());
+                    if (!parsed || typeof parsed !== "object") return;
+                    appService.resolvedIconMap = parsed;
+                    const updated = appService.apps.map(a => {
+                        if (!a) return a;
+                        const raw = a.rawIcon || "";
+                        if (!raw || raw.startsWith("/") || raw.startsWith("file://") || raw.startsWith("image://")) return a;
+                        const realUrl = parsed[raw];
+                        if (!realUrl || realUrl === a.icon) return a;
+                        return Object.assign({}, a, { icon: realUrl });
+                    });
+                    appService.apps = updated;
+                    appService.buildAppsMap(updated);
+                    appService.appsReloaded();
+                } catch (e) {}
+            }
+        }
+    }
+
+    function resolveThemeIcons(list) {
+        const seen = {};
+        const names = [];
+        for (let i = 0; i < list.length; i++) {
+            const raw = list[i] ? (list[i].rawIcon || "") : "";
+            if (!raw || raw.startsWith("/") || raw.startsWith("file://") || raw.startsWith("image://")) continue;
+            if (!seen[raw]) {
+                seen[raw] = true;
+                names.push(raw);
+            }
+        }
+        if (names.length === 0) return;
+        const script = Quickshell.env("HOME") + "/.config/qs/scripts/icon_themes.py";
+        iconResolveProc.running = false;
+        iconResolveProc.command = ["python3", script, "resolve"].concat(names);
+        iconResolveProc.running = true;
+    }
 
     function reloadApps() {
         if (!DesktopEntries.applications || !DesktopEntries.applications.values) return;
@@ -35,8 +80,10 @@ Item {
                     resolvedIcon = "file://" + rawIcon;
                 } else if (rawIcon.startsWith("file://") || rawIcon.startsWith("image://")) {
                     resolvedIcon = rawIcon;
+                } else if (appService.resolvedIconMap && appService.resolvedIconMap[rawIcon]) {
+                    resolvedIcon = appService.resolvedIconMap[rawIcon];
                 } else {
-                    resolvedIcon = "image://icon/" + rawIcon;
+                    resolvedIcon = Quickshell.iconPath(rawIcon, true) || "";
                 }
             }
 
@@ -67,6 +114,7 @@ Item {
         appService.isLoaded = true;
         appService.isLoading = false;
         appService.appsReloaded();
+        appService.resolveThemeIcons(result);
     }
 
     function buildAppsMap(list) {

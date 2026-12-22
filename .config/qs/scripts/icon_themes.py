@@ -172,6 +172,118 @@ def apply_theme(theme_id: str):
     print(theme_id)
 
 
+def find_theme_dirs(theme_id: str):
+    return [base / theme_id for base in ICON_DIRS if (base / theme_id).is_dir()]
+
+
+def get_theme_chain(start_theme: str):
+    chain = []
+    seen = set()
+    queue = [start_theme]
+    while queue:
+        tid = queue.pop(0).strip()
+        if not tid or tid in seen:
+            continue
+        seen.add(tid)
+        dirs = find_theme_dirs(tid)
+        if not dirs:
+            continue
+        chain.append(tid)
+        for d in dirs:
+            idx = d / "index.theme"
+            if idx.is_file():
+                cp = configparser.ConfigParser(interpolation=None)
+                try:
+                    cp.read(idx, encoding="utf-8")
+                    if cp.has_section("Icon Theme"):
+                        inh = cp["Icon Theme"].get("Inherits", "")
+                        for parent in inh.split(","):
+                            parent = parent.strip()
+                            if parent and parent not in seen:
+                                queue.append(parent)
+                except Exception:
+                    pass
+    for fallback in ("hicolor", "breeze", "Adwaita"):
+        if fallback not in seen and find_theme_dirs(fallback):
+            chain.append(fallback)
+    return chain
+
+
+def _score_icon_path(path: Path, rel_dir: str, ext_rank: int):
+    # Lower score is better.
+    rel_lower = rel_dir.lower()
+    is_app = 0 if ("apps" in rel_lower or "app" in rel_lower) else 1
+    is_cat = 0 if ("categories" in rel_lower or "preferences" in rel_lower or "devices" in rel_lower or "mimetypes" in rel_lower) else 1
+    is_sym = 1 if ("symbolic" in rel_lower or path.stem.endswith("-symbolic")) else 0
+
+    m = re.search(r"(\d+)(?:x\d+)?", rel_lower)
+    if "scalable" in rel_lower:
+        size_score = 0
+    elif m:
+        sz = int(m.group(1))
+        # Prefer 48/64/128/256 over tiny 16/22 icons
+        size_score = abs(sz - 64) if sz >= 32 else 200 + (32 - sz)
+    else:
+        size_score = 150
+
+    return (is_sym, is_app, is_cat, size_score, ext_rank)
+
+
+def resolve_icons(names):
+    want = {n.strip() for n in names if n and n.strip()}
+    if not want:
+        return {}
+
+    theme_id = detect_current()
+    chain = get_theme_chain(theme_id)
+    ext_ranks = {".svg": 0, ".png": 1, ".svgz": 2, ".xpm": 3}
+
+    best = {}  # name -> (theme_idx, score, path_str)
+    for t_idx, tid in enumerate(chain):
+        for tdir in find_theme_dirs(tid):
+            visited_dirs = set()
+            for root, dirs, files in os.walk(tdir, followlinks=True):
+                try:
+                    real_root = os.path.realpath(root)
+                except OSError:
+                    dirs[:] = []
+                    continue
+                if real_root in visited_dirs:
+                    dirs[:] = []
+                    continue
+                visited_dirs.add(real_root)
+
+                rel = os.path.relpath(root, tdir)
+                rel_lower = rel.lower()
+                if "cursors" in rel_lower or "actions" in rel_lower or "animations" in rel_lower:
+                    dirs[:] = []
+                    continue
+                for fname in files:
+                    stem, ext = os.path.splitext(fname)
+                    ext = ext.lower()
+                    if ext not in ext_ranks:
+                        continue
+                    if stem in want:
+                        fpath = Path(root) / fname
+                        score = (t_idx, _score_icon_path(fpath, rel, ext_ranks[ext]))
+                        prev = best.get(stem)
+                        if prev is None or score < prev[0]:
+                            best[stem] = (score, str(fpath))
+                    # Also handle symbolic fallback if exact name isn't found
+                    if stem.endswith("-symbolic"):
+                        base_stem = stem[:-9]
+                        if base_stem in want and base_stem not in best:
+                            fpath = Path(root) / fname
+                            score = (t_idx + 100, _score_icon_path(fpath, rel, ext_ranks[ext]))
+                            best[base_stem] = (score, str(fpath))
+
+    result = {}
+    for n in want:
+        if n in best:
+            result[n] = "file://" + best[n][1]
+    return result
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
     if cmd == "list":
@@ -180,8 +292,18 @@ def main():
         print(detect_current())
     elif cmd == "apply" and len(sys.argv) > 2:
         apply_theme(sys.argv[2])
+    elif cmd == "resolve":
+        names = sys.argv[2:]
+        if not names:
+            raw = sys.stdin.read().strip()
+            if raw:
+                try:
+                    names = json.loads(raw)
+                except Exception:
+                    names = raw.splitlines()
+        print(json.dumps(resolve_icons(names)))
     else:
-        print("Usage: icon_themes.py [list|current|apply <theme>]", file=sys.stderr)
+        print("Usage: icon_themes.py [list|current|apply <theme>|resolve [names...]]", file=sys.stderr)
         sys.exit(1)
 
 
