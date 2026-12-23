@@ -6,9 +6,9 @@ import "../../../design"
 ColumnLayout {
     id: quickSlidersRoot
     Layout.fillWidth: true
-    spacing: Design.space.sm
+    spacing: Tokens.space.sm
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property int volumeValue: 50
     property int brightnessValue: 50
 
@@ -17,8 +17,8 @@ ColumnLayout {
 
     UISliders.Slider {
         theme: quickSlidersRoot.theme
-        icon: shellConfig.getSpeakerIcon(quickSlidersRoot.volumeValue === 0)
-        trailingIcon: shellConfig.getIcon("audio/speaker.svg")
+        icon: UiIcons.getSpeakerIcon(quickSlidersRoot.volumeValue === 0)
+        trailingIcon: UiIcons.getIcon("audio/speaker.svg")
         accessibleName: "Volume"
         value: quickSlidersRoot.volumeValue
         max: 150
@@ -27,8 +27,8 @@ ColumnLayout {
 
     UISliders.Slider {
         theme: quickSlidersRoot.theme
-        icon: shellConfig.getIcon("system/sun.svg")
-        trailingIcon: shellConfig.getIcon("system/brightness.svg")
+        icon: UiIcons.getIcon("system/sun.svg")
+        trailingIcon: UiIcons.getIcon("system/brightness.svg")
         accessibleName: "Brightness"
         value: quickSlidersRoot.brightnessValue
         onMoved: val => quickSlidersRoot.brightnessMoved(val)

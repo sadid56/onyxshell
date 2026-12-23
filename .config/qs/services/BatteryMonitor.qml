@@ -1,4 +1,5 @@
 import QtQuick
+import "../design"
 import Quickshell
 import Quickshell.Services.UPower
 import "../core/BatteryLogic.js" as BatteryLogic
@@ -79,7 +80,7 @@ QtObject {
             appName: "Battery",
             summary: outcome.alert.summary,
             body: outcome.alert.body,
-            appIcon: shellConfig.getBatteryIcon(pct, false),
+            appIcon: UiIcons.getBatteryIcon(pct, false),
             urgency: outcome.alert.critical ? 2 : 1,
             isCritical: outcome.alert.critical,
             semanticRole: outcome.alert.critical ? "error" : "tertiary"

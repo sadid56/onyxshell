@@ -5,20 +5,20 @@ import "../../design"
 Rectangle {
     id: dividerRoot
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property bool horizontal: false
     property real dividerOpacity: 0.45
     property string customColor: ""
 
-    implicitWidth: horizontal ? 1 : 1
-    implicitHeight: horizontal ? 1 : 16
+    implicitWidth: Tokens.space.hairline
+    implicitHeight: horizontal ? Tokens.space.hairline : Tokens.space.lg
 
-    Layout.preferredWidth: horizontal ? -1 : 1
-    Layout.preferredHeight: horizontal ? 1 : 16
+    Layout.preferredWidth: horizontal ? -1 : Tokens.space.hairline
+    Layout.preferredHeight: horizontal ? Tokens.space.hairline : Tokens.space.lg
     Layout.fillWidth: horizontal
     Layout.alignment: Qt.AlignVCenter
-    Layout.leftMargin: Design.space.tight
-    Layout.rightMargin: Design.space.tight
+    Layout.leftMargin: Tokens.space.tight
+    Layout.rightMargin: Tokens.space.tight
 
     radius: Math.min(width, height) / 2
     color: (customColor && customColor !== "") ? customColor : dividerRoot.theme.getColor("outline")

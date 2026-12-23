@@ -7,10 +7,10 @@ ColumnLayout {
     id: displayModesRoot
     Layout.fillWidth: true
     z: 20
-    spacing: Design.space.sm
+    spacing: Tokens.space.sm
 
-    property var theme: rootTheme
-    property var displayService: root?.displayService ?? null
+    property var theme: UiDefaults.theme
+    property var displayService: null
 
     onVisibleChanged: {
         if (visible && displayService) displayService.refresh();
@@ -18,8 +18,8 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Layout.bottomMargin: Design.space.micro
-        spacing: Design.space.sm
+        Layout.bottomMargin: Tokens.space.micro
+        spacing: Tokens.space.sm
 
         UI.Typography {
             Layout.fillWidth: true
@@ -34,8 +34,8 @@ ColumnLayout {
             theme: displayModesRoot.theme
             icon: "system/arrow-clockwise-filled.svg"
             accessibleName: "Refresh monitors"
-            buttonSize: 28
-            iconSize: Design.icon.sm
+            buttonSize: Tokens.control.button
+            iconSize: Tokens.icon.sm
             onClicked: if (displayModesRoot.displayService) displayModesRoot.displayService.refresh()
         }
     }
@@ -43,10 +43,10 @@ ColumnLayout {
     Rectangle {
         visible: Boolean(displayModesRoot.displayService && displayModesRoot.displayService.awaitingConfirmation)
         Layout.fillWidth: true
-        implicitHeight: confirmCol.implicitHeight + Design.space.md * 2
-        radius: Design.radius.card
+        implicitHeight: confirmCol.implicitHeight + Tokens.space.md * 2
+        radius: Tokens.radius.card
         color: Qt.alpha(displayModesRoot.theme.getColor("primaryContainer"), 0.85)
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: displayModesRoot.theme.getColor("primary")
 
         ColumnLayout {
@@ -54,8 +54,8 @@ ColumnLayout {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Design.space.md
-            spacing: Design.space.sm
+            anchors.margins: Tokens.space.md
+            spacing: Tokens.space.sm
 
             UI.Typography {
                 Layout.fillWidth: true
@@ -70,7 +70,7 @@ ColumnLayout {
             }
 
             RowLayout {
-                spacing: Design.space.sm
+                spacing: Tokens.space.sm
 
                 UI.Button {
                     theme: displayModesRoot.theme
@@ -105,10 +105,10 @@ ColumnLayout {
             id: monCard
             readonly property var monitorData: modelData
             Layout.fillWidth: true
-            implicitHeight: monRow.implicitHeight + Design.space.md * 2
+            implicitHeight: monRow.implicitHeight + Tokens.space.md * 2
             z: rateDropdown.expanded ? 50 : 0
             clip: false
-            radius: Design.radius.card
+            radius: Tokens.radius.card
             color: Qt.alpha(displayModesRoot.theme.getColor("surfaceVariant"), 0.4)
 
             RowLayout {
@@ -116,9 +116,9 @@ ColumnLayout {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: Design.space.md
-                anchors.rightMargin: Design.space.md
-                spacing: Design.space.md
+                anchors.leftMargin: Tokens.space.md
+                anchors.rightMargin: Tokens.space.md
+                spacing: Tokens.space.md
 
                 UI.Typography {
                     Layout.fillWidth: true
@@ -133,7 +133,7 @@ ColumnLayout {
 
                 UI.Dropdown {
                     id: rateDropdown
-                    Layout.preferredWidth: 156
+                    Layout.preferredWidth: Tokens.settings.displayAction
                     Layout.fillWidth: false
                     Layout.alignment: Qt.AlignVCenter
                     theme: displayModesRoot.theme

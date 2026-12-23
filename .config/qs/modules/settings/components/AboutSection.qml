@@ -8,9 +8,10 @@ import "../../../design"
 ColumnLayout {
     id: aboutRoot
     Layout.fillWidth: true
-    spacing: Design.space.xl
+    spacing: Tokens.space.xl
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
+    property string distroIcon: ""
     property var sysStats
 
     property string osName: "Arch Linux"
@@ -63,25 +64,25 @@ ColumnLayout {
     // Branding header
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: 78
-        radius: Design.radius.panel
+        implicitHeight: Tokens.artwork.aboutRow
+        radius: Tokens.radius.panel
         color: Qt.alpha(aboutRoot.theme.getColor("primaryContainer"), 0.45)
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: Design.space.lg
-            spacing: Design.space.inset
+            anchors.margins: Tokens.space.lg
+            spacing: Tokens.space.inset
 
             Rectangle {
-                width: 46
-                height: 46
-                radius: Design.radius.panel
+                width: Tokens.artwork.cover
+                height: Tokens.artwork.cover
+                radius: Tokens.radius.panel
                 color: aboutRoot.theme.getColor("primary")
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.xl
-                    source: shellConfig.getDistroIcon(shellConfig.currentDistro)
+                    size: Tokens.icon.xl
+                    source: aboutRoot.distroIcon
                     color: aboutRoot.theme.getColor("onPrimary")
                 }
             }
@@ -102,7 +103,7 @@ ColumnLayout {
     // System Info Rows
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: Design.space.tight
+        spacing: Tokens.space.tight
 
         Repeater {
             model: [
@@ -117,17 +118,17 @@ ColumnLayout {
 
             delegate: RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 34
-                spacing: Design.space.compact
+                Layout.preferredHeight: Tokens.control.standard
+                spacing: Tokens.space.compact
 
                 UI.Icon {
-                    size: Design.icon.md
+                    size: Tokens.icon.md
                     icon: modelData.icon
                     color: aboutRoot.theme.getColor("onSurfaceVariant")
                 }
 
                 UI.Typography {
-                    Layout.preferredWidth: 96
+                    Layout.preferredWidth: Tokens.settings.aboutAction
                     theme: aboutRoot.theme
                     text: modelData.label
                     variant: "bodyMedium"

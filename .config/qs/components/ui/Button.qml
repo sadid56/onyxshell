@@ -1,13 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
-import Quickshell.Widgets
 import "../../design"
 
 Rectangle {
     id: buttonRoot
-    implicitWidth: buttonRoot.text !== "" ? (btnRow.implicitWidth + 24) : 32
-    implicitHeight: Design.targetSize
+    implicitWidth: buttonRoot.text !== "" ? (btnRow.implicitWidth + 2 * Tokens.space.md) : Tokens.targetSize
+    implicitHeight: Tokens.targetSize
     radius: (customRadius >= 0) ? customRadius : (height / 2)
     color: {
         if (active)
@@ -16,94 +14,54 @@ Rectangle {
             return buttonRoot.theme.getColor("surfaceVariant");
         return Qt.alpha(buttonRoot.theme.getColor("surfaceVariant"), 0.5);
     }
-    opacity: enabled ? 1 : Design.disabledOpacity
-    border.width: active ? 0 : 1
+    opacity: enabled ? 1 : Tokens.disabledOpacity
+    border.width: active ? 0 : Tokens.space.hairline
     border.color: Qt.alpha(buttonRoot.theme.getColor("outlineVariant"), 0.28)
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property string icon: ""
     property string text: ""
     property bool active: false
-    property int iconSize: Design.icon.md
+    property int iconSize: Tokens.icon.md
     property real customRadius: -1
 
     signal clicked()
 
-    readonly property string resolvedIcon: shellConfig.getIcon(icon)
+    readonly property bool isImage: icon.length > 2 || icon.startsWith("/")
 
-    readonly property bool isSvgIcon: resolvedIcon.endsWith(".svg") || resolvedIcon.startsWith("file://") || resolvedIcon.startsWith("/")
+    readonly property color contentColor: theme.getColor(active ? "onPrimary" : "onSurface")
 
     RowLayout {
         id: btnRow
-        anchors.fill: parent
-        anchors.leftMargin: buttonRoot.text !== "" ? 12 : 0
-        anchors.rightMargin: buttonRoot.text !== "" ? 12 : 0
-        spacing: Design.space.sm
-        visible: buttonRoot.text !== ""
+        anchors.centerIn: parent
+        width: buttonRoot.text ? Math.max(0, buttonRoot.width - 2 * Tokens.space.md) : implicitWidth
+        spacing: Tokens.space.sm
 
         Icon {
             size: buttonRoot.iconSize
-            source: buttonRoot.isSvgIcon ? buttonRoot.resolvedIcon : ""
-            visible: buttonRoot.isSvgIcon
-            Layout.alignment: Qt.AlignVCenter
-            color: buttonRoot.active
-                ? buttonRoot.theme.getColor("onPrimary")
-                : buttonRoot.theme.getColor("onSurface")
+            source: buttonRoot.isImage ? buttonRoot.icon : ""
+            visible: buttonRoot.isImage
+            color: buttonRoot.contentColor
         }
 
         Typography {
             theme: buttonRoot.theme
             text: buttonRoot.icon
             mono: true
-            font.pixelSize: Design.typeScale.bodyLarge
+            font.pixelSize: buttonRoot.text ? Tokens.typeScale.bodyLarge : Tokens.typeScale.titleSmall
             font.bold: true
-            color: buttonRoot.active
-                ? buttonRoot.theme.getColor("onPrimary")
-                : buttonRoot.theme.getColor("onSurface")
-            visible: buttonRoot.icon !== "" && !buttonRoot.isSvgIcon
-            Layout.alignment: Qt.AlignVCenter
+            color: buttonRoot.contentColor
+            visible: buttonRoot.icon !== "" && !buttonRoot.isImage
         }
 
         Typography {
             theme: buttonRoot.theme
             text: buttonRoot.text
+            visible: text !== ""
             variant: "labelMedium"
-            color: buttonRoot.active
-                ? buttonRoot.theme.getColor("onPrimary")
-                : buttonRoot.theme.getColor("onSurface")
+            color: buttonRoot.contentColor
             Layout.fillWidth: true
-            Layout.alignment: Qt.AlignVCenter
-            horizontalAlignment: Text.AlignLeft
-        }
-    }
-
-    Item {
-        anchors.centerIn: parent
-        width: buttonRoot.iconSize
-        height: buttonRoot.iconSize
-        visible: buttonRoot.text === ""
-
-        Icon {
-            anchors.fill: parent
-            size: buttonRoot.iconSize
-            source: buttonRoot.isSvgIcon ? buttonRoot.resolvedIcon : ""
-            visible: buttonRoot.isSvgIcon
-            color: buttonRoot.active
-                ? buttonRoot.theme.getColor("onPrimary")
-                : buttonRoot.theme.getColor("onSurface")
-        }
-
-        Typography {
-            theme: buttonRoot.theme
-            anchors.centerIn: parent
-            text: buttonRoot.icon
-            mono: true
-            font.pixelSize: Design.typeScale.titleSmall
-            font.bold: true
-            color: buttonRoot.active
-                ? buttonRoot.theme.getColor("onPrimary")
-                : buttonRoot.theme.getColor("onSurface")
-            visible: buttonRoot.icon !== "" && !buttonRoot.isSvgIcon
+            elide: Text.ElideRight
         }
     }
 

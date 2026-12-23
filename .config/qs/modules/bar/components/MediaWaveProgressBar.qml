@@ -3,7 +3,7 @@ import "../../../design"
 
 Canvas {
     id: waveCanvas
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var mediaService
     property bool isPlaying: false
     property bool isWindowActive: true
@@ -17,7 +17,7 @@ Canvas {
     onProgressXChanged: requestPaint()
 
     Behavior on progressRatio {
-        NumberAnimation { duration: Design.motion.slow; easing.type: Design.motion.enter }
+        NumberAnimation { duration: Tokens.motion.slow; easing.type: Tokens.motion.enter }
     }
 
     Timer {

@@ -51,6 +51,28 @@ Archived configs move to `~/.config/onyxshell_uninstall_<unique-id>/`. Core syst
 ## Keybindings & Sync
 
 - Shortcuts: [KEYBINDS.md](KEYBINDS.md)
-- Sync live `~/.config/` changes back to repo: `./update.sh`
-- Apply repo configs to `~/.config/` (keeps personal state & overrides): `./apply.sh`
+- Sync live `~/.config/` changes back to repo: `./sync.sh`
+- Safely update `~/.config/` from repo (keeps personal state & overrides): `./update.sh` (supports `--dry-run`)
 - Run tests: `node tests/activation.js && node tests/logic.js && lua tests/dropdown.lua && lua tests/switcher.lua && python3 tests/helpers.py && python3 tests/features.py` (plus `python3 tests/design.py` with PySide6).
+
+## Reusing Quickshell controls
+
+Keep `components/`, `design/` and `assets/icons/` together, including their `qmldir` files. From a QML file at the configuration root, a control can run with the built-in palette.
+
+```qml
+import QtQuick
+import "components/ui" as UI
+import "design"
+
+UI.Button {
+    text: "Open"
+    icon: "actions/search.svg"
+    iconSize: Tokens.icon.action
+    onClicked: console.log("Open requested")
+}
+```
+
+- Change shared dimensions, typography and motion in [tokens.qml](.config/qs/design/tokens.qml).
+- Pass a local `theme` to override one control. Bind `UiDefaults.theme` to a `UiPalette` to customize the whole shell. The host can bind `UiIcons.iconBase` to a different icon directory URL.
+- Keep service access in the host. Pass state through properties and handle signals such as `calendarRequested` and `actionRequested` there. [shell.qml](.config/qs/shell.qml) and [PopupManager.qml](.config/qs/core/PopupManager.qml) show the wiring.
+- Register new controls in [components/ui/qmldir](.config/qs/components/ui/qmldir). Run `python3 tests/design_tokens.py` for static checks and `python3 tests/design.py` with PySide6 for headless tests. Supply any required inputs in the test fixture. The tests simulate Quickshell platform types, so check compositor behavior in a real Wayland session.

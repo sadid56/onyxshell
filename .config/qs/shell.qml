@@ -3,6 +3,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Notifications
+import Quickshell.Services.SystemTray
+import Quickshell.Hyprland
 import "core"
 import "core/StateLogic.js" as StateLogic
 import "utils/NotificationUtils.js" as NotificationUtils
@@ -10,6 +12,7 @@ import "theme"
 import "design"
 import "services"
 import "modules/bar"
+import "modules/bar/widgets" as BarWidgets
 import "modules/bar/components"
 import "components/ui"
 import "modules/notifications"
@@ -117,24 +120,24 @@ ShellRoot {
     }
 
     Binding {
-        target: Design
+        target: Tokens
         property: "preferences"
         value: settingsServiceInst
-        when: Boolean(Design && settingsServiceInst)
+        when: Boolean(Tokens && settingsServiceInst)
     }
 
     Binding {
-        target: Design
+        target: Tokens
         property: "reduceMotionOverride"
         value: !shellStateInst.effectiveAnimationsEnabled
-        when: Boolean(Design && shellStateInst)
+        when: Boolean(Tokens && shellStateInst)
     }
 
     Binding {
-        target: Design
+        target: Tokens
         property: "shadowsEnabled"
         value: shellStateInst.effectiveShadowsEnabled
-        when: Boolean(Design && shellStateInst)
+        when: Boolean(Tokens && shellStateInst)
     }
 
     Timer {
@@ -148,14 +151,21 @@ ShellRoot {
     Connections {
         target: Quickshell
 
+        function onReloadFailed(error) {
+            Quickshell.inhibitReloadPopup();
+            root.errorPopup.errorText = error || "Failed to load configuration.";
+            root.errorPopup.active = true;
+        }
+
         function onReloadCompleted() {
+            root.errorPopup.active = false;
             Quickshell.inhibitReloadPopup();
             Qt.callLater(() => {
                 var payload = {
                     appName: "Quickshell",
                     summary: "Configuration Reloaded",
                     body: "Quickshell reloaded successfully.",
-                    appIcon: shellConfigInst ? shellConfigInst.getIcon("system/info.svg") : ""
+                    appIcon: UiIcons.getIcon("system/info.svg")
                 };
 
                 if (statusBarInst && typeof statusBarInst.showNotification === "function") {
@@ -181,6 +191,26 @@ ShellRoot {
 
     Theme {
         id: rootThemeInst
+        colorsJsonPath: shellConfigInst.quickshellDir + "/colors.json"
+        fontFamily: settingsServiceInst.fontFamily
+        fontMono: settingsServiceInst.fontMono
+        fontSize: settingsServiceInst.fontSize
+    }
+
+    Binding {
+        target: UiDefaults
+        property: "theme"
+        value: rootThemeInst
+    }
+
+    Binding {
+        target: UiIcons
+        property: "iconBase"
+        value: "file://" + shellConfigInst.iconsDir
+    }
+
+    VolumeMonitor {
+        onVolumeChanged: (percent, muted) => root.osdPopup.showVolume(percent, muted)
     }
 
     SysStats {
@@ -193,7 +223,9 @@ ShellRoot {
 
     SettingsService {
         id: settingsServiceInst
-        rootTheme: rootThemeInst
+        configDir: shellConfigInst.quickshellDir
+        cornerRadius: shellConfigInst.cornerRadius
+        onPaletteUpdated: rootThemeInst.reloadColors()
     }
 
     AppService {
@@ -245,6 +277,14 @@ ShellRoot {
 
     PopupManager {
         id: popupManagerInst
+        shellState: shellStateInst
+        recordingService: recordingServiceInst
+        displayService: displayServiceInst
+        usbStorageService: usbStorageServiceInst
+        distroIcon: shellConfigInst.getDistroIcon(shellConfigInst.currentDistro)
+        quickshellDir: shellConfigInst.quickshellDir
+        onClearNotificationsRequested: root.clearAllNotifications()
+        onWallpaperRequested: path => root.setWallpaper(path)
         theme: rootThemeInst
         statusBar: statusBarInst
         mediaService: mediaServiceInst
@@ -266,39 +306,63 @@ ShellRoot {
 
     Bar {
         id: statusBarInst
+        clock24h: settingsServiceInst.clock24h
         theme: rootThemeInst
         sysStats: sysStatsInst
         mediaService: mediaServiceInst
-        popupManager: popupManagerInst
         notifCount: root.activeNotifs.length
+        distroIcon: shellConfigInst.getDistroIcon(shellConfigInst.currentDistro)
+        trayItems: SystemTray.items.values
+        workspaces: Hyprland.workspaces.values
+        focusedWorkspaceId: Hyprland.focusedWorkspace?.id ?? 1
+        isFullscreen: Boolean(Hyprland.focusedWorkspace?.hasfullscreen || Hyprland.focusedWorkspace?.hasFullscreen)
+        wifiActive: popupManagerInst.wifiLoader.isPopupActive
+        notifsActive: popupManagerInst.notifsLoader.isPopupActive
+        calendarActive: popupManagerInst.calendarLoader.isPopupActive
+        mediaActive: popupManagerInst.mediaLoader.isPopupActive
+        dashboardActive: popupManagerInst.dashboardLoader.isPopupActive
 
-        toggleLauncher: () => {
-            if (popupManagerInst) popupManagerInst.toggleLoaderActive(popupManagerInst.dashboardLoader);
+        isBottom: settingsServiceInst.barPosition === "bottom"
+        barHeight: settingsServiceInst.barHeight
+        dnd: shellStateInst.effectiveDnd
+        statusIndicators: BarWidgets.BarStatusIndicators {
+            theme: rootThemeInst
+            showMic: privacyServiceInst.micActive && settingsServiceInst.showMicIndicator
+            showScreenShare: privacyServiceInst.externalScreenShareActive && settingsServiceInst.showScreenCaptureIndicator
+            showRecording: recordingServiceInst.isRecording
+            showCaffeine: shellStateInst.caffeineEnabled
+            showGaming: shellStateInst.gamingModeEnabled
+            driveCount: usbStorageServiceInst.driveCount
+            recordingDuration: recordingServiceInst.durationText
+            caffeineDuration: shellStateInst.caffeineDurationText
+            screenShareTooltip: privacyServiceInst.screenShareTooltip
+            micTooltip: privacyServiceInst.micTooltip
+            onStopRecordingRequested: recordingServiceInst.stopRecording()
+            onGamingToggleRequested: shellStateInst.toggleGamingMode()
+            onCaffeineToggleRequested: shellStateInst.toggleCaffeine()
+            onMicControlsRequested: popupManagerInst.openMicControls(statusBarInst.getNotifX())
+            onStorageRequested: centerX => popupManagerInst.toggleLoaderActive(popupManagerInst.usbStorageLoader, centerX)
         }
-        toggleNotifications: () => {
-            if (popupManagerInst && statusBarInst) {
-                popupManagerInst.toggleLoaderActive(popupManagerInst.notifsLoader, statusBarInst.getNotifX());
-            }
+
+        onShowNotification: notification => toastPopupInst.showNotification(notification)
+        onLauncherRequested: popupManagerInst.toggleLoaderActive(popupManagerInst.dashboardLoader)
+        onNotificationsRequested: popupManagerInst.toggleLoaderActive(popupManagerInst.notifsLoader, statusBarInst.getNotifX())
+        onCalendarRequested: popupManagerInst.toggleLoaderActive(popupManagerInst.calendarLoader, statusBarInst.getClockX())
+        onWifiRequested: popupManagerInst.toggleLoaderActive(popupManagerInst.wifiLoader, statusBarInst.getWifiX())
+        onMediaRequested: popupManagerInst.toggleLoaderActive(popupManagerInst.mediaLoader, statusBarInst.getMediaX())
+        onWorkspaceRequested: (workspaceId, workspace) => {
+            if (workspace && typeof workspace.activate === "function") workspace.activate();
+            else Quickshell.execDetached(["hyprctl", "eval", "hl.dispatch(hl.dsp.focus({ workspace = " + workspaceId + " }))"]);
         }
-        toggleCalendar: () => {
-            if (popupManagerInst && statusBarInst) {
-                popupManagerInst.toggleLoaderActive(popupManagerInst.calendarLoader, statusBarInst.getClockX());
-            }
-        }
-        toggleWifi: () => {
-            if (popupManagerInst && statusBarInst) {
-                popupManagerInst.toggleLoaderActive(popupManagerInst.wifiLoader, statusBarInst.getWifiX());
-            }
-        }
-        toggleMedia: () => {
-            if (popupManagerInst && statusBarInst) {
-                popupManagerInst.toggleLoaderActive(popupManagerInst.mediaLoader, statusBarInst.getMediaX());
-            }
-        }
+        onTrayActivationRequested: item => { if (item?.activate) item.activate(); }
+        onTrayRequested: (item, centerX) => popupManagerInst.showTrayMenu(item, centerX)
+        onTrayDismissed: popupManagerInst.hideTrayMenu()
+        onSystemMonitorRequested: Quickshell.execDetached([shellConfigInst.homeDir + "/.config/hypr/scripts/terminal.sh", "--class", "sysmon-float", "-e", "htop"])
     }
 
     ScreenCorners {
         id: screenCornersInst
+        isFullscreen: statusBarInst.isFullscreen
         showTop: settingsServiceInst.barPosition === "bottom"
         showBottom: !showTop
         radius: settingsServiceInst.cornerRadius

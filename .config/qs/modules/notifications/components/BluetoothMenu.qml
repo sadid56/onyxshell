@@ -14,7 +14,7 @@ Item {
     visible: expanded || opacity > 0.01
     clip: true
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property bool expanded: false
     property bool isScanning: false
 
@@ -85,32 +85,32 @@ Item {
         if (!btEnabled && isScanning) isScanning = false;
     }
 
-    Behavior on implicitHeight { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
-    Behavior on opacity { NumberAnimation { duration: Design.motion.fast } }
+    Behavior on implicitHeight { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+    Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast } }
 
     Rectangle {
         id: cardWrapper
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        implicitHeight: btCol.implicitHeight + Design.space.compact * 2
-        radius: Design.radius.panel
+        implicitHeight: btCol.implicitHeight + Tokens.space.compact * 2
+        radius: Tokens.radius.panel
         color: Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.38)
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(btMenuRoot.theme.getColor("outlineVariant"), 0.22)
 
         ColumnLayout {
             id: btCol
             anchors.fill: parent
-            anchors.margins: Design.space.compact
-            spacing: Design.space.xs
+            anchors.margins: Tokens.space.compact
+            spacing: Tokens.space.xs
 
             // Scan toggle pill row when Bluetooth is enabled
             RowLayout {
                 visible: btMenuRoot.adapter && btMenuRoot.btEnabled
                 Layout.fillWidth: true
-                Layout.bottomMargin: Design.space.micro
-                spacing: Design.space.sm
+                Layout.bottomMargin: Tokens.space.micro
+                spacing: Tokens.space.sm
 
                 UI.Typography {
                     Layout.fillWidth: true
@@ -119,12 +119,12 @@ Item {
                     variant: "labelSmall"
                     font.bold: true
                     colorRole: "onSurfaceVariant"
-                    Layout.leftMargin: Design.space.xs
+                    Layout.leftMargin: Tokens.space.xs
                 }
 
                 Rectangle {
-                    implicitWidth: scanRow.implicitWidth + 18
-                    height: 28
+                    implicitWidth: scanRow.implicitWidth + Tokens.space.roomy
+                    height: Tokens.control.button
                     radius: height / 2
                     color: btMenuRoot.isScanning
                         ? btMenuRoot.theme.getColor("primary")
@@ -135,10 +135,10 @@ Item {
                     RowLayout {
                         id: scanRow
                         anchors.centerIn: parent
-                        spacing: Design.space.xs
+                        spacing: Tokens.space.xs
 
                         UI.Icon {
-                            size: Design.icon.sm
+                            size: Tokens.icon.sm
                             icon: "system/arrow-clockwise-filled.svg"
                             color: btMenuRoot.isScanning
                                 ? btMenuRoot.theme.getColor("onPrimary")
@@ -168,7 +168,7 @@ Item {
             UI.Typography {
                 visible: !btMenuRoot.adapter || !btMenuRoot.btEnabled || (btMenuRoot.pairedDevices.length === 0 && btMenuRoot.availableDevices.length === 0)
                 Layout.fillWidth: true
-                Layout.margins: Design.space.sm
+                Layout.margins: Tokens.space.sm
                 theme: btMenuRoot.theme
                 text: !btMenuRoot.adapter
                     ? "No Bluetooth adapter"
@@ -188,7 +188,7 @@ Item {
                 delegate: Rectangle {
                     id: devItem
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 40
+                    Layout.preferredHeight: Tokens.list.deviceRow
                     radius: height / 2
                     readonly property bool isConn: modelData.connected
                     color: isConn
@@ -199,13 +199,13 @@ Item {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Design.space.tight
-                        anchors.rightMargin: Design.space.md
-                        spacing: Design.space.compact
+                        anchors.leftMargin: Tokens.space.tight
+                        anchors.rightMargin: Tokens.space.md
+                        spacing: Tokens.space.compact
 
                         Rectangle {
-                            width: 28
-                            height: 28
+                            width: Tokens.control.button
+                            height: Tokens.control.button
                             radius: height / 2
                             color: devItem.isConn
                                 ? Qt.alpha(btMenuRoot.theme.getColor("onPrimary"), 0.16)
@@ -214,7 +214,7 @@ Item {
 
                             UI.Icon {
                                 anchors.centerIn: parent
-                                size: Design.icon.sm
+                                size: Tokens.icon.sm
                                 icon: devItem.isConn ? "bluetooth/bluetooth.svg" : "bluetooth/bluetooth-disabled.svg"
                                 color: devItem.isConn
                                     ? btMenuRoot.theme.getColor("onPrimary")
@@ -245,7 +245,7 @@ Item {
 
                         UI.Icon {
                             visible: devItem.isConn
-                            size: Design.icon.sm
+                            size: Tokens.icon.sm
                             icon: "actions/check.svg"
                             color: btMenuRoot.theme.getColor("onPrimary")
                         }
@@ -274,8 +274,8 @@ Item {
                 theme: btMenuRoot.theme
                 horizontal: true
                 Layout.fillWidth: true
-                Layout.topMargin: Design.space.xs
-                Layout.bottomMargin: Design.space.micro
+                Layout.topMargin: Tokens.space.xs
+                Layout.bottomMargin: Tokens.space.micro
             }
 
             UI.Typography {
@@ -285,7 +285,7 @@ Item {
                 variant: "labelSmall"
                 font.bold: true
                 colorRole: "onSurfaceVariant"
-                Layout.leftMargin: Design.space.xs
+                Layout.leftMargin: Tokens.space.xs
             }
 
             // Discovered unpaired devices (tap to pair & connect)
@@ -295,7 +295,7 @@ Item {
                 delegate: Rectangle {
                     id: availItem
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 40
+                    Layout.preferredHeight: Tokens.list.deviceRow
                     radius: height / 2
                     color: availMouse.containsMouse
                         ? Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.85)
@@ -303,20 +303,20 @@ Item {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Design.space.tight
-                        anchors.rightMargin: Design.space.md
-                        spacing: Design.space.compact
+                        anchors.leftMargin: Tokens.space.tight
+                        anchors.rightMargin: Tokens.space.md
+                        spacing: Tokens.space.compact
 
                         Rectangle {
-                            width: 28
-                            height: 28
+                            width: Tokens.control.button
+                            height: Tokens.control.button
                             radius: height / 2
                             color: Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.65)
                             Layout.alignment: Qt.AlignVCenter
 
                             UI.Icon {
                                 anchors.centerIn: parent
-                                size: Design.icon.sm
+                                size: Tokens.icon.sm
                                 icon: "bluetooth/bluetooth.svg"
                                 color: btMenuRoot.theme.getColor("primary")
                             }

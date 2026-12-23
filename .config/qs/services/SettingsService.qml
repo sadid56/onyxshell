@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "../utils"
+import "../design"
 
 Item {
     id: settingsService
@@ -13,13 +14,13 @@ Item {
     property bool iconThemeRestartNeeded: false
     property string cursorTheme: "auto"
     property var availableCursorThemes: []
-    property int barHeight: 40
+    property int barHeight: Tokens.bar.height
     property string barPosition: "top"
     property bool clock24h: false
-    property int cornerRadius: root.shellConfig.cornerRadius
+    property int cornerRadius: Tokens.defaultRadius
     property string fontFamily: "Noto Sans"
     property string fontMono: "JetBrainsMono Nerd Font"
-    property int fontSize: 12
+    property int fontSize: Tokens.defaultFontSize
     property int cursorSize: 24
 
     // Layout & Hyprland
@@ -72,7 +73,7 @@ Item {
     // Confirmed per-monitor refresh rate overrides { "DP-1": "2560x1440@144.00" }
     property var monitorModes: ({})
 
-    readonly property string configDir: root.shellConfig.quickshellDir
+    required property string configDir
     readonly property string settingsFilePath: configDir + "/user_settings.json"
     readonly property string hyprOverridesPath: Quickshell.env("HOME") + "/.config/hypr/lua/overrides.lua"
     readonly property string hypridlePath: Quickshell.env("HOME") + "/.config/hypr/config/hypridle.conf"
@@ -129,7 +130,7 @@ Item {
 
     MutedAppsHelper { id: mutedHelper }
 
-    property var rootTheme: null
+    signal paletteUpdated()
     property bool isInternalSave: false
 
     Process {
@@ -139,11 +140,7 @@ Item {
                 console.error("Matugen palette update failed", exitCode);
                 return;
             }
-            if (settingsService.rootTheme && typeof settingsService.rootTheme.reloadColors === "function") {
-                settingsService.rootTheme.reloadColors();
-            } else if (root?.rootTheme && typeof root.rootTheme.reloadColors === "function") {
-                root.rootTheme.reloadColors();
-            }
+            settingsService.paletteUpdated();
         }
     }
 
@@ -455,13 +452,13 @@ Item {
         iconTheme = "auto";
         iconThemeRestartNeeded = false;
         cursorTheme = "auto";
-        barHeight = 40;
+        barHeight = Tokens.bar.height;
         barPosition = "top";
         clock24h = false;
-        cornerRadius = 20;
+        cornerRadius = Tokens.defaultRadius;
         fontFamily = "Noto Sans";
         fontMono = "JetBrainsMono Nerd Font";
-        fontSize = 12;
+        fontSize = Tokens.defaultFontSize;
         cursorSize = 24;
         gapsIn = 5;
         gapsOut = 8;

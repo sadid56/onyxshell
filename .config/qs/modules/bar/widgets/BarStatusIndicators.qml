@@ -6,32 +6,36 @@ import "../../../design"
 
 RowLayout {
     id: indicatorsRoot
-    spacing: Design.space.xs
+    spacing: Tokens.space.xs
     Layout.alignment: Qt.AlignVCenter
 
-    property var barWindow: null
-    readonly property var theme: barWindow ? barWindow.theme : rootTheme
-    readonly property var shellState: root?.shellState ?? null
-    readonly property var privacyService: root?.privacyService ?? null
-    readonly property var recordingService: root?.recordingService ?? null
-    readonly property var usbStorageService: root?.usbStorageService ?? null
-    readonly property var settingsService: root?.settingsService ?? null
+    property var theme: UiDefaults.theme
+    property bool showMic: false
+    property bool showScreenShare: false
+    property bool showRecording: false
+    property bool showCaffeine: false
+    property bool showGaming: false
+    property int driveCount: 0
+    property string recordingDuration: "00:00"
+    property string caffeineDuration: "00:00"
+    property string screenShareTooltip: "Screen capture active"
+    property string micTooltip: "Microphone active"
 
-    readonly property bool showMic: Boolean(privacyService && privacyService.micActive && (!settingsService || settingsService.showMicIndicator))
-    readonly property bool showScreenShare: Boolean(privacyService && privacyService.externalScreenShareActive && (!settingsService || settingsService.showScreenCaptureIndicator))
-    readonly property bool showRecording: Boolean(recordingService && recordingService.isRecording)
-    readonly property bool showCaffeine: Boolean(shellState && shellState.caffeineEnabled)
-    readonly property bool showGaming: Boolean(shellState && shellState.gamingModeEnabled)
-    readonly property bool showUsb: Boolean(usbStorageService && usbStorageService.hasDrives)
+    signal stopRecordingRequested()
+    signal micControlsRequested()
+    signal gamingToggleRequested()
+    signal caffeineToggleRequested()
+    signal storageRequested(real centerX)
 
-    visible: showMic || showScreenShare || showRecording || showCaffeine || showGaming || showUsb
+    readonly property bool hasIndicators: showMic || showScreenShare || showRecording || showCaffeine || showGaming || driveCount > 0
+    visible: hasIndicators
 
     Rectangle {
         id: recordPill
         visible: indicatorsRoot.showRecording
-        implicitHeight: 30
-        implicitWidth: recRow.implicitWidth + 12
-        radius: Design.radius.md
+        implicitHeight: Tokens.bar.chip
+        implicitWidth: recRow.implicitWidth + Tokens.space.md
+        radius: Tokens.radius.md
         color: recArea.containsMouse
             ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
             : "transparent"
@@ -40,25 +44,25 @@ RowLayout {
         RowLayout {
             id: recRow
             anchors.centerIn: parent
-            spacing: Design.space.tight
+            spacing: Tokens.space.tight
 
             Rectangle {
-                width: 8
-                height: 8
+                width: Tokens.bar.indicator
+                height: Tokens.bar.indicator
                 radius: width / 2
                 color: indicatorsRoot.theme.getColor("error")
 
                 SequentialAnimation on opacity {
                     loops: Animation.Infinite
-                    running: indicatorsRoot.showRecording && Design.animated
-                    NumberAnimation { to: 0.35; duration: Design.motion.pulse; easing.type: Easing.InOutQuad }
-                    NumberAnimation { to: 1.0; duration: Design.motion.pulse; easing.type: Easing.InOutQuad }
+                    running: indicatorsRoot.showRecording && Tokens.animated
+                    NumberAnimation { to: 0.35; duration: Tokens.motion.pulse; easing.type: Tokens.motion.oscillate }
+                    NumberAnimation { to: 1.0; duration: Tokens.motion.pulse; easing.type: Tokens.motion.oscillate }
                 }
             }
 
             UI.Typography {
                 theme: indicatorsRoot.theme
-                text: indicatorsRoot.recordingService ? indicatorsRoot.recordingService.durationText : "00:00"
+                text: indicatorsRoot.recordingDuration
                 variant: "labelMedium"
                 font.weight: Font.Bold
                 font.letterSpacing: 0.5
@@ -70,7 +74,7 @@ RowLayout {
             id: recArea
             anchors.fill: parent
             label: "Stop screen recording"
-            onActivated: if (indicatorsRoot.recordingService) indicatorsRoot.recordingService.stopRecording()
+            onActivated: indicatorsRoot.stopRecordingRequested()
         }
 
         ToolTip.visible: recArea.containsMouse
@@ -81,9 +85,9 @@ RowLayout {
     Rectangle {
         id: screenSharePill
         visible: indicatorsRoot.showScreenShare
-        implicitHeight: 30
-        implicitWidth: 30
-        radius: Design.radius.md
+        implicitHeight: Tokens.bar.chip
+        implicitWidth: Tokens.bar.chip
+        radius: Tokens.radius.md
         color: shareHover.hovered
             ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
             : "transparent"
@@ -91,7 +95,7 @@ RowLayout {
 
         UI.Icon {
             anchors.centerIn: parent
-            size: Design.icon.md
+            size: Tokens.icon.md
             icon: "system/monitor.svg"
             color: indicatorsRoot.theme.getColor("error")
         }
@@ -99,15 +103,15 @@ RowLayout {
         HoverHandler { id: shareHover }
         ToolTip.visible: shareHover.hovered
         ToolTip.delay: 250
-        ToolTip.text: indicatorsRoot.privacyService ? indicatorsRoot.privacyService.screenShareTooltip : "Screen capture active"
+        ToolTip.text: indicatorsRoot.screenShareTooltip
     }
 
     Rectangle {
         id: micPill
         visible: indicatorsRoot.showMic
-        implicitHeight: 30
-        implicitWidth: 30
-        radius: Design.radius.md
+        implicitHeight: Tokens.bar.chip
+        implicitWidth: Tokens.bar.chip
+        radius: Tokens.radius.md
         color: micArea.containsMouse
             ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
             : "transparent"
@@ -115,7 +119,7 @@ RowLayout {
 
         UI.Icon {
             anchors.centerIn: parent
-            size: Design.icon.md
+            size: Tokens.icon.md
             icon: "audio/mic.svg"
             color: indicatorsRoot.theme.getColor("tertiary")
         }
@@ -124,23 +128,19 @@ RowLayout {
             id: micArea
             anchors.fill: parent
             label: "Open microphone controls"
-            onActivated: {
-                if (root?.popupManager) {
-                    root.popupManager.openMicControls(indicatorsRoot.barWindow ? indicatorsRoot.barWindow.getNotifX() : undefined);
-                }
-            }
+            onActivated: indicatorsRoot.micControlsRequested()
         }
 
         ToolTip.visible: micArea.containsMouse
         ToolTip.delay: 250
-        ToolTip.text: indicatorsRoot.privacyService ? indicatorsRoot.privacyService.micTooltip : "Microphone active"
+        ToolTip.text: indicatorsRoot.micTooltip
     }
 
     Rectangle {
         id: gamingPill
         visible: indicatorsRoot.showGaming
-        implicitHeight: 26
-        implicitWidth: 26
+        implicitHeight: Tokens.control.compact
+        implicitWidth: Tokens.control.compact
         radius: height / 2
         color: gamingArea.containsMouse
             ? indicatorsRoot.theme.getColor("primary")
@@ -149,7 +149,7 @@ RowLayout {
 
         UI.Icon {
             anchors.centerIn: parent
-            size: Design.icon.sm
+            size: Tokens.icon.sm
             icon: "system/zap.svg"
             color: gamingArea.containsMouse
                 ? indicatorsRoot.theme.getColor("onPrimary")
@@ -160,7 +160,7 @@ RowLayout {
             id: gamingArea
             anchors.fill: parent
             label: "Toggle gaming mode"
-            onActivated: if (indicatorsRoot.shellState) indicatorsRoot.shellState.toggleGamingMode()
+            onActivated: indicatorsRoot.gamingToggleRequested()
         }
 
         ToolTip.visible: gamingArea.containsMouse
@@ -171,9 +171,9 @@ RowLayout {
     Rectangle {
         id: caffeinePill
         visible: indicatorsRoot.showCaffeine
-        implicitHeight: 30
-        implicitWidth: caffRow.implicitWidth + 12
-        radius: Design.radius.md
+        implicitHeight: Tokens.bar.chip
+        implicitWidth: caffRow.implicitWidth + Tokens.space.md
+        radius: Tokens.radius.md
         color: caffArea.containsMouse
             ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
             : "transparent"
@@ -182,17 +182,17 @@ RowLayout {
         RowLayout {
             id: caffRow
             anchors.centerIn: parent
-            spacing: Design.space.tight
+            spacing: Tokens.space.tight
 
             UI.Icon {
-                size: Design.icon.md
+                size: Tokens.icon.md
                 icon: "system/coffee.svg"
                 color: indicatorsRoot.theme.getColor("primary")
             }
 
             UI.Typography {
                 theme: indicatorsRoot.theme
-                text: indicatorsRoot.shellState ? indicatorsRoot.shellState.caffeineDurationText : "00:00"
+                text: indicatorsRoot.caffeineDuration
                 variant: "labelMedium"
                 font.weight: Font.Bold
                 font.letterSpacing: 0.5
@@ -204,7 +204,7 @@ RowLayout {
             id: caffArea
             anchors.fill: parent
             label: "Disable Caffeine"
-            onActivated: if (indicatorsRoot.shellState) indicatorsRoot.shellState.toggleCaffeine()
+            onActivated: indicatorsRoot.caffeineToggleRequested()
         }
 
         ToolTip.visible: caffArea.containsMouse
@@ -214,10 +214,10 @@ RowLayout {
 
     Rectangle {
         id: usbPill
-        visible: indicatorsRoot.showUsb
-        implicitHeight: 30
-        implicitWidth: usbRow.implicitWidth + 12
-        radius: Design.radius.md
+        visible: indicatorsRoot.driveCount > 0
+        implicitHeight: Tokens.bar.chip
+        implicitWidth: usbRow.implicitWidth + Tokens.space.md
+        radius: Tokens.radius.md
         color: usbArea.containsMouse
             ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
             : "transparent"
@@ -226,18 +226,18 @@ RowLayout {
         RowLayout {
             id: usbRow
             anchors.centerIn: parent
-            spacing: Design.space.tight
+            spacing: Tokens.space.tight
 
             UI.Icon {
-                size: Design.icon.md
+                size: Tokens.icon.md
                 icon: "system/swap.svg"
                 color: indicatorsRoot.theme.getColor("primary")
             }
 
             UI.Typography {
-                visible: (indicatorsRoot.usbStorageService?.driveCount ?? 0) > 1
+                visible: indicatorsRoot.driveCount > 1
                 theme: indicatorsRoot.theme
-                text: String(indicatorsRoot.usbStorageService?.driveCount ?? "")
+                text: String(indicatorsRoot.driveCount)
                 variant: "labelMedium"
                 font.weight: Font.Bold
                 colorRole: "onSurface"
@@ -248,12 +248,7 @@ RowLayout {
             id: usbArea
             anchors.fill: parent
             label: "Manage removable storage"
-            onActivated: {
-                if (root?.popupManager) {
-                    var pos = usbPill.mapToItem(null, 0, 0);
-                    root.popupManager.toggleLoaderActive(root.popupManager.usbStorageLoader, pos.x + usbPill.width / 2);
-                }
-            }
+            onActivated: indicatorsRoot.storageRequested(usbPill.mapToItem(null, usbPill.width / 2, 0).x)
         }
 
         ToolTip.visible: usbArea.containsMouse

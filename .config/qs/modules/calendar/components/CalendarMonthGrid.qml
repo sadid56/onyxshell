@@ -6,20 +6,20 @@ import "../../../design"
 ColumnLayout {
     id: gridRoot
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var calWindow
     property var daysList: []
     property var dayNames: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 
     Layout.fillWidth: true
     Layout.fillHeight: true
-    spacing: Design.space.sm
+    spacing: Tokens.space.sm
 
     GridLayout {
         Layout.fillWidth: true
-        Layout.bottomMargin: Design.space.micro
+        Layout.bottomMargin: Tokens.space.micro
         columns: 7
-        columnSpacing: Design.space.micro
+        columnSpacing: Tokens.space.micro
 
         Repeater {
             model: gridRoot.dayNames
@@ -40,8 +40,8 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         columns: 7
-        rowSpacing: Design.space.micro
-        columnSpacing: Design.space.micro
+        rowSpacing: Tokens.space.micro
+        columnSpacing: Tokens.space.micro
 
         Repeater {
             model: gridRoot.daysList

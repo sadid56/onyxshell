@@ -8,14 +8,14 @@ import "../../../design"
 
 Rectangle {
     id: groupCardRoot
-    width: ListView.view ? ListView.view.width : (parent ? parent.width : 380)
-    implicitHeight: groupMainCol.implicitHeight + 20
+    width: ListView.view ? ListView.view.width : (parent ? parent.width : Tokens.panel.width)
+    implicitHeight: groupMainCol.implicitHeight + Tokens.space.xl
     height: implicitHeight
-    radius: Design.radius.panel
+    radius: Tokens.radius.panel
     color: Qt.alpha(groupCardRoot.theme.getColor("surfaceVariant"), 0.45)
     clip: true
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var groupData: modelData
     property var parentList
     property bool isExpanded: parentList ? parentList.isGroupExpanded(groupName) : false
@@ -32,50 +32,50 @@ Rectangle {
     readonly property int groupCount: groupItems.length
 
     function getGroupAppIcon() {
-        if (!groupIcon) return "file://" + shellConfig.defaultAppIcon;
+        if (!groupIcon) return UiIcons.defaultAppIcon;
         return groupIcon.indexOf("/") === 0 ? ("file://" + groupIcon) : groupIcon;
     }
 
-    Behavior on height { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+    Behavior on height { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
 
     ColumnLayout {
         id: groupMainCol
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.margins: Design.space.compact
-        spacing: Design.space.sm
+        anchors.margins: Tokens.space.compact
+        spacing: Tokens.space.sm
 
         // Header row (circular icon badge + app title + collapsed preview + count/chevron pill)
         RowLayout {
             Layout.fillWidth: true
-            spacing: Design.space.compact
+            spacing: Tokens.space.compact
 
             Rectangle {
-                width: 36
-                height: 36
+                width: Tokens.notification.avatar
+                height: Tokens.notification.avatar
                 radius: height / 2
                 color: Qt.alpha(groupCardRoot.theme.getColor("primaryContainer"), 0.55)
                 Layout.alignment: Qt.AlignTop
 
                 IconImage {
                     anchors.centerIn: parent
-                    width: 20
-                    height: 20
+                    width: Tokens.icon.lg
+                    height: Tokens.icon.lg
                     source: groupCardRoot.getGroupAppIcon()
                     onStatusChanged: {
-                        if (status === Image.Error) source = "file://" + shellConfig.defaultAppIcon;
+                        if (status === Image.Error) source = UiIcons.defaultAppIcon;
                     }
                 }
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Design.space.micro
+                spacing: Tokens.space.micro
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Design.space.tight
+                    spacing: Tokens.space.tight
 
                     UI.Typography {
                         Layout.fillWidth: true
@@ -89,19 +89,19 @@ Rectangle {
 
                     // end-4 style combined count + rotating chevron pill
                     Rectangle {
-                        height: 22
-                        implicitWidth: Math.max(28, expandPillRow.implicitWidth + 12)
+                        height: Tokens.control.tiny
+                        implicitWidth: Math.max(Tokens.control.button, expandPillRow.implicitWidth + Tokens.space.md)
                         radius: height / 2
                         color: expandPillMouse.containsMouse
                             ? Qt.alpha(groupCardRoot.theme.getColor("surfaceVariant"), 0.95)
                             : Qt.alpha(groupCardRoot.theme.getColor("surface"), 0.65)
 
-                        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+                        Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
 
                         RowLayout {
                             id: expandPillRow
                             anchors.centerIn: parent
-                            spacing: Design.space.xs
+                            spacing: Tokens.space.xs
 
                             UI.Typography {
                                 visible: groupCardRoot.groupCount > 1
@@ -113,11 +113,11 @@ Rectangle {
                             }
 
                             UI.Icon {
-                                size: Design.icon.sm
+                                size: Tokens.icon.sm
                                 icon: "actions/chevron-down.svg"
                                 color: groupCardRoot.theme.getColor("onSurface")
                                 rotation: groupCardRoot.isExpanded ? 180 : 0
-                                Behavior on rotation { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+                                Behavior on rotation { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
                             }
                         }
 
@@ -135,7 +135,7 @@ Rectangle {
                 ColumnLayout {
                     Layout.fillWidth: true
                     visible: !groupCardRoot.isExpanded
-                    spacing: Design.space.micro
+                    spacing: Tokens.space.micro
 
                     Repeater {
                         model: groupCardRoot.groupItems.slice(0, 2)
@@ -157,10 +157,10 @@ Rectangle {
         // Expanded notification cards
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: Design.space.tight
+            spacing: Tokens.space.tight
             visible: groupCardRoot.isExpanded
             opacity: groupCardRoot.isExpanded ? 1.0 : 0.0
-            Behavior on opacity { NumberAnimation { duration: Design.motion.fast } }
+            Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast } }
 
             Repeater {
                 model: groupCardRoot.groupItems

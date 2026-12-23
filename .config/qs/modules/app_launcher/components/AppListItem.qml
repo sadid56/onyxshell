@@ -6,13 +6,13 @@ import "../../../design"
 
 Item {
     id: appItemRoot
-    width: parent ? parent.width : 540
-    height: 52
+    width: parent ? parent.width : Tokens.panel.launcherWidth - 2 * Tokens.space.xl
+    height: Tokens.list.row
     opacity: 1.0
 
     property var appItem: model
     property bool isSelected: false
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     signal clicked()
     signal hovered(real yPos, real itemHeight)
     signal unhovered()
@@ -45,14 +45,14 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Design.space.inset
-        anchors.rightMargin: Design.space.inset
-        spacing: Design.space.inset
+        anchors.leftMargin: Tokens.space.inset
+        anchors.rightMargin: Tokens.space.inset
+        spacing: Tokens.space.inset
         z: 2
 
         Rectangle {
-            width: 38
-            height: 38
+            width: Tokens.list.avatar
+            height: Tokens.list.avatar
             radius: height / 2
             color: appItemRoot.isSelected
                 ? Qt.alpha(appItemRoot.theme.getColor("onSecondaryContainer"), 0.15)
@@ -61,18 +61,18 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             opacity: 1.0
 
-            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
 
             IconImage {
                 anchors.centerIn: parent
-                width: 24
-                height: 24
+                width: Tokens.icon.xl
+                height: Tokens.icon.xl
                 opacity: 1.0
                 asynchronous: false
-                source: shellConfig.getAppIcon(appItem?.icon)
+                source: UiIcons.getAppIcon(appItem?.icon)
                 onStatusChanged: {
-                    if (status === Image.Error && String(source) !== "file://" + shellConfig.defaultAppIcon) {
-                        source = "file://" + shellConfig.defaultAppIcon;
+                    if (status === Image.Error && String(source) !== UiIcons.defaultAppIcon) {
+                        source = UiIcons.defaultAppIcon;
                     }
                 }
             }
@@ -80,7 +80,7 @@ Item {
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: Design.space.micro
+            spacing: Tokens.space.micro
             Layout.alignment: Qt.AlignVCenter
 
             UI.Typography {

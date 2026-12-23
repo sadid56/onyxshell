@@ -14,32 +14,32 @@ Item {
     opacity: cardItem.expanded ? 1.0 : 0.0
 
     property var cardItem
-    property var theme: rootTheme
-    Behavior on implicitHeight { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
-    Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
+    property var theme: UiDefaults.theme
+    Behavior on implicitHeight { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+    Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
 
     // end-4 style side-by-side tonal icon action pills (Dismiss | Copy)
     RowLayout {
         id: actionRow
         anchors.top: parent.top
-        anchors.topMargin: Design.space.tight
+        anchors.topMargin: Tokens.space.tight
         anchors.left: parent.left
         anchors.right: parent.right
-        spacing: Design.space.tight
+        spacing: Tokens.space.tight
 
         Rectangle {
             Layout.fillWidth: true
-            height: 30
-            radius: Design.radius.control
+            height: Tokens.control.chip
+            radius: Tokens.radius.control
             color: delMouse.containsMouse
                 ? Qt.alpha(actionColWrapper.theme.getColor("error"), 0.22)
                 : Qt.alpha(actionColWrapper.theme.getColor("surfaceVariant"), 0.72)
 
-            Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+            Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
 
             UI.Icon {
                 anchors.centerIn: parent
-                size: Design.icon.sm
+                size: Tokens.icon.sm
                 icon: "actions/dismiss.svg"
                 color: delMouse.containsMouse
                     ? actionColWrapper.theme.getColor("error")
@@ -56,17 +56,17 @@ Item {
 
         Rectangle {
             Layout.fillWidth: true
-            height: 30
-            radius: Design.radius.control
+            height: Tokens.control.chip
+            radius: Tokens.radius.control
             color: copyMouse.containsMouse
                 ? Qt.alpha(actionColWrapper.theme.getColor("primary"), 0.22)
                 : Qt.alpha(actionColWrapper.theme.getColor("surfaceVariant"), 0.72)
 
-            Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+            Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
 
             UI.Icon {
                 anchors.centerIn: parent
-                size: Design.icon.sm
+                size: Tokens.icon.sm
                 icon: actionColWrapper.cardItem.copiedFeedback ? "actions/check.svg" : "actions/image-copy.svg"
                 color: actionColWrapper.cardItem.copiedFeedback
                     ? actionColWrapper.theme.getColor("primary")

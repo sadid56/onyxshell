@@ -1,21 +1,19 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
-import Quickshell.Widgets
 import "../../design"
 
 Rectangle {
     id: inputRoot
     Layout.fillWidth: true
-    implicitHeight: 40
-    height: 40
-    opacity: enabled ? 1 : Design.disabledOpacity
+    implicitHeight: Tokens.control.input
+    height: Tokens.control.input
+    opacity: enabled ? 1 : Tokens.disabledOpacity
     radius: height / 2
     color: inputRoot.theme.getColor("surfaceVariant")
     border.color: textInput.activeFocus ? inputRoot.theme.getColor("primary") : "transparent"
-    border.width: textInput.activeFocus ? Design.focusWidth : 0
+    border.width: textInput.activeFocus ? Tokens.focusWidth : 0
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property alias text: textInput.text
     property string placeholder: "Search..."
     property alias placeholderText: inputRoot.placeholder
@@ -36,10 +34,6 @@ Rectangle {
         textInput.forceActiveFocus();
     }
 
-    function resolveIcon(src) {
-        return shellConfig.getIcon(src);
-    }
-
     MouseArea {
         id: inputMouseArea
         anchors.fill: parent
@@ -50,13 +44,13 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Design.space.inset
-        anchors.rightMargin: Design.space.inset
-        spacing: Design.space.compact
+        anchors.leftMargin: Tokens.space.inset
+        anchors.rightMargin: Tokens.space.inset
+        spacing: Tokens.space.compact
 
         Icon {
-            size: 16
-            source: inputRoot.resolveIcon(inputRoot.icon)
+            size: Tokens.icon.md
+            source: inputRoot.icon.length > 2 ? inputRoot.icon : ""
             visible: inputRoot.icon !== "" && inputRoot.icon.length > 2
             Layout.alignment: Qt.AlignVCenter
             color: textInput.activeFocus ? inputRoot.theme.getColor("primary") : inputRoot.theme.getColor("outline")
@@ -66,12 +60,12 @@ Rectangle {
             theme: inputRoot.theme
             text: inputRoot.icon
             mono: true
-            font.pixelSize: Design.typeScale.titleMedium
+            font.pixelSize: Tokens.typeScale.titleMedium
             color: textInput.activeFocus ? inputRoot.theme.getColor("primary") : inputRoot.theme.getColor("outline")
             visible: inputRoot.icon !== "" && inputRoot.icon.length <= 2
             Layout.alignment: Qt.AlignVCenter
 
-            Behavior on color { ColorAnimation { duration: Design.motion.normal } }
+            Behavior on color { ColorAnimation { duration: Tokens.motion.normal } }
         }
 
         TextInput {
@@ -81,7 +75,7 @@ Rectangle {
             Layout.fillWidth: true
             color: inputRoot.theme.getColor("onSurface")
             font.family: inputRoot.theme ? inputRoot.theme.fontFamily : ""
-            font.pixelSize: Design.typeScale.bodyMedium
+            font.pixelSize: Tokens.typeScale.bodyMedium
             echoMode: inputRoot.echoMode
             selectByMouse: true
             onEditingFinished: inputRoot.editingFinished()
@@ -90,7 +84,7 @@ Rectangle {
             Typography {
                 theme: inputRoot.theme
                 text: inputRoot.placeholder
-                font.pixelSize: Design.typeScale.bodyMedium
+                font.pixelSize: Tokens.typeScale.bodyMedium
                 colorRole: "outline"
                 visible: !textInput.text
                 anchors.verticalCenter: parent.verticalCenter
@@ -121,24 +115,25 @@ Rectangle {
 
         Rectangle {
             id: clearBtn
-            width: 22
-            height: 22
+            width: Tokens.icon.largePlus
+            height: Tokens.icon.largePlus
             radius: height / 2
             color: clearMouse.containsMouse ? inputRoot.theme.getColor("surface") : "transparent"
             visible: inputRoot.clearButtonEnabled && textInput.text.length > 0
             Layout.alignment: Qt.AlignVCenter
 
-            Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+            Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
 
             Icon {
                 anchors.centerIn: parent
-                size: 12
-                source: inputRoot.resolveIcon("actions/dismiss.svg")
+                size: Tokens.icon.tiny
+                source: "actions/dismiss.svg"
                 color: clearMouse.containsMouse ? inputRoot.theme.getColor("primary") : inputRoot.theme.getColor("outline")
             }
 
             ActionArea {
                 id: clearMouse
+                highlight: inputRoot.theme.getColor("primary")
                 label: "Clear text"
                 anchors.fill: parent
                 onActivated: {

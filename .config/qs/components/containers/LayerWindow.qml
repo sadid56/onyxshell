@@ -18,7 +18,6 @@ PanelWindow {
     }
 
     color: "transparent"
-    exclusiveZone: 0
 
     WlrLayershell.layer: {
         if (layerRole === "background") return WlrLayer.Background;
@@ -27,7 +26,7 @@ PanelWindow {
         return WlrLayer.Overlay;
     }
 
-    WlrLayershell.exclusionMode: {
+    exclusionMode: {
         if (exclusionPolicy === "normal") return ExclusionMode.Normal;
         if (exclusionPolicy === "auto") return ExclusionMode.Auto;
         return ExclusionMode.Ignore;

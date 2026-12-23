@@ -6,17 +6,17 @@ import "../../../design"
 ColumnLayout {
     id: notifRoot
     Layout.fillWidth: true
-    spacing: Design.space.inset
+    spacing: Tokens.space.inset
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var settingsService
     property var appService
 
     RowLayout {
-        spacing: Design.space.sm
+        spacing: Tokens.space.sm
 
         UI.Icon {
-            size: Design.icon.md
+            size: Tokens.icon.md
             icon: "notifications/bell.svg"
             color: notifRoot.theme.getColor("primary")
         }

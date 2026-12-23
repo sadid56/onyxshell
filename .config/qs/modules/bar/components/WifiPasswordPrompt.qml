@@ -8,9 +8,9 @@ import "../../../design"
 ColumnLayout {
     id: promptRoot
     Layout.fillWidth: true
-    spacing: Design.space.inset
+    spacing: Tokens.space.inset
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property string selectedSsid: ""
     property string errorMessage: ""
     property bool isConnecting: false
@@ -42,7 +42,7 @@ ColumnLayout {
         theme: promptRoot.theme
         text: "Connect to Network"
         variant: "titleMedium"
-        font.pixelSize: Design.typeScale.titleSmall
+        font.pixelSize: Tokens.typeScale.titleSmall
         colorRole: "onSurface"
     }
 
@@ -60,7 +60,7 @@ ColumnLayout {
         id: passwordInput
         theme: promptRoot.theme
         placeholder: "Enter password (min 8 chars)..."
-        icon: shellConfig.getIcon("system/lock-closed.svg")
+        icon: UiIcons.getIcon("system/lock-closed.svg")
         echoMode: TextInput.Password
         onTextChanged: {
             if (promptRoot.errorMessage !== "") {
@@ -83,13 +83,13 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: Design.space.tight
+        spacing: Tokens.space.tight
         visible: promptRoot.errorMessage !== ""
 
         IconImage {
-            width: 14
-            height: 14
-            source: shellConfig.getIcon("notifications/alert.svg")
+            width: Tokens.icon.sm
+            height: Tokens.icon.sm
+            source: UiIcons.getIcon("notifications/alert.svg")
             Layout.alignment: Qt.AlignVCenter
             layer.enabled: true
             layer.effect: MultiEffect {
@@ -112,12 +112,12 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: Design.space.md
+        spacing: Tokens.space.md
 
         Rectangle {
             Layout.fillWidth: true
-            height: 36
-            radius: Design.radius.sm
+            height: Tokens.control.field
+            radius: Tokens.radius.sm
             color: promptRoot.theme.getColor("surfaceVariant")
 
             UI.Typography {
@@ -143,15 +143,15 @@ ColumnLayout {
 
         Rectangle {
             Layout.fillWidth: true
-            height: 36
-            radius: Design.radius.sm
+            height: Tokens.control.field
+            radius: Tokens.radius.sm
             color: promptRoot.isValidPassword
                    ? promptRoot.theme.getColor("primary")
                    : promptRoot.theme.getColor("surfaceVariant")
             opacity: (promptRoot.isValidPassword && !promptRoot.isConnecting) ? 1.0 : 0.45
 
-            Behavior on opacity { NumberAnimation { duration: Design.motion.fast } }
-            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+            Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast } }
+            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
 
             UI.Typography {
                 theme: promptRoot.theme

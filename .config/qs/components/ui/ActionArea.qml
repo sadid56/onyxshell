@@ -5,8 +5,8 @@ MouseArea {
     id: action
 
     required property string label
-    property color highlight: rootTheme.getColor("primary")
-    property real corner: parent?.radius ?? Design.radius.sm
+    property color highlight: UiDefaults.theme.getColor("primary")
+    property real corner: parent?.radius ?? Tokens.radius.sm
     signal activated()
 
     activeFocusOnTab: enabled && visible
@@ -29,9 +29,9 @@ MouseArea {
         radius: action.corner
         color: action.pressed ? Qt.alpha(action.highlight, 0.20)
             : action.containsMouse ? Qt.alpha(action.highlight, 0.08) : "transparent"
-        border.width: action.activeFocus ? Design.focusWidth : 0
+        border.width: action.activeFocus ? Tokens.focusWidth : 0
         border.color: action.highlight
 
-        Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+        Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
     }
 }

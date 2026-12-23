@@ -13,7 +13,7 @@ LayerWindow {
     id: toastWindow
     fillScreen: false
 
-    readonly property bool bottomBar: root?.settingsService?.barPosition === "bottom"
+    readonly property bool bottomBar: Tokens.preferences?.barPosition === "bottom"
 
     anchors {
         top: !bottomBar
@@ -21,8 +21,8 @@ LayerWindow {
         right: true
     }
 
-    readonly property int currentBarHeight: root.settingsService.barHeight
-    readonly property int hyprGap: 8
+    readonly property int currentBarHeight: Tokens.preferences?.barHeight ?? Tokens.bar.height
+    readonly property int hyprGap: Tokens.space.sm
 
     margins {
         top: bottomBar ? 0 : currentBarHeight + hyprGap
@@ -30,12 +30,12 @@ LayerWindow {
         right: hyprGap
     }
 
-    implicitWidth: 380
-    implicitHeight: Math.max(1, toastColumn.implicitHeight + 16)
+    implicitWidth: Tokens.panel.width
+    implicitHeight: Math.max(1, toastColumn.implicitHeight + Tokens.space.lg)
 
     visible: toastModel.count > 0
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var toastObjects: ({})
 
     ListModel {
@@ -107,28 +107,19 @@ LayerWindow {
     }
 
     function resolveIcon(appIcon, appName, summary) {
-        var cfg = shellConfig;
         var app = (appName || "").toLowerCase();
         var sum = (summary || "").toLowerCase();
 
         if (app.indexOf("hyprshot") !== -1 || app.indexOf("screenshot") !== -1 || sum.indexOf("screenshot") !== -1 || sum.indexOf("hyprshot") !== -1) {
-            if (cfg && cfg.getIcon) return cfg.getIcon("actions/crop.svg");
-            return "file://" + (Quickshell.env("HOME") + "/.config/qs/assets/icons/actions/crop.svg");
+            return UiIcons.getIcon("actions/crop.svg");
         }
-
-        if (appIcon) {
-            if (appIcon.startsWith("/")) return "file://" + appIcon;
-            if (appIcon.startsWith("file://") || appIcon.startsWith("image://") || appIcon.startsWith("qrc:/")) return appIcon;
-            return "image://icon/" + appIcon;
-        }
-        if (cfg && cfg.defaultAppIcon) return "file://" + cfg.defaultAppIcon;
-        return "";
+        return UiIcons.getAppIcon(appIcon);
     }
 
     ColumnLayout {
         id: toastColumn
-        width: 380
-        spacing: Design.space.compact
+        width: Tokens.panel.width
+        spacing: Tokens.space.compact
         anchors.top: parent.top
         anchors.right: parent.right
 
@@ -137,10 +128,10 @@ LayerWindow {
 
             delegate: Item {
                 id: toastCardRoot
-                width: 380
-                Layout.preferredWidth: 380
+                width: Tokens.panel.width
+                Layout.preferredWidth: Tokens.panel.width
                 Layout.preferredHeight: cardContainer.implicitHeight
-                implicitWidth: 380
+                implicitWidth: Tokens.panel.width
                 implicitHeight: cardContainer.implicitHeight
 
                 readonly property string itemUid: uid
@@ -174,15 +165,15 @@ LayerWindow {
 
                 ParallelAnimation {
                     id: enterAnim
-                    NumberAnimation { target: cardTranslate; property: "x"; to: 0; duration: Design.motion.slow; easing.type: Easing.OutQuint }
-                    NumberAnimation { target: toastCardRoot; property: "scale"; to: 1.0; duration: Design.motion.slow; easing.type: Easing.OutQuint }
+                    NumberAnimation { target: cardTranslate; property: "x"; to: 0; duration: Tokens.motion.slow; easing.type: Tokens.motion.emphasized }
+                    NumberAnimation { target: toastCardRoot; property: "scale"; to: 1.0; duration: Tokens.motion.slow; easing.type: Tokens.motion.emphasized }
                 }
 
                 ParallelAnimation {
                     id: exitAnim
-                    NumberAnimation { target: cardTranslate; property: "x"; to: 80; duration: Design.motion.normal; easing.type: Easing.InQuint }
-                    NumberAnimation { target: toastCardRoot; property: "opacity"; to: 0.0; duration: Design.motion.fast; easing.type: Design.motion.leave }
-                    NumberAnimation { target: toastCardRoot; property: "scale"; to: 0.94; duration: Design.motion.normal; easing.type: Easing.InQuint }
+                    NumberAnimation { target: cardTranslate; property: "x"; to: 80; duration: Tokens.motion.normal; easing.type: Tokens.motion.exitQuint }
+                    NumberAnimation { target: toastCardRoot; property: "opacity"; to: 0.0; duration: Tokens.motion.fast; easing.type: Tokens.motion.leave }
+                    NumberAnimation { target: toastCardRoot; property: "scale"; to: 0.94; duration: Tokens.motion.normal; easing.type: Tokens.motion.exitQuint }
                     onStopped: {
                         toastWindow.removeToast(itemUid);
                     }
@@ -190,7 +181,7 @@ LayerWindow {
 
                 Timer {
                     id: autoDismissTimer
-                    interval: Math.max(1, (itemIsCritical ? 10 : (root.settingsService?.notifTimeout ?? 5))) * 1000
+                    interval: Math.max(1, (itemIsCritical ? 10 : (Tokens.preferences?.notifTimeout ?? 5))) * 1000
                     running: true
                     repeat: false
                     onTriggered: {
@@ -203,8 +194,8 @@ LayerWindow {
                     anchors.top: parent.top
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    implicitHeight: contentCol.implicitHeight + 24
-                    radius: Design.radius.panel
+                    implicitHeight: contentCol.implicitHeight + Tokens.space.xxl
+                    radius: Tokens.radius.panel
                     color: itemRole === "error"
                         ? toastWindow.theme.getColor("errorContainer")
                         : toastWindow.theme.getColor("surface")
@@ -214,14 +205,14 @@ LayerWindow {
                         : Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.55)
                     clip: true
 
-                    Behavior on border.color { ColorAnimation { duration: Design.motion.fast } }
+                    Behavior on border.color { ColorAnimation { duration: Tokens.motion.fast } }
 
-                    layer.enabled: Design.shadowsEnabled
+                    layer.enabled: Tokens.shadowsEnabled
                     layer.effect: MultiEffect {
                         shadowEnabled: true
-                        shadowColor: "#65000000"
+                        shadowColor: Tokens.menuShadow
                         shadowBlur: 0.8
-                        shadowVerticalOffset: 6
+                        shadowVerticalOffset: Tokens.space.tight
                     }
 
                     MouseArea {
@@ -251,19 +242,19 @@ LayerWindow {
                         anchors.top: parent.top
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.topMargin: Design.space.md
-                        anchors.bottomMargin: Design.space.md
-                        anchors.leftMargin: Design.space.lg
-                        anchors.rightMargin: Design.space.lg
-                        spacing: Design.space.tight
+                        anchors.topMargin: Tokens.space.md
+                        anchors.bottomMargin: Tokens.space.md
+                        anchors.leftMargin: Tokens.space.lg
+                        anchors.rightMargin: Tokens.space.lg
+                        spacing: Tokens.space.tight
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: Design.space.sm
+                            spacing: Tokens.space.sm
 
                             Rectangle {
-                                width: 26
-                                height: 26
+                                width: Tokens.control.compact
+                                height: Tokens.control.compact
                                 radius: height / 2
                                 color: itemRole === "error"
                                     ? Qt.alpha(toastWindow.theme.getColor("error"), 0.28)
@@ -274,14 +265,14 @@ LayerWindow {
                                 UI.Typography {
                                     anchors.centerIn: parent
                                     text: itemEmojiChar
-                                    font.pixelSize: Design.typeScale.bodyMedium
+                                    font.pixelSize: Tokens.typeScale.bodyMedium
                                     visible: itemIsEmoji
                                 }
 
                                 IconImage {
                                     anchors.centerIn: parent
-                                    width: 16
-                                    height: 16
+                                    width: Tokens.icon.md
+                                    height: Tokens.icon.md
                                     visible: !itemIsEmoji
                                     source: toastWindow.resolveIcon(itemAppIcon, itemAppName, itemSummary)
                                 }
@@ -289,7 +280,7 @@ LayerWindow {
 
                             UI.Typography {
                                 text: itemAppName || "Notification"
-                                font.pixelSize: Design.typeScale.bodySmall
+                                font.pixelSize: Tokens.typeScale.bodySmall
                                 font.weight: Font.Medium
                                 color: toastWindow.theme.getColor("onSurfaceVariant")
                                 Layout.fillWidth: true
@@ -299,15 +290,15 @@ LayerWindow {
 
                             UI.Typography {
                                 text: "now"
-                                font.pixelSize: Design.typeScale.bodySmall
+                                font.pixelSize: Tokens.typeScale.bodySmall
                                 color: Qt.alpha(toastWindow.theme.getColor("onSurfaceVariant"), 0.85)
                                 Layout.alignment: Qt.AlignVCenter
                             }
 
                             MouseArea {
                                 id: closeBtn
-                                width: 22
-                                height: 22
+                                width: Tokens.icon.largePlus
+                                height: Tokens.icon.largePlus
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 Layout.alignment: Qt.AlignVCenter
@@ -318,11 +309,11 @@ LayerWindow {
                                     color: closeBtn.containsMouse
                                         ? Qt.alpha(toastWindow.theme.getColor("onSurface"), 0.12)
                                         : "transparent"
-                                    Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+                                    Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
 
                                     UI.Icon {
                                         anchors.centerIn: parent
-                                        size: Design.icon.tiny
+                                        size: Tokens.icon.tiny
                                         icon: "actions/dismiss.svg"
                                         color: closeBtn.containsMouse
                                             ? toastWindow.theme.getColor("primary")
@@ -338,7 +329,7 @@ LayerWindow {
 
                         UI.Typography {
                             text: itemSummary
-                            font.pixelSize: Design.typeScale.bodyLarge
+                            font.pixelSize: Tokens.typeScale.bodyLarge
                             font.weight: Font.DemiBold
                             color: toastWindow.theme.getColor("onSurface")
                             Layout.fillWidth: true
@@ -348,19 +339,19 @@ LayerWindow {
 
                         UI.Typography {
                             text: itemBody
-                            font.pixelSize: Design.typeScale.labelMedium
+                            font.pixelSize: Tokens.typeScale.labelMedium
                             color: Qt.alpha(toastWindow.theme.getColor("onSurface"), 0.92)
                             Layout.fillWidth: true
                             wrapMode: Text.Wrap
                             maximumLineCount: 3
                             elide: Text.ElideRight
-                            lineHeight: 1.32
+                            lineHeight: Tokens.notification.bodyLeading
                             visible: itemBody !== ""
                         }
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: Design.space.sm
+                            spacing: Tokens.space.sm
                             visible: itemHasActions && notifActions.length > 0
 
                             Repeater {
@@ -368,22 +359,22 @@ LayerWindow {
 
                                 delegate: Rectangle {
                                     id: actionBtn
-                                    implicitHeight: 26
-                                    implicitWidth: actionText.implicitWidth + 20
-                                    radius: Design.radius.sm
+                                    implicitHeight: Tokens.control.compact
+                                    implicitWidth: actionText.implicitWidth + Tokens.space.xl
+                                    radius: Tokens.radius.sm
                                     color: actionMouse.containsMouse
                                         ? Qt.alpha(toastWindow.theme.getColor("primary"), 0.25)
                                         : Qt.alpha(toastWindow.theme.getColor("surfaceVariant"), 0.65)
-                                    border.width: 1
+                                    border.width: Tokens.space.hairline
                                     border.color: Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.25)
 
-                                    Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+                                    Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
 
                                     UI.Typography {
                                         id: actionText
                                         anchors.centerIn: parent
                                         text: modelData.text || "Action"
-                                        font.pixelSize: Design.typeScale.labelMedium
+                                        font.pixelSize: Tokens.typeScale.labelMedium
                                         font.weight: Font.Medium
                                         color: actionMouse.containsMouse
                                             ? toastWindow.theme.getColor("primary")

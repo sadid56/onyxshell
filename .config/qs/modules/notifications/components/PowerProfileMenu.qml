@@ -9,7 +9,7 @@ import "../../../design"
 Item {
     id: profileRoot
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property bool expanded: false
     property string currentProfile: "performance"
 
@@ -22,16 +22,16 @@ Item {
     }
 
     Layout.fillWidth: true
-    implicitHeight: expanded ? 40 : 0
+    implicitHeight: expanded ? Tokens.list.deviceRow : 0
     opacity: expanded ? 1.0 : 0.0
     visible: expanded || opacity > 0.01
     clip: true
 
     Behavior on implicitHeight {
-        NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
+        NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
     }
     Behavior on opacity {
-        NumberAnimation { duration: Design.motion.fast }
+        NumberAnimation { duration: Tokens.motion.fast }
     }
 
     Rectangle {
@@ -39,15 +39,15 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 40
-        radius: Design.radius.md
+        height: Tokens.list.deviceRow
+        radius: Tokens.radius.md
         color: profileRoot.theme.getColor("surfaceVariant")
 
         Rectangle {
             id: activePill
             height: parent.height - 6
             y: 3
-            radius: Design.radius.control
+            radius: Tokens.radius.control
             color: profileRoot.theme.getColor("primary")
             z: 0
 
@@ -56,17 +56,17 @@ Item {
             x: 3 + profileRoot.selectedIndex * (segWidth + 3)
 
             Behavior on x {
-                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
+                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
             }
             Behavior on width {
-                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
+                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
             }
         }
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: Design.space.xs
-            spacing: Design.space.xs
+            anchors.margins: Tokens.space.xs
+            spacing: Tokens.space.xs
             z: 1
 
             Repeater {
@@ -83,12 +83,12 @@ Item {
 
                     RowLayout {
                         anchors.centerIn: parent
-                        spacing: Design.space.tight
+                        spacing: Tokens.space.tight
 
                         IconImage {
-                            width: 17
-                            height: 17
-                            source: shellConfig.getIcon(modelData.icon)
+                            width: Tokens.icon.mediumPlus
+                            height: Tokens.icon.mediumPlus
+                            source: UiIcons.getIcon(modelData.icon)
                             layer.enabled: true
                             layer.effect: MultiEffect {
                                 colorization: 1.0
@@ -107,7 +107,7 @@ Item {
                                    profileRoot.theme.getColor("onPrimary") :
                                    profileRoot.theme.getColor("onSurface")
 
-                            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+                            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
                         }
                     }
 

@@ -6,8 +6,8 @@ import "../../../design"
 Item {
     id: cellRoot
     Layout.fillWidth: true
-    Layout.preferredHeight: 46
-    implicitHeight: 46
+    Layout.preferredHeight: Tokens.calendar.row
+    implicitHeight: Tokens.calendar.row
 
     function matchesDate(date) {
         return modelData.dayNumber === date.getDate()
@@ -21,8 +21,8 @@ Item {
     Rectangle {
         id: cellRect
         anchors.centerIn: parent
-        width: 44
-        height: 44
+        width: Tokens.calendar.day
+        height: Tokens.calendar.day
         radius: height / 2
 
         scale: cellMouse.pressed ? 0.93 : 1.0
@@ -46,7 +46,7 @@ Item {
             text: String(modelData.dayNumber)
             variant: "labelLarge"
             font.bold: cellRoot.isSelectedDate || cellRoot.isTodayDate
-            font.pixelSize: Design.typeScale.bodyMedium
+            font.pixelSize: Tokens.typeScale.bodyMedium
             color: {
                 if (cellRoot.isSelectedDate)
                     return calWindow.theme.getColor("onPrimary");

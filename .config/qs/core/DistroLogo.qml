@@ -5,17 +5,17 @@ import "../design"
 
 Item {
     id: distroRoot
-    width: 22
-    height: 22
+    width: Tokens.icon.largePlus
+    height: Tokens.icon.largePlus
     Layout.alignment: Qt.AlignVCenter
 
-    property var theme: rootTheme
-    property string distroId: shellConfig.currentDistro
+    property var theme: UiDefaults.theme
+    property string source: ""
 
     UI.Icon {
         anchors.centerIn: parent
-        size: Design.icon.action
-        source: shellConfig.getDistroIcon(distroRoot.distroId)
+        size: Tokens.icon.action
+        source: distroRoot.source
         color: distroRoot.theme.getColor("primary")
     }
 }

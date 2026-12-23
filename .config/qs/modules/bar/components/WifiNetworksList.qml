@@ -9,8 +9,8 @@ ColumnLayout {
     id: listRoot
 
     property var wifiWindow
-    property var theme: rootTheme
-    spacing: Design.space.sm
+    property var theme: UiDefaults.theme
+    spacing: Tokens.space.sm
     Layout.fillWidth: true
     Layout.fillHeight: true
 
@@ -18,23 +18,23 @@ ColumnLayout {
         Layout.fillWidth: true
         theme: listRoot.theme
         count: 3
-        itemHeight: 44
-        itemRadius: 10
-        iconSize: Design.icon.xl
-        iconRadius: 8
+        itemHeight: Tokens.list.placeholder
+        itemRadius: Tokens.radius.control
+        iconSize: Tokens.icon.xl
+        iconRadius: Tokens.radius.sm
         visible: wifiWindow && wifiWindow.wifiList.length === 0 && wifiWindow.isScanning
     }
 
     ColumnLayout {
         Layout.fillWidth: true
         visible: wifiWindow && wifiWindow.wifiList.length === 0 && !wifiWindow.isScanning
-        spacing: Design.space.sm
-        Layout.topMargin: Design.space.md
+        spacing: Tokens.space.sm
+        Layout.topMargin: Tokens.space.md
 
         IconImage {
-            width: 32
-            height: 32
-            source: shellConfig.getIcon("wifi/wifi-off.svg")
+            width: Tokens.icon.display
+            height: Tokens.icon.display
+            source: UiIcons.getIcon("wifi/wifi-off.svg")
             Layout.alignment: Qt.AlignHCenter
             layer.enabled: true
             layer.effect: MultiEffect { colorization: 1.0; colorizationColor: listRoot.theme.getColor("outline") }
@@ -59,11 +59,11 @@ ColumnLayout {
         visible: wifiWindow && wifiWindow.wifiList.length > 0
         clip: true
         pillColor: listRoot.theme.getColor("surfaceVariant")
-        pillRadius: 14
-        pillMargin: 4
-        defaultItemHeight: 46
+        pillRadius: Tokens.radius.card
+        pillMargin: Tokens.space.xs
+        defaultItemHeight: Tokens.list.wifiRow
         showPillOnlyOnHover: true
-        spacing: Design.space.xs
+        spacing: Tokens.space.xs
         model: wifiWindow ? wifiWindow.wifiList : []
         delegate: WifiItemDelegate {
             parentListView: wifiListView

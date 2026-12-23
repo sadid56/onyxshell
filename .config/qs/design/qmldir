@@ -1,1 +1,4 @@
-singleton Design 1.0 Design.qml
+singleton Tokens 1.0 tokens.qml
+UiPalette 1.0 UiPalette.qml
+singleton UiDefaults 1.0 UiDefaults.qml
+singleton UiIcons 1.0 UiIcons.qml

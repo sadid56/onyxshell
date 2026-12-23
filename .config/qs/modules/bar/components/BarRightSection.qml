@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Services.SystemTray
 import "../widgets"
 import "../../../components/ui" as UI
 import "../../../design"
@@ -15,37 +14,34 @@ RowLayout {
     property alias statsChip: statsChip
     property alias notifButtonItem: notifButtonItem
 
-    spacing: Design.space.sm
+    spacing: Tokens.space.sm
     Layout.alignment: Qt.AlignVCenter
 
-    BarStatusIndicators {
-        barWindow: rightSectionRoot.barWindow
+    Loader {
+        sourceComponent: rightSectionRoot.barWindow.statusIndicators
+        visible: item?.hasIndicators ?? false
+        Layout.alignment: Qt.AlignVCenter
     }
 
     Row {
         id: trayRow
-        spacing: Design.space.tight
+        spacing: Tokens.space.tight
         Layout.alignment: Qt.AlignVCenter
-        visible: SystemTray.items.values.length > 0
+        visible: rightSectionRoot.barWindow.trayItems.length > 0
 
         Repeater {
-            model: SystemTray.items.values
+            model: rightSectionRoot.barWindow.trayItems
 
             delegate: Item {
                 id: singleTrayItem
-                width: 22
-                height: 22
+                width: Tokens.icon.largePlus
+                height: Tokens.icon.largePlus
 
                 IconImage {
                     anchors.centerIn: parent
-                    width: 17
-                    height: 17
-                    source: {
-                        var ic = modelData.icon || "";
-                        if (!ic) return "";
-                        if (ic.startsWith("/") || ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("qrc:/")) return ic;
-                        return "image://icon/" + ic;
-                    }
+                    width: Tokens.icon.mediumPlus
+                    height: Tokens.icon.mediumPlus
+                    source: modelData.icon ? UiIcons.getAppIcon(modelData.icon) : ""
                 }
 
                 MouseArea {
@@ -55,14 +51,14 @@ RowLayout {
                     onEntered: {
                         var pos = singleTrayItem.mapToItem(null, 0, 0);
                         var pRight = pos.x + singleTrayItem.width;
-                        if (typeof root !== "undefined") root.showTrayMenu(modelData, pRight);
+                        rightSectionRoot.barWindow.trayRequested(modelData, pRight);
                     }
                     onExited: {
-                        if (typeof root !== "undefined") root.hideTrayMenu();
+                        rightSectionRoot.barWindow.trayDismissed();
                     }
                     onClicked: {
-                        if (typeof root !== "undefined") root.hideTrayMenu();
-                        if (modelData && modelData.activate) modelData.activate();
+                        rightSectionRoot.barWindow.trayDismissed();
+                        rightSectionRoot.barWindow.trayActivationRequested(modelData);
                     }
                 }
             }
@@ -71,16 +67,16 @@ RowLayout {
 
     Rectangle {
         id: netChip
-        implicitHeight: 30
-        implicitWidth: netIndicator.implicitWidth + 14
-        radius: Design.radius.md
+        implicitHeight: Tokens.bar.chip
+        implicitWidth: netIndicator.implicitWidth + Tokens.space.inset
+        radius: Tokens.radius.md
         color: barWindow.chipColor(barWindow.wifiActive, netMouseArea.containsMouse)
         border.width: (barWindow && barWindow.wifiActive) ? 1 : 0
         border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
         Layout.alignment: Qt.AlignVCenter
 
-        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
-        Behavior on border.width { NumberAnimation { duration: Design.motion.fast } }
+        Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+        Behavior on border.width { NumberAnimation { duration: Tokens.motion.fast } }
 
         NetworkIndicator {
             id: netIndicator
@@ -94,34 +90,27 @@ RowLayout {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             hoverEnabled: true
-            onClicked: {
-                if (typeof root !== "undefined" && barWindow) {
-                    root.toggleLoaderActive(wifiLoader, barWindow.getWifiX());
-                }
-            }
+            onClicked: rightSectionRoot.barWindow.wifiRequested()
         }
     }
 
     Rectangle {
         id: statsChip
-        implicitHeight: 30
-        implicitWidth: sysStatsItem.implicitWidth + 14
-        radius: Design.radius.md
+        implicitHeight: Tokens.bar.chip
+        implicitWidth: sysStatsItem.implicitWidth + Tokens.space.inset
+        radius: Tokens.radius.md
         color: statsMouseArea.containsMouse
             ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7)
             : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
-        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+        Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
 
         SysStatsIndicator {
             id: sysStatsItem
             anchors.centerIn: parent
             theme: barWindow ? barWindow.theme : null
             sysStats: barWindow ? barWindow.sysStats : null
-            toggleNotifications: barWindow ? barWindow.toggleNotifications : null
-            toggleWifi: barWindow ? barWindow.toggleWifi : null
-            notifCount: barWindow ? barWindow.notifCount : 0
         }
 
         MouseArea {
@@ -129,51 +118,38 @@ RowLayout {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             hoverEnabled: true
-            onClicked: {
-                Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/terminal.sh", "--class", "sysmon-float", "-e", "htop"]);
-            }
+            onClicked: rightSectionRoot.barWindow.systemMonitorRequested()
         }
     }
 
     MouseArea {
         id: notifButtonItem
-        Layout.preferredWidth: 30
-        Layout.preferredHeight: 30
+        Layout.preferredWidth: Tokens.bar.chip
+        Layout.preferredHeight: Tokens.bar.chip
         Layout.alignment: Qt.AlignVCenter
         cursorShape: Qt.PointingHandCursor
         hoverEnabled: true
 
         Rectangle {
             anchors.fill: parent
-            radius: Design.radius.control
+            radius: Tokens.radius.control
             color: barWindow.chipColor(barWindow.notifsActive, notifButtonItem.containsMouse)
             border.width: (barWindow && barWindow.notifsActive) ? 1 : 0
             border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
-            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
         }
 
-        onClicked: {
-            if (root?.toggleLoaderActive && typeof notifsLoader !== "undefined" && barWindow) {
-                root.toggleLoaderActive(notifsLoader, barWindow.getNotifX());
-            }
-        }
+        onClicked: rightSectionRoot.barWindow.notificationsRequested()
 
         UI.Icon {
             anchors.centerIn: parent
-            size: Design.icon.md
-            icon: {
-                var cfg = shellConfig;
-                if (cfg && cfg.getNotificationIcon) {
-                    var dnd = Boolean(root?.shellState ? root.shellState.effectiveDnd : root?.dndEnabled);
-                    return cfg.getNotificationIcon(dnd, (barWindow ? barWindow.notifCount : 0) > 0);
-                }
-                return "notifications/bell.svg";
-            }
+            size: Tokens.icon.md
+            icon: UiIcons.getNotificationIcon(barWindow.dnd, barWindow.notifCount > 0)
             color: (barWindow.notifCount > 0 || notifButtonItem.containsMouse)
                 ? barWindow.theme.getColor("primary")
                 : barWindow.theme.getColor("onSurface")
 
-            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
         }
     }
 }

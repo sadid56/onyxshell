@@ -1,34 +1,27 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Hyprland
 import "../../../utils"
 import "../../../design"
 
 Row {
     id: workspacesRoot
-    spacing: Design.space.tight
+    spacing: Tokens.space.tight
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
+    property var workspaces: []
+    property int focusedId: 1
+    signal workspaceRequested(int workspaceId, var workspace)
+
     AppIconUtils {
         id: iconUtils
     }
 
-    property int highestUsedWs: {
-        var focusedId = (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.id > 0) ? Hyprland.focusedWorkspace.id : 1;
-        var maxId = Math.max(3, focusedId);
-        if (Hyprland.workspaces && Hyprland.workspaces.values) {
-            var list = Hyprland.workspaces.values;
-            for (var i = 0; i < list.length; i++) {
-                var ws = list[i];
-                if (ws && ws.id > 0) {
-                    if (ws.toplevels && ws.toplevels.values && ws.toplevels.values.length > 0) {
-                        if (ws.id > maxId) maxId = ws.id;
-                    }
-                }
-            }
+    readonly property int highestUsedWs: {
+        let highest = Math.max(3, focusedId);
+        for (const ws of workspaces) {
+            if (ws?.toplevels?.values?.length) highest = Math.max(highest, ws.id);
         }
-        return maxId;
+        return highest;
     }
 
     Repeater {
@@ -39,16 +32,8 @@ Row {
             property int wsId: index + 1
             visible: wsId <= workspacesRoot.highestUsedWs
 
-            property var wsData: {
-                if (!Hyprland.workspaces || !Hyprland.workspaces.values) return null;
-                var list = Hyprland.workspaces.values;
-                for (var i = 0; i < list.length; i++) {
-                    if (list[i] && list[i].id === wsId) return list[i];
-                }
-                return null;
-            }
-
-            property bool isActive: (Hyprland.focusedWorkspace && Hyprland.focusedWorkspace.id === wsId)
+            readonly property var wsData: workspacesRoot.workspaces.find(ws => ws?.id === wsId) ?? null
+            readonly property bool isActive: workspacesRoot.focusedId === wsId
 
             property var windowIcons: {
                 if (!wsData || !wsData.toplevels || !wsData.toplevels.values) return [];
@@ -78,11 +63,11 @@ Row {
                 return icons.slice(0, 4);
             }
 
-            height: 24
+            height: Tokens.control.small
 
             width: isActive
-                   ? Math.max(48, iconsRow.implicitWidth + 24)
-                   : (windowIcons.length > 0 ? Math.max(28, iconsRow.implicitWidth + 18) : 24)
+                   ? Math.max(Tokens.bar.workspaceActive, iconsRow.implicitWidth + Tokens.space.xxl)
+                   : (windowIcons.length > 0 ? Math.max(Tokens.bar.compactChip, iconsRow.implicitWidth + Tokens.bar.workspaceInset) : Tokens.control.small)
 
             radius: height / 2
 
@@ -92,24 +77,24 @@ Row {
 
             Behavior on width {
                 NumberAnimation {
-                    duration: Design.motion.slow
-                    easing.type: Design.motion.spring
+                    duration: Tokens.motion.slow
+                    easing.type: Tokens.motion.spring
                     easing.overshoot: 1.5
                 }
             }
 
             Behavior on color {
                 ColorAnimation {
-                    duration: Design.motion.slow
-                    easing.type: Design.motion.standard
+                    duration: Tokens.motion.slow
+                    easing.type: Tokens.motion.standard
                 }
             }
 
             Rectangle {
                 anchors.centerIn: parent
                 visible: dot.windowIcons.length === 0
-                width: dot.isActive ? 8 : 6
-                height: dot.isActive ? 8 : 6
+                width: dot.isActive ? Tokens.bar.indicator : Tokens.space.tight
+                height: dot.isActive ? Tokens.bar.indicator : Tokens.space.tight
                 radius: width / 2
                 color: dot.isActive
                     ? workspacesRoot.theme.getColor("onPrimary")
@@ -120,22 +105,22 @@ Row {
             RowLayout {
                 id: iconsRow
                 anchors.centerIn: parent
-                spacing: Design.space.tight
+                spacing: Tokens.space.tight
                 visible: dot.windowIcons.length > 0
 
                 Repeater {
                     model: dot.windowIcons
                     Text {
                         text: modelData
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: Design.typeScale.bodyMedium
+                        font.family: workspacesRoot.theme.fontMono
+                        font.pixelSize: Tokens.typeScale.bodyMedium
                         Layout.alignment: Qt.AlignVCenter
                         color: dot.isActive
                             ? workspacesRoot.theme.getColor("onPrimary")
                             : workspacesRoot.theme.getColor("onSurface")
 
                         Behavior on color {
-                            ColorAnimation { duration: Design.motion.slow }
+                            ColorAnimation { duration: Tokens.motion.slow }
                         }
                     }
                 }
@@ -144,13 +129,7 @@ Row {
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    if (dot.wsData && typeof dot.wsData.activate === "function") {
-                        dot.wsData.activate();
-                    } else {
-                        Quickshell.execDetached(["hyprctl", "eval", "hl.dispatch(hl.dsp.focus({ workspace = " + dot.wsId + " }))"]);
-                    }
-                }
+                onClicked: workspacesRoot.workspaceRequested(dot.wsId, dot.wsData)
             }
         }
     }

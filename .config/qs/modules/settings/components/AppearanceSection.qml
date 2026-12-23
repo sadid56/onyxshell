@@ -6,11 +6,11 @@ import "../../../design"
 ColumnLayout {
     id: appearanceRoot
     Layout.fillWidth: true
-    spacing: Design.space.lg
+    spacing: Tokens.space.lg
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var settingsService
-    property var popupManager
+    signal wallpaperRequested()
 
     readonly property var uiFontOptions: [
         { label: "Noto Sans", value: "Noto Sans" },
@@ -26,14 +26,14 @@ ColumnLayout {
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: Design.space.compact
+        spacing: Tokens.space.compact
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: Design.space.sm
+            spacing: Tokens.space.sm
 
             UI.Icon {
-                size: Design.icon.md
+                size: Tokens.icon.md
                 icon: "system/palette.svg"
                 color: appearanceRoot.theme.getColor("primary")
             }
@@ -48,8 +48,8 @@ ColumnLayout {
             }
 
             Rectangle {
-                implicitWidth: wpBtnRow.implicitWidth + 18
-                height: 28
+                implicitWidth: wpBtnRow.implicitWidth + Tokens.space.roomy
+                height: Tokens.control.button
                 radius: height / 2
                 color: wpMouse.containsMouse
                     ? appearanceRoot.theme.getColor("primary")
@@ -58,10 +58,10 @@ ColumnLayout {
                 RowLayout {
                     id: wpBtnRow
                     anchors.centerIn: parent
-                    spacing: Design.space.tight
+                    spacing: Tokens.space.tight
 
                     UI.Icon {
-                        size: Design.icon.sm
+                        size: Tokens.icon.sm
                         icon: "actions/image.svg"
                         color: wpMouse.containsMouse
                             ? appearanceRoot.theme.getColor("onPrimary")
@@ -83,22 +83,18 @@ ColumnLayout {
                     id: wpMouse
                     label: "Choose wallpaper"
                     anchors.fill: parent
-                    onActivated: {
-                        if (appearanceRoot.popupManager) {
-                            appearanceRoot.popupManager.toggleLoaderActive(appearanceRoot.popupManager.wallpaperSelectorLoader);
-                        }
-                    }
+                    onActivated: appearanceRoot.wallpaperRequested()
                 }
             }
         }
 
         Flow {
             Layout.fillWidth: true
-            spacing: Design.space.sm
+            spacing: Tokens.space.sm
 
             Rectangle {
-                width: 68
-                height: 28
+                width: Tokens.control.swatchWidth
+                height: Tokens.control.button
                 radius: height / 2
                 readonly property bool isAuto: !appearanceRoot.settingsService || appearanceRoot.settingsService.accentColor === "auto"
                 color: isAuto
@@ -129,8 +125,8 @@ ColumnLayout {
                 delegate: Rectangle {
                     readonly property string hex: appearanceRoot.settingsService.catppuccinPalette[modelData]
                     readonly property bool isCurrent: appearanceRoot.settingsService.accentColor === modelData || appearanceRoot.settingsService.accentColor === hex
-                    width: 28
-                    height: 28
+                    width: Tokens.control.button
+                    height: Tokens.control.button
                     radius: height / 2
                     color: hex
                     border.width: isCurrent ? 3 : 0
@@ -148,13 +144,13 @@ ColumnLayout {
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: Design.space.md
+        spacing: Tokens.space.md
 
         RowLayout {
-            spacing: Design.space.sm
+            spacing: Tokens.space.sm
 
             UI.Icon {
-                size: Design.icon.md
+                size: Tokens.icon.md
                 icon: "system/font.svg"
                 color: appearanceRoot.theme.getColor("primary")
             }
@@ -201,7 +197,7 @@ ColumnLayout {
             suffix: "px"
             min: 10
             max: 16
-            value: appearanceRoot.settingsService?.fontSize ?? 12
+            value: appearanceRoot.settingsService?.fontSize ?? Tokens.defaultFontSize
             onChanged: val => {
                 if (!appearanceRoot.settingsService) return;
                 appearanceRoot.settingsService.fontSize = val;
@@ -211,12 +207,12 @@ ColumnLayout {
 
         UI.Slider {
             theme: appearanceRoot.theme
-            icon: shellConfig.getIcon("system/corner-radius.svg")
+            icon: UiIcons.getIcon("system/corner-radius.svg")
             title: "Corner Radius"
             suffix: "px"
             min: 0
             max: 28
-            value: appearanceRoot.settingsService?.cornerRadius ?? 20
+            value: appearanceRoot.settingsService?.cornerRadius ?? Tokens.defaultRadius
             onMoved: val => {
                 if (!appearanceRoot.settingsService) return;
                 appearanceRoot.settingsService.cornerRadius = val;

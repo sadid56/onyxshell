@@ -8,10 +8,10 @@ import "../../../design"
 RowLayout {
     id: headerRoot
     Layout.fillWidth: true
-    Layout.preferredHeight: 38
-    spacing: Design.space.compact
+    Layout.preferredHeight: Tokens.notification.header
+    spacing: Tokens.space.compact
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property string uptimeStr: "Up 0m"
     property string currentProfile: "performance"
     property bool powerProfileExpanded: false
@@ -21,20 +21,20 @@ RowLayout {
     signal closeRequested()
 
     Rectangle {
-        Layout.preferredHeight: 34
-        implicitWidth: uptimeRow.implicitWidth + 24
+        Layout.preferredHeight: Tokens.control.standard
+        implicitWidth: uptimeRow.implicitWidth + Tokens.space.xxl
         radius: height / 2
         color: Qt.alpha(headerRoot.theme.getColor("surfaceVariant"), 0.55)
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(headerRoot.theme.getColor("outlineVariant"), 0.3)
 
         Row {
             id: uptimeRow
             anchors.centerIn: parent
-            spacing: Design.space.sm
+            spacing: Tokens.space.sm
 
             UI.Icon {
-                size: Design.icon.sm
+                size: Tokens.icon.sm
                 icon: "system/power.svg"
                 color: headerRoot.theme.getColor("primary")
                 anchors.verticalCenter: parent.verticalCenter
@@ -54,31 +54,31 @@ RowLayout {
     Item { Layout.fillWidth: true }
 
     Rectangle {
-        Layout.preferredHeight: 34
-        implicitWidth: toolsRow.width + 12
+        Layout.preferredHeight: Tokens.control.standard
+        implicitWidth: toolsRow.width + Tokens.space.md
         radius: height / 2
         color: Qt.alpha(headerRoot.theme.getColor("surfaceVariant"), 0.55)
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(headerRoot.theme.getColor("outlineVariant"), 0.3)
 
         Row {
             id: toolsRow
             anchors.centerIn: parent
-            spacing: Design.space.xs
+            spacing: Tokens.space.xs
 
             Rectangle {
-                width: 28
-                height: 28
+                width: Tokens.control.button
+                height: Tokens.control.button
                 radius: height / 2
                 color: eyedropperMouse.containsMouse
                     ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
                     : "transparent"
 
-                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.md
+                    size: Tokens.icon.md
                     icon: "actions/eyedropper-filled.svg"
                     color: eyedropperMouse.containsMouse
                         ? headerRoot.theme.getColor("primary")
@@ -97,18 +97,18 @@ RowLayout {
             }
 
             Rectangle {
-                width: 28
-                height: 28
+                width: Tokens.control.button
+                height: Tokens.control.button
                 radius: height / 2
                 color: cropMouse.containsMouse
                     ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
                     : "transparent"
 
-                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.md
+                    size: Tokens.icon.md
                     icon: "actions/crop.svg"
                     color: cropMouse.containsMouse
                         ? headerRoot.theme.getColor("primary")
@@ -127,8 +127,8 @@ RowLayout {
             }
 
             Rectangle {
-                width: 28
-                height: 28
+                width: Tokens.control.button
+                height: Tokens.control.button
                 radius: height / 2
                 visible: headerRoot.currentProfile !== ""
                 color: headerRoot.powerProfileExpanded
@@ -137,11 +137,11 @@ RowLayout {
                         ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
                         : "transparent")
 
-                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.md
+                    size: Tokens.icon.md
                     icon: {
                         if (headerRoot.currentProfile === "performance") return "system/zap.svg";
                         if (headerRoot.currentProfile === "balanced") return "system/memory.svg";
@@ -164,18 +164,18 @@ RowLayout {
             }
 
             Rectangle {
-                width: 28
-                height: 28
+                width: Tokens.control.button
+                height: Tokens.control.button
                 radius: height / 2
                 color: settingsBtnMouse.containsMouse
                     ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
                     : "transparent"
 
-                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.md
+                    size: Tokens.icon.md
                     icon: "categories/category-settings.svg"
                     color: settingsBtnMouse.containsMouse
                         ? headerRoot.theme.getColor("primary")

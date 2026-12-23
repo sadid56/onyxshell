@@ -20,7 +20,7 @@ LayerWindow {
     property bool active: false
     visible: active || morphContainer.opacity > 0.01 || morphContainer.width > (collapsedWidth + 2)
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property real targetX: -1
     property var activeTrayItem: null
 
@@ -60,9 +60,9 @@ LayerWindow {
     }
 
     readonly property int safeWidth: trayMenuWindow.width > 0 ? trayMenuWindow.width : 1920
-    readonly property int expandedWidth: 244
-    readonly property int collapsedWidth: 34
-    readonly property int subMenuWidth: 224
+    readonly property int expandedWidth: Tokens.panel.trayWidth
+    readonly property int collapsedWidth: Tokens.panel.trayCollapsed
+    readonly property int subMenuWidth: Tokens.panel.submenuWidth
     readonly property int expandedHeight: Math.min(500, (menuListView ? menuListView.contentHeight : 200) + 64)
 
     Timer {
@@ -117,9 +117,9 @@ LayerWindow {
         }
     }
 
-    readonly property int currentBarHeight: root.settingsService.barHeight
-    readonly property int hyprGap: 8
-    readonly property bool isBottomBar: root?.settingsService?.barPosition === "bottom"
+    readonly property int currentBarHeight: Tokens.preferences?.barHeight ?? Tokens.bar.height
+    readonly property int hyprGap: Tokens.space.sm
+    readonly property bool isBottomBar: Tokens.preferences?.barPosition === "bottom"
 
     margins {
         top: isBottomBar ? 0 : currentBarHeight
@@ -138,31 +138,31 @@ LayerWindow {
             ? Math.max(trayMenuWindow.expandedWidth + 10, Math.min(targetX, safeWidth - trayMenuWindow.subMenuWidth - hyprGap))
             : (safeWidth - trayMenuWindow.subMenuWidth - hyprGap)
         y: popupTopY
-        width: 1
-        height: 1
+        width: Tokens.space.hairline
+        height: Tokens.space.hairline
 
         Rectangle {
             id: morphContainer
             anchors.right: parent.left
             anchors.top: parent.top
             width: trayMenuWindow.active ? trayMenuWindow.expandedWidth : trayMenuWindow.collapsedWidth
-            height: trayMenuWindow.active ? trayMenuWindow.expandedHeight : 34
-            radius: trayMenuWindow.active ? 16 : 17
+            height: trayMenuWindow.active ? trayMenuWindow.expandedHeight : collapsedWidth
+            radius: trayMenuWindow.active ? Tokens.radius.panel : height / 2
             color: trayMenuWindow.theme.getColor("surface")
             clip: true
             opacity: (trayMenuWindow.active || width > (trayMenuWindow.collapsedWidth + 2)) ? 1.0 : 0.0
 
-            Behavior on width { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
-            Behavior on height { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
-            Behavior on radius { NumberAnimation { duration: Design.motion.fast; easing.type: Easing.OutQuint } }
-            Behavior on opacity { NumberAnimation { duration: Design.motion.instant; easing.type: Design.motion.standard } }
+            Behavior on width { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+            Behavior on height { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+            Behavior on radius { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.emphasized } }
+            Behavior on opacity { NumberAnimation { duration: Tokens.motion.instant; easing.type: Tokens.motion.standard } }
 
-            layer.enabled: Design.shadowsEnabled && trayMenuWindow.visible
+            layer.enabled: Tokens.shadowsEnabled && trayMenuWindow.visible
             layer.effect: MultiEffect {
                 shadowEnabled: trayMenuWindow.active
-                shadowColor: "#60000000"
+                shadowColor: Tokens.popupShadow
                 shadowBlur: 1.0
-                shadowVerticalOffset: 8
+                shadowVerticalOffset: Tokens.space.sm
             }
 
             MouseArea {
@@ -183,29 +183,29 @@ LayerWindow {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.topMargin: Design.space.compact
-                anchors.bottomMargin: Design.space.compact
-                anchors.leftMargin: Design.space.sm
-                anchors.rightMargin: Design.space.sm
-                spacing: Design.space.tight
+                anchors.topMargin: Tokens.space.compact
+                anchors.bottomMargin: Tokens.space.compact
+                anchors.leftMargin: Tokens.space.sm
+                anchors.rightMargin: Tokens.space.sm
+                spacing: Tokens.space.tight
                 opacity: trayMenuWindow.active ? 1.0 : 0.0
                 visible: opacity > 0.001
 
-                Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
+                Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
 
                 Item {
                     width: parent.width
-                    height: 24
+                    height: Tokens.control.small
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Design.space.tight
-                        anchors.rightMargin: Design.space.tight
-                        spacing: Design.space.sm
+                        anchors.leftMargin: Tokens.space.tight
+                        anchors.rightMargin: Tokens.space.tight
+                        spacing: Tokens.space.sm
 
                         IconImage {
-                            width: 16
-                            height: 16
+                            width: Tokens.icon.md
+                            height: Tokens.icon.md
                             Layout.alignment: Qt.AlignVCenter
                             source: {
                                 if (!trayMenuWindow.activeTrayItem) return "";
@@ -231,7 +231,7 @@ LayerWindow {
 
                 Rectangle {
                     width: parent.width
-                    height: 1
+                    height: Tokens.space.hairline
                     color: trayMenuWindow.theme.getColor("outlineVariant")
                     opacity: 0.25
                 }
@@ -241,11 +241,11 @@ LayerWindow {
                     width: parent.width
                     height: contentHeight
                     implicitHeight: contentHeight
-                    spacing: Design.space.xs
-                    defaultItemHeight: 38
+                    spacing: Tokens.space.xs
+                    defaultItemHeight: Tokens.list.trayRow
                     showPillOnlyOnHover: true
-                    pillMargin: 2
-                    pillRadius: 12
+                    pillMargin: Tokens.space.micro
+                    pillRadius: Tokens.radius.md
                     showBottomFade: false
                     pillColor: trayMenuWindow.theme.getColor("surfaceVariant")
                     model: menuOpener.children
@@ -269,7 +269,7 @@ LayerWindow {
 
         Corner {
             id: subMenuTopCorner
-            cornerRadius: 14
+            cornerRadius: Tokens.radius.card
             anchors.bottom: subMenuContainer.top
             anchors.left: morphContainer.right
             anchors.leftMargin: -0.5
@@ -282,7 +282,7 @@ LayerWindow {
 
         Corner {
             id: subMenuBottomCorner
-            cornerRadius: 14
+            cornerRadius: Tokens.radius.card
             anchors.top: subMenuContainer.bottom
             anchors.left: morphContainer.right
             anchors.leftMargin: -0.5
@@ -299,24 +299,24 @@ LayerWindow {
             anchors.leftMargin: -0.5
             y: Math.max(0, Math.min(morphContainer.height - height, trayMenuWindow.subMenuTargetY))
             width: (trayMenuWindow.active && Boolean(trayMenuWindow.activeSubMenuItem)) ? trayMenuWindow.subMenuWidth : 0
-            height: (trayMenuWindow.active && Boolean(trayMenuWindow.activeSubMenuItem)) ? Math.min(420, Math.max(40, (subMenuList ? subMenuList.contentHeight : 0) + 20)) : 0
-            radius: Design.radius.panel
+            height: (trayMenuWindow.active && Boolean(trayMenuWindow.activeSubMenuItem)) ? Math.min(Tokens.panel.submenuLimit, Math.max(Tokens.panel.submenuMin, (subMenuList ? subMenuList.contentHeight : 0) + Tokens.space.xl)) : 0
+            radius: Tokens.radius.panel
             color: trayMenuWindow.theme.getColor("surface")
             clip: true
             opacity: width > 10 ? 1.0 : 0.0
             visible: opacity > 0.01
             z: 1
 
-            Behavior on width { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
-            Behavior on height { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
-            Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
+            Behavior on width { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+            Behavior on height { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+            Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
 
-            layer.enabled: Design.shadowsEnabled && trayMenuWindow.visible && subMenuContainer.opacity > 0.01
+            layer.enabled: Tokens.shadowsEnabled && trayMenuWindow.visible && subMenuContainer.opacity > 0.01
             layer.effect: MultiEffect {
                 shadowEnabled: trayMenuWindow.active && subMenuContainer.opacity > 0.5
-                shadowColor: "#60000000"
+                shadowColor: Tokens.popupShadow
                 shadowBlur: 1.0
-                shadowVerticalOffset: 8
+                shadowVerticalOffset: Tokens.space.sm
             }
 
             Rectangle {
@@ -346,16 +346,16 @@ LayerWindow {
             UI.AnimatedListView {
                 id: subMenuList
                 anchors.fill: parent
-                anchors.topMargin: Design.space.compact
-                anchors.bottomMargin: Design.space.compact
-                anchors.leftMargin: Design.space.sm
-                anchors.rightMargin: Design.space.sm
+                anchors.topMargin: Tokens.space.compact
+                anchors.bottomMargin: Tokens.space.compact
+                anchors.leftMargin: Tokens.space.sm
+                anchors.rightMargin: Tokens.space.sm
                 height: contentHeight
-                spacing: Design.space.xs
-                defaultItemHeight: 38
+                spacing: Tokens.space.xs
+                defaultItemHeight: Tokens.list.trayRow
                 showPillOnlyOnHover: true
-                pillMargin: 2
-                pillRadius: 12
+                pillMargin: Tokens.space.micro
+                pillRadius: Tokens.radius.md
                 showBottomFade: false
                 pillColor: trayMenuWindow.theme.getColor("surfaceVariant")
                 model: subMenuOpener.children

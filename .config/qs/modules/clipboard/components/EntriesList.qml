@@ -4,17 +4,20 @@ import QtQuick.Effects
 import Quickshell.Widgets
 import "../../../components/ui" as UI
 import "../../../design"
+import "../../../core" as Core
 
 UI.AnimatedListView {
     id: entriesListRoot
-    spacing: Design.space.xs
-    pillMargin: 4
-    pillRadius: 16
+    spacing: Tokens.space.xs
+    pillMargin: Tokens.space.xs
+    pillRadius: Tokens.radius.panel
     pillColor: entriesListRoot.theme.getColor("secondaryContainer")
 
     property var clipService
     property string searchQuery: ""
     property var entriesModel: []
+
+    Core.ListModelUtils { id: modelUtils }
 
     function normalizeEntries(src) {
         if (!src) return [];
@@ -27,7 +30,7 @@ UI.AnimatedListView {
     }
 
     onEntriesModelChanged: {
-        syncListModel(dynamicClipModel, normalizeEntries(entriesModel), "entryData", 25);
+        modelUtils.syncListModel(dynamicClipModel, normalizeEntries(entriesModel), "entryData", 25);
         if (dynamicClipModel.count > 0) {
             hoveredIndex = -1;
             currentIndex = 0;

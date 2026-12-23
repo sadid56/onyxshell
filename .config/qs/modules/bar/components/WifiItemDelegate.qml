@@ -7,13 +7,13 @@ import "../../../design"
 
 Item {
     id: delegateWrapper
-    width: parentListView ? parentListView.width : 280
-    height: 46
+    width: parentListView ? parentListView.width : Tokens.panel.wifiWidth - 2 * Tokens.space.xl
+    height: Tokens.list.wifiRow
     z: 1
 
     property var parentListView
     property var wifiWindow
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     readonly property var netInfo: modelData
     readonly property bool isHighlighted: parentListView ? parentListView.isItemHighlighted(index) : false
 
@@ -39,7 +39,7 @@ Item {
     Rectangle {
         id: highlightBg
         anchors.fill: parent
-        radius: Design.radius.card
+        radius: Tokens.radius.card
         visible: false
     }
 
@@ -71,14 +71,14 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Design.space.compact
-        anchors.rightMargin: Design.space.md
-        spacing: Design.space.compact
+        anchors.leftMargin: Tokens.space.compact
+        anchors.rightMargin: Tokens.space.md
+        spacing: Tokens.space.compact
         z: 2
 
         Rectangle {
-            width: 28
-            height: 28
+            width: Tokens.control.button
+            height: Tokens.control.button
             radius: height / 2
             color: {
                 if (delegateWrapper.netInfo.active || delegateWrapper.isConnecting)
@@ -91,9 +91,9 @@ Item {
 
             IconImage {
                 anchors.centerIn: parent
-                width: 14
-                height: 14
-                source: shellConfig.getWifiIcon(delegateWrapper.netInfo.signal, true, true)
+                width: Tokens.icon.sm
+                height: Tokens.icon.sm
+                source: UiIcons.getWifiIcon(delegateWrapper.netInfo.signal, true, true)
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     colorization: 1.0
@@ -113,17 +113,17 @@ Item {
             Layout.fillWidth: true
             elide: Text.ElideRight
             Layout.alignment: Qt.AlignVCenter
-            Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+            Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
         }
 
         RowLayout {
-            spacing: Design.space.tight
+            spacing: Tokens.space.tight
             Layout.alignment: Qt.AlignVCenter
 
             IconImage {
-                width: 12
-                height: 12
-                source: shellConfig.getIcon("system/arrow-clockwise-filled.svg")
+                width: Tokens.icon.tiny
+                height: Tokens.icon.tiny
+                source: UiIcons.getIcon("system/arrow-clockwise-filled.svg")
                 visible: delegateWrapper.isConnecting
                 Layout.alignment: Qt.AlignVCenter
                 layer.enabled: true
@@ -132,18 +132,18 @@ Item {
                     colorizationColor: delegateWrapper.statusColor
                 }
                 RotationAnimation on rotation {
-                    running: Design.animated && delegateWrapper.isConnecting
+                    running: Tokens.animated && delegateWrapper.isConnecting
                     from: 0
                     to: 360
-                    duration: Design.motion.spin
+                    duration: Tokens.motion.spin
                     loops: Animation.Infinite
                 }
             }
 
             IconImage {
-                width: 12
-                height: 12
-                source: shellConfig.getIcon("actions/dismiss.svg")
+                width: Tokens.icon.tiny
+                height: Tokens.icon.tiny
+                source: UiIcons.getIcon("actions/dismiss.svg")
                 visible: delegateWrapper.isFailed
                 Layout.alignment: Qt.AlignVCenter
                 layer.enabled: true
@@ -161,13 +161,13 @@ Item {
                 color: delegateWrapper.statusColor
                 visible: delegateWrapper.statusText !== ""
                 Layout.alignment: Qt.AlignVCenter
-                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
             }
 
             IconImage {
-                width: 12
-                height: 12
-                source: shellConfig.getIcon("system/lock-closed.svg")
+                width: Tokens.icon.tiny
+                height: Tokens.icon.tiny
+                source: UiIcons.getIcon("system/lock-closed.svg")
                 visible: !delegateWrapper.netInfo.active && !delegateWrapper.netInfo.saved && !delegateWrapper.isConnecting && !delegateWrapper.isFailed && delegateWrapper.netInfo.security !== ""
                 Layout.alignment: Qt.AlignVCenter
                 layer.enabled: true

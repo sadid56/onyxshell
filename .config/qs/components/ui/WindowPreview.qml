@@ -1,5 +1,5 @@
 import QtQuick
-import Quickshell
+import "../../design"
 import Quickshell.Widgets
 import Quickshell.Wayland
 
@@ -28,14 +28,14 @@ Item {
 
         Item {
             anchors.centerIn: parent
-            width: Math.min(48, Math.min(parent.width * 0.4, parent.height * 0.4))
+            width: Math.min(Tokens.icon.preview, Math.min(parent.width * 0.4, parent.height * 0.4))
             height: width
             visible: !screencopy.hasContent && windowPreviewRoot.fallbackIcon !== ""
             opacity: 0.25
 
             IconImage {
                 anchors.fill: parent
-                source: shellConfig.getIcon(windowPreviewRoot.fallbackIcon || shellConfig.defaultAppIcon)
+                source: UiIcons.getIcon(windowPreviewRoot.fallbackIcon)
             }
         }
     }

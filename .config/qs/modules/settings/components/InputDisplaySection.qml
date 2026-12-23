@@ -6,9 +6,10 @@ import "../../../design"
 ColumnLayout {
     id: inputDisplayRoot
     Layout.fillWidth: true
-    spacing: Design.space.inset
+    spacing: Tokens.space.inset
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
+    property var displayService: null
     property var settingsService
 
     readonly property var cursorSizeOptions: [
@@ -25,10 +26,10 @@ ColumnLayout {
     ]
 
     RowLayout {
-        spacing: Design.space.sm
+        spacing: Tokens.space.sm
 
         UI.Icon {
-            size: Design.icon.md
+            size: Tokens.icon.md
             icon: "system/monitor.svg"
             color: inputDisplayRoot.theme.getColor("primary")
         }
@@ -69,15 +70,16 @@ ColumnLayout {
     }
 
     DisplayModesSection {
+        displayService: inputDisplayRoot.displayService
         theme: inputDisplayRoot.theme
     }
 
     RowLayout {
-        Layout.topMargin: Design.space.xs
-        spacing: Design.space.sm
+        Layout.topMargin: Tokens.space.xs
+        spacing: Tokens.space.sm
 
         UI.Icon {
-            size: Design.icon.md
+            size: Tokens.icon.md
             icon: "system/keyboard.svg"
             color: inputDisplayRoot.theme.getColor("primary")
         }
@@ -105,7 +107,7 @@ ColumnLayout {
 
     UI.Slider {
         theme: inputDisplayRoot.theme
-        icon: shellConfig.getIcon("system/mouse.svg")
+        icon: UiIcons.getIcon("system/mouse.svg")
         title: "Touchpad Speed"
         suffix: "%"
         min: -100
@@ -151,11 +153,11 @@ ColumnLayout {
     }
 
     RowLayout {
-        Layout.topMargin: Design.space.xs
-        spacing: Design.space.sm
+        Layout.topMargin: Tokens.space.xs
+        spacing: Tokens.space.sm
 
         UI.Icon {
-            size: Design.icon.md
+            size: Tokens.icon.md
             icon: "system/lock-closed.svg"
             color: inputDisplayRoot.theme.getColor("primary")
         }

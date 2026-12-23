@@ -19,7 +19,7 @@ Item {
 
     readonly property var client: modelData?.top
     readonly property string title: client?.title || app?.name || client?.appId || "Window"
-    readonly property string icon: app?.icon || shellConfig.getIcon(shellConfig.defaultAppIcon)
+    readonly property string icon: app?.icon || UiIcons.defaultAppIcon
 
     signal chosen()
     signal hovered()
@@ -31,10 +31,10 @@ Item {
     Rectangle {
         id: frame
         anchors.fill: parent
-        anchors.margins: Design.space.sm
-        radius: Design.radius.panel
+        anchors.margins: Tokens.space.sm
+        radius: Tokens.radius.panel
         color: card.theme.getColor("surface")
-        border.width: card.selected ? Design.focusWidth : 1
+        border.width: card.selected ? Tokens.focusWidth : 1
         border.color: card.theme.getColor(card.selected ? "primary" : (card.modelData?.active ? "secondary" : "outlineVariant"))
 
         MouseArea {
@@ -54,16 +54,16 @@ Item {
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.leftMargin: Design.space.md
-            anchors.rightMargin: Design.space.xs
-            height: Design.targetSize + Design.space.sm
-            spacing: Design.space.xs
+            anchors.leftMargin: Tokens.space.md
+            anchors.rightMargin: Tokens.space.xs
+            height: Tokens.targetSize + Tokens.space.sm
+            spacing: Tokens.space.xs
 
             IconImage {
                 source: card.icon
                 asynchronous: true
-                Layout.preferredWidth: Design.icon.md
-                Layout.preferredHeight: Design.icon.md
+                Layout.preferredWidth: Tokens.icon.md
+                Layout.preferredHeight: Tokens.icon.md
             }
 
             UI.Typography {
@@ -77,8 +77,8 @@ Item {
 
             Rectangle {
                 visible: card.showWorkspaceBadge
-                height: 22
-                implicitWidth: Math.max(24, wsLabel.implicitWidth + Design.space.sm)
+                height: Tokens.control.tiny
+                implicitWidth: Math.max(Tokens.control.small, wsLabel.implicitWidth + Tokens.space.sm)
                 radius: height / 2
                 color: card.selected
                     ? card.theme.getColor("primary")
@@ -100,10 +100,11 @@ Item {
 
             WorkspaceMoveSelector {
                 visible: card.allowMove
+                accessibleName: card.allowMove ? "Move " + card.title + " to another workspace" : ""
                 theme: card.theme
                 currentWorkspace: card.modelData.workspace
                 expanded: card.allowMove && card.moveExpanded
-                maxExpandedWidth: Math.max(168, frame.width - Design.targetSize - Design.space.lg)
+                maxExpandedWidth: Math.max(168, frame.width - Tokens.targetSize - Tokens.space.lg)
                 onExpandRequested: card.moveExpandRequested()
                 onCollapseRequested: card.moveCollapseRequested()
                 onWorkspaceSelected: wsId => card.moveToWorkspace(wsId)
@@ -122,13 +123,13 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.leftMargin: Design.space.xs
-            anchors.rightMargin: Design.space.xs
-            anchors.bottomMargin: Design.space.xs
+            anchors.leftMargin: Tokens.space.xs
+            anchors.rightMargin: Tokens.space.xs
+            anchors.bottomMargin: Tokens.space.xs
             toplevel: card.ready ? card.client : null
             live: card.selected && card.ready
             fallbackIcon: card.icon
-            cornerRadius: Design.radius.md
+            cornerRadius: Tokens.radius.md
             backgroundColor: card.theme.getColor("surfaceVariant")
         }
     }

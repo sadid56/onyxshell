@@ -9,13 +9,13 @@ import "../../../design"
 Item {
     id: mixerRoot
     Layout.fillWidth: true
-    implicitHeight: expanded ? Math.min(200, cardWrapper.implicitHeight) : 0
+    implicitHeight: expanded ? Math.min(Tokens.notification.mixerLimit, cardWrapper.implicitHeight) : 0
     Layout.preferredHeight: implicitHeight
     opacity: expanded ? 1.0 : 0.0
     visible: expanded || opacity > 0.01
     clip: true
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property bool expanded: false
 
     readonly property var appGroups: {
@@ -87,25 +87,25 @@ Item {
         }
     }
 
-    Behavior on implicitHeight { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
-    Behavior on opacity { NumberAnimation { duration: Design.motion.fast } }
+    Behavior on implicitHeight { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+    Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast } }
 
     Rectangle {
         id: cardWrapper
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        implicitHeight: mixerFlick.contentHeight + Design.space.compact * 2
-        height: Math.min(200, implicitHeight)
-        radius: Design.radius.panel
+        implicitHeight: mixerFlick.contentHeight + Tokens.space.compact * 2
+        height: Math.min(Tokens.notification.mixerLimit, implicitHeight)
+        radius: Tokens.radius.panel
         color: Qt.alpha(mixerRoot.theme.getColor("surfaceVariant"), 0.38)
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(mixerRoot.theme.getColor("outlineVariant"), 0.22)
 
         Flickable {
             id: mixerFlick
             anchors.fill: parent
-            anchors.margins: Design.space.compact
+            anchors.margins: Tokens.space.compact
             contentHeight: mixerCol.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -113,12 +113,12 @@ Item {
             ColumnLayout {
                 id: mixerCol
                 width: mixerFlick.width
-                spacing: Design.space.sm
+                spacing: Tokens.space.sm
 
                 UI.Typography {
                     visible: mixerRoot.appGroups.length === 0
                     Layout.fillWidth: true
-                    Layout.margins: Design.space.tight
+                    Layout.margins: Tokens.space.tight
                     theme: mixerRoot.theme
                     text: "No active audio apps"
                     variant: "bodySmall"
@@ -131,7 +131,7 @@ Item {
                     delegate: ColumnLayout {
                         id: appRow
                         Layout.fillWidth: true
-                        spacing: Design.space.xs
+                        spacing: Tokens.space.xs
 
                         readonly property var groupNodes: modelData.nodes
                         readonly property bool muted: mixerRoot.isGroupMuted(groupNodes)
@@ -139,12 +139,12 @@ Item {
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: Design.space.sm
+                            spacing: Tokens.space.sm
 
                             IconImage {
-                                Layout.preferredWidth: 16
-                                Layout.preferredHeight: 16
-                                source: shellConfig.getAppIcon(modelData.iconName)
+                                Layout.preferredWidth: Tokens.icon.md
+                                Layout.preferredHeight: Tokens.icon.md
+                                source: UiIcons.getAppIcon(modelData.iconName)
                             }
 
                             UI.Typography {
@@ -167,10 +167,10 @@ Item {
 
                             UI.IconButton {
                                 theme: mixerRoot.theme
-                                icon: shellConfig.getSpeakerIcon(appRow.muted)
+                                icon: UiIcons.getSpeakerIcon(appRow.muted)
                                 accessibleName: (appRow.muted ? "Unmute " : "Mute ") + modelData.appName
-                                buttonSize: 24
-                                iconSize: Design.icon.sm
+                                buttonSize: Tokens.control.small
+                                iconSize: Tokens.icon.sm
                                 active: !appRow.muted
                                 onClicked: mixerRoot.toggleGroupMute(appRow.groupNodes)
                             }
@@ -178,14 +178,14 @@ Item {
 
                         UI.Slider {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: 28
-                            implicitHeight: 28
+                            Layout.preferredHeight: Tokens.control.button
+                            implicitHeight: Tokens.control.button
                             theme: mixerRoot.theme
                             accessibleName: modelData.appName + " volume"
                             min: 0
                             max: 100
                             value: Math.min(100, appRow.vol)
-                            icon: shellConfig.getSpeakerIcon(appRow.muted || appRow.vol === 0)
+                            icon: UiIcons.getSpeakerIcon(appRow.muted || appRow.vol === 0)
                             onMoved: val => mixerRoot.setGroupVolume(appRow.groupNodes, val)
                         }
                     }

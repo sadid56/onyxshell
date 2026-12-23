@@ -10,10 +10,11 @@ import "../../design"
 Popup {
     id: emojiWindow
 
-    popupWidth: 480
-    popupHeight: 460
+    popupWidth: Tokens.panel.wide
+    popupHeight: Tokens.panel.emojiHeight
     closeOnHoverOutside: false
 
+    property string emojisPath: ""
     property var allEmojis: []
     property string searchQuery: ""
 
@@ -21,7 +22,7 @@ Popup {
 
     FileView {
         id: emojisFile
-        path: root.shellConfig.quickshellDir + "/assets/emojis.json"
+        path: emojiWindow.emojisPath
         onLoaded: {
             try {
                 var parsed = JSON.parse(text());
@@ -54,15 +55,15 @@ Popup {
     ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        spacing: Design.space.sm
+        spacing: Tokens.space.sm
 
         UI.Input {
             id: searchInput
             Layout.fillWidth: true
-            Layout.leftMargin: Design.space.micro
+            Layout.leftMargin: Tokens.space.micro
             theme: emojiWindow.theme
             placeholder: "Search emojis..."
-            icon: shellConfig.getIcon("actions/search.svg")
+            icon: UiIcons.getIcon("actions/search.svg")
 
             onTextChanged: {
                 emojiWindow.searchQuery = text;
@@ -87,9 +88,9 @@ Popup {
             Layout.fillWidth: true
             Layout.leftMargin: -2
             Layout.rightMargin: -2
-            Layout.topMargin: Design.space.xs
-            Layout.bottomMargin: Design.space.xs
-            height: 1
+            Layout.topMargin: Tokens.space.xs
+            Layout.bottomMargin: Tokens.space.xs
+            height: Tokens.space.hairline
             color: emojiWindow.theme.getColor("outlineVariant")
             opacity: 0.35
         }
@@ -114,7 +115,7 @@ Popup {
             boundsBehavior: Flickable.StopAtBounds
             readonly property int cols: Math.max(1, Math.min(8, Math.floor(width / 56)))
             cellWidth: Math.max(1, Math.floor(width / cols))
-            cellHeight: 56
+            cellHeight: Tokens.artwork.emojiCell
             model: emojiWindow.filteredEmojis
 
             Keys.onEscapePressed: emojiWindow.active = false
@@ -134,9 +135,9 @@ Popup {
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 48
-                    height: 48
-                    radius: Design.radius.md
+                    width: Tokens.icon.preview
+                    height: Tokens.icon.preview
+                    radius: Tokens.radius.md
                     color: (cellMouse.containsMouse || emojiGrid.currentIndex === index)
                         ? emojiWindow.theme.getColor("secondaryContainer")
                         : "transparent"
@@ -144,7 +145,7 @@ Popup {
                     Text {
                         anchors.centerIn: parent
                         text: modelData.e || ""
-                        font.pixelSize: Design.typeScale.displayLarge
+                        font.pixelSize: Tokens.typeScale.displayLarge
                     }
 
                     MouseArea {

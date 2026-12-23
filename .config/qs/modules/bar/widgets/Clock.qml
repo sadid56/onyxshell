@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Layouts
+import "../../../design"
 import "../../../components/ui" as UI
 
 Item {
@@ -10,13 +10,10 @@ Item {
     implicitWidth: clockText.implicitWidth
     implicitHeight: clockText.implicitHeight
 
-    property var theme: rootTheme
-    property var toggleCalendar
-    property var toggleNotifications: null
-    property int notifCount: 0
-    property bool hasNotif: false
-    property alias containsMouse: clockArea.containsMouse
-    readonly property bool use24h: root.settingsService.clock24h
+    property var theme: UiDefaults.theme
+    property bool use24h: true
+    readonly property alias containsMouse: clockArea.containsMouse
+    signal calendarRequested()
 
     function updateTime() {
         var date = new Date();
@@ -31,21 +28,13 @@ Item {
     MouseArea {
         id: clockArea
         width: clockText.implicitWidth
-        height: 28
+        height: Tokens.bar.compactChip
         implicitWidth: clockText.implicitWidth
-        implicitHeight: 28
+        implicitHeight: Tokens.bar.compactChip
         anchors.centerIn: parent
         cursorShape: Qt.PointingHandCursor
         hoverEnabled: true
-        enabled: !clockRoot.hasNotif
-
-        onClicked: {
-            if (clockRoot.hasNotif) return;
-            if (typeof root !== "undefined") {
-                var cX = (typeof statusBar !== "undefined" && statusBar && typeof statusBar.getClockX === "function") ? statusBar.getClockX() : undefined;
-                root.toggleLoaderActive(calendarLoader, cX);
-            }
-        }
+        onClicked: clockRoot.calendarRequested()
 
         UI.Typography {
             id: clockText

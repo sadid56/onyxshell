@@ -10,10 +10,10 @@ import "../../design"
 Popup {
     id: clipWindow
 
-    popupWidth: 480
+    popupWidth: Tokens.panel.wide
 
-    readonly property int chromeHeight: 140
-    readonly property int itemRowHeight: 52
+    readonly property int chromeHeight: Tokens.list.chrome
+    readonly property int itemRowHeight: Tokens.list.row
     readonly property int maxVisibleItems: 7
 
     property var clipService
@@ -25,7 +25,7 @@ Popup {
     }
 
     popupHeight: (filteredEntriesList.length === 0)
-        ? 310
+        ? Tokens.list.emptyHeight
         : (chromeHeight + Math.min(maxVisibleItems, filteredEntriesList.length) * itemRowHeight)
 
     closeOnHoverOutside: false
@@ -139,19 +139,19 @@ Popup {
         id: mainLayout
         Layout.fillWidth: true
         Layout.fillHeight: true
-        spacing: Design.space.sm
+        spacing: Tokens.space.sm
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: Design.space.sm
+            spacing: Tokens.space.sm
 
             UI.Input {
                 id: searchInput
                 Layout.fillWidth: true
-                Layout.leftMargin: Design.space.micro
+                Layout.leftMargin: Tokens.space.micro
                 theme: clipWindow.theme
                 placeholder: "Search clipboard... (type >pin for pin item)"
-                icon: shellConfig.getIcon("actions/search.svg")
+                icon: UiIcons.getIcon("actions/search.svg")
 
                 onTextChanged: {
                     clipWindow.searchQuery = text;
@@ -189,9 +189,9 @@ Popup {
             Layout.fillWidth: true
             Layout.leftMargin: -2
             Layout.rightMargin: -2
-            Layout.topMargin: Design.space.xs
-            Layout.bottomMargin: Design.space.xs
-            height: 1
+            Layout.topMargin: Tokens.space.xs
+            Layout.bottomMargin: Tokens.space.xs
+            height: Tokens.space.hairline
             color: clipWindow.theme.getColor("outlineVariant")
             opacity: 0.35
         }

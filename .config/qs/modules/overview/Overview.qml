@@ -24,9 +24,9 @@ LayerWindow {
     focusPolicy: active ? "exclusive" : "none"
 
     readonly property bool isCurrentMode: mode !== "all"
-    readonly property int gap: Design.space.lg
-    readonly property int barInset: (Design.preferences?.barHeight ?? 40) + gap
-    readonly property bool bottomBar: Design.preferences?.barPosition === "bottom"
+    readonly property int gap: Tokens.space.lg
+    readonly property int barInset: (Tokens.preferences?.barHeight ?? Tokens.bar.height) + gap
+    readonly property bool bottomBar: Tokens.preferences?.barPosition === "bottom"
     readonly property string query: search.text.trim().toLowerCase()
     readonly property var windows: active ? windowService.windows(isCurrentMode) : []
 
@@ -39,6 +39,7 @@ LayerWindow {
     })
 
     property int previewBudget: 0
+    property string wallpaperPath: ""
     property string wallpaperUrl: ""
 
     onModeChanged: {
@@ -114,7 +115,7 @@ LayerWindow {
 
     FileView {
         id: wallpaper
-        path: shellConfig.quickshellDir + "/current_wallpaper"
+        path: overview.wallpaperPath
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
@@ -133,7 +134,7 @@ LayerWindow {
             anchors.fill: parent
             source: overview.wallpaperUrl
             cache: true
-            sourceSize.width: Math.min(1920, overview.width > 0 ? overview.width : 1920)
+            sourceSize.width: Math.min(Tokens.overview.captureLimit, overview.width > 0 ? overview.width : Tokens.overview.captureLimit)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             visible: false
@@ -153,7 +154,7 @@ LayerWindow {
 
         Rectangle {
             anchors.fill: parent
-            color: Qt.alpha("#000000", 0.25)
+            color: Qt.alpha(Tokens.fallback.black, 0.25)
         }
 
         MouseArea {
@@ -173,9 +174,9 @@ LayerWindow {
             id: topControls
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: Design.space.sm
-            width: Math.min(420, parent.width - 2 * overview.gap)
-            spacing: Design.space.xs
+            anchors.topMargin: Tokens.space.sm
+            width: Math.min(Tokens.overview.searchWidth, parent.width - 2 * overview.gap)
+            spacing: Tokens.space.xs
 
             UI.Input {
                 id: search
@@ -196,11 +197,11 @@ LayerWindow {
 
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
-                height: 26
-                implicitWidth: hintText.implicitWidth + 20
+                height: Tokens.control.compact
+                implicitWidth: hintText.implicitWidth + Tokens.space.xl
                 radius: height / 2
                 color: Qt.alpha(overview.theme.getColor("surface"), 0.92)
-                border.width: 1
+                border.width: Tokens.space.hairline
                 border.color: Qt.alpha(overview.theme.getColor("outlineVariant"), 0.35)
 
                 UI.Typography {
@@ -223,16 +224,16 @@ LayerWindow {
             anchors.topMargin: overview.gap
             anchors.bottom: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Math.max(1, Math.min(1560, parent.width - 2 * overview.gap, parent.width * 0.84))
+            width: Math.max(1, Math.min(Tokens.overview.width, parent.width - 2 * overview.gap, parent.width * 0.84))
 
             GridView {
                 id: grid
                 anchors.centerIn: parent
-                readonly property int capacity: Math.max(1, Math.min(5, Math.floor(viewport.width / 260)))
+                readonly property int capacity: Math.max(1, Math.min(5, Math.floor(viewport.width / Tokens.overview.minCell)))
                 readonly property int columns: Math.min(capacity, Math.max(1, Math.ceil(Math.sqrt(count))))
                 readonly property int rows: Math.ceil(count / columns)
-                cellWidth: Math.max(1, Math.floor(Math.min(600, viewport.width / columns)))
-                cellHeight: Math.max(128, Math.floor(Math.min(cellWidth * 0.64, viewport.height / Math.max(1, Math.min(2, rows)))))
+                cellWidth: Math.max(1, Math.floor(Math.min(Tokens.overview.maxCell, viewport.width / columns)))
+                cellHeight: Math.max(Tokens.overview.minHeight, Math.floor(Math.min(cellWidth * 0.64, viewport.height / Math.max(1, Math.min(2, rows)))))
                 width: columns * cellWidth
                 height: Math.min(viewport.height, rows * cellHeight)
                 clip: true
@@ -281,7 +282,7 @@ LayerWindow {
 
             UI.EmptyState {
                 anchors.centerIn: parent
-                width: Math.min(340, parent.width)
+                width: Math.min(Tokens.overview.emptyWidth, parent.width)
                 visible: !grid.count
                 theme: overview.theme
                 searchQuery: overview.query

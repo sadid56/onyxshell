@@ -7,9 +7,9 @@ from tempfile import TemporaryDirectory
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QSG_RHI_BACKEND", "software")
 
-from PySide6.QtCore import QPointF, QUrl, Qt
+from PySide6.QtCore import QObject, QPointF, QUrl, Qt
 from PySide6.QtGui import QGuiApplication, QFontDatabase
-from PySide6.QtQml import QQmlApplicationEngine
+from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
 from PySide6.QtQuick import QQuickWindow
 from PySide6.QtTest import QTest
 
@@ -37,28 +37,19 @@ Window {
     property bool animated: true
     property int base: 12
     property int rounding: 20
-    readonly property int timing: Design.motion.normal
-    readonly property int cardRadius: Design.radius.card
+    readonly property int timing: Tokens.motion.normal
+    readonly property int cardRadius: Tokens.radius.card
     readonly property int labelSize: label.font.pixelSize
     property QtObject settings: QtObject {
         property bool animationsEnabled: test.animated
         property int fontSize: test.base
         property int cornerRadius: test.rounding
     }
-    Binding { target: Design; property: "preferences"; value: test.settings }
-    QtObject {
-        id: rootTheme
-        property string fontFamily: testFont
-        property string fontMono: testFont
-        function getColor(role) { return "#dddddd"; }
-    }
-    QtObject {
-        id: shellConfig
-        property string quickshellDir: ""
-        property string defaultAppIcon: ""
-        function getIcon(name) { return ""; }
-    }
-
+    Binding { target: Tokens; property: "preferences"; value: test.settings }
+    UiPalette { id: customTheme; colors: ({primary: test.animated ? "#234567" : "#654321"}) }
+    Binding { target: UiDefaults; property: "theme"; value: customTheme }
+    readonly property string accent: label.theme.getColor("primary")
+    readonly property string iconPath: UiIcons.getAppIcon("terminal")
     Column {
         width: parent.width
         UI.Typography { id: label; variant: "labelLarge"; text: "Sample" }
@@ -90,7 +81,7 @@ Window {
     Overview {
         id: overview
         anchors.fill: parent
-        theme: rootTheme
+        theme: UiDefaults.theme
         appService: QtObject { function findApp(id) { return { name: id }; } }
         windowService: WindowService { id: sharedWindows }
     }
@@ -121,6 +112,131 @@ def find_control(item, label):
             return result
 
 
+def check_components(app, path, scene):
+    """Create controls without a ShellRoot, global ids or application services."""
+    isolated = Path(path) / "isolated"
+    for folder in ("components", "design", "modules/bar", "modules/power_menu", "utils", "theme"):
+        shutil.copytree(ROOT / folder, isolated / folder)
+    (isolated / "core").mkdir()
+    shutil.copy(ROOT / "core/DistroLogo.qml", isolated / "core")
+    (isolated / "assets").symlink_to(scene / "assets", target_is_directory=True)
+    # Replace the compositor window while exercising the actual popup contents.
+    (isolated / "components/containers/LayerWindow.qml").write_text("""
+        import QtQuick
+        Window {
+            property bool fillScreen: true
+            property string exclusionPolicy
+            property int exclusiveZone
+            property string focusPolicy
+            property int implicitWidth
+            property int implicitHeight
+            component Edges: QtObject {
+                property bool top
+                property bool bottom
+                property bool left
+                property bool right
+            }
+            component Insets: QtObject { property int top; property int bottom; property int left; property int right }
+            property Edges anchors: Edges {}
+            property Insets margins: Insets {}
+            width: implicitWidth || 640
+            height: implicitHeight || 480
+        }
+    """)
+    engine = QQmlApplicationEngine()
+    engine.addImportPath(path)
+    warnings = []
+    engine.warnings.connect(lambda errors: warnings.extend(e.toString() for e in errors))
+    props = {
+        "ActionArea": {"label": "Activate"},
+        "Button": {"text": "Open", "icon": "actions/search.svg"},
+        "Icon": {"icon": "actions/check.svg"},
+        "ScreenCorners": {"isFullscreen": True},
+        "Theme": {"colorsJsonPath": "colors.json"},
+    }
+    files = sorted((isolated / "components").rglob("*.qml"))
+    files.extend(sorted((isolated / "modules/bar/widgets").glob("*.qml")))
+    files.append(isolated / "theme/Theme.qml")
+    files.append(isolated / "modules/power_menu/PowerMenuPopup.qml")
+    bar_scene = isolated / "TestBar.qml"
+    bar_scene.write_text("""
+        import QtQuick
+        import "modules/bar"
+        import "modules/bar/widgets" as Widgets
+        Bar {
+            id: bar
+            width: 1440
+            property bool recording: false
+            property int opens: 0
+            onCalendarRequested: opens++
+            statusIndicators: Widgets.BarStatusIndicators {
+                objectName: "indicators"
+                showRecording: bar.recording
+            }
+        }
+    """)
+    files.append(bar_scene)
+    for file in files:
+        if file.stem == "LayerWindow":
+            continue
+        component = QQmlComponent(engine, QUrl.fromLocalFile(str(file)))
+        assert component.isReady(), (file.name, component.errorString())
+        obj = component.createWithInitialProperties(props.get(file.stem, {}))
+        assert obj is not None, (file.name, component.errorString())
+        app.processEvents()
+        if file.stem == "Icon":
+            assert obj.property("resolvedSource").endswith("/assets/icons/actions/check.svg")
+            for source in ("image://icon/sample", "file:///tmp/test.svg", "qrc:/icons/test.svg"):
+                obj.setProperty("icon", source)
+                assert obj.property("resolvedSource") == source
+        elif file.stem == "Clock":
+            obj.setProperty("use24h", False)
+            assert obj.property("implicitWidth") > 0
+        elif file.stem == "OsdPopup":
+            obj.showVolume(75, False)
+            assert obj.property("ratio") == 0.5
+            obj.showBrightness(60)
+            assert obj.property("ratio") == 0.6
+            obj.showNightLight(45, False)
+            assert obj.property("ratio") == 0
+        elif file.stem == "ConfirmationModal":
+            results = []
+            obj.confirmed.connect(lambda: results.append(True))
+            obj.cancelled.connect(lambda: results.append(False))
+            obj.ask({"title": "Test"})
+            obj.confirm()
+            obj.cancel()
+            obj.ask({"title": "Test again"})
+            obj.cancel()
+            assert results == [True, False]
+        elif file.stem == "PowerMenuPopup":
+            # The view only emits a signal. No system service is connected here.
+            actions = []
+            obj.actionRequested.connect(actions.append)
+            obj.setProperty("suspendSupported", False)
+            obj.executePowerAction("suspend")
+            obj.executePowerAction("unknown")
+            obj.executePowerAction("lock")
+            assert actions == ["lock"]
+        elif file.stem == "TestBar":
+            indicators = obj.findChild(QObject, "indicators")
+            assert indicators and not indicators.property("visible")
+            obj.setProperty("recording", True)
+            QTest.qWait(40)
+            assert indicators.property("visible")
+            QTest.mouseClick(obj, Qt.LeftButton, Qt.NoModifier, QPointF(obj.width()/2, 20).toPoint())
+            assert obj.property("opens") == 1
+        elif file.stem == "Theme":
+            assert obj.getColor("primary")
+            obj.setProperty("colors", {"primary": "#123456"})
+            assert obj.getColor("primary") == "#123456"
+        app.processEvents()
+        assert not warnings, (file.name, warnings)
+        obj.deleteLater()
+        QTest.qWait(1)
+    assert not warnings, warnings
+
+
 def run():
     app = QGuiApplication([])
     with TemporaryDirectory() as path:
@@ -130,6 +246,8 @@ def run():
         (widgets / "IconImage.qml").write_text("import QtQuick\nImage {}\n")
 
         scene = Path(path) / "qs"
+        scene.mkdir()
+        (scene / "assets").symlink_to(ROOT / "assets", target_is_directory=True)
         for folder in ("components", "core", "design", "modules/settings", "modules/overview"):
             shutil.copytree(ROOT / folder, scene / folder)
         (scene / "services").mkdir()
@@ -166,11 +284,6 @@ def run():
             (directory / "qmldir").write_text(f"module Quickshell.{module}\n{kind}{name} 1.0 {name}.qml\n")
             pragma = "pragma Singleton\n" if singleton else ""
             (directory / f"{name}.qml").write_text(pragma + "import QtQuick\nimport Quickshell\n" + source)
-        for section in ("AboutSection", "DisplayModesSection", "GamingPrivacySection", "RecordingSection"):
-            (scene / f"modules/settings/components/{section}.qml").write_text(
-                "import QtQuick\nItem { property var theme; property var sysStats; property var settingsService }\n"
-            )
-
         wayland = widgets.parent / "Wayland"
         with (wayland / "qmldir").open("a") as types:
             types.write("singleton ToplevelManager 1.0 ToplevelManager.qml\n")
@@ -183,9 +296,9 @@ def run():
         font = app.font()
         font.setFamily(family)
         app.setFont(font)
+        check_components(app, path, scene)
         engine = QQmlApplicationEngine()
         engine.addImportPath(path)
-        engine.rootContext().setContextProperty("testFont", family)
         warnings = []
         engine.warnings.connect(lambda errors: warnings.extend(e.toString() for e in errors))
         engine.loadData(SCENE, QUrl.fromLocalFile(str(scene / "DesignTest.qml")))
@@ -195,6 +308,8 @@ def run():
         app.processEvents()
         if os.environ["QT_QPA_PLATFORM"] == "offscreen":
             assert abs(window.devicePixelRatio() - float(os.getenv("QT_SCALE_FACTOR", "1"))) < 0.01
+        assert window.property("accent") == "#234567"
+        assert window.property("iconPath") == "image://icon/terminal"
         assert window.property("timing") == 200
         assert window.property("labelSize") == 13
         assert window.property("cardRadius") == 14
@@ -202,6 +317,7 @@ def run():
         window.setProperty("base", 16)
         window.setProperty("rounding", 0)
         app.processEvents()
+        assert window.property("accent") == "#654321"
         assert window.property("timing") == 0
         assert window.property("labelSize") == 17
         assert window.property("cardRadius") == 0
@@ -218,7 +334,7 @@ def run():
         assert window.property("level") == 100
         for width, height in ((820, 610), (580, 490)):
             window.resize(width, height)
-            for index in range(4):
+            for index in range(7):
                 window.openTab(index)
                 app.processEvents()
                 assert window.property("compact") == (width < 680)
@@ -247,12 +363,12 @@ def run():
         assert window.property("chosen") == 3
         assert not window.property("showing")
         assert window.property("captures") == 0
-        window.showOverview()
+        window.showOverview("all")
         QTest.qWait(80)
         QTest.keyClick(window, Qt.Key_Right)
         QTest.keyClick(window, Qt.Key_Return)
         assert window.property("chosen") == 1
-        window.showOverview()
+        window.showOverview("all")
         QTest.qWait(40)
         QTest.keyClick(window, Qt.Key_Z)
         assert window.property("results") == 0
@@ -260,7 +376,7 @@ def run():
         assert not window.property("showing")
         assert not warnings, warnings
         window.close()
-    print("Design tests passed")
+    print("Component and design tests passed")
 
 
 if __name__ == "__main__":

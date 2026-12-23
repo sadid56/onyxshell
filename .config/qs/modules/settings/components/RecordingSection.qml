@@ -6,11 +6,11 @@ import "../../../design"
 ColumnLayout {
     id: recordingRoot
     Layout.fillWidth: true
-    spacing: Design.space.inset
+    spacing: Tokens.space.inset
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var settingsService
-    readonly property var recordingService: root?.recordingService ?? null
+    property var recordingService: null
 
     readonly property var qualityOptions: [
         { label: "Standard", value: "standard" },
@@ -19,8 +19,8 @@ ColumnLayout {
 
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: backendText.implicitHeight + Design.space.md * 2
-        radius: Design.radius.card
+        implicitHeight: backendText.implicitHeight + Tokens.space.md * 2
+        radius: Tokens.radius.card
         color: Qt.alpha(recordingRoot.theme.getColor("surfaceVariant"), 0.45)
 
         UI.Typography {
@@ -28,7 +28,7 @@ ColumnLayout {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Design.space.md
+            anchors.margins: Tokens.space.md
             theme: recordingRoot.theme
             text: (recordingRoot.recordingService && recordingRoot.recordingService.available)
                 ? ("Detected backend: " + recordingRoot.recordingService.backend + (recordingRoot.recordingService.regionSupported ? " (monitor & region capture supported)" : " (monitor capture supported; install slurp for region capture)"))
@@ -41,7 +41,7 @@ ColumnLayout {
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: Design.space.xs
+        spacing: Tokens.space.xs
 
         UI.Typography {
             theme: recordingRoot.theme

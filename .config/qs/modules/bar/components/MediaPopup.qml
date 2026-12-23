@@ -16,13 +16,13 @@ LayerWindow {
     property bool active: false
     visible: active || morphContainer.opacity > 0.01
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property real targetX: -1
-    property var mediaService: typeof root !== "undefined" ? root.mediaService : null
+    property var mediaService: null
 
     readonly property int safeWidth: mediaWindow.width > 0 ? mediaWindow.width : 1920
-    readonly property int popupWidth: 380
-    readonly property int popupHeight: 136
+    readonly property int popupWidth: Tokens.panel.width
+    readonly property int popupHeight: Tokens.panel.mediaHeight
 
     property alias closeTimer: closeTimer
 
@@ -55,9 +55,9 @@ LayerWindow {
     }
 
     readonly property int safeHeight: mediaWindow.height > 0 ? mediaWindow.height : (mediaWindow.screen ? mediaWindow.screen.height : 1080)
-    readonly property int currentBarHeight: root.settingsService.barHeight
-    readonly property int hyprGap: 8
-    readonly property bool isBottomBar: root?.settingsService?.barPosition === "bottom"
+    readonly property int currentBarHeight: Tokens.preferences?.barHeight ?? Tokens.bar.height
+    readonly property int hyprGap: Tokens.space.sm
+    readonly property bool isBottomBar: Tokens.preferences?.barPosition === "bottom"
     readonly property int popupTopY: isBottomBar
         ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - popupHeight)
         : currentBarHeight + hyprGap
@@ -73,9 +73,9 @@ LayerWindow {
 
         width: mediaWindow.popupWidth
         height: mediaWindow.popupHeight
-        radius: Design.radius.panel
+        radius: Tokens.radius.panel
         color: mediaWindow.theme.getColor("surface")
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(mediaWindow.theme.getColor("outlineVariant"), 0.3)
         clip: true
 
@@ -85,19 +85,19 @@ LayerWindow {
 
         transform: Translate {
             y: mediaWindow.active ? 0 : (mediaWindow.isBottomBar ? 12 : -12)
-            Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+            Behavior on y { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
         }
 
-        Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
-        Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
-        Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
+        Behavior on scale { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+        Behavior on y { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
 
-        layer.enabled: Design.shadowsEnabled && mediaWindow.visible
+        layer.enabled: Tokens.shadowsEnabled && mediaWindow.visible
         layer.effect: MultiEffect {
             shadowEnabled: mediaWindow.active
-            shadowColor: "#60000000"
+            shadowColor: Tokens.popupShadow
             shadowBlur: 1.0
-            shadowVerticalOffset: 8
+            shadowVerticalOffset: Tokens.space.sm
         }
 
         MouseArea {
@@ -109,7 +109,7 @@ LayerWindow {
 
         Item {
             anchors.fill: parent
-            anchors.margins: Design.space.tight
+            anchors.margins: Tokens.space.tight
 
             MediaControls {
                 id: mediaControlsWidget

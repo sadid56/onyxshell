@@ -6,11 +6,11 @@ import "../../../design"
 ColumnLayout {
     id: gamingPrivacyRoot
     Layout.fillWidth: true
-    spacing: Design.space.inset
+    spacing: Tokens.space.inset
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var settingsService
-    readonly property var shellState: root?.shellState ?? null
+    property var shellState: null
     readonly property var vrrOptions: [
         { label: "Off", value: 0 },
         { label: "Always", value: 1 },
@@ -121,8 +121,8 @@ ColumnLayout {
         theme: gamingPrivacyRoot.theme
         horizontal: true
         Layout.fillWidth: true
-        Layout.topMargin: Design.space.sm
-        Layout.bottomMargin: Design.space.xs
+        Layout.topMargin: Tokens.space.sm
+        Layout.bottomMargin: Tokens.space.xs
     }
 
     SettingSwitchRow {

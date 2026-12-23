@@ -5,11 +5,11 @@ import "../../../design"
 
 Item {
     id: stepperRow
-    opacity: enabled ? 1 : Design.disabledOpacity
+    opacity: enabled ? 1 : Tokens.disabledOpacity
     Layout.fillWidth: true
-    implicitHeight: 40
+    implicitHeight: Tokens.control.input
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property string icon: ""
     property string title: ""
     property string suffix: ""
@@ -22,11 +22,11 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        spacing: Design.space.compact
+        spacing: Tokens.space.compact
 
         UI.Icon {
             visible: stepperRow.icon !== ""
-            size: Design.icon.md
+            size: Tokens.icon.md
             icon: stepperRow.icon
             color: stepperRow.theme.getColor("onSurfaceVariant")
             Layout.alignment: Qt.AlignVCenter
@@ -44,21 +44,21 @@ Item {
 
         // Compact M3 stepper pill (- 107 +)
         Rectangle {
-            Layout.preferredHeight: 30
-            implicitWidth: stepContent.implicitWidth + 10
+            Layout.preferredHeight: Tokens.control.chip
+            implicitWidth: stepContent.implicitWidth + Tokens.space.compact
             radius: height / 2
             color: Qt.alpha(stepperRow.theme.getColor("surfaceVariant"), 0.65)
 
             RowLayout {
                 id: stepContent
                 anchors.centerIn: parent
-                spacing: Design.space.xs
+                spacing: Tokens.space.xs
 
                 Rectangle {
-                    width: 24
-                    height: 24
+                    width: Tokens.control.small
+                    height: Tokens.control.small
                     radius: height / 2
-                    opacity: minusMouse.enabled ? 1 : Design.disabledOpacity
+                    opacity: minusMouse.enabled ? 1 : Tokens.disabledOpacity
                     color: minusMouse.containsMouse
                         ? Qt.alpha(stepperRow.theme.getColor("primary"), 0.22)
                         : "transparent"
@@ -86,7 +86,7 @@ Item {
                 }
 
                 UI.Typography {
-                    Layout.minimumWidth: 38
+                    Layout.minimumWidth: Tokens.control.stepperValue
                     horizontalAlignment: Text.AlignHCenter
                     theme: stepperRow.theme
                     text: stepperRow.value + stepperRow.suffix
@@ -96,10 +96,10 @@ Item {
                 }
 
                 Rectangle {
-                    width: 24
-                    height: 24
+                    width: Tokens.control.small
+                    height: Tokens.control.small
                     radius: height / 2
-                    opacity: plusMouse.enabled ? 1 : Design.disabledOpacity
+                    opacity: plusMouse.enabled ? 1 : Tokens.disabledOpacity
                     color: plusMouse.containsMouse
                         ? Qt.alpha(stepperRow.theme.getColor("primary"), 0.22)
                         : "transparent"

@@ -1,69 +1,79 @@
 #!/usr/bin/env bash
 
-set -e
+set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_DIR="$SCRIPT_DIR"
+DRY_RUN=0
+case "${1:-}" in
+    -h|--help)
+        echo "Usage: ./update.sh [--dry-run]"
+        echo "Safely update ~/.config from this repository while preserving personal state and overrides."
+        exit 0
+        ;;
+    --dry-run)
+        DRY_RUN=1
+        ;;
+    "") ;;
+    *)
+        echo "Unknown option: $1 (try --help)" >&2
+        exit 2
+        ;;
+esac
 
-if [ -f "$SCRIPT_DIR/setup/colors.sh" ]; then
-    # shellcheck disable=SC1091
-    source "$SCRIPT_DIR/setup/colors.sh"
-else
-    GREEN="\033[1;32m"
-    BLUE="\033[1;34m"
-    YELLOW="\033[1;33m"
-    RED="\033[1;31m"
-    CYAN="\033[1;36m"
-    RESET="\033[0m"
-
-    print_step() {
-        echo -e "${BLUE}[+] $1${RESET}"
-    }
-
-    print_success() {
-        echo -e "${GREEN}[✔️] $1${RESET}"
-    }
-
-    print_warn() {
-        echo -e "${YELLOW}[!] $1${RESET}"
-    }
-
-    print_error() {
-        echo -e "${RED}[✗] $1${RESET}"
-    }
-fi
-
-config="$HOME/.config"
-private="$config/hypr/onyx"
-if [[ ! -f "$private/matugen/config.toml" || ! -f "$config/qs/shell.qml" ||
-      ! -f "$config/hypr/lua/dropdown.lua" || ! -f "$config/hypr/scripts/toggle_float.py" ||
-      ! -f "$config/qs/modules/overview/Overview.qml" || ! -f "$config/qs/modules/overview/OverviewCard.qml" ||
-      ! -f "$config/qs/modules/overview/WorkspaceMoveSelector.qml" ||
-      ! -f "$config/qs/services/WindowService.qml" || ! -f "$config/qs/services/ShellStateService.qml" ||
-      ! -f "$config/qs/components/ui/ActionArea.qml" ||
-      ! -f "$config/qs/design/Design.qml" || ! -f "$config/qs/design/qmldir" ||
-      ! -f "$config/hypr/scripts/idle.sh" || ! -f "$config/hypr/scripts/suspend.sh" ||
-      ! -f "$config/qs/core/Activation.js" ||
-      ! -f "$config/qs/modules/emoji/EmojiPicker.qml" || ! -f "$config/qs/scripts/clipboard.py" ]]; then
-    print_error "Current Onyxshell helpers missing. Skipping sync to protect the repository."
+if ! command -v rsync >/dev/null 2>&1; then
+    echo "rsync is required but not installed. Aborting." >&2
     exit 1
 fi
 
-# Never import shared desktop settings or generated terminal palettes.
-for dir in hypr qs; do
-    rsync -av --delete --exclude=/onyx/ --exclude=/c_tools/ --exclude=__pycache__/ \
-        --exclude='test_*.qml' --exclude=current_wallpaper --exclude=user_settings.json --exclude=/lua/overrides.lua --exclude=/monitors.local.lua \
-        --exclude=/config/hypridle.conf --exclude=/theme/colors.lua --exclude=/theme/hyprlock-colors.conf --exclude=/colors.json \
-        "$config/$dir/" "$REPO_DIR/.config/$dir/"
-done
-for dir in kitty fish fastfetch matugen; do
-    rsync -av --exclude=matugen_colors.fish --exclude=kitty-colors.conf \
-        "$private/$dir/" "$REPO_DIR/.config/$dir/"
-done
-cp "$private/starship.toml" "$REPO_DIR/.config/starship.toml"
-portal=xdg-desktop-portal/hyprland-portals.conf
-cp "$config/$portal" "$REPO_DIR/.config/$portal"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+config="$HOME/.config"
+private="$config/hypr/onyx"
 
-echo ""
-echo -e "${GREEN}✨ Dotfiles synchronization completed successfully!${RESET}"
-echo ""
+if [[ ! -d "$REPO_DIR/.config/hypr" || ! -d "$REPO_DIR/.config/qs" ]]; then
+    echo "Repository configs missing. Aborting." >&2
+    exit 1
+fi
+
+rsync_opts=(-av)
+if (( DRY_RUN )); then
+    rsync_opts+=(--dry-run)
+    echo "Dry run mode — no files will be modified."
+else
+    mkdir -p "$config/hypr" "$config/qs" "$private" "$config/xdg-desktop-portal"
+fi
+
+# Keep personal state, overrides and generated palettes intact.
+for dir in hypr qs; do
+    rsync "${rsync_opts[@]}" --delete --exclude=/onyx/ --exclude=__pycache__/ \
+        --exclude='test_*.qml' --exclude=current_wallpaper --exclude=user_settings.json \
+        --exclude=/lua/overrides.lua --exclude=/monitors.local.lua \
+        --exclude=/config/hypridle.conf --exclude=/theme/colors.lua \
+        --exclude=/theme/hyprlock-colors.conf --exclude=/colors.json \
+        "$REPO_DIR/.config/$dir/" "$config/$dir/"
+done
+
+for dir in kitty fish fastfetch matugen; do
+    if (( ! DRY_RUN )); then
+        mkdir -p "$private/$dir"
+    fi
+    rsync "${rsync_opts[@]}" --exclude=matugen_colors.fish --exclude=kitty-colors.conf \
+        "$REPO_DIR/.config/$dir/" "$private/$dir/"
+done
+
+if (( DRY_RUN )); then
+    echo "Would copy starship.toml -> $private/starship.toml"
+    echo "Would copy hyprland-portals.conf -> $config/xdg-desktop-portal/hyprland-portals.conf"
+    echo "Dry run complete."
+    exit 0
+fi
+
+cp "$REPO_DIR/.config/starship.toml" "$private/starship.toml"
+cp "$REPO_DIR/.config/xdg-desktop-portal/hyprland-portals.conf" "$config/xdg-desktop-portal/hyprland-portals.conf"
+
+chmod +x "$config/hypr/scripts/"* 2>/dev/null || true
+chmod +x "$config/qs/scripts/"* 2>/dev/null || true
+
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" && -x "$config/hypr/scripts/reload.sh" ]]; then
+    "$config/hypr/scripts/reload.sh"
+fi
+
+echo "Applied Onyxshell configs to $config."

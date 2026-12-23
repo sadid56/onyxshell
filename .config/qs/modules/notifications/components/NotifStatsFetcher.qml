@@ -8,6 +8,8 @@ import Quickshell.Services.UPower
 Item {
     id: stats
 
+    signal brightnessRequested(int value)
+    signal nightLightRequested(int value, bool enabled)
     required property bool active
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
@@ -77,7 +79,7 @@ Item {
     function setBrightness(value) {
         if (!device) return;
         brightness = value;
-        if (root?.osdPopup) root.osdPopup.showBrightness(value);
+        brightnessRequested(value);
         brightnessDelay.restart();
     }
 
@@ -140,7 +142,7 @@ Item {
     function setNightLight(enabled, value) {
         nightLightEnabled = enabled;
         nightLightValue = Math.round(value);
-        if (root?.osdPopup) root.osdPopup.showNightLight(nightLightValue, enabled);
+        nightLightRequested(nightLightValue, enabled);
         nightDelay.restart();
     }
 

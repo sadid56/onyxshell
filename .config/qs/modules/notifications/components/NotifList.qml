@@ -7,13 +7,13 @@ ListView {
     id: appNotifsList
     Layout.fillWidth: true
     Layout.fillHeight: true
-    spacing: Design.space.compact
+    spacing: Tokens.space.compact
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     flickDeceleration: 1600
     maximumFlickVelocity: 2800
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var activeNotifsModel: []
     property var expandedGroupsMap: ({})
 
@@ -99,8 +99,8 @@ ListView {
         id: smoothScrollAnim
         target: appNotifsList
         property: "contentY"
-        duration: Design.motion.normal
-        easing.type: Design.motion.enter
+        duration: Tokens.motion.normal
+        easing.type: Tokens.motion.enter
     }
 
     delegate: NotifGroupCard {

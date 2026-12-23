@@ -14,7 +14,7 @@ Item {
     visible: expanded || opacity > 0.01
     clip: true
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property bool expanded: false
     property string mode: "output"
 
@@ -61,30 +61,30 @@ Item {
         }
     }
 
-    Behavior on implicitHeight { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
-    Behavior on opacity { NumberAnimation { duration: Design.motion.fast } }
+    Behavior on implicitHeight { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+    Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast } }
 
     Rectangle {
         id: cardWrapper
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        implicitHeight: deviceCol.implicitHeight + Design.space.compact * 2
-        radius: Design.radius.panel
+        implicitHeight: deviceCol.implicitHeight + Tokens.space.compact * 2
+        radius: Tokens.radius.panel
         color: Qt.alpha(deviceListRoot.theme.getColor("surfaceVariant"), 0.38)
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(deviceListRoot.theme.getColor("outlineVariant"), 0.22)
 
         ColumnLayout {
             id: deviceCol
             anchors.fill: parent
-            anchors.margins: Design.space.compact
-            spacing: Design.space.xs
+            anchors.margins: Tokens.space.compact
+            spacing: Tokens.space.xs
 
             UI.Typography {
                 visible: deviceListRoot.devices.length === 0
                 Layout.fillWidth: true
-                Layout.margins: Design.space.sm
+                Layout.margins: Tokens.space.sm
                 theme: deviceListRoot.theme
                 text: deviceListRoot.isInput ? "No audio inputs found" : "No audio outputs found"
                 variant: "bodySmall"
@@ -98,7 +98,7 @@ Item {
                 delegate: Rectangle {
                     id: deviceItem
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 40
+                    Layout.preferredHeight: Tokens.list.deviceRow
                     radius: height / 2
                     readonly property bool isDefault: deviceListRoot.isDefaultDevice(modelData)
                     color: isDefault
@@ -109,13 +109,13 @@ Item {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Design.space.tight
-                        anchors.rightMargin: Design.space.md
-                        spacing: Design.space.compact
+                        anchors.leftMargin: Tokens.space.tight
+                        anchors.rightMargin: Tokens.space.md
+                        spacing: Tokens.space.compact
 
                         Rectangle {
-                            width: 28
-                            height: 28
+                            width: Tokens.control.button
+                            height: Tokens.control.button
                             radius: height / 2
                             color: deviceItem.isDefault
                                 ? Qt.alpha(deviceListRoot.theme.getColor("onPrimary"), 0.16)
@@ -124,7 +124,7 @@ Item {
 
                             UI.Icon {
                                 anchors.centerIn: parent
-                                size: Design.icon.sm
+                                size: Tokens.icon.sm
                                 icon: deviceListRoot.deviceIcon(modelData)
                                 color: deviceItem.isDefault
                                     ? deviceListRoot.theme.getColor("onPrimary")
@@ -146,7 +146,7 @@ Item {
 
                         UI.Icon {
                             visible: deviceItem.isDefault
-                            size: Design.icon.sm
+                            size: Tokens.icon.sm
                             icon: "actions/check.svg"
                             color: deviceListRoot.theme.getColor("onPrimary")
                         }

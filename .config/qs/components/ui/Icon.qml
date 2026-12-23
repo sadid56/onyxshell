@@ -9,15 +9,15 @@ Item {
 
     property string icon: ""
     property string source: ""
-    property int size: Design.icon.md
+    property int size: Tokens.icon.md
     property color color: "transparent"
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     implicitWidth: size
     implicitHeight: size
     width: size
     height: size
 
-    readonly property string resolvedSource: shellConfig.getIcon(icon !== "" ? icon : source)
+    readonly property string resolvedSource: UiIcons.getIcon(icon !== "" ? icon : source)
 
     readonly property bool hasColorization: color !== "transparent" && color.a > 0
 

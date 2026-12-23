@@ -9,7 +9,7 @@ import "../../../design"
 Item {
     id: entryDelegate
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var itemModel
     property var popupWindow
     property var menuOpener
@@ -46,23 +46,23 @@ Item {
         return true;
     }
 
-    width: parent ? parent.width : 200
-    height: isSeparator ? 9 : 38
+    width: parent ? parent.width : Tokens.list.fallbackWidth
+    height: isSeparator ? 9 : Tokens.list.trayRow
 
     opacity: (!isItemEnabled && !isSeparator) ? 0.45 : 1.0
 
     Rectangle {
         id: highlightBg
         anchors.fill: parent
-        radius: Design.radius.md
+        radius: Tokens.radius.md
         visible: false
     }
 
     Rectangle {
         visible: entryDelegate.isSeparator
         anchors.centerIn: parent
-        width: parent.width - 12
-        height: 1
+        width: parent.width - Tokens.space.md
+        height: Tokens.space.hairline
         color: entryDelegate.theme.getColor("outlineVariant")
         opacity: 0.25
         z: 1
@@ -71,19 +71,19 @@ Item {
     Item {
         id: iconContainer
         anchors.left: parent.left
-        anchors.leftMargin: Design.space.sm
+        anchors.leftMargin: Tokens.space.sm
         anchors.verticalCenter: parent.verticalCenter
-        width: entryDelegate.hasIcon ? 16 : 0
-        height: 16
+        width: entryDelegate.hasIcon ? Tokens.icon.md : 0
+        height: Tokens.icon.md
         visible: entryDelegate.hasIcon && !entryDelegate.isSeparator
         z: 2
 
         IconImage {
             anchors.centerIn: parent
-            width: 14
-            height: 14
+            width: Tokens.icon.sm
+            height: Tokens.icon.sm
             visible: entryDelegate.isCheckmark && entryDelegate.itemModel && entryDelegate.itemModel.checkState === Qt.Checked
-            source: shellConfig.getIcon("actions/check.svg")
+            source: UiIcons.getIcon("actions/check.svg")
             layer.enabled: true
             layer.effect: MultiEffect {
                 colorization: 1.0
@@ -93,8 +93,8 @@ Item {
 
         Rectangle {
             anchors.centerIn: parent
-            width: 6
-            height: 6
+            width: Tokens.space.tight
+            height: Tokens.space.tight
             radius: height / 2
             visible: entryDelegate.isRadio && entryDelegate.itemModel && entryDelegate.itemModel.checkState === Qt.Checked
             color: entryDelegate.theme.getColor("primary")
@@ -102,8 +102,8 @@ Item {
 
         IconImage {
             anchors.centerIn: parent
-            width: 14
-            height: 14
+            width: Tokens.icon.sm
+            height: Tokens.icon.sm
             visible: !entryDelegate.hasToggle && entryDelegate.itemModel && Boolean(entryDelegate.itemModel.icon)
             source: {
                 if (!entryDelegate.itemModel || !entryDelegate.itemModel.icon) return "";
@@ -116,9 +116,9 @@ Item {
 
     UI.Typography {
         anchors.left: entryDelegate.hasIcon ? iconContainer.right : parent.left
-        anchors.leftMargin: entryDelegate.hasIcon ? 8 : 10
+        anchors.leftMargin: entryDelegate.hasIcon ? Tokens.space.sm : Tokens.space.compact
         anchors.right: chevronIcon.visible ? chevronIcon.left : parent.right
-        anchors.rightMargin: Design.space.compact
+        anchors.rightMargin: Tokens.space.compact
         anchors.verticalCenter: parent.verticalCenter
         text: (entryDelegate.itemModel && entryDelegate.itemModel.text) ? entryDelegate.itemModel.text.replace(/&/g, "").trim() : ""
         variant: "labelMedium"
@@ -132,12 +132,12 @@ Item {
     IconImage {
         id: chevronIcon
         anchors.right: parent.right
-        anchors.rightMargin: Design.space.compact
+        anchors.rightMargin: Tokens.space.compact
         anchors.verticalCenter: parent.verticalCenter
-        width: 10
-        height: 10
+        width: Tokens.space.compact
+        height: Tokens.space.compact
         visible: !entryDelegate.isSeparator && entryDelegate.itemModel && Boolean(entryDelegate.itemModel.hasChildren)
-        source: shellConfig.getIcon("actions/chevron-right.svg")
+        source: UiIcons.getIcon("actions/chevron-right.svg")
         layer.enabled: true
         layer.effect: MultiEffect {
             colorization: 1.0

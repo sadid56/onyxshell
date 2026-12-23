@@ -7,9 +7,9 @@ import "../../../design"
 ColumnLayout {
     id: notifAppsRoot
     Layout.fillWidth: true
-    spacing: Design.space.sm
+    spacing: Tokens.space.sm
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var settingsService
     property var appService
 
@@ -67,8 +67,8 @@ ColumnLayout {
         theme: notifAppsRoot.theme
         horizontal: true
         Layout.fillWidth: true
-        Layout.topMargin: Design.space.sm
-        Layout.bottomMargin: Design.space.xs
+        Layout.topMargin: Tokens.space.sm
+        Layout.bottomMargin: Tokens.space.xs
     }
 
     UI.Typography {
@@ -81,7 +81,7 @@ ColumnLayout {
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: Design.space.xs
+        spacing: Tokens.space.xs
 
         Repeater {
             model: notifAppsRoot.notifApps
@@ -89,8 +89,8 @@ ColumnLayout {
             delegate: Rectangle {
                 id: appRow
                 Layout.fillWidth: true
-                implicitHeight: 44
-                radius: Design.radius.md
+                implicitHeight: Tokens.list.settingRow
+                radius: Tokens.radius.md
                 readonly property bool isMuted: {
                     const settings = notifAppsRoot.settingsService;
                     if (!settings) return false;
@@ -104,20 +104,20 @@ ColumnLayout {
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: Design.space.md
-                    anchors.rightMargin: Design.space.md
-                    spacing: Design.space.md
+                    anchors.leftMargin: Tokens.space.md
+                    anchors.rightMargin: Tokens.space.md
+                    spacing: Tokens.space.md
 
                     IconImage {
-                        width: 22
-                        height: 22
+                        width: Tokens.icon.largePlus
+                        height: Tokens.icon.largePlus
                         source: modelData.icon || ""
                         visible: (modelData.icon || "") !== ""
                         Layout.alignment: Qt.AlignVCenter
                     }
 
                     UI.Icon {
-                        size: Design.icon.lg
+                        size: Tokens.icon.lg
                         icon: "system/default-app.svg"
                         visible: (modelData.icon || "") === ""
                         color: notifAppsRoot.theme.getColor("onSurfaceVariant")
@@ -134,33 +134,10 @@ ColumnLayout {
                         Layout.alignment: Qt.AlignVCenter
                     }
 
-                    // M3 pill switch (ON = notifications enabled, OFF = muted)
-                    Rectangle {
-                        Layout.preferredWidth: 44
-                        Layout.preferredHeight: 24
+                    UI.SwitchIndicator {
                         Layout.alignment: Qt.AlignVCenter
-                        radius: height / 2
-                        color: appRow.allowed
-                            ? notifAppsRoot.theme.getColor("primary")
-                            : "transparent"
-                        border.width: appRow.allowed ? 0 : 1.5
-                        border.color: Qt.alpha(notifAppsRoot.theme.getColor("outline"), 0.75)
-
-                        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
-
-                        Rectangle {
-                            width: appRow.allowed ? 18 : 14
-                            height: width
-                            radius: width / 2
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: appRow.allowed ? (parent.width - width - 3) : 5
-                            color: appRow.allowed
-                                ? notifAppsRoot.theme.getColor("onPrimary")
-                                : notifAppsRoot.theme.getColor("outline")
-
-                            Behavior on x { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
-                            Behavior on width { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
-                        }
+                        theme: notifAppsRoot.theme
+                        checked: appRow.allowed
                     }
                 }
 

@@ -10,9 +10,9 @@ import "../../design"
 Popup {
     id: calWindow
 
-    popupWidth: 480
-    popupHeight: 470
-    contentMargin: Design.space.lg
+    popupWidth: Tokens.panel.wide
+    popupHeight: Tokens.panel.calendarHeight
+    contentMargin: Tokens.space.lg
 
     property date today: new Date()
     property date selectedDate: new Date()
@@ -125,16 +125,16 @@ Popup {
 
     Item {
         Layout.fillWidth: true
-        Layout.preferredHeight: 46
-        Layout.leftMargin: Design.space.xs
-        Layout.rightMargin: Design.space.xs
+        Layout.preferredHeight: Tokens.calendar.row
+        Layout.leftMargin: Tokens.space.xs
+        Layout.rightMargin: Tokens.space.xs
 
         ColumnLayout {
             anchors.left: parent.left
             anchors.right: headerActions.left
-            anchors.rightMargin: Design.space.sm
+            anchors.rightMargin: Tokens.space.sm
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Design.space.hairline
+            spacing: Tokens.space.hairline
 
             UI.Typography {
                 id: selectedFullDateText
@@ -143,7 +143,7 @@ Popup {
                 text: calWindow.monthNames[calWindow.displayedMonth] + " " + calWindow.displayedYear
                 variant: "titleMedium"
                 font.bold: true
-                font.pixelSize: Design.typeScale.titleMedium
+                font.pixelSize: Tokens.typeScale.titleMedium
                 colorRole: "onSurface"
                 elide: Text.ElideRight
             }
@@ -163,14 +163,14 @@ Popup {
             id: headerActions
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Design.space.sm
+            spacing: Tokens.space.sm
 
             // Quick "Today" tonal pill (shown when viewing another month or date)
             Rectangle {
                 visible: !calWindow.isTodaySelected || calWindow.displayedMonth !== calWindow.today.getMonth() || calWindow.displayedYear !== calWindow.today.getFullYear()
                 anchors.verticalCenter: parent.verticalCenter
-                width: todayLabel.implicitWidth + 24
-                height: 36
+                width: todayLabel.implicitWidth + Tokens.space.xxl
+                height: Tokens.control.field
                 radius: height / 2
                 color: todayMouse.containsMouse
                     ? calWindow.theme.getColor("primary")
@@ -200,21 +200,21 @@ Popup {
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: navRow.implicitWidth + 8
-                height: 40
+                height: Tokens.control.input
                 radius: height / 2
                 color: Qt.alpha(calWindow.theme.getColor("surfaceVariant"), 0.55)
 
                 RowLayout {
                     id: navRow
                     anchors.centerIn: parent
-                    spacing: Design.space.xs
+                    spacing: Tokens.space.xs
 
                     UI.IconButton {
                         theme: calWindow.theme
                         icon: "actions/chevron-left.svg"
                         accessibleName: "Previous month"
-                        size: 34
-                        iconSize: Design.icon.md
+                        size: Tokens.control.standard
+                        iconSize: Tokens.icon.md
                         radius: height / 2
                         onClicked: calWindow.navigateMonth(-1)
                     }
@@ -223,8 +223,8 @@ Popup {
                         theme: calWindow.theme
                         icon: "actions/chevron-right.svg"
                         accessibleName: "Next month"
-                        size: 34
-                        iconSize: Design.icon.md
+                        size: Tokens.control.standard
+                        iconSize: Tokens.icon.md
                         radius: height / 2
                         onClicked: calWindow.navigateMonth(1)
                     }
@@ -236,16 +236,16 @@ Popup {
     Rectangle {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        radius: Design.radius.card
+        radius: Tokens.radius.card
         color: Qt.alpha(calWindow.theme.getColor("surfaceVariant"), 0.24)
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(calWindow.theme.getColor("outlineVariant"), 0.22)
         clip: true
 
         Item {
             id: gridViewport
             anchors.fill: parent
-            anchors.margins: Design.space.sm
+            anchors.margins: Tokens.space.sm
             clip: true
 
             ParallelAnimation {
@@ -255,16 +255,16 @@ Popup {
                     property: "x"
                     from: calWindow.slideDir * 56
                     to: 0
-                    duration: Design.motion.normal
-                    easing.type: Design.motion.enter
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.enter
                 }
                 NumberAnimation {
                     target: gridContainer
                     property: "opacity"
                     from: 0.2
                     to: 1.0
-                    duration: Design.motion.fast
-                    easing.type: Design.motion.standard
+                    duration: Tokens.motion.fast
+                    easing.type: Tokens.motion.standard
                 }
             }
 

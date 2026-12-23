@@ -5,20 +5,20 @@ import "../../design"
 
 Item {
     id: dropdownRoot
-    implicitWidth: 160
-    implicitHeight: 36
-    height: 36
+    implicitWidth: Tokens.control.dropdownWidth
+    implicitHeight: Tokens.control.field
+    height: Tokens.control.field
     z: expanded ? 100 : 0
-    opacity: enabled ? 1.0 : Design.disabledOpacity
+    opacity: enabled ? 1.0 : Tokens.disabledOpacity
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property string placeholder: "Select..."
     property string accessibleName: placeholder
     property var options: [] // [{ label: "60 Hz", value: "..." }]
     property var currentValue: null
     property bool expanded: false
-    property int maxMenuHeight: 240
-    property int itemHeight: 34
+    property int maxMenuHeight: Tokens.control.menuLimit
+    property int itemHeight: Tokens.control.standard
 
     signal selected(var value)
 
@@ -41,7 +41,7 @@ Item {
     Rectangle {
         id: triggerRect
         anchors.fill: parent
-        radius: dropdownRoot.expanded ? Design.radius.md : height / 2
+        radius: dropdownRoot.expanded ? Tokens.radius.md : height / 2
         color: triggerArea.containsMouse
             ? Qt.alpha(dropdownRoot.theme.getColor("surfaceVariant"), 0.92)
             : Qt.alpha(dropdownRoot.theme.getColor("surfaceVariant"), 0.58)
@@ -54,9 +54,9 @@ Item {
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: Design.space.md
-            anchors.rightMargin: Design.space.compact
-            spacing: Design.space.sm
+            anchors.leftMargin: Tokens.space.md
+            anchors.rightMargin: Tokens.space.compact
+            spacing: Tokens.space.sm
 
             Typography {
                 Layout.fillWidth: true
@@ -71,18 +71,19 @@ Item {
             }
 
             Icon {
-                size: Design.icon.sm
+                size: Tokens.icon.sm
                 icon: "actions/chevron-down.svg"
                 color: dropdownRoot.expanded
                     ? dropdownRoot.theme.getColor("primary")
                     : dropdownRoot.theme.getColor("onSurfaceVariant")
                 rotation: dropdownRoot.expanded ? 180 : 0
-                Behavior on rotation { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
+                Behavior on rotation { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
             }
         }
 
         ActionArea {
             id: triggerArea
+            highlight: dropdownRoot.theme.getColor("primary")
             anchors.fill: parent
             label: dropdownRoot.accessibleName
             enabled: dropdownRoot.enabled && (dropdownRoot.options && dropdownRoot.options.length > 0)
@@ -95,38 +96,38 @@ Item {
         id: menuPanel
         visible: dropdownRoot.expanded
         x: 0
-        y: triggerRect.height + Design.space.xs
+        y: triggerRect.height + Tokens.space.xs
         width: triggerRect.width
-        height: Math.min(dropdownRoot.maxMenuHeight, menuList.contentHeight + Design.space.xs * 2)
+        height: Math.min(dropdownRoot.maxMenuHeight, menuList.contentHeight + Tokens.space.xs * 2)
         z: 101
-        radius: Design.radius.card
+        radius: Tokens.radius.card
         color: dropdownRoot.theme.getColor("surface")
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(dropdownRoot.theme.getColor("outlineVariant"), 0.45)
         clip: true
 
-        layer.enabled: Design.shadowsEnabled && menuPanel.visible
+        layer.enabled: Tokens.shadowsEnabled && menuPanel.visible
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: Qt.alpha(dropdownRoot.theme.getColor("shadow"), 0.4)
             shadowBlur: 0.75
-            shadowVerticalOffset: 6
+            shadowVerticalOffset: Tokens.space.tight
         }
 
         ListView {
             id: menuList
             anchors.fill: parent
-            anchors.margins: Design.space.xs
+            anchors.margins: Tokens.space.xs
             model: dropdownRoot.options || []
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            spacing: Design.space.micro
+            spacing: Tokens.space.micro
 
             delegate: Rectangle {
                 id: optionItem
                 width: menuList.width
                 height: dropdownRoot.itemHeight
-                radius: Design.radius.control
+                radius: Tokens.radius.control
                 readonly property bool isCurrent: modelData && String(modelData.value) === String(dropdownRoot.currentValue)
                 color: {
                     if (isCurrent)
@@ -138,9 +139,9 @@ Item {
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: Design.space.md
-                    anchors.rightMargin: Design.space.md
-                    spacing: Design.space.sm
+                    anchors.leftMargin: Tokens.space.md
+                    anchors.rightMargin: Tokens.space.md
+                    spacing: Tokens.space.sm
 
                     Typography {
                         Layout.fillWidth: true
@@ -156,7 +157,7 @@ Item {
 
                     Icon {
                         visible: optionItem.isCurrent
-                        size: Design.icon.sm
+                        size: Tokens.icon.sm
                         icon: "actions/check.svg"
                         color: dropdownRoot.theme.getColor("onPrimary")
                     }
@@ -164,6 +165,7 @@ Item {
 
                 ActionArea {
                     id: optionArea
+                    highlight: dropdownRoot.theme.getColor("primary")
                     anchors.fill: parent
                     label: modelData ? String(modelData.label || "") : ""
                     onActivated: {

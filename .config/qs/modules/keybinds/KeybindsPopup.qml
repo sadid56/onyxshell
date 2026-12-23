@@ -15,7 +15,7 @@ LayerWindow {
     property bool active: false
     visible: active || modalCard.opacity > 0.01
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var shortcuts: []
     property bool loaded: false
 
@@ -60,7 +60,7 @@ LayerWindow {
         anchors.fill: parent
         color: Qt.alpha(kbPopup.theme.getColor("shadow"), 0.35)
         opacity: kbPopup.active ? 1.0 : 0.0
-        Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.standard } }
+        Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.standard } }
 
         MouseArea {
             anchors.fill: parent
@@ -71,11 +71,11 @@ LayerWindow {
     Rectangle {
         id: modalCard
         anchors.centerIn: parent
-        width: Math.max(1, Math.min(parent.width - 2 * Design.space.xxl, 700))
-        height: Math.max(1, Math.min(parent.height - 2 * Design.space.section, 560))
-        radius: Design.radius.dialog
+        width: Math.max(1, Math.min(parent.width - 2 * Tokens.space.xxl, Tokens.panel.keysWidth))
+        height: Math.max(1, Math.min(parent.height - 2 * Tokens.space.section, Tokens.panel.keysHeight))
+        radius: Tokens.radius.dialog
         color: kbPopup.theme.getColor("surface")
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(kbPopup.theme.getColor("outlineVariant"), 0.35)
         clip: true
         focus: true
@@ -83,30 +83,30 @@ LayerWindow {
 
         opacity: kbPopup.active ? 1.0 : 0.0
         scale: kbPopup.active ? 1.0 : 0.95
-        Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.standard } }
-        Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.standard } }
+        Behavior on scale { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
 
         layer.enabled: kbPopup.visible
         layer.effect: MultiEffect {
             shadowEnabled: kbPopup.active
-            shadowColor: "#75000000"
+            shadowColor: Tokens.strongShadow
             shadowBlur: 1.0
-            shadowVerticalOffset: 10
+            shadowVerticalOffset: Tokens.space.compact
         }
 
         MouseArea { anchors.fill: parent }
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Design.space.inset
-            spacing: Design.space.md
+            anchors.margins: Tokens.space.inset
+            spacing: Tokens.space.md
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Design.space.sm
+                spacing: Tokens.space.sm
 
                 UI.Icon {
-                    size: Design.icon.lg
+                    size: Tokens.icon.lg
                     icon: "system/keyboard.svg"
                     color: kbPopup.theme.getColor("primary")
                 }
@@ -121,9 +121,9 @@ LayerWindow {
                 }
 
                 Rectangle {
-                    implicitHeight: 24
-                    implicitWidth: hintLabel.implicitWidth + 14
-                    radius: Design.radius.sm
+                    implicitHeight: Tokens.control.small
+                    implicitWidth: hintLabel.implicitWidth + Tokens.space.inset
+                    radius: Tokens.radius.sm
                     color: Qt.alpha(kbPopup.theme.getColor("surfaceVariant"), 0.65)
 
                     UI.Typography {
@@ -141,8 +141,8 @@ LayerWindow {
                     theme: kbPopup.theme
                     icon: "actions/dismiss.svg"
                     accessibleName: "Close shortcuts"
-                    buttonSize: 32
-                    iconSize: Design.icon.md
+                    buttonSize: Tokens.targetSize
+                    iconSize: Tokens.icon.md
                     onClicked: kbPopup.active = false
                 }
             }
@@ -162,25 +162,25 @@ LayerWindow {
                 visible: kbPopup.groupedShortcuts.length > 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                contentHeight: groupsCol.implicitHeight + Design.space.md
+                contentHeight: groupsCol.implicitHeight + Tokens.space.md
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
 
                 ColumnLayout {
                     id: groupsCol
                     width: listFlick.width
-                    spacing: Design.space.lg
+                    spacing: Tokens.space.lg
 
                     Repeater {
                         model: kbPopup.groupedShortcuts
 
                         delegate: ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: Design.space.xs
+                            spacing: Tokens.space.xs
 
                             UI.Typography {
                                 Layout.fillWidth: true
-                                Layout.bottomMargin: Design.space.micro
+                                Layout.bottomMargin: Tokens.space.micro
                                 theme: kbPopup.theme
                                 text: modelData.group
                                 variant: "labelLarge"
@@ -190,8 +190,8 @@ LayerWindow {
 
                             Rectangle {
                                 Layout.fillWidth: true
-                                implicitHeight: itemsCol.implicitHeight + Design.space.sm * 2
-                                radius: Design.radius.card
+                                implicitHeight: itemsCol.implicitHeight + Tokens.space.sm * 2
+                                radius: Tokens.radius.card
                                 color: Qt.alpha(kbPopup.theme.getColor("surfaceVariant"), 0.32)
 
                                 ColumnLayout {
@@ -199,16 +199,16 @@ LayerWindow {
                                     anchors.left: parent.left
                                     anchors.right: parent.right
                                     anchors.top: parent.top
-                                    anchors.margins: Design.space.sm
-                                    spacing: Design.space.xs
+                                    anchors.margins: Tokens.space.sm
+                                    spacing: Tokens.space.xs
 
                                     Repeater {
                                         model: modelData.items
 
                                         delegate: RowLayout {
                                             Layout.fillWidth: true
-                                            Layout.preferredHeight: 32
-                                            spacing: Design.space.compact
+                                            Layout.preferredHeight: Tokens.targetSize
+                                            spacing: Tokens.space.compact
 
                                             UI.Typography {
                                                 Layout.fillWidth: true
@@ -220,11 +220,11 @@ LayerWindow {
                                             }
 
                                             Rectangle {
-                                                Layout.preferredHeight: 24
-                                                implicitWidth: keyLabel.implicitWidth + 14
-                                                radius: Design.radius.sm
+                                                Layout.preferredHeight: Tokens.control.small
+                                                implicitWidth: keyLabel.implicitWidth + Tokens.space.inset
+                                                radius: Tokens.radius.sm
                                                 color: Qt.alpha(kbPopup.theme.getColor("surfaceVariant"), 0.85)
-                                                border.width: 1
+                                                border.width: Tokens.space.hairline
                                                 border.color: Qt.alpha(kbPopup.theme.getColor("outlineVariant"), 0.3)
 
                                                 UI.Typography {

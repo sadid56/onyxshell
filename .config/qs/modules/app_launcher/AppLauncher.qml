@@ -14,22 +14,22 @@ import "../../design"
 Popup {
     id: launcherWindow
 
-    popupWidth: 580
+    popupWidth: Tokens.panel.launcherWidth
 
-    readonly property int chromeHeight: 140
-    readonly property int itemRowHeight: 52
+    readonly property int chromeHeight: Tokens.list.chrome
+    readonly property int itemRowHeight: Tokens.list.row
     readonly property int maxVisibleItems: 8
     popupHeight: (allApps.length === 0)
         ? (chromeHeight + 5 * itemRowHeight)
         : (dynamicAppsModel.count === 0
-            ? 310
+            ? Tokens.list.emptyHeight
             : (chromeHeight + Math.min(maxVisibleItems, dynamicAppsModel.count) * itemRowHeight))
 
     closeOnHoverOutside: false
     contentRectX: Math.round((safeWidth - fittedWidth) / 2)
 
     property string searchQuery: ""
-    property var appService: (root?.appService) ? root.appService : null
+    property var appService: null
     property var allApps: (appService && appService.apps && appService.apps.length > 0) ? appService.apps : []
 
     ListModelUtils { id: modelUtils }
@@ -146,16 +146,16 @@ Popup {
         id: mainLayout
         Layout.fillWidth: true
         Layout.fillHeight: true
-        spacing: Design.space.sm
+        spacing: Tokens.space.sm
 
         UI.Input {
             id: searchInput
             Layout.fillWidth: true
-            Layout.leftMargin: Design.space.micro
-            Layout.rightMargin: Design.space.micro
+            Layout.leftMargin: Tokens.space.micro
+            Layout.rightMargin: Tokens.space.micro
             theme: launcherWindow.theme
             placeholder: "Search applications or commands..."
-            icon: shellConfig.getIcon("actions/search.svg")
+            icon: UiIcons.getIcon("actions/search.svg")
             onTextChanged: launcherWindow.searchQuery = text
             onEscapePressed: launcherWindow.active = false
             onReturnPressed: {
@@ -181,9 +181,9 @@ Popup {
             Layout.fillWidth: true
             Layout.leftMargin: -2
             Layout.rightMargin: -2
-            Layout.topMargin: Design.space.tight
-            Layout.bottomMargin: Design.space.tight
-            height: 1
+            Layout.topMargin: Tokens.space.tight
+            Layout.bottomMargin: Tokens.space.tight
+            height: Tokens.space.hairline
             color: launcherWindow.theme.getColor("outlineVariant")
             opacity: 0.35
         }
@@ -194,11 +194,11 @@ Popup {
             Layout.fillHeight: true
             theme: launcherWindow.theme
             count: 5
-            itemHeight: 48
-            itemRadius: 12
-            iconSize: 34
-            iconRadius: 9
-            spacing: Design.space.xs
+            itemHeight: Tokens.list.largePlaceholder
+            itemRadius: Tokens.radius.md
+            iconSize: Tokens.icon.launcher
+            iconRadius: Tokens.radius.sm
+            spacing: Tokens.space.xs
             visible: launcherWindow.allApps.length === 0
         }
 
@@ -221,9 +221,9 @@ Popup {
                 anchors.fill: parent
                 theme: launcherWindow.theme
                 model: dynamicAppsModel
-                spacing: Design.space.xs
-                pillMargin: 4
-                pillRadius: 16
+                spacing: Tokens.space.xs
+                pillMargin: Tokens.space.xs
+                pillRadius: Tokens.radius.panel
                 pillColor: launcherWindow.theme.getColor("secondaryContainer")
 
                 delegate: Components.AppListItem {

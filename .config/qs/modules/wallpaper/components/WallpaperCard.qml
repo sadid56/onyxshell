@@ -11,25 +11,25 @@ Item {
     property var wallpaperWindow
     property var wallpapersListInst
 
-    width: 280
-    height: 180
+    width: Tokens.artwork.wallpaperWidth
+    height: Tokens.artwork.wallpaperHeight
     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 
     readonly property bool isSelected: Boolean((wallpapersListInst && wallpapersListInst.currentIndex === index) || ListView.isCurrentItem)
     readonly property bool isHovered: mouseArea ? mouseArea.containsMouse : false
 
-    scale: !Design.animated ? 1 : isSelected ? 1.05 : (isHovered ? 1.02 : 1.0)
+    scale: !Tokens.animated ? 1 : isSelected ? 1.05 : (isHovered ? 1.02 : 1.0)
     opacity: isSelected ? 1.0 : (isHovered ? 0.9 : 0.75)
     z: isSelected ? 5 : (isHovered ? 2 : 1)
 
-    Behavior on scale { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
-    Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
+    Behavior on scale { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
+    Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
 
     ClippingRectangle {
         id: cardBg
         anchors.fill: parent
-        radius: Design.radius.panel
-        color: (wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("surfaceVariant") : "#24232a"
+        radius: Tokens.radius.panel
+        color: (wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("surfaceVariant") : Tokens.fallback.variant
 
         Image {
             anchors.fill: parent
@@ -46,22 +46,22 @@ Item {
             anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            height: 42
+            height: Tokens.artwork.wallpaperCaption
             gradient: Gradient {
                 GradientStop { position: 0.0; color: "transparent" }
-                GradientStop { position: 1.0; color: "#d0000000" }
+                GradientStop { position: 1.0; color: Tokens.fallback.captionShade }
             }
 
             UI.Typography {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                anchors.margins: Design.space.compact
+                anchors.margins: Tokens.space.compact
                 theme: wallpaperWindow ? wallpaperWindow.theme : null
                 text: modelData ? modelData.name : ""
                 variant: "labelMedium"
                 font.bold: cardRoot.isSelected
-                color: "#ffffff"
+                color: Tokens.fallback.white
                 elide: Text.ElideRight
             }
         }
@@ -70,16 +70,16 @@ Item {
     Rectangle {
         id: selectionRing
         anchors.fill: parent
-        radius: Design.radius.panel
+        radius: Tokens.radius.panel
         color: "transparent"
         border.width: cardRoot.isSelected ? 3 : (cardRoot.isHovered ? 2 : 0)
         border.color: cardRoot.isSelected
-            ? ((wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("primary") : "#ffb3b4")
-            : ((wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("outlineVariant") : "#ffffff50")
+            ? ((wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("primary") : Tokens.fallback.primary)
+            : ((wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("outlineVariant") : Tokens.fallback.outline)
         z: 10
 
-        Behavior on border.width { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
-        Behavior on border.color { ColorAnimation { duration: Design.motion.normal; easing.type: Design.motion.standard } }
+        Behavior on border.width { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+        Behavior on border.color { ColorAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.standard } }
     }
 
     MouseArea {

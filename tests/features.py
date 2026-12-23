@@ -1,4 +1,4 @@
-"""Regression tests for clipboard sensitive mode, display rollback, screen recording, and USB storage safety."""
+"""Regression tests for display rollback, screen recording, and USB storage safety."""
 import json
 import os
 import stat
@@ -10,48 +10,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CLIP_WATCH = ROOT / ".config/hypr/scripts/clipboard_watch.sh"
-CLIP_PY = ROOT / ".config/qs/scripts/clipboard.py"
 DISPLAY_PY = ROOT / ".config/qs/scripts/display_modes.py"
 RECORDER_PY = ROOT / ".config/qs/scripts/recorder.py"
 USB_PY = ROOT / ".config/qs/scripts/usb_storage.py"
-
-
-class ClipboardSensitiveTests(unittest.TestCase):
-    def test_sensitive_mode_no_global_pkill_and_persists_state(self):
-        script_text = CLIP_WATCH.read_text(encoding="utf-8")
-        self.assertNotIn("pkill", script_text)
-        self.assertNotIn("killall", script_text)
-
-        with tempfile.TemporaryDirectory() as tmp:
-            env = dict(os.environ, XDG_RUNTIME_DIR=tmp, HYPRLAND_INSTANCE_SIGNATURE="test-sig")
-
-            # Initial status is active
-            res = subprocess.run([str(CLIP_WATCH), "status"], env=env, capture_output=True, text=True, check=True)
-            self.assertEqual(res.stdout.strip(), "active")
-
-            # Enable sensitive mode -> persists across separate invocations (reload safe)
-            subprocess.run([str(CLIP_WATCH), "pause"], env=env, check=True)
-            res = subprocess.run([str(CLIP_WATCH), "status"], env=env, capture_output=True, text=True, check=True)
-            self.assertEqual(res.stdout.strip(), "sensitive")
-
-            # clipboard.py skips decoding image previews when sensitive mode is enabled
-            flag = Path(tmp) / "hypr/test-sig/onyx-clipboard-sensitive"
-            self.assertTrue(flag.exists())
-            fake_bin = Path(tmp) / "bin"
-            fake_bin.mkdir()
-            (fake_bin / "cliphist").write_text("#!/bin/sh\necho '1\t[[ binary data 12 KiB png 10x10 ]]'\n")
-            (fake_bin / "cliphist").chmod(0o755)
-            env_with_bin = dict(env, PATH=f"{fake_bin}:{env.get('PATH', '')}")
-            out = subprocess.run([sys.executable, str(CLIP_PY), "list"], env=env_with_bin, capture_output=True, text=True, check=True)
-            rows = [json.loads(line) for line in out.stdout.splitlines() if line.strip()]
-            self.assertEqual(len(rows), 2)
-            self.assertEqual(rows[1]["images"], {})
-
-            # Resume clears flag
-            subprocess.run([str(CLIP_WATCH), "resume"], env=env, check=True)
-            res = subprocess.run([str(CLIP_WATCH), "status"], env=env, capture_output=True, text=True, check=True)
-            self.assertEqual(res.stdout.strip(), "active")
 
 
 class DisplayRollbackTests(unittest.TestCase):

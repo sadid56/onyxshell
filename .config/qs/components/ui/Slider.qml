@@ -1,20 +1,18 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
-import Quickshell.Widgets
 import "../../design"
 
 Item {
     id: sliderRoot
     Layout.fillWidth: true
-    implicitHeight: sliderRoot.title !== "" ? 58 : 38
+    implicitHeight: sliderRoot.title !== "" ? Tokens.control.sliderWithTitle : Tokens.control.sliderHeight
     height: implicitHeight
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property string title: ""
     property string accessibleName: title
     activeFocusOnTab: enabled && visible
-    opacity: enabled ? 1 : Design.disabledOpacity
+    opacity: enabled ? 1 : Tokens.disabledOpacity
     Accessible.role: Accessible.Slider
     Accessible.name: accessibleName
     Accessible.description: value + suffix
@@ -50,11 +48,11 @@ Item {
     readonly property real ratio: max > min
         ? Math.max(0.0, Math.min(1.0, (value - min) / (max - min)))
         : 0.0
-    readonly property int handleWidth: sliderMouse.pressed ? 5 : 4
-    readonly property int handleGap: 5
-    readonly property real trackHeight: 34
-    readonly property real outerRadius: Math.min(trackHeight / 2, Design.radius.base)
-    readonly property real innerRadius: Design.radius.xs
+    readonly property int handleWidth: sliderMouse.pressed ? Tokens.control.sliderGap : Tokens.space.xs
+    readonly property int handleGap: Tokens.control.sliderGap
+    readonly property real trackHeight: Tokens.control.standard
+    readonly property real outerRadius: Math.min(trackHeight / 2, Tokens.radius.base)
+    readonly property real innerRadius: Tokens.radius.xs
     readonly property real handleCenterX: Math.max(handleWidth / 2, Math.min(trackArea.width - handleWidth / 2, ratio * trackArea.width))
     readonly property color activeColor: theme.getColor("primary")
     readonly property color onActiveColor: theme.getColor("onPrimary")
@@ -67,10 +65,10 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        spacing: Design.space.sm
+        spacing: Tokens.space.sm
 
         Icon {
-            size: 15
+            size: Tokens.icon.compact
             source: sliderRoot.icon.length > 2 ? sliderRoot.icon : ""
             visible: sliderRoot.icon !== "" && sliderRoot.icon.length > 2
             Layout.alignment: Qt.AlignVCenter
@@ -111,7 +109,7 @@ Item {
 
             Behavior on width {
                 enabled: !sliderMouse.pressed
-                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
+                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
             }
 
             Rectangle {
@@ -154,7 +152,7 @@ Item {
 
             Behavior on width {
                 enabled: !sliderMouse.pressed
-                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
+                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
             }
 
             Rectangle {
@@ -180,20 +178,20 @@ Item {
 
             Behavior on x {
                 enabled: !sliderMouse.pressed
-                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
+                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
             }
-            Behavior on width { NumberAnimation { duration: Design.motion.instant } }
+            Behavior on width { NumberAnimation { duration: Tokens.motion.instant } }
         }
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: Design.space.md
-            anchors.rightMargin: Design.space.md
-            spacing: Design.space.sm
+            anchors.leftMargin: Tokens.space.md
+            anchors.rightMargin: Tokens.space.md
+            spacing: Tokens.space.sm
             z: 1
 
             Icon {
-                size: 17
+                size: Tokens.icon.mediumPlus
                 source: sliderRoot.icon.length > 2 ? sliderRoot.icon : ""
                 visible: sliderRoot.title === "" && sliderRoot.icon !== "" && sliderRoot.icon.length > 2
                 Layout.alignment: Qt.AlignVCenter
@@ -204,7 +202,7 @@ Item {
                 theme: sliderRoot.theme
                 text: sliderRoot.icon
                 mono: true
-                font.pixelSize: Design.typeScale.titleMedium
+                font.pixelSize: Tokens.typeScale.titleMedium
                 color: activeSegment.width > 30 ? sliderRoot.onActiveColor : sliderRoot.onInactiveColor
                 visible: sliderRoot.title === "" && sliderRoot.icon !== "" && sliderRoot.icon.length <= 2
                 Layout.alignment: Qt.AlignVCenter
@@ -213,7 +211,7 @@ Item {
             Item { Layout.fillWidth: true }
 
             Icon {
-                size: 17
+                size: Tokens.icon.mediumPlus
                 source: sliderRoot.trailingIcon.length > 2 ? sliderRoot.trailingIcon : ""
                 visible: sliderRoot.trailingIcon !== "" && sliderRoot.trailingIcon.length > 2
                 Layout.alignment: Qt.AlignVCenter
@@ -239,16 +237,16 @@ Item {
             visible: sliderRoot.showValueTooltip && (opacity > 0.01)
             opacity: (sliderMouse.pressed || sliderMouse.containsMouse) ? 1.0 : 0.0
             scale: (sliderMouse.pressed || sliderMouse.containsMouse) ? 1.0 : 0.85
-            height: 24
-            width: Math.max(40, pillText.implicitWidth + 16)
+            height: Tokens.control.small
+            width: Math.max(Tokens.control.sliderLabel, pillText.implicitWidth + Tokens.space.lg)
             radius: height / 2
             color: sliderRoot.theme.getColor("onSurface")
             x: Math.max(0, Math.min(trackArea.width - width, sliderRoot.handleCenterX - width / 2))
             y: -height - 6
             z: 10
 
-            Behavior on opacity { NumberAnimation { duration: Design.motion.instant; easing.type: Design.motion.standard } }
-            Behavior on scale { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.spring } }
+            Behavior on opacity { NumberAnimation { duration: Tokens.motion.instant; easing.type: Tokens.motion.standard } }
+            Behavior on scale { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.spring } }
 
             Typography {
                 id: pillText
@@ -265,7 +263,7 @@ Item {
             anchors.fill: parent
             color: "transparent"
             radius: sliderRoot.outerRadius
-            border.width: Design.focusWidth
+            border.width: Tokens.focusWidth
             border.color: sliderRoot.activeColor
             visible: sliderRoot.activeFocus
             z: 4

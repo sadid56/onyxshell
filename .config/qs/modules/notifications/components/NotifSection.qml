@@ -8,15 +8,13 @@ ColumnLayout {
     id: notifSectionRoot
     Layout.fillWidth: true
     Layout.fillHeight: true
-    spacing: Design.space.compact
+    spacing: Tokens.space.compact
 
-    property var theme: rootTheme
-    readonly property var activeNotifs: (typeof notifWindow !== "undefined" && notifWindow.activeNotifs)
-        ? notifWindow.activeNotifs
-        : ((root?.activeNotifs) ? root.activeNotifs : [])
-    readonly property bool dndActive: (root?.settingsService)
-        ? root.settingsService.dndEnabled
-        : false
+    property var theme: UiDefaults.theme
+    property var activeNotifs: []
+    property bool dndActive: false
+    signal dndRequested(bool enabled)
+    signal clearRequested()
 
     // Empty state placeholder
     Item {
@@ -29,19 +27,19 @@ ColumnLayout {
         ColumnLayout {
             anchors.centerIn: parent
             width: parent.width
-            spacing: Design.space.sm
+            spacing: Tokens.space.sm
             visible: parent.height >= 72
 
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
-                width: 44
-                height: 44
+                width: Tokens.list.settingRow
+                height: Tokens.list.settingRow
                 radius: height / 2
                 color: Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.45)
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.lg
+                    size: Tokens.icon.lg
                     icon: notifSectionRoot.dndActive ? "notifications/bell-off.svg" : "notifications/bell.svg"
                     color: notifSectionRoot.theme.getColor("onSurfaceVariant")
                 }
@@ -73,27 +71,27 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         Layout.fillHeight: false
-        Layout.preferredHeight: 36
-        Layout.minimumHeight: 36
-        Layout.maximumHeight: 36
-        spacing: Design.space.tight
+        Layout.preferredHeight: Tokens.control.field
+        Layout.minimumHeight: Tokens.control.field
+        Layout.maximumHeight: Tokens.control.field
+        spacing: Tokens.space.tight
 
         // Left pill: DND toggle
         Rectangle {
-            Layout.preferredWidth: 44
+            Layout.preferredWidth: Tokens.list.settingRow
             Layout.fillHeight: true
-            radius: Design.radius.card
+            radius: Tokens.radius.card
             color: notifSectionRoot.dndActive
                 ? notifSectionRoot.theme.getColor("primary")
                 : (dndMouse.containsMouse
                     ? Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.85)
                     : Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.50))
 
-            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
 
             UI.Icon {
                 anchors.centerIn: parent
-                size: Design.icon.md
+                size: Tokens.icon.md
                 icon: notifSectionRoot.dndActive ? "notifications/bell-off.svg" : "notifications/bell.svg"
                 color: notifSectionRoot.dndActive
                     ? notifSectionRoot.theme.getColor("onPrimary")
@@ -105,12 +103,7 @@ ColumnLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    if (root?.settingsService) {
-                        root.settingsService.dndEnabled = !root.settingsService.dndEnabled;
-                        root.settingsService.saveSettings(false);
-                    }
-                }
+                onClicked: notifSectionRoot.dndRequested(!notifSectionRoot.dndActive)
             }
         }
 
@@ -118,7 +111,7 @@ ColumnLayout {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: Design.radius.md
+            radius: Tokens.radius.md
             color: Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.50)
 
             UI.Typography {
@@ -137,19 +130,19 @@ ColumnLayout {
 
         // Right pill: Clear all
         Rectangle {
-            Layout.preferredWidth: 44
+            Layout.preferredWidth: Tokens.list.settingRow
             Layout.fillHeight: true
-            radius: Design.radius.card
+            radius: Tokens.radius.card
             opacity: notifSectionRoot.activeNotifs.length > 0 ? 1.0 : 0.45
             color: clearMouse.containsMouse && notifSectionRoot.activeNotifs.length > 0
                 ? Qt.alpha(notifSectionRoot.theme.getColor("error"), 0.22)
                 : Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.50)
 
-            Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
 
             UI.Icon {
                 anchors.centerIn: parent
-                size: Design.icon.md
+                size: Tokens.icon.md
                 icon: "system/trash.svg"
                 color: clearMouse.containsMouse && notifSectionRoot.activeNotifs.length > 0
                     ? notifSectionRoot.theme.getColor("error")
@@ -162,11 +155,7 @@ ColumnLayout {
                 hoverEnabled: true
                 enabled: notifSectionRoot.activeNotifs.length > 0
                 cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    if (typeof root !== "undefined" && typeof root.clearAllNotifications === "function") {
-                        root.clearAllNotifications();
-                    }
-                }
+                onClicked: notifSectionRoot.clearRequested()
             }
         }
     }

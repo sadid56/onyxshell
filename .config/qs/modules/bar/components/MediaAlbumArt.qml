@@ -5,12 +5,12 @@ import "../../../design"
 
 ClippingRectangle {
     id: albumArtRect
-    width: 78
-    height: 78
-    radius: Design.radius.card
+    width: Tokens.artwork.album
+    height: Tokens.artwork.album
+    radius: Tokens.radius.card
     color: theme.getColor("surface")
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property string mediaArtUrl: ""
     property bool hasMedia: false
 
@@ -26,9 +26,9 @@ ClippingRectangle {
 
     IconImage {
         anchors.centerIn: parent
-        width: 32
-        height: 32
-        source: shellConfig.getIcon("media/music.svg")
+        width: Tokens.icon.display
+        height: Tokens.icon.display
+        source: UiIcons.getIcon("media/music.svg")
         visible: !albumArtImage.visible
         layer.enabled: true
         layer.effect: MultiEffect {

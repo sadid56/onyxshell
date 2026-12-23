@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
-import Quickshell
-import Quickshell.Widgets
 import "../containers"
 import "../ui" as UI
 import "../../design"
@@ -15,13 +13,15 @@ LayerWindow {
     property bool active: false
     visible: active
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property string title: "Confirm Action"
     property string message: "Are you sure you want to proceed?"
     property string icon: "system/power.svg"
     property string confirmText: "Confirm"
     property string cancelText: "Cancel"
     property bool isDanger: false
+    signal confirmed()
+    signal cancelled()
     property var onConfirmCallback: null
     property var onCancelCallback: null
 
@@ -39,21 +39,19 @@ LayerWindow {
         Qt.callLater(() => modalFocusScope.forceActiveFocus());
     }
 
-    function confirm() {
-        var cb = confirmModalRoot.onConfirmCallback;
-        confirmModalRoot.active = false;
-        if (typeof cb === "function") {
-            cb();
-        }
+    function finish(accepted) {
+        if (!active) return;
+        const callback = accepted ? onConfirmCallback : onCancelCallback;
+        onConfirmCallback = null;
+        onCancelCallback = null;
+        active = false;
+        if (accepted) confirmed();
+        else cancelled();
+        if (typeof callback === "function") callback();
     }
 
-    function cancel() {
-        var cb = confirmModalRoot.onCancelCallback;
-        confirmModalRoot.active = false;
-        if (typeof cb === "function") {
-            cb();
-        }
-    }
+    function confirm() { finish(true); }
+    function cancel() { finish(false); }
 
     Rectangle {
         id: backdrop
@@ -85,9 +83,9 @@ LayerWindow {
         Rectangle {
             id: modalDialog
             anchors.centerIn: parent
-            width: 360
-            height: modalContentCol.implicitHeight + 48
-            radius: Design.radius.dialog
+            width: Tokens.panel.confirmWidth
+            height: modalContentCol.implicitHeight + 2 * Tokens.space.xxl
+            radius: Tokens.radius.dialog
             color: confirmModalRoot.theme.getColor("surface")
             border.width: 0
 
@@ -95,18 +93,18 @@ LayerWindow {
             opacity: confirmModalRoot.active ? 1.0 : 0.0
 
             Behavior on scale {
-                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.spring; easing.overshoot: 1.1 }
+                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.spring; easing.overshoot: 1.1 }
             }
             Behavior on opacity {
-                NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter }
+                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
             }
 
-            layer.enabled: Design.shadowsEnabled && confirmModalRoot.active
+            layer.enabled: Tokens.shadowsEnabled && confirmModalRoot.active
             layer.effect: MultiEffect {
                 shadowEnabled: true
-                shadowColor: "#40000000"
+                shadowColor: Tokens.softShadow
                 shadowBlur: 1.0
-                shadowVerticalOffset: 12
+                shadowVerticalOffset: Tokens.space.md
             }
 
             MouseArea {
@@ -119,44 +117,37 @@ LayerWindow {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.margins: Design.space.xxl
-                spacing: Design.space.lg
+                anchors.margins: Tokens.space.xxl
+                spacing: Tokens.space.lg
 
                 Rectangle {
                     Layout.alignment: Qt.AlignHCenter
-                    width: 58
-                    height: 58
+                    width: Tokens.artwork.dialogBadge
+                    height: Tokens.artwork.dialogBadge
                     radius: height / 2
                     border.width: 0
                     color: confirmModalRoot.isDanger
                            ? Qt.alpha(confirmModalRoot.theme.getColor("error"), 0.16)
                            : Qt.alpha(confirmModalRoot.theme.getColor("primary"), 0.16)
 
-                    IconImage {
+                    UI.Icon {
                         anchors.centerIn: parent
-                        width: 28
-                        height: 28
-                        source: shellConfig.getIcon(confirmModalRoot.icon)
-                        layer.enabled: true
-                        layer.effect: MultiEffect {
-                            colorization: 1.0
-                            colorizationColor: confirmModalRoot.isDanger
-                                               ? confirmModalRoot.theme.getColor("error")
-                                               : confirmModalRoot.theme.getColor("primary")
-                        }
+                        size: Tokens.control.button
+                        icon: confirmModalRoot.icon
+                        color: confirmModalRoot.theme.getColor(confirmModalRoot.isDanger ? "error" : "primary")
                     }
                 }
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: Design.space.tight
+                    spacing: Tokens.space.tight
 
                     UI.Typography {
                         Layout.fillWidth: true
                         theme: confirmModalRoot.theme
                         text: confirmModalRoot.title
                         variant: "titleMedium"
-                        font.pixelSize: Design.typeScale.titleMedium
+                        font.pixelSize: Tokens.typeScale.titleMedium
                         font.bold: true
                         horizontalAlignment: Text.AlignHCenter
                         colorRole: "onSurface"
@@ -173,30 +164,30 @@ LayerWindow {
                     }
                 }
 
-                Item { Layout.preferredHeight: 4 }
+                Item { Layout.preferredHeight: Tokens.space.xs }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Design.space.md
+                    spacing: Tokens.space.md
 
                     Rectangle {
                         id: cancelBtn
                         Layout.fillWidth: true
-                        height: 42
-                        radius: Design.radius.md
+                        height: Tokens.control.dialogButton
+                        radius: Tokens.radius.md
                         border.width: 0
                         color: cancelMouse.containsMouse
                                ? Qt.lighter(confirmModalRoot.theme.getColor("surfaceVariant"), 1.08)
                                : confirmModalRoot.theme.getColor("surfaceVariant")
 
-                        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+                        Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
 
                         UI.Typography {
                             anchors.centerIn: parent
                             theme: confirmModalRoot.theme
                             text: confirmModalRoot.cancelText
                             variant: "labelMedium"
-                            font.pixelSize: Design.typeScale.bodyMedium
+                            font.pixelSize: Tokens.typeScale.bodyMedium
                             font.bold: true
                             colorRole: "onSurface"
                         }
@@ -213,8 +204,8 @@ LayerWindow {
                     Rectangle {
                         id: confirmActionBtn
                         Layout.fillWidth: true
-                        height: 42
-                        radius: Design.radius.md
+                        height: Tokens.control.dialogButton
+                        radius: Tokens.radius.md
                         border.width: 0
                         color: confirmModalRoot.isDanger
                                ? (confirmActionMouse.containsMouse
@@ -224,14 +215,14 @@ LayerWindow {
                                   ? Qt.darker(confirmModalRoot.theme.getColor("primary"), 1.1)
                                   : confirmModalRoot.theme.getColor("primary"))
 
-                        Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+                        Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
 
                         UI.Typography {
                             anchors.centerIn: parent
                             theme: confirmModalRoot.theme
                             text: confirmModalRoot.confirmText
                             variant: "labelMedium"
-                            font.pixelSize: Design.typeScale.bodyMedium
+                            font.pixelSize: Tokens.typeScale.bodyMedium
                             font.bold: true
                             color: confirmModalRoot.isDanger
                                    ? confirmModalRoot.theme.getColor("onError")

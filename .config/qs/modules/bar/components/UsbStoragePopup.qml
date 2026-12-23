@@ -13,17 +13,17 @@ LayerWindow {
     property bool active: false
     visible: active || popupCard.opacity > 0.01
 
-    property var theme: rootTheme
-    property var usbStorageService: root?.usbStorageService ?? null
+    property var theme: UiDefaults.theme
+    property var usbStorageService: null
     property real targetX: -1
 
-    readonly property bool bottomBar: root?.settingsService?.barPosition === "bottom"
-    readonly property int currentBarHeight: root?.settingsService?.barHeight ?? 40
-    readonly property int hyprGap: 8
+    readonly property bool bottomBar: Tokens.preferences?.barPosition === "bottom"
+    readonly property int currentBarHeight: Tokens.preferences?.barHeight ?? Tokens.bar.height
+    readonly property int hyprGap: Tokens.space.sm
     readonly property int safeWidth: width > 0 ? width : (screen ? screen.width : 1920)
     readonly property int safeHeight: height > 0 ? height : (screen ? screen.height : 1080)
-    readonly property int popupWidth: Math.min(360, safeWidth - 2 * hyprGap)
-    readonly property int maxPopupHeight: Math.max(220, safeHeight - currentBarHeight - 3 * hyprGap)
+    readonly property int popupWidth: Math.min(Tokens.panel.usbWidth, safeWidth - 2 * hyprGap)
+    readonly property int maxPopupHeight: Math.max(Tokens.panel.usbMin, safeHeight - currentBarHeight - 3 * hyprGap)
     readonly property int calculatedX: {
         var desired = targetX > 0 ? (targetX - popupWidth / 2) : (safeWidth - popupWidth - hyprGap);
         return Math.max(hyprGap, Math.min(safeWidth - popupWidth - hyprGap, desired));
@@ -50,10 +50,10 @@ LayerWindow {
         anchors.bottom: usbPopup.bottomBar ? parent.bottom : undefined
         anchors.bottomMargin: usbPopup.bottomBar ? (usbPopup.currentBarHeight + usbPopup.hyprGap) : 0
         width: usbPopup.popupWidth
-        height: Math.min(usbPopup.maxPopupHeight, contentCol.implicitHeight + Design.space.inset * 2)
-        radius: Design.radius.panel
+        height: Math.min(usbPopup.maxPopupHeight, contentCol.implicitHeight + Tokens.space.inset * 2)
+        radius: Tokens.radius.panel
         color: usbPopup.theme.getColor("surface")
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(usbPopup.theme.getColor("outlineVariant"), 0.35)
         clip: true
         opacity: usbPopup.active ? 1.0 : 0.0
@@ -62,18 +62,18 @@ LayerWindow {
 
         transform: Translate {
             y: usbPopup.active ? 0 : (usbPopup.bottomBar ? 12 : -12)
-            Behavior on y { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+            Behavior on y { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
         }
 
-        Behavior on opacity { NumberAnimation { duration: Design.motion.fast } }
-        Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
+        Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast } }
+        Behavior on scale { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
 
-        layer.enabled: Design.shadowsEnabled && usbPopup.visible
+        layer.enabled: Tokens.shadowsEnabled && usbPopup.visible
         layer.effect: MultiEffect {
             shadowEnabled: usbPopup.active
-            shadowColor: "#60000000"
+            shadowColor: Tokens.popupShadow
             shadowBlur: 0.9
-            shadowVerticalOffset: 6
+            shadowVerticalOffset: Tokens.space.tight
         }
 
         ColumnLayout {
@@ -81,15 +81,15 @@ LayerWindow {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Design.space.inset
-            spacing: Design.space.md
+            anchors.margins: Tokens.space.inset
+            spacing: Tokens.space.md
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: Design.space.sm
+                spacing: Tokens.space.sm
 
                 UI.Icon {
-                    size: Design.icon.md
+                    size: Tokens.icon.md
                     icon: "system/swap.svg"
                     color: usbPopup.theme.getColor("primary")
                 }
@@ -106,8 +106,8 @@ LayerWindow {
                     theme: usbPopup.theme
                     icon: "system/arrow-clockwise-filled.svg"
                     accessibleName: "Refresh storage devices"
-                    buttonSize: 28
-                    iconSize: Design.icon.sm
+                    buttonSize: Tokens.control.button
+                    iconSize: Tokens.icon.sm
                     onClicked: if (usbPopup.usbStorageService) usbPopup.usbStorageService.refresh()
                 }
             }
@@ -115,14 +115,14 @@ LayerWindow {
             Rectangle {
                 visible: Boolean(usbPopup.usbStorageService && usbPopup.usbStorageService.lastError !== "")
                 Layout.fillWidth: true
-                implicitHeight: errText.implicitHeight + Design.space.sm * 2
-                radius: Design.radius.control
+                implicitHeight: errText.implicitHeight + Tokens.space.sm * 2
+                radius: Tokens.radius.control
                 color: Qt.alpha(usbPopup.theme.getColor("errorContainer"), 0.85)
 
                 UI.Typography {
                     id: errText
                     anchors.fill: parent
-                    anchors.margins: Design.space.sm
+                    anchors.margins: Tokens.space.sm
                     theme: usbPopup.theme
                     text: usbPopup.usbStorageService ? usbPopup.usbStorageService.lastError : ""
                     variant: "bodySmall"
@@ -134,7 +134,7 @@ LayerWindow {
             UI.EmptyState {
                 visible: !usbPopup.usbStorageService || usbPopup.usbStorageService.driveCount === 0
                 Layout.fillWidth: true
-                Layout.preferredHeight: 96
+                Layout.preferredHeight: Tokens.panel.usbEmpty
                 theme: usbPopup.theme
                 icon: "system/swap.svg"
                 title: "No removable drives"
@@ -144,7 +144,7 @@ LayerWindow {
             Flickable {
                 visible: Boolean(usbPopup.usbStorageService && usbPopup.usbStorageService.driveCount > 0)
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(340, drivesCol.implicitHeight)
+                Layout.preferredHeight: Math.min(Tokens.panel.usbLimit, drivesCol.implicitHeight)
                 contentHeight: drivesCol.implicitHeight
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
@@ -152,17 +152,17 @@ LayerWindow {
                 ColumnLayout {
                     id: drivesCol
                     width: parent.width
-                    spacing: Design.space.sm
+                    spacing: Tokens.space.sm
 
                     Repeater {
                         model: usbPopup.usbStorageService ? usbPopup.usbStorageService.drives : []
 
                         delegate: Rectangle {
                             Layout.fillWidth: true
-                            implicitHeight: driveInner.implicitHeight + Design.space.md * 2
-                            radius: Design.radius.card
+                            implicitHeight: driveInner.implicitHeight + Tokens.space.md * 2
+                            radius: Tokens.radius.card
                             color: Qt.alpha(usbPopup.theme.getColor("surfaceVariant"), 0.45)
-                            border.width: 1
+                            border.width: Tokens.space.hairline
                             border.color: Qt.alpha(usbPopup.theme.getColor("outlineVariant"), 0.25)
 
                             ColumnLayout {
@@ -170,16 +170,16 @@ LayerWindow {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.top: parent.top
-                                anchors.margins: Design.space.md
-                                spacing: Design.space.sm
+                                anchors.margins: Tokens.space.md
+                                spacing: Tokens.space.sm
 
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    spacing: Design.space.sm
+                                    spacing: Tokens.space.sm
 
                                     ColumnLayout {
                                         Layout.fillWidth: true
-                                        spacing: 2
+                                        spacing: Tokens.space.micro
 
                                         UI.Typography {
                                             Layout.fillWidth: true
@@ -203,7 +203,7 @@ LayerWindow {
                                         theme: usbPopup.theme
                                         text: "Eject"
                                         enabled: modelData.canPowerOff && !(usbPopup.usbStorageService && usbPopup.usbStorageService.busy)
-                                        opacity: enabled ? 1.0 : Design.disabledOpacity
+                                        opacity: enabled ? 1.0 : Tokens.disabledOpacity
                                         onClicked: usbPopup.usbStorageService.ejectDrive(modelData.diskPath)
                                     }
                                 }
@@ -213,11 +213,11 @@ LayerWindow {
 
                                     delegate: RowLayout {
                                         Layout.fillWidth: true
-                                        spacing: Design.space.sm
+                                        spacing: Tokens.space.sm
 
                                         ColumnLayout {
                                             Layout.fillWidth: true
-                                            spacing: 1
+                                            spacing: Tokens.space.hairline
 
                                             UI.Typography {
                                                 Layout.fillWidth: true

@@ -7,6 +7,7 @@ import "../../design"
 Item {
     id: selectorRoot
 
+    property string accessibleName: "Move window to workspace"
     required property var theme
     required property int currentWorkspace
     required property bool expanded
@@ -15,11 +16,11 @@ Item {
     signal collapseRequested()
     signal workspaceSelected(int workspaceId)
 
-    readonly property bool narrow: maxExpandedWidth < 290
-    readonly property int btnSize: 28
-    readonly property int collapsedSize: Design.targetSize
-    readonly property real overlayWidth: narrow ? Math.min(maxExpandedWidth, 180) : Math.min(maxExpandedWidth, 294)
-    readonly property real overlayHeight: narrow ? 74 : (btnSize + Design.space.sm)
+    readonly property bool narrow: maxExpandedWidth < Tokens.overview.narrowAt
+    readonly property int btnSize: Tokens.control.button
+    readonly property int collapsedSize: Tokens.targetSize
+    readonly property real overlayWidth: narrow ? Math.min(maxExpandedWidth, Tokens.overview.narrowWidth) : Math.min(maxExpandedWidth, Tokens.overview.selectorWidth)
+    readonly property real overlayHeight: narrow ? Tokens.overview.narrowHeight : (btnSize + Tokens.space.sm)
 
     implicitWidth: collapsedSize
     implicitHeight: collapsedSize
@@ -50,12 +51,12 @@ Item {
                 return selectorRoot.theme.getColor("surfaceVariant");
             return "transparent";
         }
-        border.width: triggerMouse.activeFocus ? Design.focusWidth : 0
+        border.width: triggerMouse.activeFocus ? Tokens.focusWidth : 0
         border.color: selectorRoot.theme.getColor("primary")
 
         UI.Icon {
             anchors.centerIn: parent
-            size: Design.icon.sm
+            size: Tokens.icon.sm
             icon: "system/layout.svg"
             color: (triggerMouse.containsMouse || selectorRoot.expanded)
                 ? selectorRoot.theme.getColor("primary")
@@ -69,7 +70,7 @@ Item {
             activeFocusOnTab: true
             cursorShape: Qt.PointingHandCursor
             Accessible.role: Accessible.Button
-            Accessible.name: "Move window to workspace"
+            Accessible.name: selectorRoot.accessibleName
             Accessible.onPressAction: selectorRoot.expanded ? selectorRoot.collapseRequested() : selectorRoot.expandRequested()
 
             onEntered: {
@@ -108,23 +109,23 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: selectorRoot.expanded ? selectorRoot.overlayWidth : selectorRoot.collapsedSize
         height: selectorRoot.expanded ? selectorRoot.overlayHeight : selectorRoot.collapsedSize
-        radius: selectorRoot.narrow ? Design.radius.card : height / 2
+        radius: selectorRoot.narrow ? Tokens.radius.card : height / 2
         color: selectorRoot.theme.getColor("surface")
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: selectorRoot.theme.getColor("outlineVariant")
         visible: selectorRoot.expanded
         clip: true
 
-        layer.enabled: Design.shadowsEnabled && expandedPill.visible
+        layer.enabled: Tokens.shadowsEnabled && expandedPill.visible
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: Qt.alpha(selectorRoot.theme.getColor("shadow"), 0.45)
             shadowBlur: 0.75
-            shadowVerticalOffset: 4
+            shadowVerticalOffset: Tokens.space.xs
         }
 
-        Behavior on width { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
-        Behavior on height { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
+        Behavior on width { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
+        Behavior on height { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
 
         HoverHandler {
             id: pillHover
@@ -143,7 +144,7 @@ Item {
         Grid {
             anchors.centerIn: parent
             columns: selectorRoot.narrow ? 5 : 9
-            spacing: Design.space.xs
+            spacing: Tokens.space.xs
 
             Repeater {
                 model: 9
@@ -162,7 +163,7 @@ Item {
                             return selectorRoot.theme.getColor("primaryContainer");
                         return selectorRoot.theme.getColor("surfaceVariant");
                     }
-                    border.width: wsMouse.activeFocus ? Design.focusWidth : 0
+                    border.width: wsMouse.activeFocus ? Tokens.focusWidth : 0
                     border.color: selectorRoot.theme.getColor("primary")
 
                     UI.Typography {

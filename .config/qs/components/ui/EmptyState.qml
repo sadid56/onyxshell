@@ -1,18 +1,16 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
-import Quickshell.Widgets
 import "../../design"
 
 ColumnLayout {
     id: emptyStateRoot
     Layout.fillWidth: true
     Layout.fillHeight: true
-    spacing: Design.space.md
-    Layout.topMargin: Design.space.xl
-    Layout.bottomMargin: Design.space.xxl
+    spacing: Tokens.space.md
+    Layout.topMargin: Tokens.space.xl
+    Layout.bottomMargin: Tokens.space.xxl
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property string icon: ""
     property string defaultIcon: "actions/search.svg"
     property string title: ""
@@ -20,15 +18,15 @@ ColumnLayout {
     property string searchQuery: ""
 
     Rectangle {
-        width: 48
-        height: 48
+        width: Tokens.icon.preview
+        height: Tokens.icon.preview
         radius: height / 2
         color: emptyStateRoot.theme.getColor("surfaceVariant")
         Layout.alignment: Qt.AlignHCenter
 
         Icon {
             anchors.centerIn: parent
-            size: Design.icon.xl
+            size: Tokens.icon.xl
             icon: emptyStateRoot.icon !== "" ? emptyStateRoot.icon : emptyStateRoot.defaultIcon
             color: emptyStateRoot.theme.getColor("primary")
         }
@@ -36,7 +34,7 @@ ColumnLayout {
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: Design.space.xs
+        spacing: Tokens.space.xs
 
         Typography {
             theme: emptyStateRoot.theme

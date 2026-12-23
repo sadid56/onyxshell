@@ -4,23 +4,13 @@ import "../../design"
 Text {
     id: typoRoot
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property string colorRole: ""
     property bool mono: false
     property string variant: ""
 
-    font.family: {
-        if (mono || variant === "mono") return theme?.fontMono ?? "";
-        if (typoRoot.theme && typoRoot.theme.fontFamily && typoRoot.theme.fontFamily !== "") {
-            return typoRoot.theme.fontFamily;
-        }
-        if (root?.settingsService && root.settingsService.fontFamily) {
-            return root.settingsService.fontFamily;
-        }
-        return "";
-    }
-
-    font.pixelSize: Design.typeScale[variant] ?? Design.baseSize
+    font.family: (mono || variant === "mono") ? (theme?.fontMono ?? "") : (theme?.fontFamily ?? "")
+    font.pixelSize: Tokens.typeScale[variant] ?? Tokens.baseSize
 
     font.weight: {
         switch (variant) {

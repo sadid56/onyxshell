@@ -5,11 +5,11 @@ import "../../../design"
 
 ColumnLayout {
     id: segRow
-    opacity: enabled ? 1 : Design.disabledOpacity
+    opacity: enabled ? 1 : Tokens.disabledOpacity
     Layout.fillWidth: true
-    spacing: Design.space.sm
+    spacing: Tokens.space.sm
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property string icon: ""
     property string title: ""
     property var options: [] // [{ label: "1.0x", value: 1.0 }, ...]
@@ -19,11 +19,11 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: Design.space.sm
+        spacing: Tokens.space.sm
 
         UI.Icon {
             visible: segRow.icon !== ""
-            size: Design.icon.md
+            size: Tokens.icon.md
             icon: segRow.icon
             color: segRow.theme.getColor("onSurfaceVariant")
         }
@@ -40,7 +40,7 @@ ColumnLayout {
     // Connected Material 3 pill group
     RowLayout {
         Layout.fillWidth: true
-        spacing: Design.space.xs
+        spacing: Tokens.space.xs
 
         Repeater {
             model: segRow.options
@@ -48,22 +48,22 @@ ColumnLayout {
             delegate: Rectangle {
                 id: chip
                 Layout.fillWidth: true
-                Layout.preferredHeight: 34
+                Layout.preferredHeight: Tokens.control.standard
                 readonly property bool isSelected: String(modelData.value) === String(segRow.currentValue)
                 readonly property bool isFirst: index === 0
                 readonly property bool isLast: index === segRow.options.length - 1
-                radius: isSelected ? height / 2 : Design.radius.sm
+                radius: isSelected ? height / 2 : Tokens.radius.sm
                 color: isSelected
                     ? segRow.theme.getColor("primary")
                     : (chipMouse.containsMouse
                         ? Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.95)
                         : Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.55))
 
-                Behavior on radius { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
+                Behavior on radius { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
 
                 UI.Typography {
                     anchors.centerIn: parent
-                    width: Math.max(0, parent.width - 2 * Design.space.xs)
+                    width: Math.max(0, parent.width - 2 * Tokens.space.xs)
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     theme: segRow.theme

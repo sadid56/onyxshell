@@ -1,0 +1,18 @@
+{
+  "model": "deepseek/deepseek-v4.1-flash-fast",
+  "effort": "low",
+  "compactMode": "fast",
+  "tasteLearning": false,
+  "featureModels": {
+    "implementation": "deepseek/deepseek-v4.1-flash-fast",
+    "subagents": "deepseek/deepseek-v4.1-flash-fast",
+    "compaction": "deepseek/deepseek-v4.1-flash-fast",
+    "titleGeneration": "deepseek/deepseek-v4.1-flash-fast",
+    "toolDescription": "deepseek/deepseek-v4.1-flash-fast",
+    "branchSummarization": "deepseek/deepseek-v4.1-flash-fast"
+  },
+  "permissions": {
+    "defaultMode": "accept-edits",
+    "allow": ["Shell(git status:*)", "Shell(git diff:*)", "Shell(ls:*)", "Shell(rg:*)"]
+  }
+}

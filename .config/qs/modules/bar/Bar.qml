@@ -1,7 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Hyprland
 import "../../components/containers"
 import "./widgets"
 import "./components"
@@ -11,51 +9,56 @@ LayerWindow {
     id: barWindow
     fillScreen: false
     exclusionPolicy: "normal"
-    readonly property bool isBottom: root.settingsService.barPosition === "bottom"
+    property bool isBottom: false
     anchors { top: !barWindow.isBottom; bottom: barWindow.isBottom; left: true; right: true }
-    implicitHeight: Math.max(56, barHeight + barCornerRadius)
+    implicitHeight: Math.max(Tokens.bar.minWindowHeight, barHeight + barCornerRadius)
 
     property bool userHidden: false
-    readonly property bool isFullscreen: (Hyprland.focusedWorkspace && Boolean(Hyprland.focusedWorkspace.hasfullscreen || Hyprland.focusedWorkspace.hasFullscreen))
+    property bool isFullscreen: false
     visible: !barWindow.isFullscreen && !barWindow.userHidden
 
     margins { top: 0; bottom: 0; left: 0; right: 0 }
     exclusiveZone: visible ? barHeight : 0
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var sysStats
     property var mediaService
-    property var popupManager: null
+    property var workspaces: []
+    property int focusedWorkspaceId: 1
+    property var trayItems: []
+    property string distroIcon: ""
+    signal workspaceRequested(int workspaceId, var workspace)
+    signal trayActivationRequested(var item)
 
-    property var toggleLauncher
-    property var toggleNotifications
-    property var toggleCalendar
-    property var toggleWifi
-    property var toggleMedia
+    property Component statusIndicators
+    property bool dnd: false
+    property bool clock24h: true
+    signal launcherRequested()
+    signal notificationsRequested()
+    signal calendarRequested()
+    signal wifiRequested()
+    signal mediaRequested()
+    signal systemMonitorRequested()
+    signal trayRequested(var item, real centerX)
+    signal trayDismissed()
+    signal showNotification(var notification)
     property int notifCount: 0
 
-    readonly property bool wifiActive: Boolean(popupManager && popupManager.wifiLoader && popupManager.wifiLoader.isPopupActive)
-    readonly property bool notifsActive: Boolean(popupManager && popupManager.notifsLoader && popupManager.notifsLoader.isPopupActive)
-    readonly property bool calendarActive: Boolean(popupManager && popupManager.calendarLoader && popupManager.calendarLoader.isPopupActive)
-    readonly property bool mediaActive: Boolean(popupManager && popupManager.mediaLoader && popupManager.mediaLoader.isPopupActive)
-    readonly property bool dashboardActive: Boolean(popupManager && popupManager.dashboardLoader && popupManager.dashboardLoader.isPopupActive)
+    property bool wifiActive: false
+    property bool notifsActive: false
+    property bool calendarActive: false
+    property bool mediaActive: false
+    property bool dashboardActive: false
 
-    property int barHeight: root.settingsService.barHeight
-    property int barCornerRadius: root.settingsService.cornerRadius
+    property int barHeight: Tokens.bar.height
+    property int barCornerRadius: Tokens.radius.base
     readonly property color barSurfaceColor: barWindow.theme.getColor("surface")
-    readonly property real rightIslandBaseWidth: 230
+    readonly property real rightIslandBaseWidth: Tokens.bar.rightIsland
 
     function chipColor(active, hovered) {
         if (active) return barWindow.theme.getColor("secondaryContainer");
         if (hovered) return Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7);
         return "transparent";
-    }
-
-    function showNotification(notif) {
-        if (!notif) return;
-        if (root?.toastNotificationPopup) {
-            root.toastNotificationPopup.showNotification(notif);
-        }
     }
 
     function getClockX() {
@@ -113,7 +116,7 @@ LayerWindow {
                 id: leftSection
                 barWindow: barWindow
                 anchors.left: parent.left
-                anchors.leftMargin: Design.space.sm
+                anchors.leftMargin: Tokens.space.sm
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -127,7 +130,7 @@ LayerWindow {
                 id: rightSection
                 barWindow: barWindow
                 anchors.right: parent.right
-                anchors.rightMargin: Design.space.sm
+                anchors.rightMargin: Tokens.space.sm
                 anchors.verticalCenter: parent.verticalCenter
             }
         }

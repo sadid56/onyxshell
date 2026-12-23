@@ -1,16 +1,15 @@
 import QtQuick
 import QtQuick.Layouts
-import "../../core"
 import "../../design"
 
 ListView {
     id: listViewRoot
 
-    property var theme: root.theme
+    property var theme: UiDefaults.theme
     property color pillColor: listViewRoot.theme.getColor("surfaceVariant")
-    property real pillRadius: 12
-    property real pillMargin: 6
-    property real defaultItemHeight: 52
+    property real pillRadius: Tokens.radius.md
+    property real pillMargin: Tokens.space.tight
+    property real defaultItemHeight: Tokens.list.row
     property int hoveredIndex: -1
     property int activeTargetIndex: currentIndex >= 0 ? currentIndex : hoveredIndex
     property bool showBottomFade: true
@@ -18,14 +17,8 @@ ListView {
 
     currentIndex: -1
     clip: true
-    spacing: Design.space.xs
+    spacing: Tokens.space.xs
     boundsBehavior: Flickable.StopAtBounds
-
-    ListModelUtils { id: modelUtils }
-
-    function syncListModel(listModel, sourceArray, keyProp, maxLimit) {
-        modelUtils.syncListModel(listModel, sourceArray, keyProp, maxLimit);
-    }
 
     Timer {
         id: unhoverTimer
@@ -116,36 +109,36 @@ ListView {
 
         Behavior on y {
             enabled: selectionPill.animateMovement
-            NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint }
+            NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized }
         }
         Behavior on height {
             enabled: selectionPill.animateMovement
-            NumberAnimation { duration: Design.motion.fast; easing.type: Easing.OutQuint }
+            NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.emphasized }
         }
-        Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
+        Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
     }
 
-    Behavior on Layout.preferredHeight { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+    Behavior on Layout.preferredHeight { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
 
     add: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: Design.motion.slow; easing.type: Design.motion.standard }
-            NumberAnimation { property: "scale"; from: 0.96; to: 1.0; duration: Design.motion.slow; easing.type: Design.motion.enter }
+            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: Tokens.motion.slow; easing.type: Tokens.motion.standard }
+            NumberAnimation { property: "scale"; from: 0.96; to: 1.0; duration: Tokens.motion.slow; easing.type: Tokens.motion.enter }
         }
     }
 
     remove: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; to: 0.0; duration: Design.motion.normal; easing.type: Design.motion.standard }
-            NumberAnimation { property: "scale"; to: 0.96; duration: Design.motion.normal; easing.type: Design.motion.enter }
+            NumberAnimation { property: "opacity"; to: 0.0; duration: Tokens.motion.normal; easing.type: Tokens.motion.standard }
+            NumberAnimation { property: "scale"; to: 0.96; duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
         }
     }
 
-    move: Transition { NumberAnimation { properties: "x,y"; duration: Design.motion.slow; easing.type: Design.motion.enter } }
-    moveDisplaced: Transition { NumberAnimation { properties: "x,y"; duration: Design.motion.slow; easing.type: Design.motion.enter } }
-    displaced: Transition { NumberAnimation { properties: "x,y"; duration: Design.motion.slow; easing.type: Design.motion.enter } }
-    removeDisplaced: Transition { NumberAnimation { properties: "x,y"; duration: Design.motion.slow; easing.type: Design.motion.enter } }
-    addDisplaced: Transition { NumberAnimation { properties: "x,y"; duration: Design.motion.slow; easing.type: Design.motion.enter } }
+    move: Transition { NumberAnimation { properties: "x,y"; duration: Tokens.motion.slow; easing.type: Tokens.motion.enter } }
+    moveDisplaced: Transition { NumberAnimation { properties: "x,y"; duration: Tokens.motion.slow; easing.type: Tokens.motion.enter } }
+    displaced: Transition { NumberAnimation { properties: "x,y"; duration: Tokens.motion.slow; easing.type: Tokens.motion.enter } }
+    removeDisplaced: Transition { NumberAnimation { properties: "x,y"; duration: Tokens.motion.slow; easing.type: Tokens.motion.enter } }
+    addDisplaced: Transition { NumberAnimation { properties: "x,y"; duration: Tokens.motion.slow; easing.type: Tokens.motion.enter } }
 
     WheelHandler {
         id: wheelHandler
@@ -165,8 +158,8 @@ ListView {
         id: smoothScrollAnim
         target: listViewRoot
         property: "contentY"
-        duration: Design.motion.normal
-        easing.type: Design.motion.enter
+        duration: Tokens.motion.normal
+        easing.type: Tokens.motion.enter
     }
 
     Rectangle {
@@ -174,7 +167,7 @@ ListView {
         anchors.left: listViewRoot.left
         anchors.right: listViewRoot.right
         anchors.bottom: listViewRoot.bottom
-        height: 48
+        height: Tokens.list.largePlaceholder
         z: 10
         enabled: false
         visible: listViewRoot.showBottomFade && listViewRoot.count > 3 && (listViewRoot.contentHeight > listViewRoot.height + 8)

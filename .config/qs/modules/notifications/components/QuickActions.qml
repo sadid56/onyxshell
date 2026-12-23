@@ -10,10 +10,10 @@ GridLayout {
     id: quickActionsRoot
     Layout.fillWidth: true
     columns: 2
-    rowSpacing: Design.space.sm
-    columnSpacing: Design.space.sm
+    rowSpacing: Tokens.space.sm
+    columnSpacing: Tokens.space.sm
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property bool isMuted: false
     property bool isMicMuted: false
     property bool soundExpanded: false
@@ -57,32 +57,32 @@ GridLayout {
     Rectangle {
         id: soundCard
         Layout.fillWidth: true
-        Layout.preferredHeight: 52
-        radius: Design.radius.card
+        Layout.preferredHeight: Tokens.notification.row
+        radius: Tokens.radius.card
         color: quickActionsRoot.brandBackground
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: Design.space.sm
-            spacing: Design.space.compact
+            anchors.margins: Tokens.space.sm
+            spacing: Tokens.space.compact
 
             Rectangle {
-                Layout.preferredWidth: 36
-                Layout.preferredHeight: 36
+                Layout.preferredWidth: Tokens.notification.action
+                Layout.preferredHeight: Tokens.notification.action
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
                 color: !quickActionsRoot.isMuted
                     ? quickActionsRoot.theme.getColor("primary")
                     : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
-                Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+                Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.action
-                    icon: shellConfig.getSpeakerIcon(quickActionsRoot.isMuted)
+                    size: Tokens.icon.action
+                    icon: UiIcons.getSpeakerIcon(quickActionsRoot.isMuted)
                     color: !quickActionsRoot.isMuted
                         ? quickActionsRoot.theme.getColor("onPrimary")
                         : quickActionsRoot.theme.getColor("onSurfaceVariant")
@@ -92,7 +92,7 @@ GridLayout {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: Design.space.hairline
+                spacing: Tokens.space.hairline
 
                 UI.Typography {
                     Layout.fillWidth: true
@@ -109,26 +109,26 @@ GridLayout {
                     theme: quickActionsRoot.theme
                     text: quickActionsRoot.isMuted ? "Muted" : "Active"
                     variant: "bodySmall"
-                    font.pixelSize: Design.typeScale.bodySmall
+                    font.pixelSize: Tokens.typeScale.bodySmall
                     colorRole: "onSurfaceVariant"
                     elide: Text.ElideRight
                 }
             }
 
             Rectangle {
-                Layout.preferredWidth: 26
-                Layout.preferredHeight: 26
+                Layout.preferredWidth: Tokens.notification.compactAction
+                Layout.preferredHeight: Tokens.notification.compactAction
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
                 color: "transparent"
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.sm
+                    size: Tokens.icon.sm
                     icon: "actions/chevron-down.svg"
                     color: quickActionsRoot.theme.getColor("onSurfaceVariant")
                     rotation: quickActionsRoot.soundExpanded ? 180 : 0
-                    Behavior on rotation { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+                    Behavior on rotation { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
                 }
 
                 UI.ActionArea {
@@ -147,7 +147,7 @@ GridLayout {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.right: parent.right
-            anchors.rightMargin: 36
+            anchors.rightMargin: Tokens.notification.action
             onActivated: quickActionsRoot.toggleMute()
         }
     }
@@ -155,31 +155,31 @@ GridLayout {
     Rectangle {
         id: bluetoothCard
         Layout.fillWidth: true
-        Layout.preferredHeight: 52
-        radius: Design.radius.card
+        Layout.preferredHeight: Tokens.notification.row
+        radius: Tokens.radius.card
         color: quickActionsRoot.brandBackground
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: Design.space.sm
-            spacing: Design.space.compact
+            anchors.margins: Tokens.space.sm
+            spacing: Tokens.space.compact
 
             Rectangle {
-                Layout.preferredWidth: 36
-                Layout.preferredHeight: 36
+                Layout.preferredWidth: Tokens.notification.action
+                Layout.preferredHeight: Tokens.notification.action
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
                 color: quickActionsRoot.btEnabled
                     ? quickActionsRoot.theme.getColor("primary")
                     : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
-                Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+                Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.action
+                    size: Tokens.icon.action
                     icon: quickActionsRoot.btEnabled ? "bluetooth/bluetooth.svg" : "bluetooth/bluetooth-disabled.svg"
                     color: quickActionsRoot.btEnabled
                         ? quickActionsRoot.theme.getColor("onPrimary")
@@ -190,7 +190,7 @@ GridLayout {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: Design.space.hairline
+                spacing: Tokens.space.hairline
 
                 UI.Typography {
                     Layout.fillWidth: true
@@ -207,26 +207,26 @@ GridLayout {
                     theme: quickActionsRoot.theme
                     text: quickActionsRoot.btSubtitle
                     variant: "bodySmall"
-                    font.pixelSize: Design.typeScale.bodySmall
+                    font.pixelSize: Tokens.typeScale.bodySmall
                     colorRole: "onSurfaceVariant"
                     elide: Text.ElideRight
                 }
             }
 
             Rectangle {
-                Layout.preferredWidth: 26
-                Layout.preferredHeight: 26
+                Layout.preferredWidth: Tokens.notification.compactAction
+                Layout.preferredHeight: Tokens.notification.compactAction
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
                 color: "transparent"
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.sm
+                    size: Tokens.icon.sm
                     icon: "actions/chevron-down.svg"
                     color: quickActionsRoot.theme.getColor("onSurfaceVariant")
                     rotation: quickActionsRoot.bluetoothExpanded ? 180 : 0
-                    Behavior on rotation { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+                    Behavior on rotation { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
                 }
 
                 UI.ActionArea {
@@ -245,7 +245,7 @@ GridLayout {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.right: parent.right
-            anchors.rightMargin: 36
+            anchors.rightMargin: Tokens.notification.action
             onActivated: {
                 if (quickActionsRoot.btAdapter && quickActionsRoot.btAdapter.enabled) {
                     quickActionsRoot.btAdapter.enabled = false;
@@ -259,34 +259,34 @@ GridLayout {
     Rectangle {
         id: nightLightCard
         Layout.fillWidth: true
-        Layout.preferredHeight: 52
-        radius: Design.radius.card
+        Layout.preferredHeight: Tokens.notification.row
+        radius: Tokens.radius.card
         color: quickActionsRoot.brandBackground
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: Design.space.sm
-            spacing: Design.space.sm
+            anchors.margins: Tokens.space.sm
+            spacing: Tokens.space.sm
 
             Rectangle {
-                Layout.preferredWidth: 36
-                Layout.preferredHeight: 36
+                Layout.preferredWidth: Tokens.notification.action
+                Layout.preferredHeight: Tokens.notification.action
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
                 color: quickActionsRoot.nightLightEnabled
                     ? quickActionsRoot.theme.getColor("tertiary")
                     : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
-                Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+                Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.action
-                    icon: shellConfig.getIcon("system/moon.svg")
+                    size: Tokens.icon.action
+                    icon: UiIcons.getIcon("system/moon.svg")
                     color: quickActionsRoot.nightLightEnabled
-                        ? "#000000"
+                        ? Tokens.fallback.black
                         : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
             }
@@ -294,7 +294,7 @@ GridLayout {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: Design.space.hairline
+                spacing: Tokens.space.hairline
 
                 UI.Typography {
                     Layout.fillWidth: true
@@ -311,7 +311,7 @@ GridLayout {
                     theme: quickActionsRoot.theme
                     text: quickActionsRoot.nightLightEnabled ? "Active" : "Off"
                     variant: "bodySmall"
-                    font.pixelSize: Design.typeScale.bodySmall
+                    font.pixelSize: Tokens.typeScale.bodySmall
                     colorRole: "onSurfaceVariant"
                     elide: Text.ElideRight
                 }
@@ -319,18 +319,18 @@ GridLayout {
 
             Rectangle {
                 id: nightLightArrowBtn
-                Layout.preferredWidth: 26
-                Layout.preferredHeight: 26
+                Layout.preferredWidth: Tokens.notification.compactAction
+                Layout.preferredHeight: Tokens.notification.compactAction
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
                 color: "transparent"
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.sm
+                    size: Tokens.icon.sm
                     icon: "actions/chevron-right.svg"
                     rotation: quickActionsRoot.nightLightExpanded ? 90 : 0
-                    Behavior on rotation { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+                    Behavior on rotation { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
                     color: quickActionsRoot.nightLightExpanded
                         ? quickActionsRoot.theme.getColor("tertiary")
                         : quickActionsRoot.theme.getColor("onSurfaceVariant")
@@ -354,7 +354,7 @@ GridLayout {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.right: parent.right
-            anchors.rightMargin: 38
+            anchors.rightMargin: Tokens.notification.actionInset
             onActivated: quickActionsRoot.toggleNightLight()
         }
     }
@@ -362,32 +362,32 @@ GridLayout {
     Rectangle {
         id: micCard
         Layout.fillWidth: true
-        Layout.preferredHeight: 52
-        radius: Design.radius.card
+        Layout.preferredHeight: Tokens.notification.row
+        radius: Tokens.radius.card
         color: quickActionsRoot.brandBackground
-        border.width: 1
+        border.width: Tokens.space.hairline
         border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: Design.space.sm
-            spacing: Design.space.sm
+            anchors.margins: Tokens.space.sm
+            spacing: Tokens.space.sm
 
             Rectangle {
-                Layout.preferredWidth: 36
-                Layout.preferredHeight: 36
+                Layout.preferredWidth: Tokens.notification.action
+                Layout.preferredHeight: Tokens.notification.action
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
                 color: !quickActionsRoot.isMicMuted
                     ? quickActionsRoot.theme.getColor("primary")
                     : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
-                Behavior on color { ColorAnimation { duration: Design.motion.fast } }
+                Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.action
-                    icon: shellConfig.getMicIcon(quickActionsRoot.isMicMuted)
+                    size: Tokens.icon.action
+                    icon: UiIcons.getMicIcon(quickActionsRoot.isMicMuted)
                     color: !quickActionsRoot.isMicMuted
                         ? quickActionsRoot.theme.getColor("onPrimary")
                         : quickActionsRoot.theme.getColor("onSurfaceVariant")
@@ -397,7 +397,7 @@ GridLayout {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
-                spacing: Design.space.hairline
+                spacing: Tokens.space.hairline
 
                 UI.Typography {
                     Layout.fillWidth: true
@@ -414,7 +414,7 @@ GridLayout {
                     theme: quickActionsRoot.theme
                     text: quickActionsRoot.isMicMuted ? "Muted" : "Active"
                     variant: "bodySmall"
-                    font.pixelSize: Design.typeScale.bodySmall
+                    font.pixelSize: Tokens.typeScale.bodySmall
                     colorRole: "onSurfaceVariant"
                     elide: Text.ElideRight
                 }
@@ -422,18 +422,18 @@ GridLayout {
 
             Rectangle {
                 id: micArrowBtn
-                Layout.preferredWidth: 26
-                Layout.preferredHeight: 26
+                Layout.preferredWidth: Tokens.notification.compactAction
+                Layout.preferredHeight: Tokens.notification.compactAction
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
                 color: "transparent"
 
                 UI.Icon {
                     anchors.centerIn: parent
-                    size: Design.icon.sm
+                    size: Tokens.icon.sm
                     icon: "actions/chevron-right.svg"
                     rotation: quickActionsRoot.micExpanded ? 90 : 0
-                    Behavior on rotation { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+                    Behavior on rotation { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
                     color: quickActionsRoot.micExpanded
                         ? quickActionsRoot.theme.getColor("primary")
                         : quickActionsRoot.theme.getColor("onSurfaceVariant")
@@ -457,7 +457,7 @@ GridLayout {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.right: parent.right
-            anchors.rightMargin: 38
+            anchors.rightMargin: Tokens.notification.actionInset
             onActivated: quickActionsRoot.toggleMicMute()
         }
     }
@@ -465,7 +465,7 @@ GridLayout {
     RowLayout {
         Layout.columnSpan: 2
         Layout.fillWidth: true
-        spacing: Design.space.xs
+        spacing: Tokens.space.xs
 
         Repeater {
             model: [
@@ -477,7 +477,7 @@ GridLayout {
             delegate: Rectangle {
                 id: modeChip
                 Layout.fillWidth: true
-                Layout.preferredHeight: 32
+                Layout.preferredHeight: Tokens.targetSize
                 radius: height / 2
                 readonly property color activeFg: modelData.role === "error"
                     ? quickActionsRoot.theme.getColor("error")
@@ -486,15 +486,15 @@ GridLayout {
                         : quickActionsRoot.theme.getColor("primary"))
 
                 color: quickActionsRoot.brandBackground
-                border.width: 1
+                border.width: Tokens.space.hairline
                 border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
                 RowLayout {
                     anchors.centerIn: parent
-                    spacing: Design.space.xs
+                    spacing: Tokens.space.xs
 
                     UI.Icon {
-                        size: Design.icon.sm
+                        size: Tokens.icon.sm
                         icon: modelData.icon
                         color: modelData.active ? modeChip.activeFg : quickActionsRoot.theme.getColor("onSurfaceVariant")
                     }

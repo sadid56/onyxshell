@@ -7,23 +7,23 @@ import "../../../design"
 Item {
     id: mediaBarRoot
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var mediaService
-    property var toggleMedia
+    signal mediaRequested()
     property bool showDivider: false
     readonly property alias containsMouse: mainMouseArea.containsMouse
 
     readonly property bool isPlaying: mediaBarRoot.mediaService ? Boolean(mediaBarRoot.mediaService.isPlaying) : false
     readonly property bool hasMedia: mediaBarRoot.mediaService ? Boolean(mediaBarRoot.mediaService.hasMedia) : false
 
-    implicitHeight: 28
-    implicitWidth: hasMedia ? Math.min(240, contentRow.implicitWidth + 12) : 0
+    implicitHeight: Tokens.bar.compactChip
+    implicitWidth: hasMedia ? Math.min(Tokens.bar.mediaWidth, contentRow.implicitWidth + Tokens.space.md) : 0
     visible: opacity > 0.001
     opacity: hasMedia ? 1.0 : 0.0
     clip: true
 
-    Behavior on implicitWidth { NumberAnimation { duration: Design.motion.slow; easing.type: Design.motion.enter } }
-    Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.standard } }
+    Behavior on implicitWidth { NumberAnimation { duration: Tokens.motion.slow; easing.type: Tokens.motion.enter } }
+    Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.standard } }
 
     Layout.alignment: Qt.AlignVCenter
 
@@ -33,48 +33,42 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
 
-        onClicked: {
-            if (mediaBarRoot.toggleMedia) {
-                mediaBarRoot.toggleMedia();
-            } else if (root?.toggleLoaderActive && typeof mediaLoader !== "undefined" && typeof statusBar !== "undefined") {
-                root.toggleLoaderActive(mediaLoader, statusBar.getMediaX());
-            }
-        }
+        onClicked: mediaBarRoot.mediaRequested()
     }
 
     RowLayout {
         id: contentRow
         anchors.fill: parent
-        anchors.leftMargin: Design.space.micro
-        anchors.rightMargin: Design.space.xs
-        spacing: Design.space.sm
+        anchors.leftMargin: Tokens.space.micro
+        anchors.rightMargin: Tokens.space.xs
+        spacing: Tokens.space.sm
 
         Rectangle {
             visible: mediaBarRoot.showDivider
-            width: 1
-            height: 16
+            width: Tokens.space.hairline
+            height: Tokens.icon.md
             radius: Math.min(width, height) / 2
             color: mediaBarRoot.theme.getColor("outline")
             opacity: 0.45
             Layout.alignment: Qt.AlignVCenter
-            Layout.rightMargin: Design.space.micro
+            Layout.rightMargin: Tokens.space.micro
         }
 
         UI.Icon {
-            size: Design.icon.md
+            size: Tokens.icon.md
             icon: "media/music.svg"
             color: mediaBarRoot.isPlaying ? mediaBarRoot.theme.getColor("primary") : mediaBarRoot.theme.getColor("outline")
             opacity: mediaBarRoot.isPlaying ? 1.0 : 0.65
             Layout.alignment: Qt.AlignVCenter
 
-            Behavior on color { ColorAnimation { duration: Design.motion.normal } }
-            Behavior on opacity { NumberAnimation { duration: Design.motion.normal } }
+            Behavior on color { ColorAnimation { duration: Tokens.motion.normal } }
+            Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal } }
         }
 
         UI.Typography {
             theme: mediaBarRoot.theme
             Layout.fillWidth: true
-            Layout.maximumWidth: 170
+            Layout.maximumWidth: Tokens.bar.mediaLimit
             Layout.alignment: Qt.AlignVCenter
             text: {
                 if (!mediaBarRoot.mediaService) return "";
@@ -90,7 +84,7 @@ Item {
             colorRole: mediaBarRoot.isPlaying ? "onSurface" : "outline"
             opacity: mediaBarRoot.isPlaying ? 1.0 : 0.65
             elide: Text.ElideRight
-            Behavior on opacity { NumberAnimation { duration: Design.motion.normal } }
+            Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal } }
         }
     }
 }

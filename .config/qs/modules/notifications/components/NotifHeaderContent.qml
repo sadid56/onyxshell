@@ -8,14 +8,14 @@ import "../../../design"
 RowLayout {
     id: headerRow
     Layout.fillWidth: true
-    spacing: Design.space.compact
+    spacing: Tokens.space.compact
 
     property var cardItem
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     ClippingRectangle {
         id: iconWrapper
-        width: 36
-        height: 36
+        width: Tokens.notification.avatar
+        height: Tokens.notification.avatar
         radius: height / 2
         color: headerRow.cardItem.theme.getColor("surfaceVariant")
         Layout.alignment: Qt.AlignTop
@@ -25,19 +25,19 @@ RowLayout {
             anchors.margins: 0
             source: headerRow.cardItem.getNotifIcon()
             onStatusChanged: {
-                if (status === Image.Error) source = "file://" + shellConfig.defaultAppIcon;
+                if (status === Image.Error) source = UiIcons.defaultAppIcon;
             }
         }
     }
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: Design.space.micro
+        spacing: Tokens.space.micro
         Layout.alignment: Qt.AlignVCenter
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: Design.space.tight
+            spacing: Tokens.space.tight
 
             UI.Typography {
                 theme: headerRow.cardItem.theme
@@ -50,22 +50,22 @@ RowLayout {
             }
 
             Rectangle {
-                width: 24
-                height: 24
+                width: Tokens.icon.xl
+                height: Tokens.icon.xl
                 radius: height / 2
                 color: headerRow.cardItem.theme.getColor("surface")
                 opacity: arrowMouse.containsMouse ? 0.7 : 1.0
                 Layout.alignment: Qt.AlignVCenter
                 z: 2
-                Behavior on opacity { NumberAnimation { duration: Design.motion.instant } }
+                Behavior on opacity { NumberAnimation { duration: Tokens.motion.instant } }
 
                 IconImage {
                     anchors.centerIn: parent
-                    width: 12
-                    height: 12
-                    source: shellConfig.getIcon("actions/chevron-down.svg")
+                    width: Tokens.icon.tiny
+                    height: Tokens.icon.tiny
+                    source: UiIcons.getIcon("actions/chevron-down.svg")
                     rotation: headerRow.cardItem.expanded ? 180 : 0
-                    Behavior on rotation { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+                    Behavior on rotation { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         colorization: 1.0

@@ -6,9 +6,9 @@ import "../../../design"
 ColumnLayout {
     id: layoutRoot
     Layout.fillWidth: true
-    spacing: Design.space.inset
+    spacing: Tokens.space.inset
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var settingsService
 
     readonly property var barPosOptions: [
@@ -28,10 +28,10 @@ ColumnLayout {
     ]
 
     RowLayout {
-        spacing: Design.space.sm
+        spacing: Tokens.space.sm
 
         UI.Icon {
-            size: Design.icon.md
+            size: Tokens.icon.md
             icon: "system/layout.svg"
             color: layoutRoot.theme.getColor("primary")
         }
@@ -53,7 +53,7 @@ ColumnLayout {
         min: 32
         max: 52
         step: 2
-        value: layoutRoot.settingsService?.barHeight ?? 40
+        value: layoutRoot.settingsService?.barHeight ?? Tokens.bar.height
         onChanged: val => {
             if (!layoutRoot.settingsService) return;
             layoutRoot.settingsService.barHeight = val;
@@ -89,7 +89,7 @@ ColumnLayout {
 
     UI.Slider {
         theme: layoutRoot.theme
-        icon: shellConfig.getIcon("system/layout.svg")
+        icon: UiIcons.getIcon("system/layout.svg")
         title: "Inner Gaps"
         suffix: "px"
         min: 0
@@ -104,7 +104,7 @@ ColumnLayout {
 
     UI.Slider {
         theme: layoutRoot.theme
-        icon: shellConfig.getIcon("system/layout.svg")
+        icon: UiIcons.getIcon("system/layout.svg")
         title: "Outer Gaps"
         suffix: "px"
         min: 0
@@ -118,11 +118,11 @@ ColumnLayout {
     }
 
     RowLayout {
-        Layout.topMargin: Design.space.xs
-        spacing: Design.space.sm
+        Layout.topMargin: Tokens.space.xs
+        spacing: Tokens.space.sm
 
         UI.Icon {
-            size: Design.icon.md
+            size: Tokens.icon.md
             icon: "system/sparkles.svg"
             color: layoutRoot.theme.getColor("primary")
         }

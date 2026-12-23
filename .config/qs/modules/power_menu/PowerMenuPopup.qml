@@ -1,9 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
-import Quickshell
-import Quickshell.Io
-import Quickshell.Widgets
 import "../../components/containers"
 import "../../components/ui" as UI
 import "../../design"
@@ -16,20 +13,11 @@ LayerWindow {
     property bool active: false
     visible: active || modalBackdrop.opacity > 0.01
 
-    property var theme: root.theme ?? null
+    property var theme: UiDefaults.theme
     property real targetX: -1
-    property var statusBar: null
+    signal actionRequested(string action)
     property int selectedIndex: 0
     property bool suspendSupported: true
-
-    FileView {
-        id: powerStateFile
-        path: "/sys/power/state"
-        onLoaded: {
-            const states = text().trim().split(/\s+/);
-            powerWindow.suspendSupported = states.indexOf("mem") !== -1;
-        }
-    }
 
     readonly property var powerActions: [
         { action: "lock", label: "Lock", subLabel: "Secure session", icon: "system/lock-closed.svg", key: "L", role: "primary", enabled: true },
@@ -52,25 +40,10 @@ LayerWindow {
 
     function executePowerAction(action) {
         const entry = powerActions.find(item => item.action === action);
-        if (entry && entry.enabled === false) return;
+        if (!entry || entry.enabled === false) return;
 
         powerWindow.active = false;
-        if (typeof root !== "undefined" && typeof root.closeAllPopups === "function") {
-            root.closeAllPopups();
-        }
-
-        const home = shellConfig.homeDir;
-        if (action === "lock") {
-            Quickshell.execDetached(["hyprlock", "-c", home + "/.config/hypr/config/hyprlock.conf"]);
-        } else if (action === "suspend") {
-            Quickshell.execDetached([home + "/.config/hypr/scripts/suspend.sh"]);
-        } else if (action === "logout") {
-            Quickshell.execDetached(["hyprctl", "eval", "hl.dispatch(hl.dsp.exit())"]);
-        } else if (action === "reboot") {
-            Quickshell.execDetached(["systemctl", "reboot"]);
-        } else if (action === "shutdown") {
-            Quickshell.execDetached(["systemctl", "poweroff"]);
-        }
+        powerWindow.actionRequested(action);
     }
 
     onActiveChanged: {
@@ -112,10 +85,10 @@ LayerWindow {
     Rectangle {
         id: modalBackdrop
         anchors.fill: parent
-        color: "#000000"
+        color: Tokens.fallback.black
         opacity: powerWindow.active ? 0.72 : 0.0
 
-        Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+        Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
 
         MouseArea {
             anchors.fill: parent
@@ -126,18 +99,18 @@ LayerWindow {
     ColumnLayout {
         id: centerGroup
         anchors.centerIn: parent
-        width: Math.min(parent.width - 2 * Design.space.xxl, 920)
-        spacing: Design.space.section
+        width: Math.min(parent.width - 2 * Tokens.space.xxl, Tokens.power.width)
+        spacing: Tokens.space.section
 
         scale: powerWindow.active ? 1.0 : 0.95
         opacity: powerWindow.active ? 1.0 : 0.0
 
-        Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
-        Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.enter } }
+        Behavior on scale { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+        Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
 
         ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: Design.space.xs
+            spacing: Tokens.space.xs
 
             UI.Typography {
                 Layout.alignment: Qt.AlignHCenter
@@ -145,7 +118,7 @@ LayerWindow {
                 text: Qt.formatDateTime(new Date(), "hh:mm AP")
                 variant: "headlineLarge"
                 font.bold: true
-                font.pixelSize: Design.typeScale.hero
+                font.pixelSize: Tokens.typeScale.hero
                 colorRole: "onSurface"
             }
 
@@ -154,17 +127,17 @@ LayerWindow {
                 theme: powerWindow.theme
                 text: Qt.formatDateTime(new Date(), "dddd, dd MMMM yyyy")
                 variant: "titleMedium"
-                font.pixelSize: Design.typeScale.titleSmall
+                font.pixelSize: Tokens.typeScale.titleSmall
                 colorRole: "outline"
             }
         }
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredHeight: 185
-            Layout.minimumHeight: 185
-            Layout.maximumHeight: 185
-            spacing: powerWindow.width < 1100 ? Design.space.sm : Design.space.md
+            Layout.preferredHeight: Tokens.panel.powerHeight
+            Layout.minimumHeight: Tokens.panel.powerHeight
+            Layout.maximumHeight: Tokens.panel.powerHeight
+            spacing: powerWindow.width < Tokens.power.wideAt ? Tokens.space.sm : Tokens.space.md
 
             Repeater {
                 model: powerWindow.powerActions
@@ -172,7 +145,7 @@ LayerWindow {
                     theme: powerWindow.theme
                     itemData: modelData
                     enabled: modelData.enabled !== false
-                    opacity: enabled ? 1.0 : Design.disabledOpacity
+                    opacity: enabled ? 1.0 : Tokens.disabledOpacity
                     isSelected: (powerWindow.selectedIndex === index)
                     onHoverEntered: if (enabled) powerWindow.selectedIndex = index
                     onTileClicked: if (enabled) powerWindow.executePowerAction(modelData.action)

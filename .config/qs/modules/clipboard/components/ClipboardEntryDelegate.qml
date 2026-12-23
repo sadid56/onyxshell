@@ -8,13 +8,13 @@ import "../../../design"
 Item {
     id: delegateWrapper
 
-    property var theme: rootTheme
+    property var theme: UiDefaults.theme
     property var clipService
     property var rawEntryData: ""
     property bool isSelected: false
 
-    width: parent ? parent.width : 480
-    height: 52
+    width: parent ? parent.width : Tokens.panel.wide
+    height: Tokens.list.row
     z: 1
 
     readonly property string entryText: (rawEntryData !== undefined && rawEntryData !== null) ? String(rawEntryData) : ""
@@ -58,16 +58,16 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Design.space.inset
-        anchors.rightMargin: Design.space.inset
-        spacing: Design.space.md
+        anchors.leftMargin: Tokens.space.inset
+        anchors.rightMargin: Tokens.space.inset
+        spacing: Tokens.space.md
         z: 2
 
         ClippingRectangle {
             id: imgContainer
-            width: 38
-            height: 38
-            radius: Design.radius.sm
+            width: Tokens.list.avatar
+            height: Tokens.list.avatar
+            radius: Tokens.radius.sm
             color: delegateWrapper.isSelected
                 ? Qt.alpha(delegateWrapper.theme.getColor("onSecondaryContainer"), 0.15)
                 : Qt.alpha(delegateWrapper.theme.getColor("surfaceVariant"), 0.70)
@@ -85,9 +85,9 @@ Item {
 
             IconImage {
                 anchors.centerIn: parent
-                width: 18
-                height: 18
-                source: shellConfig.getIcon(delegateWrapper.isImage ? "actions/image.svg" : "actions/image-copy.svg")
+                width: Tokens.icon.action
+                height: Tokens.icon.action
+                source: UiIcons.getIcon(delegateWrapper.isImage ? "actions/image.svg" : "actions/image-copy.svg")
                 visible: !delegateWrapper.isImage || delegateWrapper.imageSource === ""
                 layer.enabled: true
                 layer.effect: MultiEffect {
@@ -111,15 +111,15 @@ Item {
         }
 
         RowLayout {
-            spacing: (delegateWrapper.isSelected || delegateWrapper.isHovered) ? 4 : 0
+            spacing: (delegateWrapper.isSelected || delegateWrapper.isHovered) ? Tokens.space.xs : 0
             Layout.alignment: Qt.AlignVCenter
 
             Rectangle {
                 id: pinBtn
-                Layout.preferredWidth: (delegateWrapper.isPinned || delegateWrapper.isSelected || delegateWrapper.isHovered) ? 28 : 0
-                Layout.preferredHeight: 28
+                Layout.preferredWidth: (delegateWrapper.isPinned || delegateWrapper.isSelected || delegateWrapper.isHovered) ? Tokens.control.button : 0
+                Layout.preferredHeight: Tokens.control.button
                 width: Layout.preferredWidth
-                height: 28
+                height: Tokens.control.button
                 radius: height / 2
                 clip: true
                 z: 10
@@ -133,15 +133,15 @@ Item {
                 opacity: (delegateWrapper.isPinned || delegateWrapper.isSelected || delegateWrapper.isHovered) ? 1.0 : 0.0
                 Layout.alignment: Qt.AlignVCenter
 
-                Behavior on Layout.preferredWidth { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
-                Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
-                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+                Behavior on Layout.preferredWidth { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
+                Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
+                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
 
                 IconImage {
                     anchors.centerIn: parent
-                    width: 14
-                    height: 14
-                    source: shellConfig.getIcon(delegateWrapper.isPinned ? "actions/pin-filled.svg" : "actions/pin.svg")
+                    width: Tokens.icon.sm
+                    height: Tokens.icon.sm
+                    source: UiIcons.getIcon(delegateWrapper.isPinned ? "actions/pin-filled.svg" : "actions/pin.svg")
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         colorization: 1.0
@@ -171,10 +171,10 @@ Item {
 
             Rectangle {
                 id: deleteBtn
-                Layout.preferredWidth: (delegateWrapper.isSelected || delegateWrapper.isHovered) ? 28 : 0
-                Layout.preferredHeight: 28
+                Layout.preferredWidth: (delegateWrapper.isSelected || delegateWrapper.isHovered) ? Tokens.control.button : 0
+                Layout.preferredHeight: Tokens.control.button
                 width: Layout.preferredWidth
-                height: 28
+                height: Tokens.control.button
                 radius: height / 2
                 clip: true
                 z: 10
@@ -184,15 +184,15 @@ Item {
                 opacity: (delegateWrapper.isSelected || delegateWrapper.isHovered) ? 1.0 : 0.0
                 Layout.alignment: Qt.AlignVCenter
 
-                Behavior on Layout.preferredWidth { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
-                Behavior on opacity { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.standard } }
-                Behavior on color { ColorAnimation { duration: Design.motion.instant } }
+                Behavior on Layout.preferredWidth { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
+                Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
+                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
 
                 IconImage {
                     anchors.centerIn: parent
-                    width: 14
-                    height: 14
-                    source: shellConfig.getIcon("system/trash.svg")
+                    width: Tokens.icon.sm
+                    height: Tokens.icon.sm
+                    source: UiIcons.getIcon("system/trash.svg")
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         colorization: 1.0
