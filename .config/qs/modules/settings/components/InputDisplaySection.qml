@@ -46,24 +46,6 @@ ColumnLayout {
         }
     ]
 
-    RowLayout {
-        spacing: Tokens.space.sm
-
-        UI.Icon {
-            size: Tokens.icon.md
-            icon: "system/monitor.svg"
-            color: inputDisplayRoot.theme.getColor("primary")
-        }
-
-        UI.Typography {
-            theme: inputDisplayRoot.theme
-            text: "Display"
-            variant: "titleSmall"
-            font.bold: true
-            colorRole: "onSurface"
-        }
-    }
-
     SettingSegmentRow {
         theme: inputDisplayRoot.theme
         icon: "system/monitor.svg"
@@ -95,25 +77,6 @@ ColumnLayout {
     DisplayModesSection {
         displayService: inputDisplayRoot.displayService
         theme: inputDisplayRoot.theme
-    }
-
-    RowLayout {
-        Layout.topMargin: Tokens.space.xs
-        spacing: Tokens.space.sm
-
-        UI.Icon {
-            size: Tokens.icon.md
-            icon: "system/keyboard.svg"
-            color: inputDisplayRoot.theme.getColor("primary")
-        }
-
-        UI.Typography {
-            theme: inputDisplayRoot.theme
-            text: "Touchpad & Keyboard"
-            variant: "titleSmall"
-            font.bold: true
-            colorRole: "onSurface"
-        }
     }
 
     SettingSwitchRow {
@@ -176,25 +139,6 @@ ColumnLayout {
                 return
             inputDisplayRoot.settingsService.repeatDelay = val
             inputDisplayRoot.settingsService.saveSettings(true)
-        }
-    }
-
-    RowLayout {
-        Layout.topMargin: Tokens.space.xs
-        spacing: Tokens.space.sm
-
-        UI.Icon {
-            size: Tokens.icon.md
-            icon: "system/lock-closed.svg"
-            color: inputDisplayRoot.theme.getColor("primary")
-        }
-
-        UI.Typography {
-            theme: inputDisplayRoot.theme
-            text: "Idle & Lock Timeouts"
-            variant: "titleSmall"
-            font.bold: true
-            colorRole: "onSurface"
         }
     }
 

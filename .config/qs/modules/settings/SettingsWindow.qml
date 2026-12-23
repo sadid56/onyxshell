@@ -96,8 +96,8 @@ LayerWindow {
         id: modalCard
         Keys.onEscapePressed: settingsWindow.active = false
         anchors.centerIn: parent
-        width: Math.max(1, Math.min(parent.width - 2 * Tokens.space.xxl, Tokens.settings.width))
-        height: Math.max(1, Math.min(parent.height - 2 * Tokens.space.section, Tokens.settings.height))
+        width: Math.max(1, Math.min(parent.width - 2 * Tokens.space.xxl, Math.max(960, Tokens.settings.width)))
+        height: Math.max(1, Math.min(parent.height - 2 * Tokens.space.section, Math.max(680, Tokens.settings.height)))
         radius: Tokens.radius.dialog
         color: settingsWindow.theme.getColor("surface")
         border.width: Tokens.space.hairline
@@ -182,53 +182,13 @@ LayerWindow {
                 spacing: Tokens.space.inset
 
                 ColumnLayout {
-                    Layout.preferredWidth: settingsWindow.compact ? Tokens.settings.compactRail : Tokens.settings.rail
+                    readonly property real railWidth: settingsWindow.compact ? Tokens.settings.compactRail : Tokens.settings.rail
+                    Layout.fillWidth: false
+                    Layout.preferredWidth: railWidth
+                    Layout.minimumWidth: railWidth
+                    Layout.maximumWidth: railWidth
                     Layout.fillHeight: true
                     spacing: Tokens.space.tight
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: Tokens.list.settingRow
-                        Layout.bottomMargin: Tokens.space.compact
-                        radius: Tokens.radius.panel
-                        color: cfgBtnMouse.containsMouse ? settingsWindow.theme.getColor("primary") : settingsWindow.theme.getColor("primaryContainer")
-
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: Tokens.motion.fast
-                            }
-                        }
-
-                        RowLayout {
-                            anchors.centerIn: parent
-                            spacing: Tokens.space.sm
-
-                            UI.Icon {
-                                size: Tokens.icon.md
-                                icon: "system/terminal.svg"
-                                color: cfgBtnMouse.containsMouse ? settingsWindow.theme.getColor("onPrimary") : settingsWindow.theme.getColor("onPrimaryContainer")
-                            }
-
-                            UI.Typography {
-                                theme: settingsWindow.theme
-                                visible: !settingsWindow.compact
-                                text: "Config file"
-                                variant: "labelLarge"
-                                font.bold: true
-                                color: cfgBtnMouse.containsMouse ? settingsWindow.theme.getColor("onPrimary") : settingsWindow.theme.getColor("onPrimaryContainer")
-                            }
-                        }
-
-                        UI.ActionArea {
-                            id: cfgBtnMouse
-                            label: "Open config file"
-                            anchors.fill: parent
-                            onActivated: {
-                                settingsWindow.active = false
-                                settingsWindow.editRequested()
-                            }
-                        }
-                    }
 
                     Repeater {
                         model: settingsWindow.tabs
@@ -292,68 +252,73 @@ LayerWindow {
                         Layout.fillHeight: true
                     }
 
-                    Rectangle {
+                    RowLayout {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Tokens.control.standard
-                        radius: height / 2
-                        color: reloadMouse.containsMouse ? Qt.alpha(settingsWindow.theme.getColor("primary"), 0.2) : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45)
+                        spacing: Tokens.space.tight
 
-                        RowLayout {
-                            anchors.centerIn: parent
-                            spacing: Tokens.space.tight
-                            UI.Icon {
-                                size: Tokens.icon.sm
-                                icon: "system/arrow-clockwise-filled.svg"
-                                color: settingsWindow.theme.getColor("primary")
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Tokens.control.standard
+                            radius: height / 2
+                            color: reloadMouse.containsMouse ? Qt.alpha(settingsWindow.theme.getColor("primary"), 0.2) : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45)
+
+                            RowLayout {
+                                anchors.centerIn: parent
+                                spacing: Tokens.space.tight
+                                UI.Icon {
+                                    size: Tokens.icon.sm
+                                    icon: "system/arrow-clockwise-filled.svg"
+                                    color: settingsWindow.theme.getColor("primary")
+                                }
+                                UI.Typography {
+                                    theme: settingsWindow.theme
+                                    visible: !settingsWindow.compact
+                                    text: "Reload"
+                                    variant: "labelSmall"
+                                    font.bold: true
+                                    colorRole: "onSurface"
+                                }
                             }
-                            UI.Typography {
-                                theme: settingsWindow.theme
-                                visible: !settingsWindow.compact
-                                text: "Reload Desktop"
-                                variant: "labelSmall"
-                                font.bold: true
-                                colorRole: "onSurface"
-                            }
-                        }
 
-                        UI.ActionArea {
-                            id: reloadMouse
-                            label: "Reload desktop"
-                            anchors.fill: parent
-                            onActivated: settingsWindow.reloadRequested()
-                        }
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: Tokens.control.standard
-                        radius: height / 2
-                        color: resetMouse.containsMouse ? Qt.alpha(settingsWindow.theme.getColor("error"), 0.18) : "transparent"
-
-                        RowLayout {
-                            anchors.centerIn: parent
-                            spacing: Tokens.space.tight
-                            UI.Icon {
-                                size: Tokens.icon.sm
-                                icon: "system/trash.svg"
-                                color: settingsWindow.theme.getColor("error")
-                            }
-                            UI.Typography {
-                                theme: settingsWindow.theme
-                                visible: !settingsWindow.compact
-                                text: "Reset Defaults"
-                                variant: "labelSmall"
-                                color: settingsWindow.theme.getColor("error")
+                            UI.ActionArea {
+                                id: reloadMouse
+                                label: "Reload desktop"
+                                anchors.fill: parent
+                                onActivated: settingsWindow.reloadRequested()
                             }
                         }
 
-                        UI.ActionArea {
-                            id: resetMouse
-                            label: "Reset defaults"
-                            anchors.fill: parent
-                            onActivated: {
-                                settingsWindow.active = false
-                                settingsWindow.resetRequested()
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Tokens.control.standard
+                            radius: height / 2
+                            color: resetMouse.containsMouse ? Qt.alpha(settingsWindow.theme.getColor("error"), 0.18) : "transparent"
+
+                            RowLayout {
+                                anchors.centerIn: parent
+                                spacing: Tokens.space.tight
+                                UI.Icon {
+                                    size: Tokens.icon.sm
+                                    icon: "system/trash.svg"
+                                    color: settingsWindow.theme.getColor("error")
+                                }
+                                UI.Typography {
+                                    theme: settingsWindow.theme
+                                    visible: !settingsWindow.compact
+                                    text: "Reset"
+                                    variant: "labelSmall"
+                                    color: settingsWindow.theme.getColor("error")
+                                }
+                            }
+
+                            UI.ActionArea {
+                                id: resetMouse
+                                label: "Reset defaults"
+                                anchors.fill: parent
+                                onActivated: {
+                                    settingsWindow.active = false
+                                    settingsWindow.resetRequested()
+                                }
                             }
                         }
                     }
@@ -361,6 +326,7 @@ LayerWindow {
 
                 Rectangle {
                     Layout.fillWidth: true
+                    Layout.minimumWidth: 0
                     Layout.fillHeight: true
                     radius: Tokens.radius.lg
                     color: Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.28)
@@ -369,7 +335,7 @@ LayerWindow {
                     Flickable {
                         id: contentFlick
                         anchors.fill: parent
-                        anchors.margins: settingsWindow.compact ? Tokens.space.md : Tokens.space.xl
+                        anchors.margins: Tokens.space.lg
                         contentHeight: contentColumn.implicitHeight + Tokens.space.xl
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds

@@ -59,8 +59,8 @@ ColumnLayout {
             UI.Typography {
                 Layout.fillWidth: true
                 theme: appearanceRoot.theme
-                text: "Material You Accent"
-                variant: "titleSmall"
+                text: "Accent color"
+                variant: "labelLarge"
                 font.bold: true
                 colorRole: "onSurface"
             }
@@ -153,24 +153,6 @@ ColumnLayout {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: Tokens.space.md
-
-        RowLayout {
-            spacing: Tokens.space.sm
-
-            UI.Icon {
-                size: Tokens.icon.md
-                icon: "system/font.svg"
-                color: appearanceRoot.theme.getColor("primary")
-            }
-
-            UI.Typography {
-                theme: appearanceRoot.theme
-                text: "Typography & Shape"
-                variant: "titleSmall"
-                font.bold: true
-                colorRole: "onSurface"
-            }
-        }
 
         SettingSegmentRow {
             theme: appearanceRoot.theme

@@ -52,7 +52,6 @@ ShellRoot {
     property alias keybindsLoader: popupManagerInst.keybindsLoader
     property alias emojiLoader: popupManagerInst.emojiLoader
     property alias usbStorageLoader: popupManagerInst.usbStorageLoader
-    property alias altTab: popupManagerInst.altTab
     property alias toastNotificationPopup: toastPopupInst
 
     property alias errorPopup: popupManagerInst.errorPopup

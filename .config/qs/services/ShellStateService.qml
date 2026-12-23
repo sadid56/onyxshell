@@ -181,6 +181,7 @@ QtObject {
     property var gamingStateFile: FileView {
         id: gamingStateFile
         path: stateService.gamingStatePath
+        printErrors: false
         onLoaded: {
             const raw = text().trim()
             if (!raw)

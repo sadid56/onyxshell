@@ -12,24 +12,6 @@ ColumnLayout {
     property var settingsService
     property var appService
 
-    RowLayout {
-        spacing: Tokens.space.sm
-
-        UI.Icon {
-            size: Tokens.icon.md
-            icon: "notifications/bell.svg"
-            color: notifRoot.theme.getColor("primary")
-        }
-
-        UI.Typography {
-            theme: notifRoot.theme
-            text: "Behavior"
-            variant: "titleSmall"
-            font.bold: true
-            colorRole: "onSurface"
-        }
-    }
-
     SettingSwitchRow {
         theme: notifRoot.theme
         icon: (notifRoot.settingsService?.dndEnabled ?? false) ? "notifications/bell-off.svg" : "notifications/bell.svg"

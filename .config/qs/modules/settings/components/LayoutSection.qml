@@ -48,24 +48,6 @@ ColumnLayout {
         }
     ]
 
-    RowLayout {
-        spacing: Tokens.space.sm
-
-        UI.Icon {
-            size: Tokens.icon.md
-            icon: "system/layout.svg"
-            color: layoutRoot.theme.getColor("primary")
-        }
-
-        UI.Typography {
-            theme: layoutRoot.theme
-            text: "Bar & Gaps"
-            variant: "titleSmall"
-            font.bold: true
-            colorRole: "onSurface"
-        }
-    }
-
     SettingStepperRow {
         theme: layoutRoot.theme
         icon: "system/app-window.svg"
@@ -140,25 +122,6 @@ ColumnLayout {
                 return
             layoutRoot.settingsService.gapsOut = val
             layoutRoot.settingsService.saveSettings(true)
-        }
-    }
-
-    RowLayout {
-        Layout.topMargin: Tokens.space.xs
-        spacing: Tokens.space.sm
-
-        UI.Icon {
-            size: Tokens.icon.md
-            icon: "system/sparkles.svg"
-            color: layoutRoot.theme.getColor("primary")
-        }
-
-        UI.Typography {
-            theme: layoutRoot.theme
-            text: "Effects & Gaming"
-            variant: "titleSmall"
-            font.bold: true
-            colorRole: "onSurface"
         }
     }
 
