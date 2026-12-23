@@ -27,10 +27,21 @@ Item {
         ? (activePlayer.trackTitle || activePlayer.identity || "No media playing")
         : "No media playing"
     readonly property string mediaArtist: activePlayer ? activePlayer.trackArtist : ""
-    readonly property string mediaArtUrl: activePlayer ? activePlayer.trackArtUrl : ""
+    readonly property string mediaArtUrl: {
+        if (!activePlayer) return "";
+        const direct = String(activePlayer.trackArtUrl || (activePlayer.metadata || {})["mpris:artUrl"] || "").trim();
+        if (direct) return direct;
+        return youtubeThumbFromUrl((activePlayer.metadata || {})["xesam:url"] || "");
+    }
     readonly property int mediaPosition: activePlayer ? Math.max(0, Math.round(activePlayer.position || 0)) : 0
     readonly property int mediaLength: activePlayer ? Math.max(0, Math.round(activePlayer.length || 0)) : 0
     readonly property bool hasMedia: Boolean(activePlayer && (isPlaying || mediaStatus === "Paused"))
+
+    function youtubeThumbFromUrl(rawUrl) {
+        if (!rawUrl) return "";
+        const m = String(rawUrl).match(/(?:youtube\.com\/(?:watch\?.*?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        return (m && m[1]) ? ("https://i.ytimg.com/vi/" + m[1] + "/hqdefault.jpg") : "";
+    }
 
     function isYoutubePreview(player) {
         if (!player || !/(firefox|chrome|chromium|brave|vivaldi|opera|edge)/i.test(player.identity || "")) return false;

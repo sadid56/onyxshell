@@ -69,24 +69,27 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        implicitHeight: deviceCol.implicitHeight + 16
-        radius: Design.radius.card
-        color: Qt.alpha(deviceListRoot.theme.getColor("surfaceVariant"), 0.45)
+        implicitHeight: deviceCol.implicitHeight + Design.space.compact * 2
+        radius: Design.radius.panel
+        color: Qt.alpha(deviceListRoot.theme.getColor("surfaceVariant"), 0.38)
+        border.width: 1
+        border.color: Qt.alpha(deviceListRoot.theme.getColor("outlineVariant"), 0.22)
 
         ColumnLayout {
             id: deviceCol
             anchors.fill: parent
-            anchors.margins: Design.space.sm
+            anchors.margins: Design.space.compact
             spacing: Design.space.xs
 
             UI.Typography {
                 visible: deviceListRoot.devices.length === 0
                 Layout.fillWidth: true
-                Layout.margins: Design.space.tight
+                Layout.margins: Design.space.sm
                 theme: deviceListRoot.theme
                 text: deviceListRoot.isInput ? "No audio inputs found" : "No audio outputs found"
                 variant: "bodySmall"
                 colorRole: "onSurfaceVariant"
+                horizontalAlignment: Text.AlignHCenter
             }
 
             Repeater {
@@ -95,8 +98,8 @@ Item {
                 delegate: Rectangle {
                     id: deviceItem
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 34
-                    radius: Design.radius.control
+                    Layout.preferredHeight: 40
+                    radius: height / 2
                     readonly property bool isDefault: deviceListRoot.isDefaultDevice(modelData)
                     color: isDefault
                         ? deviceListRoot.theme.getColor("primary")
@@ -104,20 +107,29 @@ Item {
                             ? Qt.alpha(deviceListRoot.theme.getColor("surfaceVariant"), 0.85)
                             : "transparent")
 
-                    Behavior on color { ColorAnimation { duration: Design.motion.instant } }
-
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: Design.space.compact
-                        anchors.rightMargin: Design.space.compact
-                        spacing: Design.space.sm
+                        anchors.leftMargin: Design.space.tight
+                        anchors.rightMargin: Design.space.md
+                        spacing: Design.space.compact
 
-                        UI.Icon {
-                            size: Design.icon.md
-                            icon: deviceListRoot.deviceIcon(modelData)
+                        Rectangle {
+                            width: 28
+                            height: 28
+                            radius: height / 2
                             color: deviceItem.isDefault
-                                ? deviceListRoot.theme.getColor("onPrimary")
-                                : deviceListRoot.theme.getColor("onSurfaceVariant")
+                                ? Qt.alpha(deviceListRoot.theme.getColor("onPrimary"), 0.16)
+                                : Qt.alpha(deviceListRoot.theme.getColor("surfaceVariant"), 0.65)
+                            Layout.alignment: Qt.AlignVCenter
+
+                            UI.Icon {
+                                anchors.centerIn: parent
+                                size: Design.icon.sm
+                                icon: deviceListRoot.deviceIcon(modelData)
+                                color: deviceItem.isDefault
+                                    ? deviceListRoot.theme.getColor("onPrimary")
+                                    : deviceListRoot.theme.getColor("onSurfaceVariant")
+                            }
                         }
 
                         UI.Typography {

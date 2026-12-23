@@ -5,8 +5,8 @@ local border_width = 0
 local gaps_in = ov.gaps_in or 5
 local gaps_out = ov.gaps_out or 8
 local blur_enabled = ov.blur_enabled ~= false
-local allow_tearing = ov.allow_tearing ~= false
-local vrr_mode = ov.vrr_mode or 1
+local allow_tearing = ov.allow_tearing == true
+local vrr_mode = ov.vrr_mode ~= nil and ov.vrr_mode or 2
 local active_opacity = 1.0
 local inactive_opacity = 1.0
 local layout_mode = "dwindle"
@@ -50,7 +50,7 @@ hl.config({
     },
 
     render = {
-        direct_scanout = 1,
+        direct_scanout = 0,
     },
 
     dwindle = {

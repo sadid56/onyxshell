@@ -95,15 +95,17 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        implicitHeight: mixerFlick.contentHeight + 16
+        implicitHeight: mixerFlick.contentHeight + Design.space.compact * 2
         height: Math.min(200, implicitHeight)
-        radius: Design.radius.card
-        color: Qt.alpha(mixerRoot.theme.getColor("surfaceVariant"), 0.45)
+        radius: Design.radius.panel
+        color: Qt.alpha(mixerRoot.theme.getColor("surfaceVariant"), 0.38)
+        border.width: 1
+        border.color: Qt.alpha(mixerRoot.theme.getColor("outlineVariant"), 0.22)
 
         Flickable {
             id: mixerFlick
             anchors.fill: parent
-            anchors.margins: Design.space.sm
+            anchors.margins: Design.space.compact
             contentHeight: mixerCol.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds

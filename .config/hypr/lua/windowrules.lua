@@ -28,6 +28,15 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name = "hyprland-share-picker-float",
+    match = { class = "^(hyprland-share-picker)$" },
+    float = true,
+    center = true,
+    size = { 900, 620 },
+    animation = "popin 90%",
+})
+
+hl.window_rule({
     name = "dropdown-terminal",
     match = { class = "^(kitty-dropdown)$" },
     workspace = "special:dropdown",
@@ -109,7 +118,6 @@ hl.window_rule({
 hl.window_rule({
     name = "gaming-steam-apps",
     match = { class = "^(steam_app_.*|gamescope)$" },
-    immediate = true,
     idle_inhibit = "fullscreen",
 })
 

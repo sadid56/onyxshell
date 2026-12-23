@@ -19,40 +19,44 @@ ColumnLayout {
         : false
 
     // Empty state placeholder
-    ColumnLayout {
+    Item {
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.minimumHeight: 0
         visible: notifSectionRoot.activeNotifs.length === 0
-        spacing: Design.space.sm
-        Layout.topMargin: Design.space.section
-        Layout.bottomMargin: Design.space.md
+        clip: true
 
-        Rectangle {
-            Layout.alignment: Qt.AlignHCenter
-            width: 44
-            height: 44
-            radius: height / 2
-            color: Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.45)
+        ColumnLayout {
+            anchors.centerIn: parent
+            width: parent.width
+            spacing: Design.space.sm
+            visible: parent.height >= 72
 
-            UI.Icon {
-                anchors.centerIn: parent
-                size: Design.icon.lg
-                icon: notifSectionRoot.dndActive ? "notifications/bell-off.svg" : "notifications/bell.svg"
-                color: notifSectionRoot.theme.getColor("onSurfaceVariant")
+            Rectangle {
+                Layout.alignment: Qt.AlignHCenter
+                width: 44
+                height: 44
+                radius: height / 2
+                color: Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.45)
+
+                UI.Icon {
+                    anchors.centerIn: parent
+                    size: Design.icon.lg
+                    icon: notifSectionRoot.dndActive ? "notifications/bell-off.svg" : "notifications/bell.svg"
+                    color: notifSectionRoot.theme.getColor("onSurfaceVariant")
+                }
+            }
+
+            UI.Typography {
+                theme: notifSectionRoot.theme
+                text: notifSectionRoot.dndActive ? "Do Not Disturb" : "Nothing"
+                variant: "labelMedium"
+                font.bold: true
+                colorRole: "onSurfaceVariant"
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
             }
         }
-
-        UI.Typography {
-            theme: notifSectionRoot.theme
-            text: notifSectionRoot.dndActive ? "Do Not Disturb" : "Nothing"
-            variant: "labelMedium"
-            font.bold: true
-            colorRole: "onSurfaceVariant"
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-        }
-
-        Item { Layout.fillHeight: true }
     }
 
     NotifList {

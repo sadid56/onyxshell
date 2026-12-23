@@ -25,7 +25,7 @@ LayerWindow {
     readonly property int safeHeight: notifWindow.height > 0 ? notifWindow.height : (notifWindow.screen ? notifWindow.screen.height : 1080)
     readonly property int expandedWidth: Math.max(1, Math.min(440, safeWidth - 2 * hyprGap))
     readonly property int collapsedWidth: (statusBar && statusBar.rightIslandBaseWidth > 0) ? statusBar.rightIslandBaseWidth : 230
-    readonly property int expandedHeight: Math.max(1, Math.min(630, safeHeight - currentBarHeight - 2 * hyprGap))
+    readonly property int expandedHeight: Math.max(1, Math.min(670, safeHeight - currentBarHeight - 2 * hyprGap))
 
     readonly property var activeNotifs: (root?.activeNotifs) ? root.activeNotifs : ((typeof popupManager !== "undefined" && popupManager.activeNotifs) ? popupManager.activeNotifs : [])
     property int notifCount: activeNotifs.length
@@ -38,6 +38,25 @@ LayerWindow {
     property bool recordExpanded: false
     property bool recordSystemAudio: root?.settingsService ? root.settingsService.recordingSystemAudio : true
     property bool recordMicConsent: false
+
+    readonly property bool anyExpanded: powerProfileExpanded || soundExpanded || bluetoothExpanded || micExpanded || nightLightExpanded || recordExpanded
+
+    function toggleExpanded(section) {
+        const nextPower = section === "powerProfile" ? !powerProfileExpanded : false;
+        const nextSound = section === "sound" ? !soundExpanded : false;
+        const nextBt = section === "bluetooth" ? !bluetoothExpanded : false;
+        const nextMic = section === "mic" ? !micExpanded : false;
+        const nextNight = section === "nightLight" ? !nightLightExpanded : false;
+        const nextRecord = section === "record" ? !recordExpanded : false;
+
+        powerProfileExpanded = nextPower;
+        soundExpanded = nextSound;
+        if (!nextSound) mixerExpanded = false;
+        bluetoothExpanded = nextBt;
+        micExpanded = nextMic;
+        nightLightExpanded = nextNight;
+        recordExpanded = nextRecord;
+    }
 
     NotifStatsFetcher {
         id: stats
@@ -140,9 +159,7 @@ LayerWindow {
                 uptimeStr: stats.uptime
                 currentProfile: stats.profile
                 powerProfileExpanded: notifWindow.powerProfileExpanded
-                onTogglePowerProfile: {
-                    notifWindow.powerProfileExpanded = !notifWindow.powerProfileExpanded;
-                }
+                onTogglePowerProfile: notifWindow.toggleExpanded("powerProfile")
                 onOpenSettings: {
                     notifWindow.active = false;
                     if (root?.settingsLoader) {
@@ -175,28 +192,12 @@ LayerWindow {
                 recordingDuration: root?.recordingService ? root.recordingService.durationText : ""
                 recordExpanded: notifWindow.recordExpanded
                 onToggleMute: stats.toggleMute(stats.speaker)
-                onToggleSoundExpanded: {
-                    notifWindow.soundExpanded = !notifWindow.soundExpanded;
-                    if (!notifWindow.soundExpanded) notifWindow.mixerExpanded = false;
-                    if (notifWindow.soundExpanded) {
-                        notifWindow.bluetoothExpanded = false;
-                        notifWindow.recordExpanded = false;
-                    }
-                }
-                onToggleBluetoothExpanded: {
-                    notifWindow.bluetoothExpanded = !notifWindow.bluetoothExpanded;
-                    if (notifWindow.bluetoothExpanded) {
-                        notifWindow.soundExpanded = false;
-                        notifWindow.recordExpanded = false;
-                    }
-                }
+                onToggleSoundExpanded: notifWindow.toggleExpanded("sound")
+                onToggleBluetoothExpanded: notifWindow.toggleExpanded("bluetooth")
                 onToggleMicMute: stats.toggleMute(stats.mic)
                 onToggleNightLight: stats.setNightLight(!stats.nightLightEnabled, stats.nightLightValue)
-                onToggleMicExpanded: {
-                    notifWindow.micExpanded = !notifWindow.micExpanded;
-                    if (notifWindow.micExpanded) notifWindow.recordExpanded = false;
-                }
-                onToggleNightLightExpanded: notifWindow.nightLightExpanded = !notifWindow.nightLightExpanded
+                onToggleMicExpanded: notifWindow.toggleExpanded("mic")
+                onToggleNightLightExpanded: notifWindow.toggleExpanded("nightLight")
                 onToggleCaffeine: if (root?.shellState) root.shellState.toggleCaffeine()
                 onToggleGaming: if (root?.shellState) root.shellState.toggleGamingMode()
                 onToggleRecordExpanded: {
@@ -204,14 +205,27 @@ LayerWindow {
                         root.recordingService.stopRecording();
                         notifWindow.recordExpanded = false;
                     } else {
-                        notifWindow.recordExpanded = !notifWindow.recordExpanded;
-                        if (notifWindow.recordExpanded) {
-                            notifWindow.soundExpanded = false;
-                            notifWindow.bluetoothExpanded = false;
-                        }
+                        notifWindow.toggleExpanded("record");
                     }
                 }
             }
+
+            Flickable {
+                id: expandedScroll
+                Layout.fillWidth: true
+                Layout.fillHeight: false
+                Layout.preferredHeight: Math.min(Math.max(0, expandedCol.implicitHeight), Math.max(160, Math.round(notifWindow.expandedHeight * 0.36)))
+                Layout.maximumHeight: Math.max(160, Math.round(notifWindow.expandedHeight * 0.36))
+                visible: notifWindow.anyExpanded || height > 1
+                contentHeight: expandedCol.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                interactive: contentHeight > height
+
+                ColumnLayout {
+                    id: expandedCol
+                    width: expandedScroll.width
+                    spacing: Design.space.sm
 
             Rectangle {
                 id: recordPanel
@@ -323,17 +337,60 @@ LayerWindow {
                 expanded: notifWindow.soundExpanded
             }
 
-            RowLayout {
+            Rectangle {
                 Layout.fillWidth: true
+                Layout.preferredHeight: 38
                 visible: notifWindow.soundExpanded
-                spacing: Design.space.sm
+                radius: height / 2
+                color: notifWindow.mixerExpanded
+                    ? Qt.alpha(notifWindow.theme.getColor("primaryContainer"), 0.55)
+                    : (mixerBtnArea.containsMouse
+                        ? Qt.alpha(notifWindow.theme.getColor("surfaceVariant"), 0.85)
+                        : Qt.alpha(notifWindow.theme.getColor("surfaceVariant"), 0.42))
+                border.width: 1
+                border.color: notifWindow.mixerExpanded
+                    ? Qt.alpha(notifWindow.theme.getColor("primary"), 0.4)
+                    : Qt.alpha(notifWindow.theme.getColor("outlineVariant"), 0.22)
 
-                UI.Button {
-                    Layout.fillWidth: true
-                    theme: notifWindow.theme
-                    active: notifWindow.mixerExpanded
-                    text: notifWindow.mixerExpanded ? "Hide App Volume Mixer" : "Per-App Volume Mixer"
-                    onClicked: notifWindow.mixerExpanded = !notifWindow.mixerExpanded
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: Design.space.md
+                    anchors.rightMargin: Design.space.md
+                    spacing: Design.space.sm
+
+                    UI.Icon {
+                        size: Design.icon.sm
+                        icon: "audio/speaker.svg"
+                        color: notifWindow.mixerExpanded
+                            ? notifWindow.theme.getColor("primary")
+                            : notifWindow.theme.getColor("onSurfaceVariant")
+                    }
+
+                    UI.Typography {
+                        Layout.fillWidth: true
+                        theme: notifWindow.theme
+                        text: "App Volume Mixer"
+                        variant: "labelMedium"
+                        font.bold: notifWindow.mixerExpanded
+                        colorRole: "onSurface"
+                    }
+
+                    UI.Icon {
+                        size: Design.icon.sm
+                        icon: "actions/chevron-down.svg"
+                        color: notifWindow.mixerExpanded
+                            ? notifWindow.theme.getColor("primary")
+                            : notifWindow.theme.getColor("onSurfaceVariant")
+                        rotation: notifWindow.mixerExpanded ? 180 : 0
+                        Behavior on rotation { NumberAnimation { duration: Design.motion.fast; easing.type: Design.motion.enter } }
+                    }
+                }
+
+                UI.ActionArea {
+                    id: mixerBtnArea
+                    anchors.fill: parent
+                    label: "Toggle per-app volume mixer"
+                    onActivated: notifWindow.mixerExpanded = !notifWindow.mixerExpanded
                 }
             }
 
@@ -387,6 +444,8 @@ LayerWindow {
                 mode: "input"
                 expanded: notifWindow.micExpanded
             }
+                }
+            }
 
             QuickSliders {
                 theme: notifWindow.theme
@@ -405,6 +464,9 @@ LayerWindow {
             }
 
             NotifSection {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumHeight: 0
                 theme: notifWindow.theme
             }
         }
