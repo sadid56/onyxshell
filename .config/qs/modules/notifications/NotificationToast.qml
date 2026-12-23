@@ -114,6 +114,12 @@ LayerWindow {
         if (app.indexOf("hyprshot") !== -1 || app.indexOf("screenshot") !== -1 || sum.indexOf("screenshot") !== -1 || sum.indexOf("hyprshot") !== -1) {
             return UiIcons.getIcon("actions/crop.svg")
         }
+        if (appIcon && (appIcon.indexOf("file://") === 0 || appIcon.indexOf("image://") === 0 || appIcon.indexOf("http") === 0)) {
+            return appIcon
+        }
+        if (appIcon && appIcon.indexOf("/") === 0) {
+            return "file://" + appIcon
+        }
         return UiIcons.getAppIcon(appIcon)
     }
 
@@ -298,10 +304,13 @@ LayerWindow {
                                     visible: itemIsEmoji
                                 }
 
-                                IconImage {
+                                Image {
                                     anchors.centerIn: parent
                                     width: Tokens.icon.md
                                     height: Tokens.icon.md
+                                    fillMode: Image.PreserveAspectFit
+                                    smooth: true
+                                    asynchronous: true
                                     visible: !itemIsEmoji
                                     source: toastWindow.resolveIcon(itemAppIcon, itemAppName, itemSummary)
                                 }

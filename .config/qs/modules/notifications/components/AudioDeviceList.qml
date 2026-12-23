@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Services.Pipewire
 import "../../../core/PrivacyLogic.js" as PrivacyLogic
 import "../../../components/ui" as UI
@@ -59,6 +60,9 @@ Item {
             Pipewire.preferredDefaultAudioSource = node
         } else {
             Pipewire.preferredDefaultAudioSink = node
+        }
+        if (node.id !== undefined && node.id !== null) {
+            Quickshell.execDetached(["wpctl", "set-default", String(node.id)])
         }
     }
 

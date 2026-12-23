@@ -20,12 +20,15 @@ RowLayout {
         color: headerRow.cardItem.theme.getColor("surfaceVariant")
         Layout.alignment: Qt.AlignTop
 
-        IconImage {
+        Image {
             anchors.fill: parent
             anchors.margins: 0
+            fillMode: Image.PreserveAspectCrop
+            smooth: true
+            asynchronous: true
             source: headerRow.cardItem.getNotifIcon()
             onStatusChanged: {
-                if (status === Image.Error)
+                if (status === Image.Error && source !== UiIcons.defaultAppIcon)
                     source = UiIcons.defaultAppIcon
             }
         }
