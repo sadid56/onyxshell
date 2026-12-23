@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "./components"
+import "../utils"
 
 Item {
     id: settingsService
@@ -16,7 +16,7 @@ Item {
     property int barHeight: 40
     property string barPosition: "top"
     property bool clock24h: false
-    property int cornerRadius: (root?.shellConfig) ? root.shellConfig.cornerRadius : (parseInt(Quickshell.env("ROUNDED")) || 16)
+    property int cornerRadius: root.shellConfig.cornerRadius
     property string fontFamily: "Noto Sans"
     property string fontMono: "JetBrainsMono Nerd Font"
     property int fontSize: 12
@@ -72,9 +72,7 @@ Item {
     // Confirmed per-monitor refresh rate overrides { "DP-1": "2560x1440@144.00" }
     property var monitorModes: ({})
 
-    readonly property string configDir: (root?.shellConfig)
-        ? root.shellConfig.quickshellDir
-        : (Quickshell.env("HOME") + "/.config/qs")
+    readonly property string configDir: root.shellConfig.quickshellDir
     readonly property string settingsFilePath: configDir + "/user_settings.json"
     readonly property string hyprOverridesPath: Quickshell.env("HOME") + "/.config/hypr/lua/overrides.lua"
     readonly property string hypridlePath: Quickshell.env("HOME") + "/.config/hypr/config/hypridle.conf"

@@ -74,11 +74,7 @@ RowLayout {
         implicitHeight: 30
         implicitWidth: netIndicator.implicitWidth + 14
         radius: Design.radius.md
-        color: (barWindow && barWindow.wifiActive)
-            ? barWindow.theme.getColor("secondaryContainer")
-            : (netMouseArea.containsMouse
-                ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7)
-                : "transparent")
+        color: barWindow.chipColor(barWindow.wifiActive, netMouseArea.containsMouse)
         border.width: (barWindow && barWindow.wifiActive) ? 1 : 0
         border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
         Layout.alignment: Qt.AlignVCenter
@@ -150,11 +146,7 @@ RowLayout {
         Rectangle {
             anchors.fill: parent
             radius: Design.radius.control
-            color: (barWindow && barWindow.notifsActive)
-                ? barWindow.theme.getColor("secondaryContainer")
-                : (notifButtonItem.containsMouse
-                    ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7)
-                    : "transparent")
+            color: barWindow.chipColor(barWindow.notifsActive, notifButtonItem.containsMouse)
             border.width: (barWindow && barWindow.notifsActive) ? 1 : 0
             border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
             Behavior on color { ColorAnimation { duration: Design.motion.fast } }
@@ -177,11 +169,9 @@ RowLayout {
                 }
                 return "notifications/bell.svg";
             }
-            color: (barWindow && barWindow.notifCount > 0)
-                ? ((barWindow && barWindow.theme) ? barWindow.theme.getColor("primary") : "#ffb3b4")
-                : (notifButtonItem.containsMouse
-                    ? ((barWindow && barWindow.theme) ? barWindow.theme.getColor("primary") : "#ffb3b4")
-                    : ((barWindow && barWindow.theme) ? barWindow.theme.getColor("onSurface") : "#FFFFFF"))
+            color: (barWindow.notifCount > 0 || notifButtonItem.containsMouse)
+                ? barWindow.theme.getColor("primary")
+                : barWindow.theme.getColor("onSurface")
 
             Behavior on color { ColorAnimation { duration: Design.motion.fast } }
         }

@@ -123,11 +123,13 @@ Item {
                 radius: height / 2
                 clip: true
                 z: 10
-                color: pinMouse.containsMouse
-                    ? Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.25)
-                    : (delegateWrapper.isPinned
-                        ? Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.15)
-                        : "transparent")
+                color: {
+                    if (pinMouse.containsMouse)
+                        return Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.25);
+                    if (delegateWrapper.isPinned)
+                        return Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.15);
+                    return "transparent";
+                }
                 opacity: (delegateWrapper.isPinned || delegateWrapper.isSelected || delegateWrapper.isHovered) ? 1.0 : 0.0
                 Layout.alignment: Qt.AlignVCenter
 

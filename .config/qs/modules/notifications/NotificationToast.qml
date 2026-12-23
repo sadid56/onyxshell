@@ -21,7 +21,7 @@ LayerWindow {
         right: true
     }
 
-    readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 40
+    readonly property int currentBarHeight: root.settingsService.barHeight
     readonly property int hyprGap: 8
 
     margins {

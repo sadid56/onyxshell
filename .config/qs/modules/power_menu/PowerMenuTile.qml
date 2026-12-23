@@ -10,7 +10,7 @@ Rectangle {
     Layout.alignment: Qt.AlignVCenter
     implicitWidth: isHighlighted ? 134 : 114
     implicitHeight: isHighlighted ? 184 : 160
-    radius: isHighlighted ? 30 : 26
+    radius: isHighlighted ? Design.radius.dialog : Design.radius.lg
     clip: true
 
     property var theme: null
@@ -30,7 +30,7 @@ Rectangle {
 
     function getCardBg() {
         if (isHighlighted) {
-            return tileRoot.theme.getColor("primary");
+            return tileRoot.theme.getColor(isDanger ? "error" : "primary");
         }
         return Qt.alpha(tileRoot.theme.getColor("surfaceVariant"), 0.55);
     }
@@ -39,7 +39,7 @@ Rectangle {
         if (!isHighlighted) {
             return tileRoot.theme.getColor("onSurface");
         }
-        return tileRoot.theme.getColor("onPrimary");
+        return tileRoot.theme.getColor(isDanger ? "onError" : "onPrimary");
     }
 
     color: getCardBg()

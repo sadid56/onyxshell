@@ -25,11 +25,7 @@ RowLayout {
         Rectangle {
             anchors.fill: parent
             radius: Design.radius.control
-            color: (barWindow && barWindow.dashboardActive)
-                ? barWindow.theme.getColor("secondaryContainer")
-                : (distroButton.containsMouse
-                    ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7)
-                    : "transparent")
+            color: barWindow.chipColor(barWindow.dashboardActive, distroButton.containsMouse)
             border.width: (barWindow && barWindow.dashboardActive) ? 1 : 0
             border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
             Behavior on color { ColorAnimation { duration: Design.motion.fast } }
@@ -64,11 +60,7 @@ RowLayout {
         implicitHeight: 30
         implicitWidth: mediaBarItem.implicitWidth + 14
         radius: Design.radius.md
-        color: (barWindow && barWindow.mediaActive)
-            ? barWindow.theme.getColor("secondaryContainer")
-            : (mediaBarItem.containsMouse
-                ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7)
-                : "transparent")
+        color: barWindow.chipColor(barWindow.mediaActive, mediaBarItem.containsMouse)
         border.width: (barWindow && barWindow.mediaActive) ? 1 : 0
         border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
         Layout.alignment: Qt.AlignVCenter

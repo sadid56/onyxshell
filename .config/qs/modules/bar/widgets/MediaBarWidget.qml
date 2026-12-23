@@ -63,9 +63,7 @@ Item {
         UI.Icon {
             size: Design.icon.md
             icon: "media/music.svg"
-            color: mediaBarRoot.theme
-                ? (mediaBarRoot.isPlaying ? mediaBarRoot.theme.getColor("primary") : mediaBarRoot.theme.getColor("outline"))
-                : "#adc6ff"
+            color: mediaBarRoot.isPlaying ? mediaBarRoot.theme.getColor("primary") : mediaBarRoot.theme.getColor("outline")
             opacity: mediaBarRoot.isPlaying ? 1.0 : 0.65
             Layout.alignment: Qt.AlignVCenter
 

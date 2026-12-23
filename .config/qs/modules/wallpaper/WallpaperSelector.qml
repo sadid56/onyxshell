@@ -4,9 +4,9 @@ import Quickshell
 import Quickshell.Widgets
 import Quickshell.Wayland
 import Quickshell.Io
-import "../components/containers"
+import "../../components/containers"
 import "./components"
-import "../design"
+import "../../design"
 
 Popup {
     id: wallpaperWindow

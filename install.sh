@@ -69,7 +69,7 @@ if (( ${#missing[@]} )); then
     exit 1
 fi
 
-for tool in hyprshot hyprsunset notify-send nvim udisksctl; do
+for tool in hyprshot hyprsunset notify-send nvim udisksctl dex; do
     command -v "$tool" >/dev/null || print_warn "Optional feature unavailable without $tool"
 done
 

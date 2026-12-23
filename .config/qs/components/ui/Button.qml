@@ -9,11 +9,13 @@ Rectangle {
     implicitWidth: buttonRoot.text !== "" ? (btnRow.implicitWidth + 24) : 32
     implicitHeight: Design.targetSize
     radius: (customRadius >= 0) ? customRadius : (height / 2)
-    color: active
-        ? buttonRoot.theme.getColor("primary")
-        : (hoverArea.containsMouse
-            ? buttonRoot.theme.getColor("surfaceVariant")
-            : Qt.alpha(buttonRoot.theme.getColor("surfaceVariant"), 0.5))
+    color: {
+        if (active)
+            return buttonRoot.theme.getColor("primary");
+        if (hoverArea.containsMouse)
+            return buttonRoot.theme.getColor("surfaceVariant");
+        return Qt.alpha(buttonRoot.theme.getColor("surfaceVariant"), 0.5);
+    }
     opacity: enabled ? 1 : Design.disabledOpacity
     border.width: active ? 0 : 1
     border.color: Qt.alpha(buttonRoot.theme.getColor("outlineVariant"), 0.28)

@@ -2,12 +2,13 @@ BarLeftSection 1.0 BarLeftSection.qml
 BarCenterSection 1.0 BarCenterSection.qml
 BarRightSection 1.0 BarRightSection.qml
 MediaPopup 1.0 MediaPopup.qml
+MediaAlbumArt 1.0 MediaAlbumArt.qml
+MediaControls 1.0 MediaControls.qml
+MediaWaveProgressBar 1.0 MediaWaveProgressBar.qml
 WifiPopup 1.0 WifiPopup.qml
-SysStats 1.0 SysStats.qml
 TrayMenuItemDelegate 1.0 TrayMenuItemDelegate.qml
 TrayMenuPopup 1.0 TrayMenuPopup.qml
 WifiItemDelegate 1.0 WifiItemDelegate.qml
 WifiNetworksList 1.0 WifiNetworksList.qml
 WifiPasswordPrompt 1.0 WifiPasswordPrompt.qml
-BarStatusIndicators 1.0 BarStatusIndicators.qml
 UsbStoragePopup 1.0 UsbStoragePopup.qml

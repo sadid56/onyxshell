@@ -15,3 +15,7 @@ output_path = '~/.config/hypr/onyx/fish/matugen_colors.fish'
 [templates.hypr]
 input_path = '~/.config/hypr/onyx/matugen/templates/hypr-colors.lua'
 output_path = '~/.config/hypr/theme/colors.lua'
+
+[templates.hyprlock]
+input_path = '~/.config/hypr/onyx/matugen/templates/hyprlock-colors.conf'
+output_path = '~/.config/hypr/theme/hyprlock-colors.conf'

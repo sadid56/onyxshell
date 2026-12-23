@@ -52,4 +52,5 @@ Archived configs move to `~/.config/onyxshell_uninstall_<unique-id>/`. Core syst
 
 - Shortcuts: [KEYBINDS.md](KEYBINDS.md)
 - Sync live `~/.config/` changes back to repo: `./update.sh`
+- Apply repo configs to `~/.config/` (keeps personal state & overrides): `./apply.sh`
 - Run tests: `node tests/activation.js && node tests/logic.js && lua tests/dropdown.lua && lua tests/switcher.lua && python3 tests/helpers.py && python3 tests/features.py` (plus `python3 tests/design.py` with PySide6).

@@ -199,7 +199,7 @@ LayerWindow {
     }
 
     readonly property int safeHeight: wifiWindow.height > 0 ? wifiWindow.height : (wifiWindow.screen ? wifiWindow.screen.height : 1080)
-    readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
+    readonly property int currentBarHeight: root.settingsService.barHeight
     readonly property int hyprGap: 8
     readonly property bool isBottomBar: root?.settingsService?.barPosition === "bottom"
     readonly property int popupTopY: isBottomBar

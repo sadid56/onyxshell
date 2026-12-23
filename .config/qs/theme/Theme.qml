@@ -33,17 +33,9 @@ Item {
         "shadow": "#000000"
     }
 
-    property string fontFamily: (root?.settingsService && root.settingsService.fontFamily)
-        ? root.settingsService.fontFamily
-        : (shellConfig?.defaultFont ?? "")
-
-    property string fontMono: (root?.settingsService && root.settingsService.fontMono)
-        ? root.settingsService.fontMono
-        : (shellConfig?.defaultFontMono ?? "")
-
-    property int fontSize: (root?.settingsService && root.settingsService.fontSize)
-        ? root.settingsService.fontSize
-        : 12
+    property string fontFamily: root.settingsService.fontFamily
+    property string fontMono: root.settingsService.fontMono
+    property int fontSize: root.settingsService.fontSize
 
     function getFont() {
         return fontFamily;
@@ -60,7 +52,7 @@ Item {
         return defaults[key];
     }
 
-    readonly property string colorsJsonPath: ((root?.shellConfig) ? root.shellConfig.quickshellDir : (Quickshell.env("HOME") + "/.config/qs")) + "/colors.json"
+    readonly property string colorsJsonPath: root.shellConfig.quickshellDir + "/colors.json"
 
     FileView {
         id: colorsFile

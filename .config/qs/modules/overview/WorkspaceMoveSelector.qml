@@ -43,11 +43,13 @@ Item {
         id: triggerButton
         anchors.fill: parent
         radius: height / 2
-        color: triggerMouse.pressed
-            ? selectorRoot.theme.getColor("primaryContainer")
-            : (triggerMouse.containsMouse || selectorRoot.expanded
-                ? selectorRoot.theme.getColor("surfaceVariant")
-                : "transparent")
+        color: {
+            if (triggerMouse.pressed)
+                return selectorRoot.theme.getColor("primaryContainer");
+            if (triggerMouse.containsMouse || selectorRoot.expanded)
+                return selectorRoot.theme.getColor("surfaceVariant");
+            return "transparent";
+        }
         border.width: triggerMouse.activeFocus ? Design.focusWidth : 0
         border.color: selectorRoot.theme.getColor("primary")
 
@@ -153,13 +155,13 @@ Item {
                     width: selectorRoot.btnSize
                     height: selectorRoot.btnSize
                     radius: width / 2
-                    color: isCurrent
-                        ? selectorRoot.theme.getColor("primary")
-                        : (wsMouse.pressed
-                            ? selectorRoot.theme.getColor("primary")
-                            : (wsMouse.containsMouse
-                                ? selectorRoot.theme.getColor("primaryContainer")
-                                : selectorRoot.theme.getColor("surfaceVariant")))
+                    color: {
+                        if (isCurrent || wsMouse.pressed)
+                            return selectorRoot.theme.getColor("primary");
+                        if (wsMouse.containsMouse)
+                            return selectorRoot.theme.getColor("primaryContainer");
+                        return selectorRoot.theme.getColor("surfaceVariant");
+                    }
                     border.width: wsMouse.activeFocus ? Design.focusWidth : 0
                     border.color: selectorRoot.theme.getColor("primary")
 
@@ -169,11 +171,13 @@ Item {
                         variant: "labelSmall"
                         font.bold: true
                         text: String(wsChip.wsNum)
-                        color: wsChip.isCurrent || wsMouse.pressed
-                            ? selectorRoot.theme.getColor("onPrimary")
-                            : (wsMouse.containsMouse
-                                ? selectorRoot.theme.getColor("onPrimaryContainer")
-                                : selectorRoot.theme.getColor("onSurface"))
+                        color: {
+                            if (wsChip.isCurrent || wsMouse.pressed)
+                                return selectorRoot.theme.getColor("onPrimary");
+                            if (wsMouse.containsMouse)
+                                return selectorRoot.theme.getColor("onPrimaryContainer");
+                            return selectorRoot.theme.getColor("onSurface");
+                        }
                     }
 
                     MouseArea {

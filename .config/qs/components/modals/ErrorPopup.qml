@@ -4,9 +4,9 @@ import QtQuick.Controls
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
-import "../components/containers"
-import "../components/ui" as UI
-import "../design"
+import "../containers"
+import "../ui" as UI
+import "../../design"
 
 Popup {
     id: errorWindow

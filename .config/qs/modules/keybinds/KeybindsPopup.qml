@@ -5,7 +5,6 @@ import Quickshell
 import Quickshell.Io
 import "../../components/containers"
 import "../../components/ui" as UI
-import "../../core/SearchUtils.js" as SearchUtils
 import "../../design"
 
 LayerWindow {
@@ -17,17 +16,14 @@ LayerWindow {
     visible: active || modalCard.opacity > 0.01
 
     property var theme: rootTheme
-    property string searchQuery: ""
     property var shortcuts: []
     property bool loaded: false
 
     readonly property var groupedShortcuts: {
-        var filtered = SearchUtils.filterByFields(shortcuts, searchQuery, ["keys", "desc", "group"]);
-
         var order = [];
         var map = {};
-        for (var i = 0; i < filtered.length; i++) {
-            var entry = filtered[i];
+        for (var i = 0; i < shortcuts.length; i++) {
+            var entry = shortcuts[i];
             var grp = entry.group || "General";
             if (!map[grp]) {
                 map[grp] = { group: grp, items: [] };
@@ -55,10 +51,8 @@ LayerWindow {
     onActiveChanged: {
         if (active) {
             if (!keybindsFetcher.running) keybindsFetcher.running = true;
-            searchInput.text = "";
-            kbPopup.searchQuery = "";
             listFlick.contentY = 0;
-            Qt.callLater(() => searchInput.forceActiveFocus());
+            Qt.callLater(() => modalCard.forceActiveFocus());
         }
     }
 
@@ -84,13 +78,15 @@ LayerWindow {
         border.width: 1
         border.color: Qt.alpha(kbPopup.theme.getColor("outlineVariant"), 0.35)
         clip: true
+        focus: true
+        Keys.onEscapePressed: kbPopup.active = false
 
         opacity: kbPopup.active ? 1.0 : 0.0
         scale: kbPopup.active ? 1.0 : 0.95
         Behavior on opacity { NumberAnimation { duration: Design.motion.normal; easing.type: Design.motion.standard } }
         Behavior on scale { NumberAnimation { duration: Design.motion.normal; easing.type: Easing.OutQuint } }
 
-        layer.enabled: Design.shadowsEnabled && kbPopup.visible
+        layer.enabled: kbPopup.visible
         layer.effect: MultiEffect {
             shadowEnabled: kbPopup.active
             shadowColor: "#75000000"
@@ -151,72 +147,14 @@ LayerWindow {
                 }
             }
 
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 40
-                radius: height / 2
-                color: Qt.alpha(kbPopup.theme.getColor("surfaceVariant"), 0.65)
-                border.width: searchInput.activeFocus ? 1 : 0
-                border.color: kbPopup.theme.getColor("primary")
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Design.space.md
-                    anchors.rightMargin: Design.space.md
-                    spacing: Design.space.sm
-
-                    UI.Icon {
-                        size: Design.icon.md
-                        icon: "actions/search.svg"
-                        color: kbPopup.theme.getColor("onSurfaceVariant")
-                    }
-
-                    TextInput {
-                        id: searchInput
-                        Layout.fillWidth: true
-                        color: kbPopup.theme.getColor("onSurface")
-                        font.family: kbPopup.theme.getFont()
-                        font.pixelSize: Design.typeScale.bodyMedium
-                        selectByMouse: true
-                        onTextChanged: kbPopup.searchQuery = text
-                        Keys.onEscapePressed: {
-                            if (text.length > 0) {
-                                text = "";
-                            } else {
-                                kbPopup.active = false;
-                            }
-                        }
-
-                        UI.Typography {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: !searchInput.text
-                            theme: kbPopup.theme
-                            text: "Search shortcuts (e.g. overview, workspace, screenshot, lock)..."
-                            variant: "bodySmall"
-                            colorRole: "onSurfaceVariant"
-                        }
-                    }
-
-                    UI.IconButton {
-                        visible: searchInput.text.length > 0
-                        theme: kbPopup.theme
-                        icon: "actions/dismiss.svg"
-                        accessibleName: "Clear search"
-                        buttonSize: 24
-                        iconSize: Design.icon.sm
-                        onClicked: searchInput.text = ""
-                    }
-                }
-            }
-
             UI.EmptyState {
                 visible: kbPopup.loaded && kbPopup.groupedShortcuts.length === 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 theme: kbPopup.theme
                 icon: "system/keyboard.svg"
-                title: "No matching shortcuts"
-                subtitle: "Try a different keyword or key name"
+                title: "No shortcuts found"
+                subtitle: "Check ~/.config/hypr/lua/keybinds.lua"
             }
 
             Flickable {

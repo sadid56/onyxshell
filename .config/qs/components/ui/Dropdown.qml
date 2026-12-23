@@ -128,11 +128,13 @@ Item {
                 height: dropdownRoot.itemHeight
                 radius: Design.radius.control
                 readonly property bool isCurrent: modelData && String(modelData.value) === String(dropdownRoot.currentValue)
-                color: isCurrent
-                    ? dropdownRoot.theme.getColor("primary")
-                    : (optionArea.containsMouse
-                        ? Qt.alpha(dropdownRoot.theme.getColor("surfaceVariant"), 0.85)
-                        : "transparent")
+                color: {
+                    if (isCurrent)
+                        return dropdownRoot.theme.getColor("primary");
+                    if (optionArea.containsMouse)
+                        return Qt.alpha(dropdownRoot.theme.getColor("surfaceVariant"), 0.85);
+                    return "transparent";
+                }
 
                 RowLayout {
                     anchors.fill: parent

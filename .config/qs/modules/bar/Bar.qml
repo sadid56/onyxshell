@@ -11,7 +11,7 @@ LayerWindow {
     id: barWindow
     fillScreen: false
     exclusionPolicy: "normal"
-    readonly property bool isBottom: (root?.settingsService && root.settingsService.barPosition === "bottom")
+    readonly property bool isBottom: root.settingsService.barPosition === "bottom"
     anchors { top: !barWindow.isBottom; bottom: barWindow.isBottom; left: true; right: true }
     implicitHeight: Math.max(56, barHeight + barCornerRadius)
 
@@ -40,10 +40,16 @@ LayerWindow {
     readonly property bool mediaActive: Boolean(popupManager && popupManager.mediaLoader && popupManager.mediaLoader.isPopupActive)
     readonly property bool dashboardActive: Boolean(popupManager && popupManager.dashboardLoader && popupManager.dashboardLoader.isPopupActive)
 
-    property int barHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 40
-    property int barCornerRadius: (root?.settingsService && root.settingsService.cornerRadius !== undefined) ? root.settingsService.cornerRadius : ((root?.shellConfig) ? root.shellConfig.cornerRadius : 16)
+    property int barHeight: root.settingsService.barHeight
+    property int barCornerRadius: root.settingsService.cornerRadius
     readonly property color barSurfaceColor: barWindow.theme.getColor("surface")
     readonly property real rightIslandBaseWidth: 230
+
+    function chipColor(active, hovered) {
+        if (active) return barWindow.theme.getColor("secondaryContainer");
+        if (hovered) return Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7);
+        return "transparent";
+    }
 
     function showNotification(notif) {
         if (!notif) return;

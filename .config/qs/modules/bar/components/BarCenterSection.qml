@@ -13,11 +13,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Design.radius.md
-        color: (barWindow && barWindow.calendarActive)
-            ? barWindow.theme.getColor("secondaryContainer")
-            : (clockTextItem.containsMouse
-                ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7)
-                : "transparent")
+        color: barWindow.chipColor(barWindow.calendarActive, clockTextItem.containsMouse)
         border.width: (barWindow && barWindow.calendarActive) ? 1 : 0
         border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
         Behavior on color { ColorAnimation { duration: Design.motion.fast } }

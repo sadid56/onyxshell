@@ -80,11 +80,13 @@ Item {
             width: 28
             height: 28
             radius: height / 2
-            color: (delegateWrapper.netInfo.active || delegateWrapper.isConnecting)
-                ? Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.20)
-                : (delegateWrapper.isFailed
-                    ? Qt.alpha(delegateWrapper.theme.getColor("error"), 0.20)
-                    : Qt.alpha(delegateWrapper.theme.getColor("surfaceVariant"), 0.60))
+            color: {
+                if (delegateWrapper.netInfo.active || delegateWrapper.isConnecting)
+                    return Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.20);
+                if (delegateWrapper.isFailed)
+                    return Qt.alpha(delegateWrapper.theme.getColor("error"), 0.20);
+                return Qt.alpha(delegateWrapper.theme.getColor("surfaceVariant"), 0.60);
+            }
             Layout.alignment: Qt.AlignVCenter
 
             IconImage {

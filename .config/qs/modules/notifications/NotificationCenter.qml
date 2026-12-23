@@ -98,7 +98,7 @@ LayerWindow {
         onClicked: notifWindow.active = false
     }
 
-    readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
+    readonly property int currentBarHeight: root.settingsService.barHeight
     readonly property int hyprGap: 8
     readonly property bool isBottomBar: root?.settingsService?.barPosition === "bottom"
     readonly property int popupTopY: isBottomBar

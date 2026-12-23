@@ -9,13 +9,14 @@ Item {
     Layout.preferredHeight: 46
     implicitHeight: 46
 
-    readonly property bool isTodayDate: modelData.dayNumber === calWindow.today.getDate() &&
-                                        modelData.month === calWindow.today.getMonth() &&
-                                        modelData.year === calWindow.today.getFullYear()
+    function matchesDate(date) {
+        return modelData.dayNumber === date.getDate()
+            && modelData.month === date.getMonth()
+            && modelData.year === date.getFullYear();
+    }
 
-    readonly property bool isSelectedDate: modelData.dayNumber === calWindow.selectedDate.getDate() &&
-                                           modelData.month === calWindow.selectedDate.getMonth() &&
-                                           modelData.year === calWindow.selectedDate.getFullYear()
+    readonly property bool isTodayDate: matchesDate(calWindow.today)
+    readonly property bool isSelectedDate: matchesDate(calWindow.selectedDate)
 
     Rectangle {
         id: cellRect
@@ -26,13 +27,15 @@ Item {
 
         scale: cellMouse.pressed ? 0.93 : 1.0
 
-        color: cellRoot.isSelectedDate
-            ? calWindow.theme.getColor("primary")
-            : (cellHover.hovered
-                ? (cellRoot.isTodayDate
-                    ? Qt.alpha(calWindow.theme.getColor("primary"), 0.18)
-                    : calWindow.theme.getColor("surfaceVariant"))
-                : "transparent")
+        color: {
+            if (cellRoot.isSelectedDate)
+                return calWindow.theme.getColor("primary");
+            if (!cellHover.hovered)
+                return "transparent";
+            if (cellRoot.isTodayDate)
+                return Qt.alpha(calWindow.theme.getColor("primary"), 0.18);
+            return calWindow.theme.getColor("surfaceVariant");
+        }
 
         border.width: (cellRoot.isTodayDate && !cellRoot.isSelectedDate) ? 1.5 : 0
         border.color: calWindow.theme.getColor("primary")
@@ -44,13 +47,15 @@ Item {
             variant: "labelLarge"
             font.bold: cellRoot.isSelectedDate || cellRoot.isTodayDate
             font.pixelSize: Design.typeScale.bodyMedium
-            color: cellRoot.isSelectedDate
-                ? calWindow.theme.getColor("onPrimary")
-                : (cellRoot.isTodayDate
-                    ? calWindow.theme.getColor("primary")
-                    : (modelData.isCurrentMonth
-                        ? calWindow.theme.getColor("onSurface")
-                        : Qt.alpha(calWindow.theme.getColor("onSurfaceVariant"), 0.42)))
+            color: {
+                if (cellRoot.isSelectedDate)
+                    return calWindow.theme.getColor("onPrimary");
+                if (cellRoot.isTodayDate)
+                    return calWindow.theme.getColor("primary");
+                if (modelData.isCurrentMonth)
+                    return calWindow.theme.getColor("onSurface");
+                return Qt.alpha(calWindow.theme.getColor("onSurfaceVariant"), 0.42);
+            }
         }
     }
 

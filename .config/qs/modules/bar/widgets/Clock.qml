@@ -16,7 +16,7 @@ Item {
     property int notifCount: 0
     property bool hasNotif: false
     property alias containsMouse: clockArea.containsMouse
-    readonly property bool use24h: (root?.settingsService && root.settingsService.clock24h === true)
+    readonly property bool use24h: root.settingsService.clock24h
 
     function updateTime() {
         var date = new Date();

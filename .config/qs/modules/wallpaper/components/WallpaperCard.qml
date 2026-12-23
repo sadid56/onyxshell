@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell.Widgets
-import "../../components/ui" as UI
-import "../../design"
+import "../../../components/ui" as UI
+import "../../../design"
 
 Item {
     id: cardRoot

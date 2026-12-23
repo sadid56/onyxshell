@@ -21,9 +21,7 @@ Popup {
 
     FileView {
         id: emojisFile
-        path: ((root?.shellConfig)
-            ? root.shellConfig.quickshellDir
-            : (Quickshell.env("HOME") + "/.config/qs")) + "/assets/emojis.json"
+        path: root.shellConfig.quickshellDir + "/assets/emojis.json"
         onLoaded: {
             try {
                 var parsed = JSON.parse(text());

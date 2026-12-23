@@ -30,7 +30,7 @@ LayerWindow {
 
     readonly property int safeWidth: popupWindow.width > 0 ? popupWindow.width : (popupWindow.screen ? popupWindow.screen.width : 1920)
     readonly property int safeHeight: popupWindow.height > 0 ? popupWindow.height : (popupWindow.screen ? popupWindow.screen.height : 1080)
-    readonly property int currentBarHeight: (root?.settingsService && root.settingsService.barHeight !== undefined) ? root.settingsService.barHeight : 36
+    readonly property int currentBarHeight: root.settingsService.barHeight
     readonly property int hyprGap: Design.space.sm
     readonly property int fittedWidth: Math.max(1, Math.min(popupWidth, safeWidth - 2 * hyprGap))
     readonly property int fittedHeight: Math.max(1, Math.min(popupHeight, safeHeight - currentBarHeight - 2 * hyprGap))

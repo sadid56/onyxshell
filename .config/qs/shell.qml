@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Notifications
 import "core"
 import "core/StateLogic.js" as StateLogic
+import "utils/NotificationUtils.js" as NotificationUtils
 import "theme"
 import "design"
 import "services"
@@ -13,114 +14,100 @@ import "modules/bar/components"
 import "components/ui"
 import "modules/notifications"
 
-QtObject {
+ShellRoot {
     id: root
-
-    property Binding designPreferences: Binding {
-        target: Design
-        property: "preferences"
-        value: root.settingsService
-    }
-
-    property Binding gamingMotionOverride: Binding {
-        target: Design
-        property: "reduceMotionOverride"
-        value: !shellState.effectiveAnimationsEnabled
-    }
-
-    property Binding shadowsEnabledBinding: Binding {
-        target: Design
-        property: "shadowsEnabled"
-        value: shellState.effectiveShadowsEnabled
-    }
 
     property bool dndEnabled: false
     property bool isReady: false
-    property var startupGraceTimer: Timer {
-        id: startupGraceTimer
-        interval: 350
-        running: true
-        repeat: false
-        onTriggered: root.isReady = true
-    }
-    readonly property var activeNotifs: notifServer.trackedNotifications.values
-    property var clipboardService: clipService
-    property var shellState: shellState
-    property var batteryMonitor: batteryMonitor
-    property var privacyService: privacyService
-    property var recordingService: recordingService
-    property var displayService: displayService
-    property var usbStorageService: usbStorageService
-    property MediaService mediaService: MediaService { id: mediaService }
-    property Config shellConfig: Config { id: shellConfig }
-    property Paths paths: Paths { id: paths }
-    property SettingsService settingsService: settingsService
-    property AppService appService: appService
-    property Theme rootTheme: rootTheme
-    property alias theme: rootTheme
-
     property var wallpaperBackground: null
-    property alias dashboardLoader: popupManager.dashboardLoader
-    property alias mediaLoader: popupManager.mediaLoader
-    property alias notifsLoader: popupManager.notifsLoader
-    property alias calendarLoader: popupManager.calendarLoader
-    property alias wifiLoader: popupManager.wifiLoader
-    property alias clipboardLoader: popupManager.clipboardLoader
-    property alias wallpaperSelectorLoader: popupManager.wallpaperSelectorLoader
-    property alias powerMenuLoader: popupManager.powerMenuLoader
-    property alias settingsLoader: popupManager.settingsLoader
-    property alias keybindsLoader: popupManager.keybindsLoader
-    property alias emojiLoader: popupManager.emojiLoader
-    property alias usbStorageLoader: popupManager.usbStorageLoader
-    property alias toastNotificationPopup: toastPopup
 
-    property alias errorPopup: popupManager.errorPopup
-    property alias trayMenuPopup: popupManager.trayMenuPopup
-    property alias confirmationModal: popupManager.confirmationModal
-    property alias osdPopup: popupManager.osdPopup
+    readonly property var activeNotifs: notifServerInst && notifServerInst.trackedNotifications
+        ? notifServerInst.trackedNotifications.values
+        : []
+
+    readonly property alias clipboardService: clipServiceInst
+    readonly property alias shellState: shellStateInst
+    readonly property alias batteryMonitor: batteryMonitorInst
+    readonly property alias privacyService: privacyServiceInst
+    readonly property alias recordingService: recordingServiceInst
+    readonly property alias displayService: displayServiceInst
+    readonly property alias usbStorageService: usbStorageServiceInst
+    readonly property alias mediaService: mediaServiceInst
+    readonly property alias shellConfig: shellConfigInst
+    readonly property alias paths: pathsInst
+    readonly property alias settingsService: settingsServiceInst
+    readonly property alias appService: appServiceInst
+    readonly property alias rootTheme: rootThemeInst
+    readonly property alias theme: rootThemeInst
+
+    property alias dashboardLoader: popupManagerInst.dashboardLoader
+    property alias mediaLoader: popupManagerInst.mediaLoader
+    property alias notifsLoader: popupManagerInst.notifsLoader
+    property alias calendarLoader: popupManagerInst.calendarLoader
+    property alias wifiLoader: popupManagerInst.wifiLoader
+    property alias clipboardLoader: popupManagerInst.clipboardLoader
+    property alias wallpaperSelectorLoader: popupManagerInst.wallpaperSelectorLoader
+    property alias powerMenuLoader: popupManagerInst.powerMenuLoader
+    property alias settingsLoader: popupManagerInst.settingsLoader
+    property alias keybindsLoader: popupManagerInst.keybindsLoader
+    property alias emojiLoader: popupManagerInst.emojiLoader
+    property alias usbStorageLoader: popupManagerInst.usbStorageLoader
+    property alias altTab: popupManagerInst.altTab
+    property alias toastNotificationPopup: toastPopupInst
+
+    property alias errorPopup: popupManagerInst.errorPopup
+    property alias trayMenuPopup: popupManagerInst.trayMenuPopup
+    property alias confirmationModal: popupManagerInst.confirmationModal
+    property alias osdPopup: popupManagerInst.osdPopup
 
     function confirm(options) {
-        if (popupManager && popupManager.confirmationModal) {
-            popupManager.confirmationModal.ask(options);
+        if (popupManagerInst && popupManagerInst.confirmationModal) {
+            popupManagerInst.confirmationModal.ask(options);
         }
     }
 
     function closeAllPopupsExcept(excludeLoader) {
-        popupManager.closeAllPopupsExcept(excludeLoader);
+        if (popupManagerInst) popupManagerInst.closeAllPopupsExcept(excludeLoader);
     }
 
     function showTrayMenu(trayItem, centerX) {
-        popupManager.showTrayMenu(trayItem, centerX);
+        if (popupManagerInst) popupManagerInst.showTrayMenu(trayItem, centerX);
     }
 
     function hideTrayMenu() {
-        popupManager.hideTrayMenu();
+        if (popupManagerInst) popupManagerInst.hideTrayMenu();
     }
 
     function toggleLoaderActive(loader, targetXVal) {
-        popupManager.toggleLoaderActive(loader, targetXVal);
+        if (popupManagerInst) popupManagerInst.toggleLoaderActive(loader, targetXVal);
     }
 
     function stopLoaderTimerAndActivate(loader, targetXVal) {
-        popupManager.stopLoaderTimerAndActivate(loader, targetXVal);
+        if (popupManagerInst) popupManagerInst.stopLoaderTimerAndActivate(loader, targetXVal);
     }
 
     function restartLoaderTimer(loader) {
-        popupManager.restartLoaderTimer(loader);
-    }
-
-    function clearAllNotifications() {
-        for (const notification of root.activeNotifs.slice()) notification.dismiss();
-    }
-
-    function clearNotificationGroup(groupName) {
-        for (const notification of root.activeNotifs.slice()) {
-            if ((notification.appName || "Other") === groupName) notification.dismiss();
-        }
+        if (popupManagerInst) popupManagerInst.restartLoaderTimer(loader);
     }
 
     function setLoaderInactive(loader) {
-        popupManager.setLoaderInactive(loader);
+        if (popupManagerInst) popupManagerInst.setLoaderInactive(loader);
+    }
+
+    function clearAllNotifications() {
+        var notifs = NotificationUtils.snapshot(root.activeNotifs);
+        for (var i = 0; i < notifs.length; i++) {
+            notifs[i].dismiss();
+        }
+    }
+
+    function clearNotificationGroup(groupName) {
+        var notifs = NotificationUtils.snapshot(root.activeNotifs);
+        for (var i = 0; i < notifs.length; i++) {
+            if ((notifs[i].appName || "Other") === groupName) {
+                notifs[i].dismiss();
+            }
+        }
     }
 
     function setWallpaper(filePath) {
@@ -129,173 +116,247 @@ QtObject {
         }
     }
 
-    property var reloadConnection: Connections {
+    Binding {
+        target: Design
+        property: "preferences"
+        value: settingsServiceInst
+        when: Boolean(Design && settingsServiceInst)
+    }
+
+    Binding {
+        target: Design
+        property: "reduceMotionOverride"
+        value: !shellStateInst.effectiveAnimationsEnabled
+        when: Boolean(Design && shellStateInst)
+    }
+
+    Binding {
+        target: Design
+        property: "shadowsEnabled"
+        value: shellStateInst.effectiveShadowsEnabled
+        when: Boolean(Design && shellStateInst)
+    }
+
+    Timer {
+        id: startupGraceTimerInst
+        interval: 350
+        running: true
+        repeat: false
+        onTriggered: root.isReady = true
+    }
+
+    Connections {
         target: Quickshell
 
         function onReloadCompleted() {
             Quickshell.inhibitReloadPopup();
             Qt.callLater(() => {
-                if (statusBar && typeof statusBar.showNotification === "function") {
-                    var cfg = shellConfig;
-                    statusBar.showNotification({
-                        appName: "Quickshell",
-                        summary: "Configuration Reloaded",
-                        body: "Quickshell reloaded successfully.",
-                        appIcon: cfg ? cfg.getIcon("system/info.svg") : ""
-                    });
+                var payload = {
+                    appName: "Quickshell",
+                    summary: "Configuration Reloaded",
+                    body: "Quickshell reloaded successfully.",
+                    appIcon: shellConfigInst ? shellConfigInst.getIcon("system/info.svg") : ""
+                };
+
+                if (statusBarInst && typeof statusBarInst.showNotification === "function") {
+                    statusBarInst.showNotification(payload);
+                } else if (toastPopupInst && typeof toastPopupInst.showNotification === "function") {
+                    toastPopupInst.showNotification(payload);
                 }
             });
         }
     }
 
-    property list<QtObject> shellObjects: [
-        Theme {
-            id: rootTheme
-        },
+    Config {
+        id: shellConfigInst
+    }
 
-        SysStats {
-            id: sysStats
-        },
+    Paths {
+        id: pathsInst
+    }
 
-        Clipboard {
-            id: clipService
-        },
+    MediaService {
+        id: mediaServiceInst
+    }
 
-        SettingsService {
-            id: settingsService
-            rootTheme: rootTheme
-        },
+    Theme {
+        id: rootThemeInst
+    }
 
-        AppService {
-            id: appService
-        },
+    SysStats {
+        id: sysStatsInst
+    }
 
-        ShellStateService {
-            id: shellState
-            settingsService: settingsService
-            manualDndOverride: root.dndEnabled
-        },
+    Clipboard {
+        id: clipServiceInst
+    }
 
-        RecordingService {
-            id: recordingService
-            settingsService: settingsService
-            notifyCallback: payload => {
-                if (toastPopup) toastPopup.showNotification(payload);
-            }
-        },
+    SettingsService {
+        id: settingsServiceInst
+        rootTheme: rootThemeInst
+    }
 
-        PrivacyService {
-            id: privacyService
-            recordingService: recordingService
-        },
+    AppService {
+        id: appServiceInst
+    }
 
-        BatteryMonitor {
-            id: batteryMonitor
-            settingsService: settingsService
-            shellState: shellState
-            toastPopup: toastPopup
-        },
+    ShellStateService {
+        id: shellStateInst
+        settingsService: settingsServiceInst
+        manualDndOverride: root.dndEnabled
+    }
 
-        DisplayService {
-            id: displayService
-            settingsService: settingsService
-        },
-
-        UsbStorageService {
-            id: usbStorageService
-        },
-
-        IdleInhibitor {
-            id: idleInhibitor
-            window: statusBar
-            enabled: shellState.effectiveIdleInhibit
-        },
-
-        PopupManager {
-            id: popupManager
-            theme: rootTheme
-            statusBar: statusBar
-            mediaService: root.mediaService
-            clipboardService: root.clipboardService
-            activeNotifs: root.activeNotifs
-            settingsService: settingsService
-            appService: appService
-            sysStats: sysStats
-        },
-
-        IpcService {
-            id: ipcService
-            popupManager: popupManager
-            statusBar: statusBar
-            theme: rootTheme
-            shellState: shellState
-            recordingService: recordingService
-        },
-
-        Bar {
-            id: statusBar
-            theme: rootTheme
-            sysStats: sysStats
-            mediaService: root.mediaService
-            popupManager: popupManager
-            notifCount: root.activeNotifs.length
-
-            toggleLauncher: () => { popupManager.toggleLoaderActive(popupManager.dashboardLoader); }
-            toggleNotifications: () => { popupManager.toggleLoaderActive(popupManager.notifsLoader, statusBar.getNotifX()); }
-            toggleCalendar: () => { popupManager.toggleLoaderActive(popupManager.calendarLoader, statusBar.getClockX()); }
-            toggleWifi: () => { popupManager.toggleLoaderActive(popupManager.wifiLoader, statusBar.getWifiX()); }
-            toggleMedia: () => { popupManager.toggleLoaderActive(popupManager.mediaLoader, statusBar.getMediaX()); }
-        },
-
-        ScreenCorners {
-            id: screenCorners
-            showTop: settingsService.barPosition === "bottom"
-            showBottom: !showTop
-            radius: (settingsService && settingsService.cornerRadius !== undefined) ? settingsService.cornerRadius : shellConfig.cornerRadius
-            color: rootTheme.getColor("surface")
-        },
-
-        NotificationToast {
-            id: toastPopup
-            theme: rootTheme
-        },
-
-        NotificationServer {
-            id: notifServer
-            bodySupported: true
-            actionsSupported: true
-            imageSupported: true
-            onNotification: notification => {
-                if (!root.isReady) {
-                    notification?.dismiss?.();
-                    return;
-                }
-
-                if (settingsService && (settingsService.isAppMuted(notification) || settingsService.isAppMuted(notification.appName) || settingsService.isAppMuted(notification.applicationName) || settingsService.isAppMuted(notification.desktopEntry) || settingsService.isAppMuted(notification.appIcon))) {
-                    notification?.dismiss?.();
-                    return;
-                }
-
-                var isCritical = notification.urgency === NotificationUrgency.Critical;
-                var manualDnd = root.dndEnabled || Boolean(settingsService && settingsService.dndEnabled);
-                if (manualDnd && !isCritical) {
-                    notification?.dismiss?.();
-                    return;
-                }
-
-                notification.tracked = true;
-                if (root.activeNotifs.length >= 50) root.activeNotifs[0].dismiss();
-
-                if (!StateLogic.shouldShowNotificationToast(shellState.effectiveDnd, isCritical)) {
-                    return;
-                }
-
-                if (toastPopup) {
-                    toastPopup.showNotification(notification);
-                } else if (statusBar && typeof statusBar.showNotification === "function") {
-                    statusBar.showNotification(notification);
-                }
+    RecordingService {
+        id: recordingServiceInst
+        settingsService: settingsServiceInst
+        notifyCallback: payload => {
+            if (toastPopupInst && typeof toastPopupInst.showNotification === "function") {
+                toastPopupInst.showNotification(payload);
             }
         }
-    ]
+    }
+
+    PrivacyService {
+        id: privacyServiceInst
+        recordingService: recordingServiceInst
+    }
+
+    BatteryMonitor {
+        id: batteryMonitorInst
+        settingsService: settingsServiceInst
+        shellState: shellStateInst
+        toastPopup: toastPopupInst
+    }
+
+    DisplayService {
+        id: displayServiceInst
+        settingsService: settingsServiceInst
+    }
+
+    UsbStorageService {
+        id: usbStorageServiceInst
+    }
+
+    IdleInhibitor {
+        id: idleInhibitorInst
+        window: statusBarInst
+        enabled: Boolean(shellStateInst && shellStateInst.effectiveIdleInhibit && statusBarInst)
+    }
+
+    PopupManager {
+        id: popupManagerInst
+        theme: rootThemeInst
+        statusBar: statusBarInst
+        mediaService: mediaServiceInst
+        clipboardService: clipServiceInst
+        activeNotifs: root.activeNotifs
+        settingsService: settingsServiceInst
+        appService: appServiceInst
+        sysStats: sysStatsInst
+    }
+
+    IpcService {
+        id: ipcServiceInst
+        popupManager: popupManagerInst
+        statusBar: statusBarInst
+        theme: rootThemeInst
+        shellState: shellStateInst
+        recordingService: recordingServiceInst
+    }
+
+    Bar {
+        id: statusBarInst
+        theme: rootThemeInst
+        sysStats: sysStatsInst
+        mediaService: mediaServiceInst
+        popupManager: popupManagerInst
+        notifCount: root.activeNotifs.length
+
+        toggleLauncher: () => {
+            if (popupManagerInst) popupManagerInst.toggleLoaderActive(popupManagerInst.dashboardLoader);
+        }
+        toggleNotifications: () => {
+            if (popupManagerInst && statusBarInst) {
+                popupManagerInst.toggleLoaderActive(popupManagerInst.notifsLoader, statusBarInst.getNotifX());
+            }
+        }
+        toggleCalendar: () => {
+            if (popupManagerInst && statusBarInst) {
+                popupManagerInst.toggleLoaderActive(popupManagerInst.calendarLoader, statusBarInst.getClockX());
+            }
+        }
+        toggleWifi: () => {
+            if (popupManagerInst && statusBarInst) {
+                popupManagerInst.toggleLoaderActive(popupManagerInst.wifiLoader, statusBarInst.getWifiX());
+            }
+        }
+        toggleMedia: () => {
+            if (popupManagerInst && statusBarInst) {
+                popupManagerInst.toggleLoaderActive(popupManagerInst.mediaLoader, statusBarInst.getMediaX());
+            }
+        }
+    }
+
+    ScreenCorners {
+        id: screenCornersInst
+        showTop: settingsServiceInst.barPosition === "bottom"
+        showBottom: !showTop
+        radius: settingsServiceInst.cornerRadius
+        color: rootThemeInst.getColor("surface")
+    }
+
+    NotificationToast {
+        id: toastPopupInst
+        theme: rootThemeInst
+    }
+
+    NotificationServer {
+        id: notifServerInst
+        keepOnReload: true
+        bodySupported: true
+        actionsSupported: true
+        imageSupported: true
+
+        onNotification: notification => {
+            if (!notification) return;
+
+            if (NotificationUtils.isMuted(settingsServiceInst, notification)) {
+                notification.dismiss();
+                return;
+            }
+
+            if (notification.lastGeneration) {
+                if (!notification.transient) notification.tracked = true;
+                return;
+            }
+
+            var isCritical = notification.urgency === NotificationUrgency.Critical;
+            var manualDnd = root.dndEnabled || Boolean(settingsServiceInst && settingsServiceInst.dndEnabled);
+            if (manualDnd && !isCritical) {
+                notification.dismiss();
+                return;
+            }
+
+            if (!notification.transient) {
+                notification.tracked = true;
+                while (root.activeNotifs.length > 50) {
+                    var oldest = root.activeNotifs[0];
+                    if (!oldest) break;
+                    oldest.dismiss();
+                }
+            }
+
+            if (!root.isReady) return;
+
+            if (!StateLogic.shouldShowNotificationToast(shellStateInst.effectiveDnd, isCritical)) {
+                return;
+            }
+
+            if (toastPopupInst && typeof toastPopupInst.showNotification === "function") {
+                toastPopupInst.showNotification(notification);
+            } else if (statusBarInst && typeof statusBarInst.showNotification === "function") {
+                statusBarInst.showNotification(notification);
+            }
+        }
+    }
 }

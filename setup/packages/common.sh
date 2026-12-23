@@ -54,6 +54,7 @@ get_distro_packages() {
                 matugen
                 python
                 libnotify
+                dex
                 satty
                 noto-fonts
                 noto-fonts-cjk
@@ -66,6 +67,7 @@ get_distro_packages() {
                 NetworkManager
                 python3
                 libnotify
+                dex-autostart
                 pipewire-pulseaudio
                 google-noto-sans-cjk-fonts
                 google-noto-color-emoji-fonts
@@ -77,6 +79,7 @@ get_distro_packages() {
                 NetworkManager
                 python3
                 libnotify-tools
+                dex
                 pipewire-pulseaudio
                 noto-sans-fonts
                 noto-coloremoji-fonts

@@ -53,7 +53,7 @@ fi
 for dir in hypr qs; do
     rsync -av --delete --exclude=/onyx/ --exclude=/c_tools/ --exclude=__pycache__/ \
         --exclude='test_*.qml' --exclude=current_wallpaper --exclude=user_settings.json --exclude=/lua/overrides.lua --exclude=/monitors.local.lua \
-        --exclude=/config/hypridle.conf --exclude=/theme/colors.lua --exclude=/colors.json \
+        --exclude=/config/hypridle.conf --exclude=/theme/colors.lua --exclude=/theme/hyprlock-colors.conf --exclude=/colors.json \
         "$config/$dir/" "$REPO_DIR/.config/$dir/"
 done
 for dir in kitty fish fastfetch matugen; do
