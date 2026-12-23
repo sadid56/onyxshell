@@ -34,9 +34,30 @@ Rectangle {
     readonly property int groupCount: groupItems.length
 
     function getGroupAppIcon() {
-        if (!groupIcon)
+        var raw = groupIcon
+        if (!raw && groupItems && groupItems.length > 0) {
+            for (var i = 0; i < groupItems.length; i++) {
+                var it = groupItems[i]
+                if (!it)
+                    continue
+                if (it.appIcon) {
+                    raw = String(it.appIcon)
+                    break
+                }
+                if (it.image) {
+                    raw = String(it.image)
+                    break
+                }
+            }
+        }
+        if (!raw)
             return UiIcons.defaultAppIcon
-        return groupIcon.indexOf("/") === 0 ? ("file://" + groupIcon) : groupIcon
+        if (raw.indexOf("file://") === 0 || raw.indexOf("image://") === 0 || raw.indexOf("http") === 0)
+            return raw
+        if (raw.indexOf("/") === 0)
+            return "file://" + raw
+        var resolved = Quickshell.iconPath(raw, true)
+        return resolved ? resolved : raw
     }
 
     Behavior on height {
@@ -66,13 +87,16 @@ Rectangle {
                 color: Qt.alpha(groupCardRoot.theme.getColor("primaryContainer"), 0.55)
                 Layout.alignment: Qt.AlignTop
 
-                IconImage {
+                Image {
                     anchors.centerIn: parent
                     width: Tokens.icon.lg
                     height: Tokens.icon.lg
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    asynchronous: true
                     source: groupCardRoot.getGroupAppIcon()
                     onStatusChanged: {
-                        if (status === Image.Error)
+                        if (status === Image.Error && source !== UiIcons.defaultAppIcon)
                             source = UiIcons.defaultAppIcon
                     }
                 }

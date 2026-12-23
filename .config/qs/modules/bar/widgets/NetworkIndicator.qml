@@ -89,11 +89,11 @@ RowLayout {
         required property string label
         required property color tint
         required property var theme
-        spacing: Tokens.space.xs
+        spacing: 2
         Layout.alignment: Qt.AlignVCenter
 
         UI.Icon {
-            size: Tokens.icon.networkArrow
+            size: Tokens.icon.sm
             icon: rate.arrow
             color: rateText.color
         }
@@ -106,7 +106,7 @@ RowLayout {
             Layout.preferredWidth: Tokens.bar.network
             Layout.minimumWidth: Tokens.bar.network
             Layout.maximumWidth: Tokens.bar.network
-            horizontalAlignment: Text.AlignRight
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             color: rate.tint
             Behavior on color {

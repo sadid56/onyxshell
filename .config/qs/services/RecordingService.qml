@@ -65,6 +65,15 @@ QtObject {
     }
 
     property Process startProc: Process {
+        onExited: (exitCode, exitStatus) => {
+            recordingService.busy = false
+        }
+        stderr: StdioCollector {
+            onStreamFinished: {
+                if (text.trim())
+                    console.warn("RecordingService stderr:", text.trim())
+            }
+        }
         stdout: StdioCollector {
             onStreamFinished: {
                 recordingService.busy = false
@@ -132,6 +141,20 @@ QtObject {
         detectProc.running = true
     }
 
+    property int _regionPollCount: 0
+    property Timer regionPollTimer: Timer {
+        interval: 700
+        repeat: true
+        onTriggered: {
+            recordingService._regionPollCount += 1
+            recordingService.refresh()
+            if (recordingService.isRecording || recordingService._regionPollCount >= 20) {
+                stop()
+                recordingService._regionPollCount = 0
+            }
+        }
+    }
+
     function startRecording(mode, systemAudio, micConsent) {
         if (busy || isRecording)
             return
@@ -139,11 +162,11 @@ QtObject {
             lastError = "Install wf-recorder or gpu-screen-recorder to record."
             return
         }
-        busy = true
         lastError = ""
         var dir = settingsService ? String(settingsService.recordingDir || "") : ""
         var quality = settingsService ? String(settingsService.recordingQuality || "standard") : "standard"
-        var args = ["python3", scriptPath, "start", "--mode", mode === "region" ? "region" : "monitor", "--quality", quality === "high" ? "high" : "standard"]
+        var isRegion = mode === "region"
+        var args = ["python3", scriptPath, "start", "--mode", isRegion ? "region" : "monitor", "--quality", quality === "high" ? "high" : "standard"]
         if (dir) {
             args.push("--output-dir")
             args.push(dir)
@@ -152,6 +175,13 @@ QtObject {
             args.push("--system-audio")
         if (micConsent)
             args.push("--mic")
+        if (isRegion) {
+            Quickshell.execDetached(args)
+            _regionPollCount = 0
+            regionPollTimer.restart()
+            return
+        }
+        busy = true
         startProc.running = false
         startProc.command = args
         startProc.running = true

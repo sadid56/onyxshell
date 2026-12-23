@@ -516,10 +516,11 @@ GridLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Tokens.targetSize
                 radius: height / 2
-                readonly property color activeFg: modelData.role === "error" ? quickActionsRoot.theme.getColor("error") : (modelData.role === "tertiary" ? quickActionsRoot.theme.getColor("tertiary") : quickActionsRoot.theme.getColor("primary"))
+                readonly property color activeBg: modelData.role === "error" ? quickActionsRoot.theme.getColor("error") : quickActionsRoot.theme.getColor("primary")
+                readonly property color activeFg: modelData.role === "error" ? quickActionsRoot.theme.getColor("onError") : quickActionsRoot.theme.getColor("onPrimary")
 
-                color: quickActionsRoot.brandBackground
-                border.width: Tokens.space.hairline
+                color: modelData.active ? modeChip.activeBg : quickActionsRoot.brandBackground
+                border.width: modelData.active ? 0 : Tokens.space.hairline
                 border.color: Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.3)
 
                 RowLayout {

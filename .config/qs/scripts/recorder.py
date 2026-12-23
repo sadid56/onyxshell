@@ -222,7 +222,11 @@ def cmd_start(ns: argparse.Namespace) -> int:
         if not shutil.which("slurp"):
             print(json.dumps({"ok": False, "error": "'slurp' is required for region recording"}))
             return 1
-        slurp = subprocess.run(["slurp"], capture_output=True, text=True)
+        try:
+            slurp = subprocess.run(["slurp"], capture_output=True, text=True, timeout=30)
+        except subprocess.TimeoutExpired:
+            print(json.dumps({"ok": False, "cancelled": True, "error": "Region selection timed out"}))
+            return 0
         if slurp.returncode != 0 or not slurp.stdout.strip():
             print(json.dumps({"ok": False, "cancelled": True, "error": "Region selection cancelled"}))
             return 0

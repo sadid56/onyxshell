@@ -345,9 +345,10 @@ LayerWindow {
                                     active: true
                                     text: "Monitor"
                                     onClicked: {
+                                        if (notifWindow.recordingService)
+                                            notifWindow.recordingService.startRecording("monitor", notifWindow.recordSystemAudio, notifWindow.recordMicConsent)
                                         notifWindow.recordExpanded = false
                                         notifWindow.active = false
-                                        notifWindow.recordingService.startRecording("monitor", notifWindow.recordSystemAudio, notifWindow.recordMicConsent)
                                     }
                                 }
 
@@ -359,9 +360,10 @@ LayerWindow {
                                     icon: "actions/crop.svg"
                                     text: "Region"
                                     onClicked: {
+                                        if (notifWindow.recordingService)
+                                            notifWindow.recordingService.startRecording("region", notifWindow.recordSystemAudio, notifWindow.recordMicConsent)
                                         notifWindow.recordExpanded = false
                                         notifWindow.active = false
-                                        notifWindow.recordingService.startRecording("region", notifWindow.recordSystemAudio, notifWindow.recordMicConsent)
                                     }
                                 }
                             }

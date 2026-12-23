@@ -41,7 +41,7 @@ ListView {
                 continue
             var notifObj = n.trackedNotification || n
             var app = notifObj.appName || notifObj.applicationName || "Other"
-            var icon = notifObj.appIcon || notifObj.icon || ""
+            var icon = notifObj.appIcon || notifObj.image || notifObj.icon || ""
             var uid = (notifObj.id ? String(notifObj.id) : (notifObj.summary + "_" + notifObj.body + "_" + i))
 
             if (!groupsMap[app]) {
@@ -62,6 +62,7 @@ ListView {
                 "body": notifObj.body || "",
                 "appName": app,
                 "appIcon": icon,
+                "image": notifObj.image || "",
                 "rawNotif": notifObj
             })
         }

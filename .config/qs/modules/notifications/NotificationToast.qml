@@ -49,7 +49,7 @@ LayerWindow {
         var app = (notif.appName || notif.applicationName || "Notification").trim()
         var sum = (notif.summary || "Notification").trim()
         var bdy = (notif.body || "").replace(/\n/g, " ").trim()
-        var ic = notif.appIcon || notif.icon || ""
+        var ic = notif.appIcon || notif.image || notif.icon || ""
         var isEmoji = Boolean(notif.isEmoji)
         var emojiChar = notif.emojiChar || ""
         var isCritical = Boolean(notif.isCritical || notif.urgency === 2)
