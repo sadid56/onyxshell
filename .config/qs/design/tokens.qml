@@ -10,6 +10,7 @@ QtObject {
     readonly property int defaultFontSize: 12
     readonly property int defaultRadius: 20
     readonly property bool animated: Boolean(design.preferences?.animationsEnabled ?? true) && !design.reduceMotionOverride
+
     readonly property int baseSize: Math.max(10, Math.min(16, Math.round(Number(design.preferences?.fontSize ?? design.defaultFontSize))))
     readonly property real disabledOpacity: 0.48
     readonly property int focusWidth: 2

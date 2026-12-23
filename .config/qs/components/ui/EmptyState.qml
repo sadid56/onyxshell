@@ -38,9 +38,7 @@ ColumnLayout {
 
         Typography {
             theme: emptyStateRoot.theme
-            text: emptyStateRoot.title !== ""
-                ? emptyStateRoot.title
-                : (emptyStateRoot.searchQuery === "" ? "No items found" : "No matching items found")
+            text: emptyStateRoot.title !== "" ? emptyStateRoot.title : (emptyStateRoot.searchQuery === "" ? "No items found" : "No matching items found")
             variant: "bodyMedium"
             font.bold: true
             colorRole: "onSurface"

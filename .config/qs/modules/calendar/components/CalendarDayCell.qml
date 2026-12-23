@@ -10,9 +10,7 @@ Item {
     implicitHeight: Tokens.calendar.row
 
     function matchesDate(date) {
-        return modelData.dayNumber === date.getDate()
-            && modelData.month === date.getMonth()
-            && modelData.year === date.getFullYear();
+        return modelData.dayNumber === date.getDate() && modelData.month === date.getMonth() && modelData.year === date.getFullYear()
     }
 
     readonly property bool isTodayDate: matchesDate(calWindow.today)
@@ -29,12 +27,12 @@ Item {
 
         color: {
             if (cellRoot.isSelectedDate)
-                return calWindow.theme.getColor("primary");
+                return calWindow.theme.getColor("primary")
             if (!cellHover.hovered)
-                return "transparent";
+                return "transparent"
             if (cellRoot.isTodayDate)
-                return Qt.alpha(calWindow.theme.getColor("primary"), 0.18);
-            return calWindow.theme.getColor("surfaceVariant");
+                return Qt.alpha(calWindow.theme.getColor("primary"), 0.18)
+            return calWindow.theme.getColor("surfaceVariant")
         }
 
         border.width: (cellRoot.isTodayDate && !cellRoot.isSelectedDate) ? 1.5 : 0
@@ -49,12 +47,12 @@ Item {
             font.pixelSize: Tokens.typeScale.bodyMedium
             color: {
                 if (cellRoot.isSelectedDate)
-                    return calWindow.theme.getColor("onPrimary");
+                    return calWindow.theme.getColor("onPrimary")
                 if (cellRoot.isTodayDate)
-                    return calWindow.theme.getColor("primary");
+                    return calWindow.theme.getColor("primary")
                 if (modelData.isCurrentMonth)
-                    return calWindow.theme.getColor("onSurface");
-                return Qt.alpha(calWindow.theme.getColor("onSurfaceVariant"), 0.42);
+                    return calWindow.theme.getColor("onSurface")
+                return Qt.alpha(calWindow.theme.getColor("onSurfaceVariant"), 0.42)
             }
         }
     }

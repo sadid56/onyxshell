@@ -38,62 +38,66 @@ Popup {
         id: wallpaperIndex
         folder: "file://" + wallpaperWindow.wallpapersDir
         onImagesChanged: {
-            if (wallpaperWindow.active) Qt.callLater(() => wallpaperWindow.selectCurrentWallpaper(false));
+            if (wallpaperWindow.active)
+                Qt.callLater(() => wallpaperWindow.selectCurrentWallpaper(false))
         }
     }
 
     onActiveChanged: {
-        animationsEnabled = false;
+        animationsEnabled = false
         if (active) {
-            currentWallpaperFile.reload();
-            Qt.callLater(() => selectCurrentWallpaper(false));
+            currentWallpaperFile.reload()
+            Qt.callLater(() => selectCurrentWallpaper(false))
         }
     }
 
     function getScrollTarget(index) {
-        if (!wallpapersList || wallpapersList.length === 0) return 0;
-        var cardTotalWidth = Tokens.artwork.wallpaperWidth + Tokens.space.section;
-        var totalW = wallpapersList.length * cardTotalWidth - 32;
-        var listW = wallpapersListInst.width > 0 ? wallpapersListInst.width : wallpaperWindow.popupWidth;
-        var targetX = index * cardTotalWidth - (listW - Tokens.artwork.wallpaperWidth) / 2;
-        var maxScroll = Math.max(0, totalW - listW);
-        return Math.max(0, Math.min(targetX, maxScroll));
+        if (!wallpapersList || wallpapersList.length === 0)
+            return 0
+        var cardTotalWidth = Tokens.artwork.wallpaperWidth + Tokens.space.section
+        var totalW = wallpapersList.length * cardTotalWidth - 32
+        var listW = wallpapersListInst.width > 0 ? wallpapersListInst.width : wallpaperWindow.popupWidth
+        var targetX = index * cardTotalWidth - (listW - Tokens.artwork.wallpaperWidth) / 2
+        var maxScroll = Math.max(0, totalW - listW)
+        return Math.max(0, Math.min(targetX, maxScroll))
     }
 
     function selectCurrentWallpaper(animate) {
-        if (!wallpapersList || wallpapersList.length === 0) return;
-        var currentPath = "";
+        if (!wallpapersList || wallpapersList.length === 0)
+            return
+        var currentPath = ""
         if (typeof wallpaperBackground !== "undefined" && wallpaperBackground && wallpaperBackground.currentWallpaperPath) {
-            currentPath = wallpaperBackground.currentWallpaperPath;
+            currentPath = wallpaperBackground.currentWallpaperPath
         } else {
             if (currentWallpaperFile && typeof currentWallpaperFile.reload === "function") {
-                currentWallpaperFile.reload();
+                currentWallpaperFile.reload()
             }
-            var fileText = currentWallpaperFile.text();
-            if (fileText) currentPath = fileText.trim();
+            var fileText = currentWallpaperFile.text()
+            if (fileText)
+                currentPath = fileText.trim()
         }
 
-        var indexToSelect = 0;
+        var indexToSelect = 0
         if (currentPath !== "") {
             for (var i = 0; i < wallpapersList.length; i++) {
                 if (wallpapersList[i].path === currentPath) {
-                    indexToSelect = i;
-                    break;
+                    indexToSelect = i
+                    break
                 }
             }
         }
-        wallpapersListInst.currentIndex = indexToSelect;
-        var targetX = getScrollTarget(indexToSelect);
+        wallpapersListInst.currentIndex = indexToSelect
+        var targetX = getScrollTarget(indexToSelect)
         if (animate === false) {
-            wallpaperWindow.animationsEnabled = false;
-            wallpapersListInst.contentX = targetX;
+            wallpaperWindow.animationsEnabled = false
+            wallpapersListInst.contentX = targetX
             Qt.callLater(() => {
-                wallpaperWindow.animationsEnabled = true;
-            });
+                wallpaperWindow.animationsEnabled = true
+            })
         } else {
-            wallpapersListInst.contentX = targetX;
+            wallpapersListInst.contentX = targetX
         }
-        wallpapersListInst.forceActiveFocus();
+        wallpapersListInst.forceActiveFocus()
     }
 
     property var wallpaperSetter: Process {
@@ -101,33 +105,34 @@ Popup {
         property bool shouldClose: false
 
         function applyWallpaper(filePath, closeWindow) {
-            shouldClose = (closeWindow === true);
+            shouldClose = (closeWindow === true)
             if (shouldClose) {
-                wallpaperWindow.active = false;
+                wallpaperWindow.active = false
             }
-            wallpaperWindow.wallpaperRequested(filePath);
+            wallpaperWindow.wallpaperRequested(filePath)
             var awwwArgs = "-t none";
             if (shouldClose && Tokens.animated) {
-                var transitions = ["wave", "wipe", "grow", "center", "outer", "any", "left", "right", "top", "bottom", "fade"];
-                var chosen = transitions[Math.floor(Math.random() * transitions.length)];
-                var angle = Math.floor(Math.random() * 360);
-                awwwArgs = "--transition-type " + chosen + " --transition-angle " + angle + " --transition-duration 1.5 --transition-fps 144 --transition-bezier .54,0,.34,.99";
+                var transitions = ["wave", "wipe", "grow", "center", "outer", "any", "left", "right", "top", "bottom", "fade"]
+                var chosen = transitions[Math.floor(Math.random() * transitions.length)]
+                var angle = Math.floor(Math.random() * 360)
+                awwwArgs = "--transition-type " + chosen + " --transition-angle " + angle + " --transition-duration 1.5 --transition-fps 144 --transition-bezier .54,0,.34,.99"
             }
-            running = false;
-            const settings = wallpaperWindow.settingsService;
-            environment = { "ONYX_ACCENT": settings?.resolveColor(settings.accentColor) ?? "auto" };
-            command = [Quickshell.env("HOME") + "/.config/hypr/scripts/palette.sh",
-                       "wallpaper", filePath].concat(awwwArgs.split(" "));
-            running = true;
+            running = false
+            const settings = wallpaperWindow.settingsService
+            environment = {
+                "ONYX_ACCENT": settings?.resolveColor(settings.accentColor) ?? "auto"
+            }
+            command = [Quickshell.env("HOME") + "/.config/hypr/scripts/palette.sh", "wallpaper", filePath].concat(awwwArgs.split(" "))
+            running = true
         }
 
-        onExited: (exitCode) => {
+        onExited: exitCode => {
             if (exitCode !== 0) {
-                console.error("Wallpaper or palette update failed", exitCode);
-                return;
+                console.error("Wallpaper or palette update failed", exitCode)
+                return
             }
             if (wallpaperWindow.theme && typeof wallpaperWindow.theme.reloadColors === "function") {
-                wallpaperWindow.theme.reloadColors();
+                wallpaperWindow.theme.reloadColors()
             }
         }
     }
@@ -169,9 +174,9 @@ Popup {
                 orientation: Qt.Horizontal
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                 onWheel: event => {
-                    var step = (event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x) / 120 * 120;
-                    var maxScroll = wallpapersListInst.contentWidth - wallpapersListInst.width;
-                    wallpapersListInst.contentX = Math.max(0, Math.min(maxScroll, wallpapersListInst.contentX - step));
+                    var step = (event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x) / 120 * 120
+                    var maxScroll = wallpapersListInst.contentWidth - wallpapersListInst.width
+                    wallpapersListInst.contentX = Math.max(0, Math.min(maxScroll, wallpapersListInst.contentX - step))
                 }
             }
 
@@ -182,26 +187,26 @@ Popup {
 
             Keys.onLeftPressed: {
                 if (currentIndex > 0) {
-                    currentIndex--;
-                    wallpapersListInst.contentX = getScrollTarget(currentIndex);
+                    currentIndex--
+                    wallpapersListInst.contentX = getScrollTarget(currentIndex)
                 }
             }
             Keys.onRightPressed: {
                 if (currentIndex < count - 1) {
-                    currentIndex++;
-                    wallpapersListInst.contentX = getScrollTarget(currentIndex);
+                    currentIndex++
+                    wallpapersListInst.contentX = getScrollTarget(currentIndex)
                 }
             }
             Keys.onReturnPressed: {
-                var wp = model[currentIndex];
+                var wp = model[currentIndex]
                 if (wp) {
-                    wallpaperWindow.wallpaperSetter.applyWallpaper(wp.path, true);
+                    wallpaperWindow.wallpaperSetter.applyWallpaper(wp.path, true)
                 }
             }
             Keys.onEnterPressed: {
-                var wp = model[currentIndex];
+                var wp = model[currentIndex]
                 if (wp) {
-                    wallpaperWindow.wallpaperSetter.applyWallpaper(wp.path, true);
+                    wallpaperWindow.wallpaperSetter.applyWallpaper(wp.path, true)
                 }
             }
         }
@@ -214,8 +219,14 @@ Popup {
             z: 10
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: (wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("surface") : Tokens.fallback.surface }
-                GradientStop { position: 1.0; color: "transparent" }
+                GradientStop {
+                    position: 0.0
+                    color: (wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("surface") : Tokens.fallback.surface
+                }
+                GradientStop {
+                    position: 1.0
+                    color: "transparent"
+                }
             }
         }
 
@@ -227,8 +238,14 @@ Popup {
             z: 10
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "transparent" }
-                GradientStop { position: 1.0; color: (wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("surface") : Tokens.fallback.surface }
+                GradientStop {
+                    position: 0.0
+                    color: "transparent"
+                }
+                GradientStop {
+                    position: 1.0
+                    color: (wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("surface") : Tokens.fallback.surface
+                }
             }
         }
     }

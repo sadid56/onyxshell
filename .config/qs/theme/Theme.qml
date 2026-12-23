@@ -12,16 +12,16 @@ UiPalette {
         onFileChanged: reload()
         onLoaded: {
             try {
-                const palette = JSON.parse(text());
+                const palette = JSON.parse(text())
                 if (palette && typeof palette === "object" && !Array.isArray(palette))
-                    theme.colors = palette;
+                    theme.colors = palette
             } catch (error) {
-                console.warn("Ignoring invalid palette", error);
+                console.warn("Ignoring invalid palette", error)
             }
         }
     }
 
     function reloadColors() {
-        colorsFile.reload();
+        colorsFile.reload()
     }
 }

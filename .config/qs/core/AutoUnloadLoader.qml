@@ -14,27 +14,30 @@ Loader {
 
     onLoaded: {
         if (item) {
-            loaderRoot.itemInitialized(item);
-            loaderRoot.isPopupActive = Boolean(item.active);
+            loaderRoot.itemInitialized(item)
+            loaderRoot.isPopupActive = Boolean(item.active)
         } else {
-            loaderRoot.isPopupActive = false;
+            loaderRoot.isPopupActive = false
         }
     }
 
     onLoadedChanged: {
-        if (!loaded) loaderRoot.isPopupActive = false;
+        if (!loaded)
+            loaderRoot.isPopupActive = false
     }
 
     Connections {
         target: (loaderRoot.item && typeof loaderRoot.item.activeChanged !== "undefined") ? loaderRoot.item : null
 
         function onActiveChanged() {
-            loaderRoot.isPopupActive = Boolean(loaderRoot.item && loaderRoot.item.active);
-            if (!loaderRoot.item) return;
+            loaderRoot.isPopupActive = Boolean(loaderRoot.item && loaderRoot.item.active)
+            if (!loaderRoot.item)
+                return
             if (!loaderRoot.item.active) {
-                if (loaderRoot.autoUnloadEnabled) unloadTimer.restart();
+                if (loaderRoot.autoUnloadEnabled)
+                    unloadTimer.restart()
             } else {
-                unloadTimer.stop();
+                unloadTimer.stop()
             }
         }
     }
@@ -45,8 +48,9 @@ Loader {
         repeat: false
         onTriggered: {
             if (loaderRoot.autoUnloadEnabled && (!loaderRoot.item || !loaderRoot.item.active)) {
-                loaderRoot.loaded = false;
-                if (typeof gc === "function") gc();
+                loaderRoot.loaded = false
+                if (typeof gc === "function")
+                    gc()
             }
         }
     }

@@ -13,16 +13,37 @@ ColumnLayout {
     property var settingsService
 
     readonly property var cursorSizeOptions: [
-        { label: "16px", value: 16 },
-        { label: "24px", value: 24 },
-        { label: "32px", value: 32 }
+        {
+            label: "16px",
+            value: 16
+        },
+        {
+            label: "24px",
+            value: 24
+        },
+        {
+            label: "32px",
+            value: 32
+        }
     ]
 
     readonly property var scaleOptions: [
-        { label: "1.0x", value: 1.0 },
-        { label: "1.25x", value: 1.25 },
-        { label: "1.5x", value: 1.5 },
-        { label: "2.0x", value: 2.0 }
+        {
+            label: "1.0x",
+            value: 1.0
+        },
+        {
+            label: "1.25x",
+            value: 1.25
+        },
+        {
+            label: "1.5x",
+            value: 1.5
+        },
+        {
+            label: "2.0x",
+            value: 2.0
+        }
     ]
 
     RowLayout {
@@ -50,9 +71,10 @@ ColumnLayout {
         options: inputDisplayRoot.scaleOptions
         currentValue: inputDisplayRoot.settingsService?.monitorScale ?? 1.0
         onSelected: val => {
-            if (!inputDisplayRoot.settingsService) return;
-            inputDisplayRoot.settingsService.monitorScale = val;
-            inputDisplayRoot.settingsService.saveSettings(true);
+            if (!inputDisplayRoot.settingsService)
+                return
+            inputDisplayRoot.settingsService.monitorScale = val
+            inputDisplayRoot.settingsService.saveSettings(true)
         }
     }
 
@@ -63,9 +85,10 @@ ColumnLayout {
         options: inputDisplayRoot.cursorSizeOptions
         currentValue: inputDisplayRoot.settingsService?.cursorSize ?? 24
         onSelected: val => {
-            if (!inputDisplayRoot.settingsService) return;
-            inputDisplayRoot.settingsService.cursorSize = val;
-            inputDisplayRoot.settingsService.saveSettings(true);
+            if (!inputDisplayRoot.settingsService)
+                return
+            inputDisplayRoot.settingsService.cursorSize = val
+            inputDisplayRoot.settingsService.saveSettings(true)
         }
     }
 
@@ -99,9 +122,10 @@ ColumnLayout {
         title: "Natural Scroll (Touchpad)"
         checked: inputDisplayRoot.settingsService?.naturalScroll ?? true
         onToggled: val => {
-            if (!inputDisplayRoot.settingsService) return;
-            inputDisplayRoot.settingsService.naturalScroll = val;
-            inputDisplayRoot.settingsService.saveSettings(true);
+            if (!inputDisplayRoot.settingsService)
+                return
+            inputDisplayRoot.settingsService.naturalScroll = val
+            inputDisplayRoot.settingsService.saveSettings(true)
         }
     }
 
@@ -114,9 +138,10 @@ ColumnLayout {
         max: 100
         value: Math.round((inputDisplayRoot.settingsService?.touchpadSensitivity ?? 0.8) * 100)
         onMoved: val => {
-            if (!inputDisplayRoot.settingsService) return;
-            inputDisplayRoot.settingsService.touchpadSensitivity = val / 100.0;
-            inputDisplayRoot.settingsService.saveSettings(true);
+            if (!inputDisplayRoot.settingsService)
+                return
+            inputDisplayRoot.settingsService.touchpadSensitivity = val / 100.0
+            inputDisplayRoot.settingsService.saveSettings(true)
         }
     }
 
@@ -130,9 +155,10 @@ ColumnLayout {
         step: 5
         value: inputDisplayRoot.settingsService?.repeatRate ?? 50
         onChanged: val => {
-            if (!inputDisplayRoot.settingsService) return;
-            inputDisplayRoot.settingsService.repeatRate = val;
-            inputDisplayRoot.settingsService.saveSettings(true);
+            if (!inputDisplayRoot.settingsService)
+                return
+            inputDisplayRoot.settingsService.repeatRate = val
+            inputDisplayRoot.settingsService.saveSettings(true)
         }
     }
 
@@ -146,9 +172,10 @@ ColumnLayout {
         step: 25
         value: inputDisplayRoot.settingsService?.repeatDelay ?? 250
         onChanged: val => {
-            if (!inputDisplayRoot.settingsService) return;
-            inputDisplayRoot.settingsService.repeatDelay = val;
-            inputDisplayRoot.settingsService.saveSettings(true);
+            if (!inputDisplayRoot.settingsService)
+                return
+            inputDisplayRoot.settingsService.repeatDelay = val
+            inputDisplayRoot.settingsService.saveSettings(true)
         }
     }
 
@@ -180,9 +207,10 @@ ColumnLayout {
         max: Math.min(30, (inputDisplayRoot.settingsService?.idleLockMins ?? 5) - 1)
         value: inputDisplayRoot.settingsService?.idleDimMins ?? 3
         onChanged: val => {
-            if (!inputDisplayRoot.settingsService) return;
-            inputDisplayRoot.settingsService.idleDimMins = val;
-            inputDisplayRoot.settingsService.saveSettings(false, true);
+            if (!inputDisplayRoot.settingsService)
+                return
+            inputDisplayRoot.settingsService.idleDimMins = val
+            inputDisplayRoot.settingsService.saveSettings(false, true)
         }
     }
 
@@ -195,9 +223,10 @@ ColumnLayout {
         max: 60
         value: inputDisplayRoot.settingsService?.idleLockMins ?? 5
         onChanged: val => {
-            if (!inputDisplayRoot.settingsService) return;
-            inputDisplayRoot.settingsService.idleLockMins = val;
-            inputDisplayRoot.settingsService.saveSettings(false, true);
+            if (!inputDisplayRoot.settingsService)
+                return
+            inputDisplayRoot.settingsService.idleLockMins = val
+            inputDisplayRoot.settingsService.saveSettings(false, true)
         }
     }
 
@@ -211,9 +240,10 @@ ColumnLayout {
         step: 5
         value: inputDisplayRoot.settingsService?.idleSuspendMins ?? 30
         onChanged: val => {
-            if (!inputDisplayRoot.settingsService) return;
-            inputDisplayRoot.settingsService.idleSuspendMins = val;
-            inputDisplayRoot.settingsService.saveSettings(false, true);
+            if (!inputDisplayRoot.settingsService)
+                return
+            inputDisplayRoot.settingsService.idleSuspendMins = val
+            inputDisplayRoot.settingsService.saveSettings(false, true)
         }
     }
 }

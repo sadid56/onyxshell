@@ -23,17 +23,17 @@ QtObject {
         command: ["python3", displayService.scriptPath, "list"]
         stdout: StdioCollector {
             onStreamFinished: {
-                displayService.loading = false;
+                displayService.loading = false
                 try {
-                    var res = JSON.parse(text.trim() || "{}");
+                    var res = JSON.parse(text.trim() || "{}")
                     if (res.ok) {
-                        displayService.monitors = res.monitors || [];
-                        displayService.lastError = "";
+                        displayService.monitors = res.monitors || []
+                        displayService.lastError = ""
                     } else {
-                        displayService.lastError = res.error || "Unable to read monitors";
+                        displayService.lastError = res.error || "Unable to read monitors"
                     }
                 } catch (e) {
-                    displayService.lastError = "Failed to parse monitor list";
+                    displayService.lastError = "Failed to parse monitor list"
                 }
             }
         }
@@ -43,20 +43,20 @@ QtObject {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    var res = JSON.parse(text.trim() || "{}");
+                    var res = JSON.parse(text.trim() || "{}")
                     if (res.ok) {
-                        displayService.pendingOutput = res.output || "";
-                        displayService.pendingMode = res.appliedMode || "";
-                        displayService.previousMode = res.previousMode || "";
-                        displayService.remainingSeconds = res.timeout || 15;
-                        displayService.awaitingConfirmation = true;
-                        displayService.lastError = "";
-                        countdownTimer.restart();
+                        displayService.pendingOutput = res.output || ""
+                        displayService.pendingMode = res.appliedMode || ""
+                        displayService.previousMode = res.previousMode || ""
+                        displayService.remainingSeconds = res.timeout || 15
+                        displayService.awaitingConfirmation = true
+                        displayService.lastError = ""
+                        countdownTimer.restart()
                     } else {
-                        displayService.lastError = res.error || "Failed to switch refresh rate";
+                        displayService.lastError = res.error || "Failed to switch refresh rate"
                     }
                 } catch (e) {
-                    displayService.lastError = "Failed to switch refresh rate";
+                    displayService.lastError = "Failed to switch refresh rate"
                 }
             }
         }
@@ -78,57 +78,59 @@ QtObject {
         running: false
         onTriggered: {
             if (displayService.remainingSeconds > 1) {
-                displayService.remainingSeconds -= 1;
+                displayService.remainingSeconds -= 1
             } else {
-                stop();
-                displayService.awaitingConfirmation = false;
-                displayService.pendingOutput = "";
-                displayService.pendingMode = "";
-                displayService.previousMode = "";
-                displayService.refresh();
+                stop()
+                displayService.awaitingConfirmation = false
+                displayService.pendingOutput = ""
+                displayService.pendingMode = ""
+                displayService.previousMode = ""
+                displayService.refresh()
             }
         }
     }
 
     function refresh() {
-        loading = true;
-        listProc.running = false;
-        listProc.running = true;
+        loading = true
+        listProc.running = false
+        listProc.running = true
     }
 
     function applyRefreshRate(output, mode) {
-        if (!output || !mode) return;
-        lastError = "";
-        applyProc.running = false;
-        applyProc.command = ["python3", scriptPath, "apply", String(output), String(mode)];
-        applyProc.running = true;
+        if (!output || !mode)
+            return
+        lastError = ""
+        applyProc.running = false
+        applyProc.command = ["python3", scriptPath, "apply", String(output), String(mode)]
+        applyProc.running = true
     }
 
     function confirmChange() {
-        if (!awaitingConfirmation) return;
-        var out = pendingOutput;
-        var mode = pendingMode;
-        countdownTimer.stop();
-        awaitingConfirmation = false;
-        pendingOutput = "";
-        pendingMode = "";
-        previousMode = "";
+        if (!awaitingConfirmation)
+            return
+        var out = pendingOutput
+        var mode = pendingMode
+        countdownTimer.stop()
+        awaitingConfirmation = false
+        pendingOutput = ""
+        pendingMode = ""
+        previousMode = ""
 
-        confirmProc.running = false;
-        confirmProc.running = true;
+        confirmProc.running = false
+        confirmProc.running = true
 
         if (settingsService && out && mode && typeof settingsService.setMonitorMode === "function") {
-            settingsService.setMonitorMode(out, mode);
+            settingsService.setMonitorMode(out, mode)
         }
     }
 
     function revertChange() {
-        countdownTimer.stop();
-        awaitingConfirmation = false;
-        pendingOutput = "";
-        pendingMode = "";
-        previousMode = "";
-        revertProc.running = false;
-        revertProc.running = true;
+        countdownTimer.stop()
+        awaitingConfirmation = false
+        pendingOutput = ""
+        pendingMode = ""
+        previousMode = ""
+        revertProc.running = false
+        revertProc.running = true
     }
 }

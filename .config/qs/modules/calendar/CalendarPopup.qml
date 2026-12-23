@@ -28,100 +28,119 @@ Popup {
     property int slideDir: 1
 
     function getDaysInMonth(year, month) {
-        return new Date(year, month + 1, 0).getDate();
+        return new Date(year, month + 1, 0).getDate()
     }
 
     function getStartDayOfWeek(year, month) {
-        var day = new Date(year, month, 1).getDay();
-        return day === 0 ? 6 : day - 1;
+        var day = new Date(year, month, 1).getDay()
+        return day === 0 ? 6 : day - 1
     }
 
     function generateDaysFor(year, month) {
-        var list = [];
-        var daysInPrevMonth = getDaysInMonth(year, month - 1);
-        var daysInCurrentMonth = getDaysInMonth(year, month);
-        var startDay = getStartDayOfWeek(year, month);
+        var list = []
+        var daysInPrevMonth = getDaysInMonth(year, month - 1)
+        var daysInCurrentMonth = getDaysInMonth(year, month)
+        var startDay = getStartDayOfWeek(year, month)
 
-        var prevMonth = month === 0 ? 11 : month - 1;
-        var prevYear = month === 0 ? year - 1 : year;
-        var nextMonth = month === 11 ? 0 : month + 1;
-        var nextYear = month === 11 ? year + 1 : year;
+        var prevMonth = month === 0 ? 11 : month - 1
+        var prevYear = month === 0 ? year - 1 : year
+        var nextMonth = month === 11 ? 0 : month + 1
+        var nextYear = month === 11 ? year + 1 : year
 
         for (var i = startDay - 1; i >= 0; i--) {
-            var dayNumPrev = daysInPrevMonth - i;
-            list.push({ dayNumber: dayNumPrev, month: prevMonth, year: prevYear, isCurrentMonth: false });
+            var dayNumPrev = daysInPrevMonth - i
+            list.push({
+                dayNumber: dayNumPrev,
+                month: prevMonth,
+                year: prevYear,
+                isCurrentMonth: false
+            })
         }
 
         for (var j = 1; j <= daysInCurrentMonth; j++) {
-            list.push({ dayNumber: j, month: month, year: year, isCurrentMonth: true });
+            list.push({
+                dayNumber: j,
+                month: month,
+                year: year,
+                isCurrentMonth: true
+            })
         }
 
-        var remaining = 42 - list.length;
+        var remaining = 42 - list.length
         for (var k = 1; k <= remaining; k++) {
-            list.push({ dayNumber: k, month: nextMonth, year: nextYear, isCurrentMonth: false });
+            list.push({
+                dayNumber: k,
+                month: nextMonth,
+                year: nextYear,
+                isCurrentMonth: false
+            })
         }
-        return list;
+        return list
     }
 
     function navigateMonth(direction) {
-        slideDir = direction;
-        var nextMonth = displayedMonth + direction;
-        var nextYear = displayedYear;
+        slideDir = direction
+        var nextMonth = displayedMonth + direction
+        var nextYear = displayedYear
 
         if (nextMonth > 11) {
-            nextMonth = 0;
-            nextYear++;
+            nextMonth = 0
+            nextYear++
         } else if (nextMonth < 0) {
-            nextMonth = 11;
-            nextYear--;
+            nextMonth = 11
+            nextYear--
         }
 
-        displayedMonth = nextMonth;
-        displayedYear = nextYear;
-        daysList = generateDaysFor(displayedYear, displayedMonth);
-        monthSlideAnim.restart();
+        displayedMonth = nextMonth
+        displayedYear = nextYear
+        daysList = generateDaysFor(displayedYear, displayedMonth)
+        monthSlideAnim.restart()
     }
 
     function selectDate(item) {
-        selectedDate = new Date(item.year, item.month, item.dayNumber);
+        selectedDate = new Date(item.year, item.month, item.dayNumber)
         if (item.month !== displayedMonth || item.year !== displayedYear) {
-            var dir = (item.year > displayedYear || (item.year === displayedYear && item.month > displayedMonth)) ? 1 : -1;
-            displayedMonth = item.month;
-            displayedYear = item.year;
-            daysList = generateDaysFor(displayedYear, displayedMonth);
-            slideDir = dir;
-            monthSlideAnim.restart();
+            var dir = (item.year > displayedYear || (item.year === displayedYear && item.month > displayedMonth)) ? 1 : -1
+            displayedMonth = item.month
+            displayedYear = item.year
+            daysList = generateDaysFor(displayedYear, displayedMonth)
+            slideDir = dir
+            monthSlideAnim.restart()
         }
     }
 
     function jumpToToday() {
-        today = new Date();
-        selectedDate = new Date();
-        var dir = (today.getFullYear() > displayedYear || (today.getFullYear() === displayedYear && today.getMonth() > displayedMonth)) ? 1 : -1;
-        var changed = (displayedMonth !== today.getMonth() || displayedYear !== today.getFullYear());
-        displayedMonth = today.getMonth();
-        displayedYear = today.getFullYear();
-        daysList = generateDaysFor(displayedYear, displayedMonth);
+        today = new Date()
+        selectedDate = new Date()
+        var dir = (today.getFullYear() > displayedYear || (today.getFullYear() === displayedYear && today.getMonth() > displayedMonth)) ? 1 : -1
+        var changed = (displayedMonth !== today.getMonth() || displayedYear !== today.getFullYear())
+        displayedMonth = today.getMonth()
+        displayedYear = today.getFullYear()
+        daysList = generateDaysFor(displayedYear, displayedMonth)
         if (changed) {
-            slideDir = dir;
-            monthSlideAnim.restart();
+            slideDir = dir
+            monthSlideAnim.restart()
         }
     }
 
     onActiveChanged: {
         if (active) {
-            today = new Date();
-            selectedDate = new Date();
-            displayedMonth = today.getMonth();
-            displayedYear = today.getFullYear();
-            daysList = generateDaysFor(displayedYear, displayedMonth);
-            gridTranslate.x = 0;
-            gridContainer.opacity = 1.0;
-            gridContainer.scale = 1.0;
+            today = new Date()
+            selectedDate = new Date()
+            displayedMonth = today.getMonth()
+            displayedYear = today.getFullYear()
+            daysList = generateDaysFor(displayedYear, displayedMonth)
+            gridTranslate.x = 0
+            gridContainer.opacity = 1.0
+            gridContainer.scale = 1.0
         }
     }
 
-    Shortcut { sequence: "Escape"; enabled: calWindow.active; onActivated: calWindow.active = false }
+    Shortcut {
+        sequence: "Escape"
+        enabled: calWindow.active
+        onActivated: calWindow.active = false
+    }
 
     Item {
         Layout.fillWidth: true
@@ -172,9 +191,7 @@ Popup {
                 width: todayLabel.implicitWidth + Tokens.space.xxl
                 height: Tokens.control.field
                 radius: height / 2
-                color: todayMouse.containsMouse
-                    ? calWindow.theme.getColor("primary")
-                    : calWindow.theme.getColor("primaryContainer")
+                color: todayMouse.containsMouse ? calWindow.theme.getColor("primary") : calWindow.theme.getColor("primaryContainer")
 
                 UI.Typography {
                     id: todayLabel
@@ -183,9 +200,7 @@ Popup {
                     text: "Today"
                     variant: "labelMedium"
                     font.bold: true
-                    color: todayMouse.containsMouse
-                        ? calWindow.theme.getColor("onPrimary")
-                        : calWindow.theme.getColor("onPrimaryContainer")
+                    color: todayMouse.containsMouse ? calWindow.theme.getColor("onPrimary") : calWindow.theme.getColor("onPrimaryContainer")
                 }
 
                 UI.ActionArea {
@@ -275,7 +290,10 @@ Popup {
                 calWindow: calWindow
                 daysList: calWindow.daysList
                 dayNames: calWindow.dayNames
-                transform: Translate { id: gridTranslate; x: 0 }
+                transform: Translate {
+                    id: gridTranslate
+                    x: 0
+                }
             }
         }
     }

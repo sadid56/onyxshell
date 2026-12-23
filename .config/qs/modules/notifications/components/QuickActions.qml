@@ -32,27 +32,30 @@ GridLayout {
     readonly property var btAdapter: Bluetooth.defaultAdapter
     readonly property bool btEnabled: btAdapter ? btAdapter.enabled : false
     readonly property string btSubtitle: {
-        if (!btAdapter) return "Unavailable";
-        if (!btEnabled) return "Off";
+        if (!btAdapter)
+            return "Unavailable"
+        if (!btEnabled)
+            return "Off"
         if (btAdapter.devices) {
-            var vals = btAdapter.devices.values;
+            var vals = btAdapter.devices.values
             for (var i = 0; i < vals.length; i++) {
-                if (vals[i] && vals[i].connected) return vals[i].name || "Connected";
+                if (vals[i] && vals[i].connected)
+                    return vals[i].name || "Connected"
             }
         }
-        return "On";
+        return "On"
     }
 
-    signal toggleMute()
-    signal toggleSoundExpanded()
-    signal toggleBluetoothExpanded()
-    signal toggleMicExpanded()
-    signal toggleMicMute()
-    signal toggleNightLightExpanded()
-    signal toggleNightLight()
-    signal toggleCaffeine()
-    signal toggleGaming()
-    signal toggleRecordExpanded()
+    signal toggleMute
+    signal toggleSoundExpanded
+    signal toggleBluetoothExpanded
+    signal toggleMicExpanded
+    signal toggleMicMute
+    signal toggleNightLightExpanded
+    signal toggleNightLight
+    signal toggleCaffeine
+    signal toggleGaming
+    signal toggleRecordExpanded
 
     Rectangle {
         id: soundCard
@@ -73,19 +76,19 @@ GridLayout {
                 Layout.preferredHeight: Tokens.notification.action
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
-                color: !quickActionsRoot.isMuted
-                    ? quickActionsRoot.theme.getColor("primary")
-                    : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
+                color: !quickActionsRoot.isMuted ? quickActionsRoot.theme.getColor("primary") : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
-                Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.fast
+                    }
+                }
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: Tokens.icon.action
                     icon: UiIcons.getSpeakerIcon(quickActionsRoot.isMuted)
-                    color: !quickActionsRoot.isMuted
-                        ? quickActionsRoot.theme.getColor("onPrimary")
-                        : quickActionsRoot.theme.getColor("onSurfaceVariant")
+                    color: !quickActionsRoot.isMuted ? quickActionsRoot.theme.getColor("onPrimary") : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
             }
 
@@ -128,7 +131,12 @@ GridLayout {
                     icon: "actions/chevron-down.svg"
                     color: quickActionsRoot.theme.getColor("onSurfaceVariant")
                     rotation: quickActionsRoot.soundExpanded ? 180 : 0
-                    Behavior on rotation { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+                    Behavior on rotation {
+                        NumberAnimation {
+                            duration: Tokens.motion.normal
+                            easing.type: Tokens.motion.enter
+                        }
+                    }
                 }
 
                 UI.ActionArea {
@@ -171,19 +179,19 @@ GridLayout {
                 Layout.preferredHeight: Tokens.notification.action
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
-                color: quickActionsRoot.btEnabled
-                    ? quickActionsRoot.theme.getColor("primary")
-                    : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
+                color: quickActionsRoot.btEnabled ? quickActionsRoot.theme.getColor("primary") : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
-                Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.fast
+                    }
+                }
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: Tokens.icon.action
                     icon: quickActionsRoot.btEnabled ? "bluetooth/bluetooth.svg" : "bluetooth/bluetooth-disabled.svg"
-                    color: quickActionsRoot.btEnabled
-                        ? quickActionsRoot.theme.getColor("onPrimary")
-                        : quickActionsRoot.theme.getColor("onSurfaceVariant")
+                    color: quickActionsRoot.btEnabled ? quickActionsRoot.theme.getColor("onPrimary") : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
             }
 
@@ -226,7 +234,12 @@ GridLayout {
                     icon: "actions/chevron-down.svg"
                     color: quickActionsRoot.theme.getColor("onSurfaceVariant")
                     rotation: quickActionsRoot.bluetoothExpanded ? 180 : 0
-                    Behavior on rotation { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+                    Behavior on rotation {
+                        NumberAnimation {
+                            duration: Tokens.motion.normal
+                            easing.type: Tokens.motion.enter
+                        }
+                    }
                 }
 
                 UI.ActionArea {
@@ -248,9 +261,9 @@ GridLayout {
             anchors.rightMargin: Tokens.notification.action
             onActivated: {
                 if (quickActionsRoot.btAdapter && quickActionsRoot.btAdapter.enabled) {
-                    quickActionsRoot.btAdapter.enabled = false;
+                    quickActionsRoot.btAdapter.enabled = false
                 } else {
-                    Quickshell.execDetached(["sh", "-c", "rfkill unblock bluetooth && bluetoothctl power on"]);
+                    Quickshell.execDetached(["sh", "-c", "rfkill unblock bluetooth && bluetoothctl power on"])
                 }
             }
         }
@@ -275,19 +288,19 @@ GridLayout {
                 Layout.preferredHeight: Tokens.notification.action
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
-                color: quickActionsRoot.nightLightEnabled
-                    ? quickActionsRoot.theme.getColor("tertiary")
-                    : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
+                color: quickActionsRoot.nightLightEnabled ? quickActionsRoot.theme.getColor("tertiary") : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
-                Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.fast
+                    }
+                }
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: Tokens.icon.action
                     icon: UiIcons.getIcon("system/moon.svg")
-                    color: quickActionsRoot.nightLightEnabled
-                        ? Tokens.fallback.black
-                        : quickActionsRoot.theme.getColor("onSurfaceVariant")
+                    color: quickActionsRoot.nightLightEnabled ? Tokens.fallback.black : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
             }
 
@@ -330,10 +343,13 @@ GridLayout {
                     size: Tokens.icon.sm
                     icon: "actions/chevron-right.svg"
                     rotation: quickActionsRoot.nightLightExpanded ? 90 : 0
-                    Behavior on rotation { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
-                    color: quickActionsRoot.nightLightExpanded
-                        ? quickActionsRoot.theme.getColor("tertiary")
-                        : quickActionsRoot.theme.getColor("onSurfaceVariant")
+                    Behavior on rotation {
+                        NumberAnimation {
+                            duration: Tokens.motion.normal
+                            easing.type: Tokens.motion.enter
+                        }
+                    }
+                    color: quickActionsRoot.nightLightExpanded ? quickActionsRoot.theme.getColor("tertiary") : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
 
                 UI.ActionArea {
@@ -341,7 +357,7 @@ GridLayout {
                     label: "Night light settings"
                     anchors.fill: parent
                     onActivated: {
-                        quickActionsRoot.toggleNightLightExpanded();
+                        quickActionsRoot.toggleNightLightExpanded()
                     }
                 }
             }
@@ -378,19 +394,19 @@ GridLayout {
                 Layout.preferredHeight: Tokens.notification.action
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
-                color: !quickActionsRoot.isMicMuted
-                    ? quickActionsRoot.theme.getColor("primary")
-                    : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
+                color: !quickActionsRoot.isMicMuted ? quickActionsRoot.theme.getColor("primary") : Qt.alpha(quickActionsRoot.theme.getColor("outlineVariant"), 0.4)
 
-                Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.fast
+                    }
+                }
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: Tokens.icon.action
                     icon: UiIcons.getMicIcon(quickActionsRoot.isMicMuted)
-                    color: !quickActionsRoot.isMicMuted
-                        ? quickActionsRoot.theme.getColor("onPrimary")
-                        : quickActionsRoot.theme.getColor("onSurfaceVariant")
+                    color: !quickActionsRoot.isMicMuted ? quickActionsRoot.theme.getColor("onPrimary") : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
             }
 
@@ -433,10 +449,13 @@ GridLayout {
                     size: Tokens.icon.sm
                     icon: "actions/chevron-right.svg"
                     rotation: quickActionsRoot.micExpanded ? 90 : 0
-                    Behavior on rotation { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
-                    color: quickActionsRoot.micExpanded
-                        ? quickActionsRoot.theme.getColor("primary")
-                        : quickActionsRoot.theme.getColor("onSurfaceVariant")
+                    Behavior on rotation {
+                        NumberAnimation {
+                            duration: Tokens.motion.normal
+                            easing.type: Tokens.motion.enter
+                        }
+                    }
+                    color: quickActionsRoot.micExpanded ? quickActionsRoot.theme.getColor("primary") : quickActionsRoot.theme.getColor("onSurfaceVariant")
                 }
 
                 UI.ActionArea {
@@ -444,7 +463,7 @@ GridLayout {
                     label: "Microphone level"
                     anchors.fill: parent
                     onActivated: {
-                        quickActionsRoot.toggleMicExpanded();
+                        quickActionsRoot.toggleMicExpanded()
                     }
                 }
             }
@@ -469,9 +488,27 @@ GridLayout {
 
         Repeater {
             model: [
-                { id: "caffeine", label: quickActionsRoot.caffeineActive ? quickActionsRoot.caffeineDuration : "Caffeine", icon: "system/coffee.svg", active: quickActionsRoot.caffeineActive, role: "primary" },
-                { id: "gaming", label: "Gaming", icon: "system/zap.svg", active: quickActionsRoot.gamingActive, role: "primary" },
-                { id: "record", label: quickActionsRoot.recordingActive ? quickActionsRoot.recordingDuration : "Record", icon: "actions/crop.svg", active: quickActionsRoot.recordingActive || quickActionsRoot.recordExpanded, role: quickActionsRoot.recordingActive ? "error" : "primary" }
+                {
+                    id: "caffeine",
+                    label: quickActionsRoot.caffeineActive ? quickActionsRoot.caffeineDuration : "Caffeine",
+                    icon: "system/coffee.svg",
+                    active: quickActionsRoot.caffeineActive,
+                    role: "primary"
+                },
+                {
+                    id: "gaming",
+                    label: "Gaming",
+                    icon: "system/zap.svg",
+                    active: quickActionsRoot.gamingActive,
+                    role: "primary"
+                },
+                {
+                    id: "record",
+                    label: quickActionsRoot.recordingActive ? quickActionsRoot.recordingDuration : "Record",
+                    icon: "actions/crop.svg",
+                    active: quickActionsRoot.recordingActive || quickActionsRoot.recordExpanded,
+                    role: quickActionsRoot.recordingActive ? "error" : "primary"
+                }
             ]
 
             delegate: Rectangle {
@@ -479,11 +516,7 @@ GridLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Tokens.targetSize
                 radius: height / 2
-                readonly property color activeFg: modelData.role === "error"
-                    ? quickActionsRoot.theme.getColor("error")
-                    : (modelData.role === "tertiary"
-                        ? quickActionsRoot.theme.getColor("tertiary")
-                        : quickActionsRoot.theme.getColor("primary"))
+                readonly property color activeFg: modelData.role === "error" ? quickActionsRoot.theme.getColor("error") : (modelData.role === "tertiary" ? quickActionsRoot.theme.getColor("tertiary") : quickActionsRoot.theme.getColor("primary"))
 
                 color: quickActionsRoot.brandBackground
                 border.width: Tokens.space.hairline
@@ -513,9 +546,12 @@ GridLayout {
                     anchors.fill: parent
                     label: modelData.label
                     onActivated: {
-                        if (modelData.id === "caffeine") quickActionsRoot.toggleCaffeine();
-                        else if (modelData.id === "gaming") quickActionsRoot.toggleGaming();
-                        else if (modelData.id === "record") quickActionsRoot.toggleRecordExpanded();
+                        if (modelData.id === "caffeine")
+                            quickActionsRoot.toggleCaffeine()
+                        else if (modelData.id === "gaming")
+                            quickActionsRoot.toggleGaming()
+                        else if (modelData.id === "record")
+                            quickActionsRoot.toggleRecordExpanded()
                     }
                 }
             }

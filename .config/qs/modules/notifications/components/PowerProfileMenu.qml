@@ -16,9 +16,11 @@ Item {
     signal profileSelected(string profileId)
 
     readonly property int selectedIndex: {
-        if (profileRoot.currentProfile === "balanced") return 1;
-        if (profileRoot.currentProfile === "power-saver") return 2;
-        return 0;
+        if (profileRoot.currentProfile === "balanced")
+            return 1
+        if (profileRoot.currentProfile === "power-saver")
+            return 2
+        return 0
     }
 
     Layout.fillWidth: true
@@ -28,10 +30,15 @@ Item {
     clip: true
 
     Behavior on implicitHeight {
-        NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
+        NumberAnimation {
+            duration: Tokens.motion.normal
+            easing.type: Tokens.motion.enter
+        }
     }
     Behavior on opacity {
-        NumberAnimation { duration: Tokens.motion.fast }
+        NumberAnimation {
+            duration: Tokens.motion.fast
+        }
     }
 
     Rectangle {
@@ -56,10 +63,16 @@ Item {
             x: 3 + profileRoot.selectedIndex * (segWidth + 3)
 
             Behavior on x {
-                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.enter
+                }
             }
             Behavior on width {
-                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.enter
+                }
             }
         }
 
@@ -71,9 +84,21 @@ Item {
 
             Repeater {
                 model: [
-                    { profileId: "performance", name: "Performance", icon: "system/zap.svg" },
-                    { profileId: "balanced", name: "Balanced", icon: "system/memory.svg" },
-                    { profileId: "power-saver", name: "Saver", icon: "system/leaf-two.svg" }
+                    {
+                        profileId: "performance",
+                        name: "Performance",
+                        icon: "system/zap.svg"
+                    },
+                    {
+                        profileId: "balanced",
+                        name: "Balanced",
+                        icon: "system/memory.svg"
+                    },
+                    {
+                        profileId: "power-saver",
+                        name: "Saver",
+                        icon: "system/leaf-two.svg"
+                    }
                 ]
 
                 delegate: Item {
@@ -92,9 +117,7 @@ Item {
                             layer.enabled: true
                             layer.effect: MultiEffect {
                                 colorization: 1.0
-                                colorizationColor: profileRoot.currentProfile === modelData.profileId ?
-                                       profileRoot.theme.getColor("onPrimary") :
-                                       profileRoot.theme.getColor("onSurface")
+                                colorizationColor: profileRoot.currentProfile === modelData.profileId ? profileRoot.theme.getColor("onPrimary") : profileRoot.theme.getColor("onSurface")
                             }
                         }
 
@@ -103,11 +126,13 @@ Item {
                             text: modelData.name
                             variant: "bodySmall"
                             font.bold: profileRoot.currentProfile === modelData.profileId
-                            color: profileRoot.currentProfile === modelData.profileId ?
-                                   profileRoot.theme.getColor("onPrimary") :
-                                   profileRoot.theme.getColor("onSurface")
+                            color: profileRoot.currentProfile === modelData.profileId ? profileRoot.theme.getColor("onPrimary") : profileRoot.theme.getColor("onSurface")
 
-                            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Tokens.motion.fast
+                                }
+                            }
                         }
                     }
 

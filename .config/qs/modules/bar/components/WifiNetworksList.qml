@@ -37,7 +37,10 @@ ColumnLayout {
             source: UiIcons.getIcon("wifi/wifi-off.svg")
             Layout.alignment: Qt.AlignHCenter
             layer.enabled: true
-            layer.effect: MultiEffect { colorization: 1.0; colorizationColor: listRoot.theme.getColor("outline") }
+            layer.effect: MultiEffect {
+                colorization: 1.0
+                colorizationColor: listRoot.theme.getColor("outline")
+            }
         }
 
         UI.Typography {
@@ -70,8 +73,9 @@ ColumnLayout {
             wifiWindow: listRoot.wifiWindow
             theme: listRoot.theme
             onItemClicked: info => {
-                if (info.active || !wifiWindow || wifiWindow.connectingSsid !== "") return;
-                wifiWindow.connectTo(info.network);
+                if (info.active || !wifiWindow || wifiWindow.connectingSsid !== "")
+                    return
+                wifiWindow.connectTo(info.network)
             }
         }
     }

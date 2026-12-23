@@ -22,14 +22,14 @@ QtObject {
 
     readonly property string scriptPath: Quickshell.env("HOME") + "/.config/qs/scripts/recorder.py"
     readonly property string durationText: {
-        var secs = Math.max(0, elapsedSeconds);
-        var mins = Math.floor(secs / 60);
-        var rem = secs % 60;
-        var hrs = Math.floor(mins / 60);
-        mins = mins % 60;
-        var mm = (mins < 10 ? "0" : "") + mins;
-        var ss = (rem < 10 ? "0" : "") + rem;
-        return hrs > 0 ? (hrs + ":" + mm + ":" + ss) : (mm + ":" + ss);
+        var secs = Math.max(0, elapsedSeconds)
+        var mins = Math.floor(secs / 60)
+        var rem = secs % 60
+        var hrs = Math.floor(mins / 60)
+        mins = mins % 60
+        var mm = (mins < 10 ? "0" : "") + mins
+        var ss = (rem < 10 ? "0" : "") + rem
+        return hrs > 0 ? (hrs + ":" + mm + ":" + ss) : (mm + ":" + ss)
     }
 
     property Timer elapsedTimer: Timer {
@@ -38,9 +38,9 @@ QtObject {
         running: recordingService.isRecording
         onTriggered: {
             if (recordingService.startedAt > 0) {
-                recordingService.elapsedSeconds = Math.max(0, Math.floor((Date.now() / 1000) - recordingService.startedAt));
+                recordingService.elapsedSeconds = Math.max(0, Math.floor((Date.now() / 1000) - recordingService.startedAt))
             } else {
-                recordingService.elapsedSeconds += 1;
+                recordingService.elapsedSeconds += 1
             }
         }
     }
@@ -50,14 +50,14 @@ QtObject {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    var res = JSON.parse(text.trim() || "{}");
-                    recordingService.available = Boolean(res.available);
-                    recordingService.backend = String(res.backend || "");
-                    recordingService.regionSupported = Boolean(res.regionSupported);
+                    var res = JSON.parse(text.trim() || "{}")
+                    recordingService.available = Boolean(res.available)
+                    recordingService.backend = String(res.backend || "")
+                    recordingService.regionSupported = Boolean(res.regionSupported)
                     if (res.active && res.state) {
-                        recordingService.applyActiveState(res.state);
+                        recordingService.applyActiveState(res.state)
                     } else {
-                        recordingService.clearActiveState();
+                        recordingService.clearActiveState()
                     }
                 } catch (e) {}
             }
@@ -67,17 +67,17 @@ QtObject {
     property Process startProc: Process {
         stdout: StdioCollector {
             onStreamFinished: {
-                recordingService.busy = false;
+                recordingService.busy = false
                 try {
-                    var res = JSON.parse(text.trim() || "{}");
+                    var res = JSON.parse(text.trim() || "{}")
                     if (res.ok && res.state) {
-                        recordingService.applyActiveState(res.state);
-                        recordingService.lastError = "";
+                        recordingService.applyActiveState(res.state)
+                        recordingService.lastError = ""
                     } else if (!res.cancelled) {
-                        recordingService.lastError = res.error || "Failed to start recording";
+                        recordingService.lastError = res.error || "Failed to start recording"
                     }
                 } catch (e) {
-                    recordingService.lastError = "Failed to start recording";
+                    recordingService.lastError = "Failed to start recording"
                 }
             }
         }
@@ -87,21 +87,21 @@ QtObject {
         command: ["python3", recordingService.scriptPath, "stop"]
         stdout: StdioCollector {
             onStreamFinished: {
-                recordingService.busy = false;
-                var savedPath = "";
+                recordingService.busy = false
+                var savedPath = ""
                 try {
-                    var res = JSON.parse(text.trim() || "{}");
-                    savedPath = String(res.outputFile || "");
+                    var res = JSON.parse(text.trim() || "{}")
+                    savedPath = String(res.outputFile || "")
                 } catch (e) {}
-                recordingService.clearActiveState();
+                recordingService.clearActiveState()
                 if (savedPath && typeof recordingService.notifyCallback === "function") {
-                    var fileName = savedPath.split("/").pop();
+                    var fileName = savedPath.split("/").pop()
                     recordingService.notifyCallback({
                         appName: "Screen Recorder",
                         summary: "Recording Saved",
                         body: fileName,
                         appIcon: "actions/crop.svg"
-                    });
+                    })
                 }
             }
         }
@@ -110,71 +110,69 @@ QtObject {
     Component.onCompleted: refresh()
 
     function applyActiveState(st) {
-        isRecording = true;
-        currentFile = String(st.outputFile || "");
-        startedAt = Number(st.startedAt || (Date.now() / 1000));
-        micInRecording = Boolean(st.mic);
-        systemAudioInRecording = Boolean(st.systemAudio);
-        elapsedSeconds = Math.max(0, Math.floor((Date.now() / 1000) - startedAt));
+        isRecording = true
+        currentFile = String(st.outputFile || "")
+        startedAt = Number(st.startedAt || (Date.now() / 1000))
+        micInRecording = Boolean(st.mic)
+        systemAudioInRecording = Boolean(st.systemAudio)
+        elapsedSeconds = Math.max(0, Math.floor((Date.now() / 1000) - startedAt))
     }
 
     function clearActiveState() {
-        isRecording = false;
-        currentFile = "";
-        startedAt = 0;
-        elapsedSeconds = 0;
-        micInRecording = false;
-        systemAudioInRecording = false;
+        isRecording = false
+        currentFile = ""
+        startedAt = 0
+        elapsedSeconds = 0
+        micInRecording = false
+        systemAudioInRecording = false
     }
 
     function refresh() {
-        detectProc.running = false;
-        detectProc.running = true;
+        detectProc.running = false
+        detectProc.running = true
     }
 
     function startRecording(mode, systemAudio, micConsent) {
-        if (busy || isRecording) return;
+        if (busy || isRecording)
+            return
         if (!available) {
-            lastError = "Install wf-recorder or gpu-screen-recorder to record.";
-            return;
+            lastError = "Install wf-recorder or gpu-screen-recorder to record."
+            return
         }
-        busy = true;
-        lastError = "";
-        var dir = settingsService ? String(settingsService.recordingDir || "") : "";
-        var quality = settingsService ? String(settingsService.recordingQuality || "standard") : "standard";
-        var args = [
-            "python3",
-            scriptPath,
-            "start",
-            "--mode", mode === "region" ? "region" : "monitor",
-            "--quality", quality === "high" ? "high" : "standard"
-        ];
+        busy = true
+        lastError = ""
+        var dir = settingsService ? String(settingsService.recordingDir || "") : ""
+        var quality = settingsService ? String(settingsService.recordingQuality || "standard") : "standard"
+        var args = ["python3", scriptPath, "start", "--mode", mode === "region" ? "region" : "monitor", "--quality", quality === "high" ? "high" : "standard"]
         if (dir) {
-            args.push("--output-dir");
-            args.push(dir);
+            args.push("--output-dir")
+            args.push(dir)
         }
-        if (systemAudio) args.push("--system-audio");
-        if (micConsent) args.push("--mic");
-        startProc.running = false;
-        startProc.command = args;
-        startProc.running = true;
+        if (systemAudio)
+            args.push("--system-audio")
+        if (micConsent)
+            args.push("--mic")
+        startProc.running = false
+        startProc.command = args
+        startProc.running = true
     }
 
     function stopRecording() {
-        if (busy || !isRecording) return;
-        busy = true;
-        stopProc.running = false;
-        stopProc.running = true;
+        if (busy || !isRecording)
+            return
+        busy = true
+        stopProc.running = false
+        stopProc.running = true
     }
 
     function toggleRecording() {
         if (isRecording) {
-            stopRecording();
+            stopRecording()
         } else {
-            var sysAudio = settingsService ? Boolean(settingsService.recordingSystemAudio) : true;
+            var sysAudio = settingsService ? Boolean(settingsService.recordingSystemAudio) : true
             // Never silently enable microphone recording from a generic shortcut unless explicitly consented in settings
-            var mic = settingsService ? Boolean(settingsService.recordingMicAudio) : false;
-            startRecording("monitor", sysAudio, mic);
+            var mic = settingsService ? Boolean(settingsService.recordingMicAudio) : false
+            startRecording("monitor", sysAudio, mic)
         }
     }
 }

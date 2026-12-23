@@ -21,111 +21,123 @@ Popup {
     property var filteredEntriesList: []
 
     function updateFilteredList() {
-        filteredEntriesList = getFilteredEntries();
+        filteredEntriesList = getFilteredEntries()
     }
 
-    popupHeight: (filteredEntriesList.length === 0)
-        ? Tokens.list.emptyHeight
-        : (chromeHeight + Math.min(maxVisibleItems, filteredEntriesList.length) * itemRowHeight)
+    popupHeight: (filteredEntriesList.length === 0) ? Tokens.list.emptyHeight : (chromeHeight + Math.min(maxVisibleItems, filteredEntriesList.length) * itemRowHeight)
 
     closeOnHoverOutside: false
 
     function getFilteredEntries() {
-        if (!clipService || !clipService.entries) return [];
-        var rawQuery = searchQuery.trim();
-        var lowerRaw = rawQuery.toLowerCase();
+        if (!clipService || !clipService.entries)
+            return []
+        var rawQuery = searchQuery.trim()
+        var lowerRaw = rawQuery.toLowerCase()
 
-        var isPinSearch = lowerRaw.startsWith(">pin") || lowerRaw.startsWith(">p") || lowerRaw.startsWith("pin:");
-        var pinQuery = "";
+        var isPinSearch = lowerRaw.startsWith(">pin") || lowerRaw.startsWith(">p") || lowerRaw.startsWith("pin:")
+        var pinQuery = ""
         if (isPinSearch) {
-            if (lowerRaw.startsWith(">pin")) pinQuery = lowerRaw.substring(4).trim();
-            else if (lowerRaw.startsWith(">p")) pinQuery = lowerRaw.substring(2).trim();
-            else if (lowerRaw.startsWith("pin:")) pinQuery = lowerRaw.substring(4).trim();
+            if (lowerRaw.startsWith(">pin"))
+                pinQuery = lowerRaw.substring(4).trim()
+            else if (lowerRaw.startsWith(">p"))
+                pinQuery = lowerRaw.substring(2).trim()
+            else if (lowerRaw.startsWith("pin:"))
+                pinQuery = lowerRaw.substring(4).trim()
         }
 
-        var source = clipService.entries;
-        var scored = [];
+        var source = clipService.entries
+        var scored = []
 
         if (isPinSearch) {
             for (var k = 0; k < source.length; k++) {
-                var pEntry = source[k];
-                if (!clipService.isPinned(pEntry)) continue;
-
-                var pClean = pEntry.indexOf("\t") !== -1 ? pEntry.substring(pEntry.indexOf("\t") + 1).toLowerCase() : pEntry.toLowerCase();
+                var pEntry = source[k]
+                if (!clipService.isPinned(pEntry))
+                    continue
+                var pClean = pEntry.indexOf("\t") !== -1 ? pEntry.substring(pEntry.indexOf("\t") + 1).toLowerCase() : pEntry.toLowerCase()
                 if (pinQuery === "" || pClean.indexOf(pinQuery) !== -1) {
-                    scored.push({ entry: pEntry, score: 1000 - k });
+                    scored.push({
+                        entry: pEntry,
+                        score: 1000 - k
+                    })
                 }
             }
-            scored.sort((a, b) => b.score - a.score);
-            var pinRes = [];
+            scored.sort((a, b) => b.score - a.score)
+            var pinRes = []
             for (var p = 0; p < scored.length; p++) {
-                pinRes.push(scored[p].entry);
+                pinRes.push(scored[p].entry)
             }
-            return pinRes;
+            return pinRes
         }
 
         if (rawQuery === "") {
-            var pinned = [];
-            var unpinned = [];
+            var pinned = []
+            var unpinned = []
             for (var i = 0; i < source.length; i++) {
-                var e = source[i];
-                if (clipService.isPinned(e)) pinned.push(e);
-                else unpinned.push(e);
+                var e = source[i]
+                if (clipService.isPinned(e))
+                    pinned.push(e)
+                else
+                    unpinned.push(e)
             }
-            return pinned.concat(unpinned);
+            return pinned.concat(unpinned)
         }
 
-        var query = lowerRaw;
+        var query = lowerRaw
         for (var j = 0; j < source.length; j++) {
-            var entry = source[j];
-            var cleanText = entry.indexOf("\t") !== -1 ? entry.substring(entry.indexOf("\t") + 1).toLowerCase() : entry.toLowerCase();
-            var isP = clipService.isPinned(entry);
+            var entry = source[j]
+            var cleanText = entry.indexOf("\t") !== -1 ? entry.substring(entry.indexOf("\t") + 1).toLowerCase() : entry.toLowerCase()
+            var isP = clipService.isPinned(entry)
 
-            var score = 0;
+            var score = 0
             if (cleanText === query) {
-                score += 1000;
+                score += 1000
             } else if (cleanText.indexOf(query) === 0) {
-                score += 500;
+                score += 500
             } else if (cleanText.indexOf(" " + query) !== -1) {
-                score += 300;
+                score += 300
             } else if (cleanText.indexOf(query) !== -1) {
-                score += 150;
+                score += 150
             }
 
             if (score > 0) {
-                if (isP) score += 2000;
-                score += Math.max(0, 50 - Math.abs(cleanText.length - query.length)) + Math.max(0, 30 - j);
-                scored.push({ entry: entry, score: score });
+                if (isP)
+                    score += 2000
+                score += Math.max(0, 50 - Math.abs(cleanText.length - query.length)) + Math.max(0, 30 - j)
+                scored.push({
+                    entry: entry,
+                    score: score
+                })
             }
         }
 
-        scored.sort((a, b) => b.score - a.score);
-        var res = [];
+        scored.sort((a, b) => b.score - a.score)
+        var res = []
         for (var m = 0; m < scored.length; m++) {
-            res.push(scored[m].entry);
+            res.push(scored[m].entry)
         }
-        return res;
+        return res
     }
 
     Connections {
         target: clipService ? clipService : null
 
         function onEntriesChanged() {
-            clipWindow.updateFilteredList();
+            clipWindow.updateFilteredList()
         }
 
         function onPinnedEntriesChanged() {
-            clipWindow.updateFilteredList();
+            clipWindow.updateFilteredList()
         }
     }
 
     onActiveChanged: {
         if (active) {
-            searchQuery = "";
-            searchInput.text = "";
-            if (clipService) clipService.refresh();
-            updateFilteredList();
-            Qt.callLater(() => searchInput.forceFocus());
+            searchQuery = ""
+            searchInput.text = ""
+            if (clipService)
+                clipService.refresh()
+            updateFilteredList()
+            Qt.callLater(() => searchInput.forceFocus())
         }
     }
 
@@ -154,31 +166,31 @@ Popup {
                 icon: UiIcons.getIcon("actions/search.svg")
 
                 onTextChanged: {
-                    clipWindow.searchQuery = text;
-                    clipWindow.updateFilteredList();
+                    clipWindow.searchQuery = text
+                    clipWindow.updateFilteredList()
                 }
                 onEscapePressed: clipWindow.active = false
 
                 onDownPressed: {
                     if (entriesList.count > 0) {
-                        entriesList.currentIndex = Math.min(entriesList.count - 1, (entriesList.currentIndex < 0 ? 0 : entriesList.currentIndex + 1));
-                        entriesList.forceActiveFocus();
+                        entriesList.currentIndex = Math.min(entriesList.count - 1, (entriesList.currentIndex < 0 ? 0 : entriesList.currentIndex + 1))
+                        entriesList.forceActiveFocus()
                     }
                 }
 
                 onUpPressed: {
                     if (entriesList.count > 0) {
-                        entriesList.currentIndex = Math.max(0, entriesList.currentIndex - 1);
+                        entriesList.currentIndex = Math.max(0, entriesList.currentIndex - 1)
                     }
                 }
 
                 onReturnPressed: {
                     if (entriesList.count > 0) {
-                        var targetIdx = (entriesList.currentIndex >= 0 && entriesList.currentIndex < entriesList.count) ? entriesList.currentIndex : 0;
-                        var entry = entriesList.getEntryAt(targetIdx);
+                        var targetIdx = (entriesList.currentIndex >= 0 && entriesList.currentIndex < entriesList.count) ? entriesList.currentIndex : 0
+                        var entry = entriesList.getEntryAt(targetIdx)
                         if (entry) {
-                            clipWindow.clipService.copyEntry(entry);
-                            clipWindow.active = false;
+                            clipWindow.clipService.copyEntry(entry)
+                            clipWindow.active = false
                         }
                     }
                 }
@@ -222,18 +234,18 @@ Popup {
                 entriesModel: clipWindow.filteredEntriesList
 
                 onEntryClicked: entryText => {
-                    clipWindow.clipService.copyEntry(entryText);
-                    clipWindow.active = false;
+                    clipWindow.clipService.copyEntry(entryText)
+                    clipWindow.active = false
                 }
 
                 onDeleteClicked: entryText => {
-                    clipWindow.clipService.deleteEntry(entryText);
-                    clipWindow.updateFilteredList();
+                    clipWindow.clipService.deleteEntry(entryText)
+                    clipWindow.updateFilteredList()
                 }
 
                 onPinClicked: entryText => {
-                    clipWindow.clipService.togglePin(entryText);
-                    clipWindow.updateFilteredList();
+                    clipWindow.clipService.togglePin(entryText)
+                    clipWindow.updateFilteredList()
                 }
 
                 onUpPressedAtStart: searchInput.forceFocus()

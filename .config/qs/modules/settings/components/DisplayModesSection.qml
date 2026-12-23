@@ -13,7 +13,8 @@ ColumnLayout {
     property var displayService: null
 
     onVisibleChanged: {
-        if (visible && displayService) displayService.refresh();
+        if (visible && displayService)
+            displayService.refresh()
     }
 
     RowLayout {
@@ -36,7 +37,8 @@ ColumnLayout {
             accessibleName: "Refresh monitors"
             buttonSize: Tokens.control.button
             iconSize: Tokens.icon.sm
-            onClicked: if (displayModesRoot.displayService) displayModesRoot.displayService.refresh()
+            onClicked: if (displayModesRoot.displayService)
+                displayModesRoot.displayService.refresh()
         }
     }
 
@@ -60,9 +62,7 @@ ColumnLayout {
             UI.Typography {
                 Layout.fillWidth: true
                 theme: displayModesRoot.theme
-                text: displayModesRoot.displayService
-                    ? ("Keep " + displayModesRoot.displayService.pendingMode + " on " + displayModesRoot.displayService.pendingOutput + "? Reverting in " + displayModesRoot.displayService.remainingSeconds + "s.")
-                    : ""
+                text: displayModesRoot.displayService ? ("Keep " + displayModesRoot.displayService.pendingMode + " on " + displayModesRoot.displayService.pendingOutput + "? Reverting in " + displayModesRoot.displayService.remainingSeconds + "s.") : ""
                 variant: "labelMedium"
                 font.bold: true
                 color: displayModesRoot.theme.getColor("onPrimaryContainer")
@@ -141,7 +141,10 @@ ColumnLayout {
                     placeholder: "Refresh rate"
                     enabled: !(displayModesRoot.displayService && displayModesRoot.displayService.awaitingConfirmation)
                     currentValue: monCard.monitorData.currentMode
-                    options: (monCard.monitorData.modes || []).map(m => ({ label: m.label, value: m.mode }))
+                    options: (monCard.monitorData.modes || []).map(m => ({
+                                label: m.label,
+                                value: m.mode
+                            }))
                     onSelected: val => displayModesRoot.displayService.applyRefreshRate(monCard.monitorData.name, val)
                 }
             }

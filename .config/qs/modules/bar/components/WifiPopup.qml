@@ -23,25 +23,29 @@ LayerWindow {
     readonly property int expandedWidth: Tokens.panel.wifiWidth
     readonly property int collapsedWidth: Tokens.panel.wifiCollapsed
     readonly property int expandedHeight: {
-        if (showPasswordPrompt) return (pwdPrompt.errorMessage !== "") ? Tokens.panel.wifiError : Tokens.panel.wifiPrompt;
-        var count = Math.min(wifiList.length, 6);
-        if (count === 0 && isScanning) count = 3;
-        const chrome = 2 * (Tokens.space.inset + Tokens.space.compact)
-            + Tokens.control.small + Tokens.space.hairline;
-        const rows = count * Tokens.list.wifiRow + Math.max(0, count - 1) * Tokens.space.xs;
-        return chrome + (count > 0 ? rows : Tokens.panel.wifiEmpty);
+        if (showPasswordPrompt)
+            return (pwdPrompt.errorMessage !== "") ? Tokens.panel.wifiError : Tokens.panel.wifiPrompt
+        var count = Math.min(wifiList.length, 6)
+        if (count === 0 && isScanning)
+            count = 3
+        const chrome = 2 * (Tokens.space.inset + Tokens.space.compact) + Tokens.control.small + Tokens.space.hairline
+        const rows = count * Tokens.list.wifiRow + Math.max(0, count - 1) * Tokens.space.xs
+        return chrome + (count > 0 ? rows : Tokens.panel.wifiEmpty)
     }
 
     readonly property var device: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property bool isScanning: scanTimer.running
     readonly property var wifiList: {
-        if (!active || !device || !Networking.wifiEnabled) return [];
-        const networks = new Map();
+        if (!active || !device || !Networking.wifiEnabled)
+            return []
+        const networks = new Map()
         for (const network of device.networks.values) {
-            if (!network.name) continue;
-            const current = networks.get(network.name);
-            const strength = Math.round(network.signalStrength * 100);
-            if (current && (current.active || (!network.connected && current.signal >= strength))) continue;
+            if (!network.name)
+                continue
+            const current = networks.get(network.name)
+            const strength = Math.round(network.signalStrength * 100)
+            if (current && (current.active || (!network.connected && current.signal >= strength)))
+                continue
             networks.set(network.name, {
                 ssid: network.name,
                 signal: strength,
@@ -49,9 +53,9 @@ LayerWindow {
                 saved: network.known,
                 security: network.security === WifiSecurityType.Open ? "" : WifiSecurityType.toString(network.security),
                 network: network
-            });
+            })
         }
-        return Array.from(networks.values()).sort((a, b) => b.active - a.active || b.signal - a.signal);
+        return Array.from(networks.values()).sort((a, b) => b.active - a.active || b.signal - a.signal)
     }
 
     property var selectedNetwork: null
@@ -89,8 +93,8 @@ LayerWindow {
         interval: 4500
         repeat: false
         onTriggered: {
-            wifiWindow.failedSsid = "";
-            wifiWindow.failedErrorMessage = "";
+            wifiWindow.failedSsid = ""
+            wifiWindow.failedErrorMessage = ""
         }
     }
 
@@ -100,60 +104,64 @@ LayerWindow {
         repeat: false
         onTriggered: {
             if (wifiWindow.active) {
-                wifiWindow.active = false;
+                wifiWindow.active = false
             }
         }
     }
 
     function refreshWifi() {
-        if (!active || !device || !Networking.wifiEnabled) return;
-        device.scannerEnabled = false;
-        device.scannerEnabled = true;
-        scanTimer.restart();
+        if (!active || !device || !Networking.wifiEnabled)
+            return
+        device.scannerEnabled = false
+        device.scannerEnabled = true
+        scanTimer.restart()
     }
 
     function askPassword() {
-        showPasswordPrompt = true;
-        Qt.callLater(() => pwdPrompt.focusInput());
+        showPasswordPrompt = true
+        Qt.callLater(() => pwdPrompt.focusInput())
     }
 
     function supportsPassword(network) {
-        return [WifiSecurityType.WpaPsk, WifiSecurityType.Wpa2Psk, WifiSecurityType.Sae]
-            .includes(network.security);
+        return [WifiSecurityType.WpaPsk, WifiSecurityType.Wpa2Psk, WifiSecurityType.Sae].includes(network.security)
     }
 
     function connectTo(network, password = "") {
-        if (!network || pending || network.connected) return;
-        selectedNetwork = network;
-        failedSsid = "";
-        failedErrorMessage = "";
-        failedResetTimer.stop();
-        closeSuccessTimer.stop();
+        if (!network || pending || network.connected)
+            return
+        selectedNetwork = network
+        failedSsid = ""
+        failedErrorMessage = ""
+        failedResetTimer.stop()
+        closeSuccessTimer.stop()
 
-        const psk = supportsPassword(network);
+        const psk = supportsPassword(network)
         if (psk && !network.known && !password) {
-            askPassword();
-            return;
+            askPassword()
+            return
         }
 
-        pending = network;
-        connectTimeout.restart();
-        if (psk && password) network.connectWithPsk(password);
-        else network.connect();
+        pending = network
+        connectTimeout.restart()
+        if (psk && password)
+            network.connectWithPsk(password)
+        else
+            network.connect()
     }
 
     function finishConnection(success, message) {
-        connectTimeout.stop();
-        const ssid = connectingSsid;
-        pending = null;
+        connectTimeout.stop()
+        const ssid = connectingSsid
+        pending = null
         if (success) {
-            showPasswordPrompt = false;
-            closeSuccessTimer.restart();
+            showPasswordPrompt = false
+            closeSuccessTimer.restart()
         } else {
-            failedSsid = ssid;
-            failedErrorMessage = message;
-            failedResetTimer.restart();
-            if (showPasswordPrompt) pwdPrompt.showError(message);
+            failedSsid = ssid
+            failedErrorMessage = message
+            failedResetTimer.restart()
+            if (showPasswordPrompt)
+                pwdPrompt.showError(message)
         }
     }
 
@@ -167,33 +175,40 @@ LayerWindow {
         target: wifiWindow.pending
 
         function onConnectedChanged() {
-            if (wifiWindow.pending?.connected) wifiWindow.finishConnection(true, "");
+            if (wifiWindow.pending?.connected)
+                wifiWindow.finishConnection(true, "")
         }
 
         function onConnectionFailed(reason) {
-            const needsPassword = reason === ConnectionFailReason.NoSecrets;
-            const retry = needsPassword && wifiWindow.pending && wifiWindow.supportsPassword(wifiWindow.pending)
-                && !wifiWindow.showPasswordPrompt && wifiWindow.active;
-            wifiWindow.finishConnection(false, needsPassword ? "Check network credentials." : "Connection failed.");
-            if (retry) wifiWindow.askPassword();
+            const needsPassword = reason === ConnectionFailReason.NoSecrets
+            const retry = needsPassword && wifiWindow.pending && wifiWindow.supportsPassword(wifiWindow.pending) && !wifiWindow.showPasswordPrompt && wifiWindow.active
+            wifiWindow.finishConnection(false, needsPassword ? "Check network credentials." : "Connection failed.")
+            if (retry)
+                wifiWindow.askPassword()
         }
     }
 
     onActiveChanged: {
         if (active) {
-            showPasswordPrompt = false;
-            if (!pending) selectedNetwork = null;
-            failedSsid = "";
-            failedErrorMessage = "";
-            closeTimer.stop();
-            if (device && Networking.wifiEnabled) scanTimer.restart();
+            showPasswordPrompt = false
+            if (!pending)
+                selectedNetwork = null
+            failedSsid = ""
+            failedErrorMessage = ""
+            closeTimer.stop()
+            if (device && Networking.wifiEnabled)
+                scanTimer.restart()
         } else {
-            showPasswordPrompt = false;
-            scanTimer.stop();
+            showPasswordPrompt = false
+            scanTimer.stop()
         }
     }
 
-    Shortcut { sequence: "Escape"; enabled: wifiWindow.active; onActivated: wifiWindow.active = false }
+    Shortcut {
+        sequence: "Escape"
+        enabled: wifiWindow.active
+        onActivated: wifiWindow.active = false
+    }
 
     MouseArea {
         anchors.fill: parent
@@ -205,9 +220,7 @@ LayerWindow {
     readonly property int currentBarHeight: Tokens.preferences?.barHeight ?? Tokens.bar.height
     readonly property int hyprGap: Tokens.space.sm
     readonly property bool isBottomBar: Tokens.preferences?.barPosition === "bottom"
-    readonly property int popupTopY: isBottomBar
-        ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - expandedHeight)
-        : currentBarHeight + hyprGap
+    readonly property int popupTopY: isBottomBar ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - expandedHeight) : currentBarHeight + hyprGap
 
     Rectangle {
         id: morphContainer
@@ -229,12 +242,32 @@ LayerWindow {
 
         transform: Translate {
             y: wifiWindow.active ? 0 : (wifiWindow.isBottomBar ? 12 : -12)
-            Behavior on y { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+            Behavior on y {
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.emphasized
+                }
+            }
         }
 
-        Behavior on scale { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
-        Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
-        Behavior on height { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+        Behavior on scale {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.emphasized
+            }
+        }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Tokens.motion.fast
+                easing.type: Tokens.motion.standard
+            }
+        }
+        Behavior on height {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.emphasized
+            }
+        }
 
         layer.enabled: Tokens.shadowsEnabled && wifiWindow.visible
         layer.effect: MultiEffect {
@@ -269,7 +302,10 @@ LayerWindow {
                         height: Tokens.icon.md
                         source: UiIcons.getIcon("system/globe.svg")
                         layer.enabled: true
-                        layer.effect: MultiEffect { colorization: 1.0; colorizationColor: wifiWindow.theme.getColor("primary") }
+                        layer.effect: MultiEffect {
+                            colorization: 1.0
+                            colorizationColor: wifiWindow.theme.getColor("primary")
+                        }
                     }
 
                     UI.Typography {
@@ -282,16 +318,31 @@ LayerWindow {
                     }
                 }
 
-                Item { Layout.fillWidth: true }
+                Item {
+                    Layout.fillWidth: true
+                }
 
                 IconImage {
                     width: Tokens.icon.md
                     height: Tokens.icon.md
                     source: UiIcons.getIcon("system/arrow-clockwise-filled.svg")
                     layer.enabled: true
-                    layer.effect: MultiEffect { colorization: 1.0; colorizationColor: wifiWindow.theme.getColor("primary") }
-                    RotationAnimation on rotation { running: Tokens.animated && wifiWindow.isScanning; from: 0; to: 360; duration: Tokens.motion.spin; loops: Animation.Infinite }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: wifiWindow.refreshWifi() }
+                    layer.effect: MultiEffect {
+                        colorization: 1.0
+                        colorizationColor: wifiWindow.theme.getColor("primary")
+                    }
+                    RotationAnimation on rotation {
+                        running: Tokens.animated && wifiWindow.isScanning
+                        from: 0
+                        to: 360
+                        duration: Tokens.motion.spin
+                        loops: Animation.Infinite
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: wifiWindow.refreshWifi()
+                    }
                 }
             }
 
@@ -307,7 +358,12 @@ LayerWindow {
                 theme: wifiWindow.theme
                 visible: !wifiWindow.showPasswordPrompt
                 opacity: wifiWindow.active ? 1.0 : 0.0
-                Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.standard } }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Tokens.motion.normal
+                        easing.type: Tokens.motion.standard
+                    }
+                }
             }
 
             WifiPasswordPrompt {
@@ -317,7 +373,7 @@ LayerWindow {
                 visible: wifiWindow.showPasswordPrompt
                 onCancelRequested: wifiWindow.showPasswordPrompt = false
                 onConnectRequested: pwd => {
-                    wifiWindow.connectTo(wifiWindow.selectedNetwork, pwd);
+                    wifiWindow.connectTo(wifiWindow.selectedNetwork, pwd)
                 }
             }
         }

@@ -49,16 +49,16 @@ RowLayout {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onEntered: {
-                        var pos = singleTrayItem.mapToItem(null, 0, 0);
-                        var pRight = pos.x + singleTrayItem.width;
-                        rightSectionRoot.barWindow.trayRequested(modelData, pRight);
+                        var pos = singleTrayItem.mapToItem(null, 0, 0)
+                        var pRight = pos.x + singleTrayItem.width
+                        rightSectionRoot.barWindow.trayRequested(modelData, pRight)
                     }
                     onExited: {
-                        rightSectionRoot.barWindow.trayDismissed();
+                        rightSectionRoot.barWindow.trayDismissed()
                     }
                     onClicked: {
-                        rightSectionRoot.barWindow.trayDismissed();
-                        rightSectionRoot.barWindow.trayActivationRequested(modelData);
+                        rightSectionRoot.barWindow.trayDismissed()
+                        rightSectionRoot.barWindow.trayActivationRequested(modelData)
                     }
                 }
             }
@@ -75,8 +75,16 @@ RowLayout {
         border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
         Layout.alignment: Qt.AlignVCenter
 
-        Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
-        Behavior on border.width { NumberAnimation { duration: Tokens.motion.fast } }
+        Behavior on color {
+            ColorAnimation {
+                duration: Tokens.motion.fast
+            }
+        }
+        Behavior on border.width {
+            NumberAnimation {
+                duration: Tokens.motion.fast
+            }
+        }
 
         NetworkIndicator {
             id: netIndicator
@@ -99,12 +107,14 @@ RowLayout {
         implicitHeight: Tokens.bar.chip
         implicitWidth: sysStatsItem.implicitWidth + Tokens.space.inset
         radius: Tokens.radius.md
-        color: statsMouseArea.containsMouse
-            ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7)
-            : "transparent"
+        color: statsMouseArea.containsMouse ? Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7) : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
-        Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+        Behavior on color {
+            ColorAnimation {
+                duration: Tokens.motion.fast
+            }
+        }
 
         SysStatsIndicator {
             id: sysStatsItem
@@ -136,7 +146,11 @@ RowLayout {
             color: barWindow.chipColor(barWindow.notifsActive, notifButtonItem.containsMouse)
             border.width: (barWindow && barWindow.notifsActive) ? 1 : 0
             border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
-            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.fast
+                }
+            }
         }
 
         onClicked: rightSectionRoot.barWindow.notificationsRequested()
@@ -145,11 +159,13 @@ RowLayout {
             anchors.centerIn: parent
             size: Tokens.icon.md
             icon: UiIcons.getNotificationIcon(barWindow.dnd, barWindow.notifCount > 0)
-            color: (barWindow.notifCount > 0 || notifButtonItem.containsMouse)
-                ? barWindow.theme.getColor("primary")
-                : barWindow.theme.getColor("onSurface")
+            color: (barWindow.notifCount > 0 || notifButtonItem.containsMouse) ? barWindow.theme.getColor("primary") : barWindow.theme.getColor("onSurface")
 
-            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.fast
+                }
+            }
         }
     }
 }

@@ -21,10 +21,10 @@ RowLayout {
     property string screenShareTooltip: "Screen capture active"
     property string micTooltip: "Microphone active"
 
-    signal stopRecordingRequested()
-    signal micControlsRequested()
-    signal gamingToggleRequested()
-    signal caffeineToggleRequested()
+    signal stopRecordingRequested
+    signal micControlsRequested
+    signal gamingToggleRequested
+    signal caffeineToggleRequested
     signal storageRequested(real centerX)
 
     readonly property bool hasIndicators: showMic || showScreenShare || showRecording || showCaffeine || showGaming || driveCount > 0
@@ -36,9 +36,7 @@ RowLayout {
         implicitHeight: Tokens.bar.chip
         implicitWidth: recRow.implicitWidth + Tokens.space.md
         radius: Tokens.radius.md
-        color: recArea.containsMouse
-            ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
-            : "transparent"
+        color: recArea.containsMouse ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7) : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
         RowLayout {
@@ -55,8 +53,16 @@ RowLayout {
                 SequentialAnimation on opacity {
                     loops: Animation.Infinite
                     running: indicatorsRoot.showRecording && Tokens.animated
-                    NumberAnimation { to: 0.35; duration: Tokens.motion.pulse; easing.type: Tokens.motion.oscillate }
-                    NumberAnimation { to: 1.0; duration: Tokens.motion.pulse; easing.type: Tokens.motion.oscillate }
+                    NumberAnimation {
+                        to: 0.35
+                        duration: Tokens.motion.pulse
+                        easing.type: Tokens.motion.oscillate
+                    }
+                    NumberAnimation {
+                        to: 1.0
+                        duration: Tokens.motion.pulse
+                        easing.type: Tokens.motion.oscillate
+                    }
                 }
             }
 
@@ -88,9 +94,7 @@ RowLayout {
         implicitHeight: Tokens.bar.chip
         implicitWidth: Tokens.bar.chip
         radius: Tokens.radius.md
-        color: shareHover.hovered
-            ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
-            : "transparent"
+        color: shareHover.hovered ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7) : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
         UI.Icon {
@@ -100,7 +104,9 @@ RowLayout {
             color: indicatorsRoot.theme.getColor("error")
         }
 
-        HoverHandler { id: shareHover }
+        HoverHandler {
+            id: shareHover
+        }
         ToolTip.visible: shareHover.hovered
         ToolTip.delay: 250
         ToolTip.text: indicatorsRoot.screenShareTooltip
@@ -112,9 +118,7 @@ RowLayout {
         implicitHeight: Tokens.bar.chip
         implicitWidth: Tokens.bar.chip
         radius: Tokens.radius.md
-        color: micArea.containsMouse
-            ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
-            : "transparent"
+        color: micArea.containsMouse ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7) : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
         UI.Icon {
@@ -142,18 +146,14 @@ RowLayout {
         implicitHeight: Tokens.control.compact
         implicitWidth: Tokens.control.compact
         radius: height / 2
-        color: gamingArea.containsMouse
-            ? indicatorsRoot.theme.getColor("primary")
-            : indicatorsRoot.theme.getColor("primaryContainer")
+        color: gamingArea.containsMouse ? indicatorsRoot.theme.getColor("primary") : indicatorsRoot.theme.getColor("primaryContainer")
         Layout.alignment: Qt.AlignVCenter
 
         UI.Icon {
             anchors.centerIn: parent
             size: Tokens.icon.sm
             icon: "system/zap.svg"
-            color: gamingArea.containsMouse
-                ? indicatorsRoot.theme.getColor("onPrimary")
-                : indicatorsRoot.theme.getColor("onPrimaryContainer")
+            color: gamingArea.containsMouse ? indicatorsRoot.theme.getColor("onPrimary") : indicatorsRoot.theme.getColor("onPrimaryContainer")
         }
 
         UI.ActionArea {
@@ -174,9 +174,7 @@ RowLayout {
         implicitHeight: Tokens.bar.chip
         implicitWidth: caffRow.implicitWidth + Tokens.space.md
         radius: Tokens.radius.md
-        color: caffArea.containsMouse
-            ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
-            : "transparent"
+        color: caffArea.containsMouse ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7) : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
         RowLayout {
@@ -218,9 +216,7 @@ RowLayout {
         implicitHeight: Tokens.bar.chip
         implicitWidth: usbRow.implicitWidth + Tokens.space.md
         radius: Tokens.radius.md
-        color: usbArea.containsMouse
-            ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7)
-            : "transparent"
+        color: usbArea.containsMouse ? Qt.alpha(indicatorsRoot.theme.getColor("surfaceVariant"), 0.7) : "transparent"
         Layout.alignment: Qt.AlignVCenter
 
         RowLayout {

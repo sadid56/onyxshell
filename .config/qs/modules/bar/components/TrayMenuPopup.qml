@@ -37,14 +37,14 @@ LayerWindow {
     readonly property alias subMenuCloseTimer: subMenuCloseTimer
 
     function openSubMenu(item, yCoord) {
-        closeTimer.stop();
-        subMenuCloseTimer.stop();
-        activeSubMenuItem = item;
-        subMenuTargetY = yCoord;
+        closeTimer.stop()
+        subMenuCloseTimer.stop()
+        activeSubMenuItem = item
+        subMenuTargetY = yCoord
     }
 
     function closeSubMenu() {
-        subMenuCloseTimer.restart();
+        subMenuCloseTimer.restart()
     }
 
     property alias menuOpener: menuOpener
@@ -52,11 +52,12 @@ LayerWindow {
     property alias morphAnchorRef: morphAnchor
 
     function formatAppTitle(item) {
-        if (!item) return "Application";
-        var t = (item.title && item.title.trim() !== "") ? item.title : (item.id || "Application");
-        t = t.replace(/_status_icon_\d+/i, "").replace(/_status_icon/i, "").replace(/_tray_\d+/i, "").replace(/_tray/i, "").replace(/[-_]/g, " ");
-        t = t.split(" ").filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-        return t || "Application";
+        if (!item)
+            return "Application"
+        var t = (item.title && item.title.trim() !== "") ? item.title : (item.id || "Application")
+        t = t.replace(/_status_icon_\d+/i, "").replace(/_status_icon/i, "").replace(/_tray_\d+/i, "").replace(/_tray/i, "").replace(/[-_]/g, " ")
+        t = t.split(" ").filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
+        return t || "Application"
     }
 
     readonly property int safeWidth: trayMenuWindow.width > 0 ? trayMenuWindow.width : 1920
@@ -70,8 +71,8 @@ LayerWindow {
         interval: 220
         repeat: false
         onTriggered: {
-            trayMenuWindow.active = false;
-            activeSubMenuItem = null;
+            trayMenuWindow.active = false
+            activeSubMenuItem = null
         }
     }
 
@@ -92,28 +93,32 @@ LayerWindow {
     }
 
     function focusTrayApp(trayItem) {
-        Activation.focus(ToplevelManager.toplevels.values, trayItem?.id || trayItem?.title);
+        Activation.focus(ToplevelManager.toplevels.values, trayItem?.id || trayItem?.title)
     }
 
     onActiveChanged: {
         if (active) {
-            openGuard.restart();
-            closeTimer.stop();
-            subMenuCloseTimer.stop();
+            openGuard.restart()
+            closeTimer.stop()
+            subMenuCloseTimer.stop()
         } else {
-            activeSubMenuItem = null;
+            activeSubMenuItem = null
         }
     }
 
-    Shortcut { sequence: "Escape"; enabled: trayMenuWindow.active; onActivated: trayMenuWindow.active = false }
+    Shortcut {
+        sequence: "Escape"
+        enabled: trayMenuWindow.active
+        onActivated: trayMenuWindow.active = false
+    }
 
     MouseArea {
         id: backdropMouseArea
         anchors.fill: parent
         enabled: trayMenuWindow.active
         onClicked: {
-            trayMenuWindow.active = false;
-            activeSubMenuItem = null;
+            trayMenuWindow.active = false
+            activeSubMenuItem = null
         }
     }
 
@@ -128,15 +133,11 @@ LayerWindow {
         right: 0
     }
 
-    readonly property int popupTopY: isBottomBar
-        ? Math.max(hyprGap, height - hyprGap - expandedHeight)
-        : hyprGap
+    readonly property int popupTopY: isBottomBar ? Math.max(hyprGap, height - hyprGap - expandedHeight) : hyprGap
 
     Item {
         id: morphAnchor
-        x: targetX > 0
-            ? Math.max(trayMenuWindow.expandedWidth + 10, Math.min(targetX, safeWidth - trayMenuWindow.subMenuWidth - hyprGap))
-            : (safeWidth - trayMenuWindow.subMenuWidth - hyprGap)
+        x: targetX > 0 ? Math.max(trayMenuWindow.expandedWidth + 10, Math.min(targetX, safeWidth - trayMenuWindow.subMenuWidth - hyprGap)) : (safeWidth - trayMenuWindow.subMenuWidth - hyprGap)
         y: popupTopY
         width: Tokens.space.hairline
         height: Tokens.space.hairline
@@ -152,10 +153,30 @@ LayerWindow {
             clip: true
             opacity: (trayMenuWindow.active || width > (trayMenuWindow.collapsedWidth + 2)) ? 1.0 : 0.0
 
-            Behavior on width { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
-            Behavior on height { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
-            Behavior on radius { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.emphasized } }
-            Behavior on opacity { NumberAnimation { duration: Tokens.motion.instant; easing.type: Tokens.motion.standard } }
+            Behavior on width {
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.emphasized
+                }
+            }
+            Behavior on height {
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.emphasized
+                }
+            }
+            Behavior on radius {
+                NumberAnimation {
+                    duration: Tokens.motion.fast
+                    easing.type: Tokens.motion.emphasized
+                }
+            }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Tokens.motion.instant
+                    easing.type: Tokens.motion.standard
+                }
+            }
 
             layer.enabled: Tokens.shadowsEnabled && trayMenuWindow.visible
             layer.effect: MultiEffect {
@@ -171,10 +192,10 @@ LayerWindow {
                 hoverEnabled: true
                 z: -1
                 onEntered: {
-                    trayMenuWindow.closeTimer.stop();
+                    trayMenuWindow.closeTimer.stop()
                 }
                 onPositionChanged: {
-                    trayMenuWindow.closeTimer.stop();
+                    trayMenuWindow.closeTimer.stop()
                 }
             }
 
@@ -191,7 +212,12 @@ LayerWindow {
                 opacity: trayMenuWindow.active ? 1.0 : 0.0
                 visible: opacity > 0.001
 
-                Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Tokens.motion.fast
+                        easing.type: Tokens.motion.standard
+                    }
+                }
 
                 Item {
                     width: parent.width
@@ -208,11 +234,14 @@ LayerWindow {
                             height: Tokens.icon.md
                             Layout.alignment: Qt.AlignVCenter
                             source: {
-                                if (!trayMenuWindow.activeTrayItem) return "";
-                                var ic = trayMenuWindow.activeTrayItem.icon || "";
-                                if (!ic) return "";
-                                if (ic.startsWith("/") || ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("qrc:/")) return ic;
-                                return "image://icon/" + ic;
+                                if (!trayMenuWindow.activeTrayItem)
+                                    return ""
+                                var ic = trayMenuWindow.activeTrayItem.icon || ""
+                                if (!ic)
+                                    return ""
+                                if (ic.startsWith("/") || ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("qrc:/"))
+                                    return ic
+                                return "image://icon/" + ic
                             }
                         }
 
@@ -258,8 +287,8 @@ LayerWindow {
                         menuOpener: menuOpener
                         isSubMenu: false
                         onHovered: (yPos, itemH) => {
-                            menuListView.currentIndex = index;
-                            menuListView.hoverItem(index, yPos, itemH);
+                            menuListView.currentIndex = index
+                            menuListView.hoverItem(index, yPos, itemH)
                         }
                         onUnhovered: menuListView.unhoverItem(index)
                     }
@@ -307,9 +336,24 @@ LayerWindow {
             visible: opacity > 0.01
             z: 1
 
-            Behavior on width { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
-            Behavior on height { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
-            Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
+            Behavior on width {
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.emphasized
+                }
+            }
+            Behavior on height {
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.emphasized
+                }
+            }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Tokens.motion.fast
+                    easing.type: Tokens.motion.standard
+                }
+            }
 
             layer.enabled: Tokens.shadowsEnabled && trayMenuWindow.visible && subMenuContainer.opacity > 0.01
             layer.effect: MultiEffect {
@@ -334,12 +378,12 @@ LayerWindow {
                 hoverEnabled: true
                 z: -1
                 onEntered: {
-                    trayMenuWindow.closeTimer.stop();
-                    trayMenuWindow.subMenuCloseTimer.stop();
+                    trayMenuWindow.closeTimer.stop()
+                    trayMenuWindow.subMenuCloseTimer.stop()
                 }
                 onPositionChanged: {
-                    trayMenuWindow.closeTimer.stop();
-                    trayMenuWindow.subMenuCloseTimer.stop();
+                    trayMenuWindow.closeTimer.stop()
+                    trayMenuWindow.subMenuCloseTimer.stop()
                 }
             }
 
@@ -368,8 +412,8 @@ LayerWindow {
                     menuOpener: subMenuOpener
                     isSubMenu: true
                     onHovered: (yPos, itemH) => {
-                        subMenuList.currentIndex = index;
-                        subMenuList.hoverItem(index, yPos, itemH);
+                        subMenuList.currentIndex = index
+                        subMenuList.hoverItem(index, yPos, itemH)
                     }
                     onUnhovered: subMenuList.unhoverItem(index)
                 }

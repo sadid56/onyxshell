@@ -19,8 +19,8 @@ Popup {
     signal copyRequested(string text)
 
     onErrorTextChanged: {
-        copyTimer.stop();
-        isCopied = false;
+        copyTimer.stop()
+        isCopied = false
     }
 
     Timer {
@@ -41,33 +41,65 @@ Popup {
             spacing: Tokens.space.md
 
             Rectangle {
-                width: Tokens.icon.display; height: Tokens.icon.display; radius: height / 2
+                width: Tokens.icon.display
+                height: Tokens.icon.display
+                radius: height / 2
                 color: Qt.alpha(errorWindow.theme.getColor("error"), 0.15)
                 Layout.alignment: Qt.AlignVCenter
                 UI.Icon {
-                    anchors.centerIn: parent; size: Tokens.icon.md
+                    anchors.centerIn: parent
+                    size: Tokens.icon.md
                     icon: "notifications/alert.svg"
                     color: errorWindow.theme.getColor("error")
                 }
             }
 
             ColumnLayout {
-                spacing: Tokens.space.micro; Layout.fillWidth: true; Layout.alignment: Qt.AlignVCenter
-                UI.Typography { theme: errorWindow.theme; text: "Configuration Error"; variant: "bodyMedium"; font.pixelSize: Tokens.typeScale.bodyMedium; font.bold: true; colorRole: "onSurface" }
-                UI.Typography { theme: errorWindow.theme; text: "Reload failed, system reverted to last safe config."; variant: "caption"; font.pixelSize: Tokens.typeScale.caption; colorRole: "outline" }
+                spacing: Tokens.space.micro
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignVCenter
+                UI.Typography {
+                    theme: errorWindow.theme
+                    text: "Configuration Error"
+                    variant: "bodyMedium"
+                    font.pixelSize: Tokens.typeScale.bodyMedium
+                    font.bold: true
+                    colorRole: "onSurface"
+                }
+                UI.Typography {
+                    theme: errorWindow.theme
+                    text: "Reload failed, system reverted to last safe config."
+                    variant: "caption"
+                    font.pixelSize: Tokens.typeScale.caption
+                    colorRole: "outline"
+                }
             }
 
             Rectangle {
-                width: Tokens.icon.xl; height: Tokens.icon.xl; radius: height / 2
+                width: Tokens.icon.xl
+                height: Tokens.icon.xl
+                radius: height / 2
                 color: closeHoverArea.containsMouse ? Qt.alpha(errorWindow.theme.getColor("outline"), 0.1) : "transparent"
+
                 Layout.alignment: Qt.AlignTop
-                Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.fast
+                    }
+                }
                 UI.Icon {
-                    anchors.centerIn: parent; size: Tokens.icon.tiny
+                    anchors.centerIn: parent
+                    size: Tokens.icon.tiny
                     icon: "actions/dismiss.svg"
                     color: errorWindow.theme.getColor("outline")
                 }
-                MouseArea { id: closeHoverArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: errorWindow.active = false }
+                MouseArea {
+                    id: closeHoverArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: errorWindow.active = false
+                }
             }
         }
 
@@ -81,7 +113,9 @@ Popup {
             clip: true
 
             Controls.ScrollView {
-                anchors.fill: parent; anchors.margins: Tokens.space.md; clip: true
+                anchors.fill: parent
+                anchors.margins: Tokens.space.md
+                clip: true
                 UI.Typography {
                     id: errorMsgText
                     theme: errorWindow.theme
@@ -103,33 +137,75 @@ Popup {
 
             Rectangle {
                 id: copyBtn
-                Layout.fillWidth: true; height: Tokens.control.standard; radius: Tokens.radius.sm
+                Layout.fillWidth: true
+                height: Tokens.control.standard
+                radius: Tokens.radius.sm
                 color: copyBtnHover.containsMouse ? Qt.alpha(errorWindow.theme.getColor("surfaceVariant"), 0.8) : errorWindow.theme.getColor("surfaceVariant")
-                border.width: Tokens.space.hairline; border.color: errorWindow.theme.getColor("outline")
-                Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+                border.width: Tokens.space.hairline
+                border.color: errorWindow.theme.getColor("outline")
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.fast
+                    }
+                }
 
                 RowLayout {
-                    anchors.centerIn: parent; spacing: Tokens.space.tight
+                    anchors.centerIn: parent
+                    spacing: Tokens.space.tight
                     UI.Icon {
                         size: Tokens.icon.sm
                         icon: errorWindow.isCopied ? "actions/check.svg" : "actions/image-copy.svg"
                         color: errorWindow.isCopied ? errorWindow.theme.getColor("primary") : errorWindow.theme.getColor("onSurface")
                     }
-                    UI.Typography { theme: errorWindow.theme; text: errorWindow.isCopied ? "Copied!" : "Copy Error"; variant: "labelMedium"; font.pixelSize: Tokens.typeScale.bodySmall; font.bold: true; color: errorWindow.isCopied ? errorWindow.theme.getColor("primary") : errorWindow.theme.getColor("onSurface") }
+                    UI.Typography {
+                        theme: errorWindow.theme
+                        text: errorWindow.isCopied ? "Copied!" : "Copy Error"
+                        variant: "labelMedium"
+                        font.pixelSize: Tokens.typeScale.bodySmall
+                        font.bold: true
+                        color: errorWindow.isCopied ? errorWindow.theme.getColor("primary") : errorWindow.theme.getColor("onSurface")
+                    }
                 }
                 MouseArea {
-                    id: copyBtnHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                    onClicked: { errorWindow.copyRequested(errorWindow.errorText); errorWindow.isCopied = true; copyTimer.restart(); }
+                    id: copyBtnHover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        errorWindow.copyRequested(errorWindow.errorText)
+                        errorWindow.isCopied = true
+                        copyTimer.restart()
+                    }
                 }
             }
 
             Rectangle {
                 id: dismissBtn
-                Layout.preferredWidth: Tokens.control.actionWidth; height: Tokens.control.standard; radius: Tokens.radius.sm
+                Layout.preferredWidth: Tokens.control.actionWidth
+                height: Tokens.control.standard
+                radius: Tokens.radius.sm
                 color: dismissBtnHover.containsMouse ? Qt.alpha(errorWindow.theme.getColor("error"), 0.8) : errorWindow.theme.getColor("error")
-                Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
-                UI.Typography { theme: errorWindow.theme; anchors.centerIn: parent; text: "Dismiss"; variant: "labelMedium"; font.pixelSize: Tokens.typeScale.bodySmall; font.bold: true; color: errorWindow.theme.getColor("onError") || "white" }
-                MouseArea { id: dismissBtnHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: errorWindow.active = false }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.fast
+                    }
+                }
+                UI.Typography {
+                    theme: errorWindow.theme
+                    anchors.centerIn: parent
+                    text: "Dismiss"
+                    variant: "labelMedium"
+                    font.pixelSize: Tokens.typeScale.bodySmall
+                    font.bold: true
+                    color: errorWindow.theme.getColor("onError") || "white"
+                }
+                MouseArea {
+                    id: dismissBtnHover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: errorWindow.active = false
+                }
             }
         }
     }

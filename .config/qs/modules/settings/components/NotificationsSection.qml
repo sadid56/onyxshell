@@ -37,9 +37,10 @@ ColumnLayout {
         subtitle: "Silence incoming toast notifications"
         checked: notifRoot.settingsService?.dndEnabled ?? false
         onToggled: val => {
-            if (!notifRoot.settingsService) return;
-            notifRoot.settingsService.dndEnabled = val;
-            notifRoot.settingsService.saveSettings(false);
+            if (!notifRoot.settingsService)
+                return
+            notifRoot.settingsService.dndEnabled = val
+            notifRoot.settingsService.saveSettings(false)
         }
     }
 
@@ -50,9 +51,10 @@ ColumnLayout {
         subtitle: "Suppress ordinary toasts while a fullscreen app or game is active"
         checked: notifRoot.settingsService?.fullscreenAutoDnd ?? true
         onToggled: val => {
-            if (!notifRoot.settingsService) return;
-            notifRoot.settingsService.fullscreenAutoDnd = val;
-            notifRoot.settingsService.saveSettings(false);
+            if (!notifRoot.settingsService)
+                return
+            notifRoot.settingsService.fullscreenAutoDnd = val
+            notifRoot.settingsService.saveSettings(false)
         }
     }
 
@@ -63,9 +65,10 @@ ColumnLayout {
         subtitle: "Warn at 20%, 10% and 5% (critical alerts bypass DND)"
         checked: notifRoot.settingsService?.batteryNotifications ?? true
         onToggled: val => {
-            if (!notifRoot.settingsService) return;
-            notifRoot.settingsService.batteryNotifications = val;
-            notifRoot.settingsService.saveSettings(false);
+            if (!notifRoot.settingsService)
+                return
+            notifRoot.settingsService.batteryNotifications = val
+            notifRoot.settingsService.saveSettings(false)
         }
     }
 
@@ -78,9 +81,10 @@ ColumnLayout {
         max: 15
         value: notifRoot.settingsService?.notifTimeout ?? 5
         onChanged: val => {
-            if (!notifRoot.settingsService) return;
-            notifRoot.settingsService.notifTimeout = val;
-            notifRoot.settingsService.saveSettings(false);
+            if (!notifRoot.settingsService)
+                return
+            notifRoot.settingsService.notifTimeout = val
+            notifRoot.settingsService.saveSettings(false)
         }
     }
 

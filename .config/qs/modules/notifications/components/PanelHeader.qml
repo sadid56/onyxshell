@@ -16,9 +16,9 @@ RowLayout {
     property string currentProfile: "performance"
     property bool powerProfileExpanded: false
 
-    signal togglePowerProfile()
-    signal openSettings()
-    signal closeRequested()
+    signal togglePowerProfile
+    signal openSettings
+    signal closeRequested
 
     Rectangle {
         Layout.preferredHeight: Tokens.control.standard
@@ -51,7 +51,9 @@ RowLayout {
         }
     }
 
-    Item { Layout.fillWidth: true }
+    Item {
+        Layout.fillWidth: true
+    }
 
     Rectangle {
         Layout.preferredHeight: Tokens.control.standard
@@ -70,19 +72,19 @@ RowLayout {
                 width: Tokens.control.button
                 height: Tokens.control.button
                 radius: height / 2
-                color: eyedropperMouse.containsMouse
-                    ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
-                    : "transparent"
+                color: eyedropperMouse.containsMouse ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18) : "transparent"
 
-                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.instant
+                    }
+                }
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: Tokens.icon.md
                     icon: "actions/eyedropper-filled.svg"
-                    color: eyedropperMouse.containsMouse
-                        ? headerRoot.theme.getColor("primary")
-                        : headerRoot.theme.getColor("onSurfaceVariant")
+                    color: eyedropperMouse.containsMouse ? headerRoot.theme.getColor("primary") : headerRoot.theme.getColor("onSurfaceVariant")
                 }
 
                 UI.ActionArea {
@@ -90,8 +92,8 @@ RowLayout {
                     label: "Pick color"
                     anchors.fill: parent
                     onActivated: {
-                        headerRoot.closeRequested();
-                        Quickshell.execDetached(["hyprpicker", "-a"]);
+                        headerRoot.closeRequested()
+                        Quickshell.execDetached(["hyprpicker", "-a"])
                     }
                 }
             }
@@ -100,19 +102,19 @@ RowLayout {
                 width: Tokens.control.button
                 height: Tokens.control.button
                 radius: height / 2
-                color: cropMouse.containsMouse
-                    ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
-                    : "transparent"
+                color: cropMouse.containsMouse ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18) : "transparent"
 
-                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.instant
+                    }
+                }
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: Tokens.icon.md
                     icon: "actions/crop.svg"
-                    color: cropMouse.containsMouse
-                        ? headerRoot.theme.getColor("primary")
-                        : headerRoot.theme.getColor("onSurfaceVariant")
+                    color: cropMouse.containsMouse ? headerRoot.theme.getColor("primary") : headerRoot.theme.getColor("onSurfaceVariant")
                 }
 
                 UI.ActionArea {
@@ -120,8 +122,8 @@ RowLayout {
                     label: "Capture region"
                     anchors.fill: parent
                     onActivated: {
-                        headerRoot.closeRequested();
-                        Quickshell.execDetached(["hyprshot", "-m", "region", "-o", (Quickshell.env("HOME") || "") + "/Pictures/Screenshots"]);
+                        headerRoot.closeRequested()
+                        Quickshell.execDetached(["hyprshot", "-m", "region", "-o", (Quickshell.env("HOME") || "") + "/Pictures/Screenshots"])
                     }
                 }
             }
@@ -131,28 +133,26 @@ RowLayout {
                 height: Tokens.control.button
                 radius: height / 2
                 visible: headerRoot.currentProfile !== ""
-                color: headerRoot.powerProfileExpanded
-                    ? headerRoot.theme.getColor("primary")
-                    : (perfMouse.containsMouse
-                        ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
-                        : "transparent")
+                color: headerRoot.powerProfileExpanded ? headerRoot.theme.getColor("primary") : (perfMouse.containsMouse ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18) : "transparent")
 
-                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.instant
+                    }
+                }
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: Tokens.icon.md
                     icon: {
-                        if (headerRoot.currentProfile === "performance") return "system/zap.svg";
-                        if (headerRoot.currentProfile === "balanced") return "system/memory.svg";
-                        return "system/leaf-two.svg";
+                        if (headerRoot.currentProfile === "performance")
+                            return "system/zap.svg"
+                        if (headerRoot.currentProfile === "balanced")
+                            return "system/memory.svg"
+                        return "system/leaf-two.svg"
                     }
                     visible: headerRoot.currentProfile !== ""
-                color: headerRoot.powerProfileExpanded
-                        ? headerRoot.theme.getColor("onPrimary")
-                        : (perfMouse.containsMouse
-                            ? headerRoot.theme.getColor("primary")
-                            : headerRoot.theme.getColor("onSurfaceVariant"))
+                    color: headerRoot.powerProfileExpanded ? headerRoot.theme.getColor("onPrimary") : (perfMouse.containsMouse ? headerRoot.theme.getColor("primary") : headerRoot.theme.getColor("onSurfaceVariant"))
                 }
 
                 UI.ActionArea {
@@ -167,19 +167,19 @@ RowLayout {
                 width: Tokens.control.button
                 height: Tokens.control.button
                 radius: height / 2
-                color: settingsBtnMouse.containsMouse
-                    ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18)
-                    : "transparent"
+                color: settingsBtnMouse.containsMouse ? Qt.alpha(headerRoot.theme.getColor("primary"), 0.18) : "transparent"
 
-                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.instant
+                    }
+                }
 
                 UI.Icon {
                     anchors.centerIn: parent
                     size: Tokens.icon.md
                     icon: "categories/category-settings.svg"
-                    color: settingsBtnMouse.containsMouse
-                        ? headerRoot.theme.getColor("primary")
-                        : headerRoot.theme.getColor("onSurfaceVariant")
+                    color: settingsBtnMouse.containsMouse ? headerRoot.theme.getColor("primary") : headerRoot.theme.getColor("onSurfaceVariant")
                 }
 
                 UI.ActionArea {

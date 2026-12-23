@@ -21,9 +21,11 @@ Rectangle {
     property bool isExpanded: parentList ? parentList.isGroupExpanded(groupName) : false
 
     function toggleGroup() {
-        var nextState = !isExpanded;
-        if (parentList) parentList.setGroupExpanded(groupName, nextState);
-        else isExpanded = nextState;
+        var nextState = !isExpanded
+        if (parentList)
+            parentList.setGroupExpanded(groupName, nextState)
+        else
+            isExpanded = nextState
     }
 
     readonly property string groupName: groupData ? (groupData.appName || "Application") : "Application"
@@ -32,11 +34,17 @@ Rectangle {
     readonly property int groupCount: groupItems.length
 
     function getGroupAppIcon() {
-        if (!groupIcon) return UiIcons.defaultAppIcon;
-        return groupIcon.indexOf("/") === 0 ? ("file://" + groupIcon) : groupIcon;
+        if (!groupIcon)
+            return UiIcons.defaultAppIcon
+        return groupIcon.indexOf("/") === 0 ? ("file://" + groupIcon) : groupIcon
     }
 
-    Behavior on height { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+    Behavior on height {
+        NumberAnimation {
+            duration: Tokens.motion.normal
+            easing.type: Tokens.motion.enter
+        }
+    }
 
     ColumnLayout {
         id: groupMainCol
@@ -64,7 +72,8 @@ Rectangle {
                     height: Tokens.icon.lg
                     source: groupCardRoot.getGroupAppIcon()
                     onStatusChanged: {
-                        if (status === Image.Error) source = UiIcons.defaultAppIcon;
+                        if (status === Image.Error)
+                            source = UiIcons.defaultAppIcon
                     }
                 }
             }
@@ -92,11 +101,13 @@ Rectangle {
                         height: Tokens.control.tiny
                         implicitWidth: Math.max(Tokens.control.button, expandPillRow.implicitWidth + Tokens.space.md)
                         radius: height / 2
-                        color: expandPillMouse.containsMouse
-                            ? Qt.alpha(groupCardRoot.theme.getColor("surfaceVariant"), 0.95)
-                            : Qt.alpha(groupCardRoot.theme.getColor("surface"), 0.65)
+                        color: expandPillMouse.containsMouse ? Qt.alpha(groupCardRoot.theme.getColor("surfaceVariant"), 0.95) : Qt.alpha(groupCardRoot.theme.getColor("surface"), 0.65)
 
-                        Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Tokens.motion.instant
+                            }
+                        }
 
                         RowLayout {
                             id: expandPillRow
@@ -117,7 +128,12 @@ Rectangle {
                                 icon: "actions/chevron-down.svg"
                                 color: groupCardRoot.theme.getColor("onSurface")
                                 rotation: groupCardRoot.isExpanded ? 180 : 0
-                                Behavior on rotation { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+                                Behavior on rotation {
+                                    NumberAnimation {
+                                        duration: Tokens.motion.normal
+                                        easing.type: Tokens.motion.enter
+                                    }
+                                }
                             }
                         }
 
@@ -160,7 +176,11 @@ Rectangle {
             spacing: Tokens.space.tight
             visible: groupCardRoot.isExpanded
             opacity: groupCardRoot.isExpanded ? 1.0 : 0.0
-            Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast } }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Tokens.motion.fast
+                }
+            }
 
             Repeater {
                 model: groupCardRoot.groupItems
@@ -172,7 +192,7 @@ Rectangle {
                     parentList: groupCardRoot.parentList
                     onDismissRequested: {
                         if (modelData.rawNotif && typeof modelData.rawNotif.dismiss === "function") {
-                            modelData.rawNotif.dismiss();
+                            modelData.rawNotif.dismiss()
                         }
                     }
                 }

@@ -17,51 +17,59 @@ UI.AnimatedListView {
     property string searchQuery: ""
     property var entriesModel: []
 
-    Core.ListModelUtils { id: modelUtils }
+    Core.ListModelUtils {
+        id: modelUtils
+    }
 
     function normalizeEntries(src) {
-        if (!src) return [];
-        var res = [];
+        if (!src)
+            return []
+        var res = []
         for (var i = 0; i < src.length; i++) {
-            var item = src[i];
-            res.push((typeof item === "object" && item.entryData !== undefined) ? item : { "entryData": String(item) });
+            var item = src[i]
+            res.push((typeof item === "object" && item.entryData !== undefined) ? item : {
+                "entryData": String(item)
+            })
         }
-        return res;
+        return res
     }
 
     onEntriesModelChanged: {
-        modelUtils.syncListModel(dynamicClipModel, normalizeEntries(entriesModel), "entryData", 25);
+        modelUtils.syncListModel(dynamicClipModel, normalizeEntries(entriesModel), "entryData", 25)
         if (dynamicClipModel.count > 0) {
-            hoveredIndex = -1;
-            currentIndex = 0;
-            positionViewAtBeginning();
-            updateSelectionPill(true);
+            hoveredIndex = -1
+            currentIndex = 0
+            positionViewAtBeginning()
+            updateSelectionPill(true)
         } else {
-            hoveredIndex = -1;
-            currentIndex = -1;
+            hoveredIndex = -1
+            currentIndex = -1
         }
     }
 
     signal entryClicked(string entryText)
     signal deleteClicked(string entryText)
     signal pinClicked(string entryText)
-    signal upPressedAtStart()
-    signal escapePressed()
+    signal upPressedAtStart
+    signal escapePressed
 
     function removeEntryOptimistically(idx, entryText) {
-        if (idx >= 0 && idx < dynamicClipModel.count) dynamicClipModel.remove(idx);
-        deleteClicked(entryText);
+        if (idx >= 0 && idx < dynamicClipModel.count)
+            dynamicClipModel.remove(idx)
+        deleteClicked(entryText)
     }
 
     function getEntryAt(idx) {
         if (idx >= 0 && idx < dynamicClipModel.count) {
-            var item = dynamicClipModel.get(idx);
-            return item ? (item.entryData || "") : "";
+            var item = dynamicClipModel.get(idx)
+            return item ? (item.entryData || "") : ""
         }
-        return "";
+        return ""
     }
 
-    ListModel { id: dynamicClipModel }
+    ListModel {
+        id: dynamicClipModel
+    }
 
     model: dynamicClipModel
     currentIndex: 0
@@ -73,9 +81,9 @@ UI.AnimatedListView {
         rawEntryData: (typeof entryData !== "undefined") ? entryData : modelData
         isSelected: entriesListRoot.currentIndex === index
         onHovered: (yPos, itemH) => {
-            entriesListRoot.currentIndex = index;
-            entriesListRoot.hoverItem(index, yPos, itemH);
-            entriesListRoot.forceActiveFocus();
+            entriesListRoot.currentIndex = index
+            entriesListRoot.hoverItem(index, yPos, itemH)
+            entriesListRoot.forceActiveFocus()
         }
         onUnhovered: entriesListRoot.unhoverItem(index)
         onItemClicked: entriesListRoot.entryClicked(entryText)
@@ -86,50 +94,50 @@ UI.AnimatedListView {
     Keys.onPressed: event => {
         if (event.key === Qt.Key_P) {
             if (currentIndex >= 0 && currentIndex < dynamicClipModel.count) {
-                var pItem = dynamicClipModel.get(currentIndex);
+                var pItem = dynamicClipModel.get(currentIndex)
                 if (pItem) {
-                    pinClicked(pItem.entryData || "");
-                    event.accepted = true;
+                    pinClicked(pItem.entryData || "")
+                    event.accepted = true
                 }
             }
         } else if (event.key === Qt.Key_D || event.key === Qt.Key_Delete) {
             if (currentIndex >= 0 && currentIndex < dynamicClipModel.count) {
-                var dItem = dynamicClipModel.get(currentIndex);
+                var dItem = dynamicClipModel.get(currentIndex)
                 if (dItem) {
-                    removeEntryOptimistically(currentIndex, dItem.entryData || "");
-                    event.accepted = true;
+                    removeEntryOptimistically(currentIndex, dItem.entryData || "")
+                    event.accepted = true
                 }
             }
         }
     }
 
     Keys.onDownPressed: {
-        hoveredIndex = -1;
+        hoveredIndex = -1
         if (currentIndex < count - 1) {
-            currentIndex++;
+            currentIndex++
         }
     }
 
     Keys.onUpPressed: {
-        hoveredIndex = -1;
+        hoveredIndex = -1
         if (currentIndex > 0) {
-            currentIndex--;
+            currentIndex--
         } else {
-            upPressedAtStart();
+            upPressedAtStart()
         }
     }
 
     Keys.onReturnPressed: {
         if (currentIndex >= 0 && currentIndex < dynamicClipModel.count) {
-            var item = dynamicClipModel.get(currentIndex);
+            var item = dynamicClipModel.get(currentIndex)
             if (item) {
-                var text = item.entryData || "";
-                entryClicked(text);
+                var text = item.entryData || ""
+                entryClicked(text)
             }
         }
     }
 
     Keys.onEscapePressed: {
-        escapePressed();
+        escapePressed()
     }
 }

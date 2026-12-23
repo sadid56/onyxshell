@@ -23,16 +23,19 @@ Item {
     Keys.onLeftPressed: adjust(value - 1)
     Keys.onDownPressed: adjust(value - 1)
     Keys.onPressed: event => {
-        if (event.key !== Qt.Key_Home && event.key !== Qt.Key_End) return;
-        adjust(event.key === Qt.Key_Home ? min : max);
-        event.accepted = true;
+        
+        if (event.key !== Qt.Key_Home && event.key !== Qt.Key_End)
+            return
+        adjust(event.key === Qt.Key_Home ? min : max)
+        event.accepted = true
     }
 
     function adjust(target) {
-        const next = Math.max(min, Math.min(max, target));
-        if (!enabled || next === value) return;
-        moved(next);
-        released(next);
+        const next = Math.max(min, Math.min(max, target))
+        if (!enabled || next === value)
+            return
+        moved(next)
+        released(next)
     }
     property string icon: ""
     property string trailingIcon: ""
@@ -45,9 +48,7 @@ Item {
     signal moved(int val)
     signal released(int val)
 
-    readonly property real ratio: max > min
-        ? Math.max(0.0, Math.min(1.0, (value - min) / (max - min)))
-        : 0.0
+    readonly property real ratio: max > min ? Math.max(0.0, Math.min(1.0, (value - min) / (max - min))) : 0.0
     readonly property int handleWidth: sliderMouse.pressed ? Tokens.control.sliderGap : Tokens.space.xs
     readonly property int handleGap: Tokens.control.sliderGap
     readonly property real trackHeight: Tokens.control.standard
@@ -72,9 +73,7 @@ Item {
             source: sliderRoot.icon.length > 2 ? sliderRoot.icon : ""
             visible: sliderRoot.icon !== "" && sliderRoot.icon.length > 2
             Layout.alignment: Qt.AlignVCenter
-            color: sliderRoot.value > sliderRoot.min
-                ? sliderRoot.theme.getColor("primary")
-                : sliderRoot.theme.getColor("onSurfaceVariant")
+            color: sliderRoot.value > sliderRoot.min ? sliderRoot.theme.getColor("primary") : sliderRoot.theme.getColor("onSurfaceVariant")
         }
 
         Typography {
@@ -83,9 +82,7 @@ Item {
             text: sliderRoot.title
             variant: "labelMedium"
             font.bold: true
-            color: sliderRoot.value > sliderRoot.min
-                ? sliderRoot.theme.getColor("primary")
-                : sliderRoot.theme.getColor("onSurfaceVariant")
+            color: sliderRoot.value > sliderRoot.min ? sliderRoot.theme.getColor("primary") : sliderRoot.theme.getColor("onSurfaceVariant")
             elide: Text.ElideRight
         }
     }
@@ -109,7 +106,10 @@ Item {
 
             Behavior on width {
                 enabled: !sliderMouse.pressed
-                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.enter
+                }
             }
 
             Rectangle {
@@ -152,7 +152,10 @@ Item {
 
             Behavior on width {
                 enabled: !sliderMouse.pressed
-                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.enter
+                }
             }
 
             Rectangle {
@@ -165,7 +168,6 @@ Item {
             }
         }
 
-        // Vertical Material 3 Expressive handle bar
         Rectangle {
             id: handleBar
             width: sliderRoot.handleWidth
@@ -178,9 +180,16 @@ Item {
 
             Behavior on x {
                 enabled: !sliderMouse.pressed
-                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.enter
+                }
             }
-            Behavior on width { NumberAnimation { duration: Tokens.motion.instant } }
+            Behavior on width {
+                NumberAnimation {
+                    duration: Tokens.motion.instant
+                }
+            }
         }
 
         RowLayout {
@@ -208,7 +217,9 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
             }
 
-            Item { Layout.fillWidth: true }
+            Item {
+                Layout.fillWidth: true
+            }
 
             Icon {
                 size: Tokens.icon.mediumPlus
@@ -224,9 +235,7 @@ Item {
                 variant: "labelSmall"
                 font.bold: true
                 visible: sliderRoot.trailingIcon === ""
-                color: inactiveSegment.width > 42
-                    ? (sliderRoot.value > 100 && sliderRoot.max > 100 ? sliderRoot.theme.getColor("error") : sliderRoot.theme.getColor("primary"))
-                    : sliderRoot.theme.getColor("onPrimary")
+                color: inactiveSegment.width > 42 ? (sliderRoot.value > 100 && sliderRoot.max > 100 ? sliderRoot.theme.getColor("error") : sliderRoot.theme.getColor("primary")) : sliderRoot.theme.getColor("onPrimary")
                 Layout.alignment: Qt.AlignVCenter
             }
         }
@@ -245,8 +254,18 @@ Item {
             y: -height - 6
             z: 10
 
-            Behavior on opacity { NumberAnimation { duration: Tokens.motion.instant; easing.type: Tokens.motion.standard } }
-            Behavior on scale { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.spring } }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Tokens.motion.instant
+                    easing.type: Tokens.motion.standard
+                }
+            }
+            Behavior on scale {
+                NumberAnimation {
+                    duration: Tokens.motion.fast
+                    easing.type: Tokens.motion.spring
+                }
+            }
 
             Typography {
                 id: pillText
@@ -277,20 +296,24 @@ Item {
             z: 5
 
             function updateValue(mouseX) {
-                var r = Math.max(0.0, Math.min(1.0, mouseX / Math.max(1, trackArea.width)));
-                var newVal = Math.round(sliderRoot.min + r * (sliderRoot.max - sliderRoot.min));
+                var r = Math.max(0.0, Math.min(1.0, mouseX / Math.max(1, trackArea.width)))
+                var newVal = Math.round(sliderRoot.min + r * (sliderRoot.max - sliderRoot.min))
                 if (newVal !== sliderRoot.value) {
-                    sliderRoot.moved(newVal);
+                    sliderRoot.moved(newVal)
                 }
             }
 
             onPressed: mouse => updateValue(mouse.x)
-            onPositionChanged: mouse => { if (pressed) updateValue(mouse.x); }
+            onPositionChanged: mouse => {
+                if (pressed)
+                    updateValue(mouse.x)
+            }
             onReleased: mouse => {
-                var r = Math.max(0.0, Math.min(1.0, mouse.x / Math.max(1, trackArea.width)));
-                var newVal = Math.round(sliderRoot.min + r * (sliderRoot.max - sliderRoot.min));
-                if (newVal !== sliderRoot.value) sliderRoot.moved(newVal);
-                sliderRoot.released(newVal);
+                var r = Math.max(0.0, Math.min(1.0, mouse.x / Math.max(1, trackArea.width)))
+                var newVal = Math.round(sliderRoot.min + r * (sliderRoot.max - sliderRoot.min))
+                if (newVal !== sliderRoot.value)
+                    sliderRoot.moved(newVal)
+                sliderRoot.released(newVal)
             }
         }
     }

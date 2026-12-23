@@ -29,7 +29,7 @@ QtObject {
         stdout: SplitParser {
             onRead: line => {
                 if (line && (line.indexOf("/org/freedesktop/UDisks2/") !== -1 || line.indexOf("Added") !== -1 || line.indexOf("Removed") !== -1 || line.indexOf("MountPoints") !== -1)) {
-                    refreshDebounce.restart();
+                    refreshDebounce.restart()
                 }
             }
         }
@@ -40,11 +40,11 @@ QtObject {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    var res = JSON.parse(text.trim() || "{}");
-                    usbStorageService.available = Boolean(res.available);
-                    usbStorageService.drives = res.drives || [];
+                    var res = JSON.parse(text.trim() || "{}")
+                    usbStorageService.available = Boolean(res.available)
+                    usbStorageService.drives = res.drives || []
                     if (!res.ok && res.error) {
-                        usbStorageService.lastError = res.error;
+                        usbStorageService.lastError = res.error
                     }
                 } catch (e) {}
             }
@@ -54,20 +54,20 @@ QtObject {
     property Process actionProc: Process {
         stdout: StdioCollector {
             onStreamFinished: {
-                usbStorageService.busy = false;
-                usbStorageService.busyTarget = "";
+                usbStorageService.busy = false
+                usbStorageService.busyTarget = ""
                 try {
-                    var res = JSON.parse(text.trim() || "{}");
+                    var res = JSON.parse(text.trim() || "{}")
                     if (res.ok) {
-                        usbStorageService.lastError = "";
-                        usbStorageService.lastMessage = res.message || "";
+                        usbStorageService.lastError = ""
+                        usbStorageService.lastMessage = res.message || ""
                     } else {
-                        usbStorageService.lastError = res.error || "Storage operation failed";
+                        usbStorageService.lastError = res.error || "Storage operation failed"
                     }
                 } catch (e) {
-                    usbStorageService.lastError = "Storage operation failed";
+                    usbStorageService.lastError = "Storage operation failed"
                 }
-                usbStorageService.refresh();
+                usbStorageService.refresh()
             }
         }
     }
@@ -75,35 +75,37 @@ QtObject {
     Component.onCompleted: refresh()
 
     function refresh() {
-        listProc.running = false;
-        listProc.running = true;
+        listProc.running = false
+        listProc.running = true
     }
 
     function runAction(action, path) {
-        if (busy || !path) return;
-        busy = true;
-        busyTarget = path;
-        lastError = "";
-        lastMessage = "";
-        actionProc.running = false;
-        actionProc.command = ["python3", scriptPath, action, String(path)];
-        actionProc.running = true;
+        if (busy || !path)
+            return
+        busy = true
+        busyTarget = path
+        lastError = ""
+        lastMessage = ""
+        actionProc.running = false
+        actionProc.command = ["python3", scriptPath, action, String(path)]
+        actionProc.running = true
     }
 
     function mountPartition(devPath) {
-        runAction("mount", devPath);
+        runAction("mount", devPath)
     }
 
     function unmountPartition(devPath) {
-        runAction("unmount", devPath);
+        runAction("unmount", devPath)
     }
 
     function ejectDrive(diskPath) {
-        runAction("eject", diskPath);
+        runAction("eject", diskPath)
     }
 
     function openMountpoint(mountpoint) {
-        if (!mountpoint) return;
-        Quickshell.execDetached(["xdg-open", String(mountpoint)]);
+        if (!mountpoint)
+            return
+        Quickshell.execDetached(["xdg-open", String(mountpoint)])
     }
 }

@@ -34,17 +34,17 @@ QtObject {
     property int fontSize: Tokens.baseSize
 
     function getFont() {
-        return fontFamily;
+        return fontFamily
     }
 
     function getFontMono() {
-        return fontMono;
+        return fontMono
     }
 
     function getColor(key) {
         if (colors && colors[key] !== undefined) {
-            return colors[key];
+            return colors[key]
         }
-        return defaults[key];
+        return defaults[key]
     }
 }

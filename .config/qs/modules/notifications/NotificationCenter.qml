@@ -31,8 +31,8 @@ LayerWindow {
     property var settingsService: null
     property var recordingService: null
     property var shellState: null
-    signal settingsRequested()
-    signal clearRequested()
+    signal settingsRequested
+    signal clearRequested
     signal brightnessRequested(int value)
     signal nightLightRequested(int value, bool enabled)
     property int notifCount: activeNotifs.length
@@ -49,20 +49,21 @@ LayerWindow {
     readonly property bool anyExpanded: powerProfileExpanded || soundExpanded || bluetoothExpanded || micExpanded || nightLightExpanded || recordExpanded
 
     function toggleExpanded(section) {
-        const nextPower = section === "powerProfile" ? !powerProfileExpanded : false;
-        const nextSound = section === "sound" ? !soundExpanded : false;
-        const nextBt = section === "bluetooth" ? !bluetoothExpanded : false;
-        const nextMic = section === "mic" ? !micExpanded : false;
-        const nextNight = section === "nightLight" ? !nightLightExpanded : false;
-        const nextRecord = section === "record" ? !recordExpanded : false;
+        const nextPower = section === "powerProfile" ? !powerProfileExpanded : false
+        const nextSound = section === "sound" ? !soundExpanded : false
+        const nextBt = section === "bluetooth" ? !bluetoothExpanded : false
+        const nextMic = section === "mic" ? !micExpanded : false
+        const nextNight = section === "nightLight" ? !nightLightExpanded : false
+        const nextRecord = section === "record" ? !recordExpanded : false
 
-        powerProfileExpanded = nextPower;
-        soundExpanded = nextSound;
-        if (!nextSound) mixerExpanded = false;
-        bluetoothExpanded = nextBt;
-        micExpanded = nextMic;
-        nightLightExpanded = nextNight;
-        recordExpanded = nextRecord;
+        powerProfileExpanded = nextPower
+        soundExpanded = nextSound
+        if (!nextSound)
+            mixerExpanded = false
+        bluetoothExpanded = nextBt
+        micExpanded = nextMic
+        nightLightExpanded = nextNight
+        recordExpanded = nextRecord
     }
 
     NotifStatsFetcher {
@@ -80,7 +81,7 @@ LayerWindow {
         running: false
         repeat: false
         onTriggered: {
-            notifWindow.active = false;
+            notifWindow.active = false
         }
     }
 
@@ -93,12 +94,12 @@ LayerWindow {
 
     onActiveChanged: {
         if (active) {
-            openGuard.running = true;
-            closeTimer.stop();
+            openGuard.running = true
+            closeTimer.stop()
         } else {
-            notifWindow.powerProfileExpanded = false;
-            notifWindow.mixerExpanded = false;
-            notifWindow.recordExpanded = false;
+            notifWindow.powerProfileExpanded = false
+            notifWindow.mixerExpanded = false
+            notifWindow.recordExpanded = false
         }
     }
 
@@ -110,9 +111,7 @@ LayerWindow {
     readonly property int currentBarHeight: Tokens.preferences?.barHeight ?? Tokens.bar.height
     readonly property int hyprGap: Tokens.space.sm
     readonly property bool isBottomBar: Tokens.preferences?.barPosition === "bottom"
-    readonly property int popupTopY: isBottomBar
-        ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - expandedHeight)
-        : currentBarHeight + hyprGap
+    readonly property int popupTopY: isBottomBar ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - expandedHeight) : currentBarHeight + hyprGap
 
     Rectangle {
         id: morphContainer
@@ -135,11 +134,26 @@ LayerWindow {
 
         transform: Translate {
             y: notifWindow.active ? 0 : (notifWindow.isBottomBar ? 12 : -12)
-            Behavior on y { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+            Behavior on y {
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.emphasized
+                }
+            }
         }
 
-        Behavior on scale { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
-        Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
+        Behavior on scale {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.emphasized
+            }
+        }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Tokens.motion.fast
+                easing.type: Tokens.motion.standard
+            }
+        }
 
         layer.enabled: Tokens.shadowsEnabled && notifWindow.visible
         layer.effect: MultiEffect {
@@ -161,7 +175,12 @@ LayerWindow {
             anchors.margins: Tokens.space.inset
             spacing: Tokens.space.md
             opacity: notifWindow.active ? 1.0 : 0.0
-            Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.standard } }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.standard
+                }
+            }
 
             PanelHeader {
                 theme: notifWindow.theme
@@ -170,8 +189,8 @@ LayerWindow {
                 powerProfileExpanded: notifWindow.powerProfileExpanded
                 onTogglePowerProfile: notifWindow.toggleExpanded("powerProfile")
                 onOpenSettings: {
-                    notifWindow.active = false;
-                    notifWindow.settingsRequested();
+                    notifWindow.active = false
+                    notifWindow.settingsRequested()
                 }
                 onCloseRequested: notifWindow.active = false
             }
@@ -205,14 +224,16 @@ LayerWindow {
                 onToggleNightLight: stats.setNightLight(!stats.nightLightEnabled, stats.nightLightValue)
                 onToggleMicExpanded: notifWindow.toggleExpanded("mic")
                 onToggleNightLightExpanded: notifWindow.toggleExpanded("nightLight")
-                onToggleCaffeine: if (notifWindow.shellState) notifWindow.shellState.toggleCaffeine()
-                onToggleGaming: if (notifWindow.shellState) notifWindow.shellState.toggleGamingMode()
+                onToggleCaffeine: if (notifWindow.shellState)
+                    notifWindow.shellState.toggleCaffeine()
+                onToggleGaming: if (notifWindow.shellState)
+                    notifWindow.shellState.toggleGamingMode()
                 onToggleRecordExpanded: {
                     if (notifWindow.recordingService && notifWindow.recordingService.isRecording) {
-                        notifWindow.recordingService.stopRecording();
-                        notifWindow.recordExpanded = false;
+                        notifWindow.recordingService.stopRecording()
+                        notifWindow.recordExpanded = false
                     } else {
-                        notifWindow.toggleExpanded("record");
+                        notifWindow.toggleExpanded("record")
                     }
                 }
             }
@@ -234,223 +255,245 @@ LayerWindow {
                     width: expandedScroll.width
                     spacing: Tokens.space.sm
 
-            Rectangle {
-                id: recordPanel
-                Layout.fillWidth: true
-                implicitHeight: notifWindow.recordExpanded ? (recordPanelCol.implicitHeight + Tokens.space.lg) : 0
-                Layout.preferredHeight: implicitHeight
-                visible: notifWindow.recordExpanded || opacity > 0.01
-                opacity: notifWindow.recordExpanded ? 1.0 : 0.0
-                clip: true
-                radius: Tokens.radius.card
-                color: Qt.alpha(notifWindow.theme.getColor("surfaceVariant"), 0.45)
-
-                Behavior on implicitHeight { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
-                Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast } }
-
-                ColumnLayout {
-                    id: recordPanelCol
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: Tokens.space.sm
-                    spacing: Tokens.space.sm
-
-                    UI.Typography {
-                        visible: !notifWindow.recordingService || !notifWindow.recordingService.available
+                    Rectangle {
+                        id: recordPanel
                         Layout.fillWidth: true
-                        theme: notifWindow.theme
-                        text: "Install wf-recorder or gpu-screen-recorder to enable screen recording."
-                        variant: "bodySmall"
-                        colorRole: "onSurfaceVariant"
-                        wrapMode: Text.WordWrap
-                    }
+                        implicitHeight: notifWindow.recordExpanded ? (recordPanelCol.implicitHeight + Tokens.space.lg) : 0
+                        Layout.preferredHeight: implicitHeight
+                        visible: notifWindow.recordExpanded || opacity > 0.01
+                        opacity: notifWindow.recordExpanded ? 1.0 : 0.0
+                        clip: true
+                        radius: Tokens.radius.card
+                        color: Qt.alpha(notifWindow.theme.getColor("surfaceVariant"), 0.45)
 
-                    UI.Typography {
-                        visible: Boolean(notifWindow.recordingService && notifWindow.recordingService.lastError !== "")
-                        Layout.fillWidth: true
-                        theme: notifWindow.theme
-                        text: notifWindow.recordingService ? notifWindow.recordingService.lastError : ""
-                        variant: "bodySmall"
-                        color: notifWindow.theme.getColor("error")
-                        wrapMode: Text.WordWrap
-                    }
-
-                    RowLayout {
-                        visible: Boolean(notifWindow.recordingService && notifWindow.recordingService.available)
-                        Layout.fillWidth: true
-                        spacing: Tokens.space.xs
-
-                        UI.Button {
-                            Layout.fillWidth: true
-                            radius: height / 2
-                            theme: notifWindow.theme
-                            icon: notifWindow.recordSystemAudio ? "audio/speaker.svg" : "audio/speaker-off.svg"
-                            active: notifWindow.recordSystemAudio
-                            text: notifWindow.recordSystemAudio ? "System Audio" : "Audio Off"
-                            onClicked: notifWindow.recordSystemAudio = !notifWindow.recordSystemAudio
+                        Behavior on implicitHeight {
+                            NumberAnimation {
+                                duration: Tokens.motion.normal
+                                easing.type: Tokens.motion.enter
+                            }
                         }
-
-                        UI.Button {
-                            Layout.fillWidth: true
-                            radius: height / 2
-                            theme: notifWindow.theme
-                            icon: notifWindow.recordMicConsent ? "audio/mic.svg" : "audio/mic-off.svg"
-                            active: notifWindow.recordMicConsent
-                            text: notifWindow.recordMicConsent ? "Mic On" : "Mic Off"
-                            onClicked: notifWindow.recordMicConsent = !notifWindow.recordMicConsent
-                        }
-                    }
-
-                    RowLayout {
-                        visible: Boolean(notifWindow.recordingService && notifWindow.recordingService.available)
-                        Layout.fillWidth: true
-                        spacing: Tokens.space.xs
-
-                        UI.Button {
-                            Layout.fillWidth: true
-                            radius: height / 2
-                            theme: notifWindow.theme
-                            icon: "system/monitor.svg"
-                            active: true
-                            text: "Monitor"
-                            onClicked: {
-                                notifWindow.recordExpanded = false;
-                                notifWindow.active = false;
-                                notifWindow.recordingService.startRecording("monitor", notifWindow.recordSystemAudio, notifWindow.recordMicConsent);
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: Tokens.motion.fast
                             }
                         }
 
-                        UI.Button {
-                            visible: Boolean(notifWindow.recordingService && notifWindow.recordingService.regionSupported)
-                            Layout.fillWidth: true
-                            radius: height / 2
-                            theme: notifWindow.theme
-                            icon: "actions/crop.svg"
-                            text: "Region"
-                            onClicked: {
-                                notifWindow.recordExpanded = false;
-                                notifWindow.active = false;
-                                notifWindow.recordingService.startRecording("region", notifWindow.recordSystemAudio, notifWindow.recordMicConsent);
+                        ColumnLayout {
+                            id: recordPanelCol
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.margins: Tokens.space.sm
+                            spacing: Tokens.space.sm
+
+                            UI.Typography {
+                                visible: !notifWindow.recordingService || !notifWindow.recordingService.available
+                                Layout.fillWidth: true
+                                theme: notifWindow.theme
+                                text: "Install wf-recorder or gpu-screen-recorder to enable screen recording."
+                                variant: "bodySmall"
+                                colorRole: "onSurfaceVariant"
+                                wrapMode: Text.WordWrap
+                            }
+
+                            UI.Typography {
+                                visible: Boolean(notifWindow.recordingService && notifWindow.recordingService.lastError !== "")
+                                Layout.fillWidth: true
+                                theme: notifWindow.theme
+                                text: notifWindow.recordingService ? notifWindow.recordingService.lastError : ""
+                                variant: "bodySmall"
+                                color: notifWindow.theme.getColor("error")
+                                wrapMode: Text.WordWrap
+                            }
+
+                            RowLayout {
+                                visible: Boolean(notifWindow.recordingService && notifWindow.recordingService.available)
+                                Layout.fillWidth: true
+                                spacing: Tokens.space.xs
+
+                                UI.Button {
+                                    Layout.fillWidth: true
+                                    radius: height / 2
+                                    theme: notifWindow.theme
+                                    icon: notifWindow.recordSystemAudio ? "audio/speaker.svg" : "audio/speaker-off.svg"
+                                    active: notifWindow.recordSystemAudio
+                                    text: notifWindow.recordSystemAudio ? "System Audio" : "Audio Off"
+                                    onClicked: notifWindow.recordSystemAudio = !notifWindow.recordSystemAudio
+                                }
+
+                                UI.Button {
+                                    Layout.fillWidth: true
+                                    radius: height / 2
+                                    theme: notifWindow.theme
+                                    icon: notifWindow.recordMicConsent ? "audio/mic.svg" : "audio/mic-off.svg"
+                                    active: notifWindow.recordMicConsent
+                                    text: notifWindow.recordMicConsent ? "Mic On" : "Mic Off"
+                                    onClicked: notifWindow.recordMicConsent = !notifWindow.recordMicConsent
+                                }
+                            }
+
+                            RowLayout {
+                                visible: Boolean(notifWindow.recordingService && notifWindow.recordingService.available)
+                                Layout.fillWidth: true
+                                spacing: Tokens.space.xs
+
+                                UI.Button {
+                                    Layout.fillWidth: true
+                                    radius: height / 2
+                                    theme: notifWindow.theme
+                                    icon: "system/monitor.svg"
+                                    active: true
+                                    text: "Monitor"
+                                    onClicked: {
+                                        notifWindow.recordExpanded = false
+                                        notifWindow.active = false
+                                        notifWindow.recordingService.startRecording("monitor", notifWindow.recordSystemAudio, notifWindow.recordMicConsent)
+                                    }
+                                }
+
+                                UI.Button {
+                                    visible: Boolean(notifWindow.recordingService && notifWindow.recordingService.regionSupported)
+                                    Layout.fillWidth: true
+                                    radius: height / 2
+                                    theme: notifWindow.theme
+                                    icon: "actions/crop.svg"
+                                    text: "Region"
+                                    onClicked: {
+                                        notifWindow.recordExpanded = false
+                                        notifWindow.active = false
+                                        notifWindow.recordingService.startRecording("region", notifWindow.recordSystemAudio, notifWindow.recordMicConsent)
+                                    }
+                                }
                             }
                         }
                     }
-                }
-            }
 
-            AudioDeviceList {
-                theme: notifWindow.theme
-                mode: "output"
-                expanded: notifWindow.soundExpanded
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: Tokens.notification.header
-                visible: notifWindow.soundExpanded
-                radius: height / 2
-                color: notifWindow.mixerExpanded
-                    ? Qt.alpha(notifWindow.theme.getColor("primaryContainer"), 0.55)
-                    : (mixerBtnArea.containsMouse
-                        ? Qt.alpha(notifWindow.theme.getColor("surfaceVariant"), 0.85)
-                        : Qt.alpha(notifWindow.theme.getColor("surfaceVariant"), 0.42))
-                border.width: Tokens.space.hairline
-                border.color: notifWindow.mixerExpanded
-                    ? Qt.alpha(notifWindow.theme.getColor("primary"), 0.4)
-                    : Qt.alpha(notifWindow.theme.getColor("outlineVariant"), 0.22)
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Tokens.space.md
-                    anchors.rightMargin: Tokens.space.md
-                    spacing: Tokens.space.sm
-
-                    UI.Icon {
-                        size: Tokens.icon.sm
-                        icon: "audio/speaker.svg"
-                        color: notifWindow.mixerExpanded
-                            ? notifWindow.theme.getColor("primary")
-                            : notifWindow.theme.getColor("onSurfaceVariant")
-                    }
-
-                    UI.Typography {
-                        Layout.fillWidth: true
+                    AudioDeviceList {
                         theme: notifWindow.theme
-                        text: "App Volume Mixer"
-                        variant: "labelMedium"
-                        font.bold: notifWindow.mixerExpanded
-                        colorRole: "onSurface"
+                        mode: "output"
+                        expanded: notifWindow.soundExpanded
                     }
 
-                    UI.Icon {
-                        size: Tokens.icon.sm
-                        icon: "actions/chevron-down.svg"
-                        color: notifWindow.mixerExpanded
-                            ? notifWindow.theme.getColor("primary")
-                            : notifWindow.theme.getColor("onSurfaceVariant")
-                        rotation: notifWindow.mixerExpanded ? 180 : 0
-                        Behavior on rotation { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Tokens.notification.header
+                        visible: notifWindow.soundExpanded
+                        radius: height / 2
+                        color: notifWindow.mixerExpanded ? Qt.alpha(notifWindow.theme.getColor("primaryContainer"), 0.55) : (mixerBtnArea.containsMouse ? Qt.alpha(notifWindow.theme.getColor("surfaceVariant"), 0.85) : Qt.alpha(notifWindow.theme.getColor("surfaceVariant"), 0.42))
+                        border.width: Tokens.space.hairline
+                        border.color: notifWindow.mixerExpanded ? Qt.alpha(notifWindow.theme.getColor("primary"), 0.4) : Qt.alpha(notifWindow.theme.getColor("outlineVariant"), 0.22)
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: Tokens.space.md
+                            anchors.rightMargin: Tokens.space.md
+                            spacing: Tokens.space.sm
+
+                            UI.Icon {
+                                size: Tokens.icon.sm
+                                icon: "audio/speaker.svg"
+                                color: notifWindow.mixerExpanded ? notifWindow.theme.getColor("primary") : notifWindow.theme.getColor("onSurfaceVariant")
+                            }
+
+                            UI.Typography {
+                                Layout.fillWidth: true
+                                theme: notifWindow.theme
+                                text: "App Volume Mixer"
+                                variant: "labelMedium"
+                                font.bold: notifWindow.mixerExpanded
+                                colorRole: "onSurface"
+                            }
+
+                            UI.Icon {
+                                size: Tokens.icon.sm
+                                icon: "actions/chevron-down.svg"
+                                color: notifWindow.mixerExpanded ? notifWindow.theme.getColor("primary") : notifWindow.theme.getColor("onSurfaceVariant")
+                                rotation: notifWindow.mixerExpanded ? 180 : 0
+                                Behavior on rotation {
+                                    NumberAnimation {
+                                        duration: Tokens.motion.fast
+                                        easing.type: Tokens.motion.enter
+                                    }
+                                }
+                            }
+                        }
+
+                        UI.ActionArea {
+                            id: mixerBtnArea
+                            anchors.fill: parent
+                            label: "Toggle per-app volume mixer"
+                            onActivated: notifWindow.mixerExpanded = !notifWindow.mixerExpanded
+                        }
                     }
-                }
 
-                UI.ActionArea {
-                    id: mixerBtnArea
-                    anchors.fill: parent
-                    label: "Toggle per-app volume mixer"
-                    onActivated: notifWindow.mixerExpanded = !notifWindow.mixerExpanded
-                }
-            }
+                    AppVolumeMixer {
+                        theme: notifWindow.theme
+                        expanded: notifWindow.soundExpanded && notifWindow.mixerExpanded
+                    }
 
-            AppVolumeMixer {
-                theme: notifWindow.theme
-                expanded: notifWindow.soundExpanded && notifWindow.mixerExpanded
-            }
+                    BluetoothMenu {
+                        theme: notifWindow.theme
+                        expanded: notifWindow.bluetoothExpanded
+                    }
 
-            BluetoothMenu {
-                theme: notifWindow.theme
-                expanded: notifWindow.bluetoothExpanded
-            }
+                    UI.Slider {
+                        id: bottomNightLightSlider
+                        accessibleName: "Night light strength"
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: notifWindow.nightLightExpanded ? Tokens.notification.header : 0
+                        implicitHeight: notifWindow.nightLightExpanded ? Tokens.notification.header : 0
+                        visible: notifWindow.nightLightExpanded || opacity > 0.0
+                        opacity: notifWindow.nightLightExpanded ? 1.0 : 0.0
+                        clip: !notifWindow.nightLightExpanded || opacity < 0.99
+                        theme: notifWindow.theme
+                        icon: UiIcons.getIcon("system/moon.svg")
+                        trailingIcon: UiIcons.getIcon("system/temperature.svg")
+                        value: stats.nightLightValue
+                        onMoved: val => stats.setNightLight(true, val)
+                        Behavior on Layout.preferredHeight {
+                            NumberAnimation {
+                                duration: Tokens.motion.normal
+                                easing.type: Tokens.motion.enter
+                            }
+                        }
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: Tokens.motion.normal
+                            }
+                        }
+                    }
 
-            UI.Slider {
-                id: bottomNightLightSlider
-                accessibleName: "Night light strength"
-                Layout.fillWidth: true
-                Layout.preferredHeight: notifWindow.nightLightExpanded ? Tokens.notification.header : 0
-                implicitHeight: notifWindow.nightLightExpanded ? Tokens.notification.header : 0
-                visible: notifWindow.nightLightExpanded || opacity > 0.0
-                opacity: notifWindow.nightLightExpanded ? 1.0 : 0.0
-                clip: !notifWindow.nightLightExpanded || opacity < 0.99
-                theme: notifWindow.theme
-                icon: UiIcons.getIcon("system/moon.svg")
-                trailingIcon: UiIcons.getIcon("system/temperature.svg")
-                value: stats.nightLightValue
-                onMoved: val => stats.setNightLight(true, val)
-                Behavior on Layout.preferredHeight { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
-                Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal } }
-            }
+                    UI.Slider {
+                        id: bottomMicSlider
+                        accessibleName: "Microphone volume"
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: notifWindow.micExpanded ? Tokens.notification.header : 0
+                        implicitHeight: notifWindow.micExpanded ? Tokens.notification.header : 0
+                        visible: notifWindow.micExpanded || opacity > 0.0
+                        opacity: notifWindow.micExpanded ? 1.0 : 0.0
+                        clip: !notifWindow.micExpanded || opacity < 0.99
+                        theme: notifWindow.theme
+                        icon: UiIcons.getMicIcon(stats.micVolume === 0)
+                        value: stats.micVolume
+                        onMoved: val => stats.setMic(val)
+                        Behavior on Layout.preferredHeight {
+                            NumberAnimation {
+                                duration: Tokens.motion.normal
+                                easing.type: Tokens.motion.enter
+                            }
+                        }
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: Tokens.motion.normal
+                            }
+                        }
+                    }
 
-            UI.Slider {
-                id: bottomMicSlider
-                accessibleName: "Microphone volume"
-                Layout.fillWidth: true
-                Layout.preferredHeight: notifWindow.micExpanded ? Tokens.notification.header : 0
-                implicitHeight: notifWindow.micExpanded ? Tokens.notification.header : 0
-                visible: notifWindow.micExpanded || opacity > 0.0
-                opacity: notifWindow.micExpanded ? 1.0 : 0.0
-                clip: !notifWindow.micExpanded || opacity < 0.99
-                theme: notifWindow.theme
-                icon: UiIcons.getMicIcon(stats.micVolume === 0)
-                value: stats.micVolume
-                onMoved: val => stats.setMic(val)
-                Behavior on Layout.preferredHeight { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
-                Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal } }
-            }
-
-            AudioDeviceList {
-                theme: notifWindow.theme
-                mode: "input"
-                expanded: notifWindow.micExpanded
-            }
+                    AudioDeviceList {
+                        theme: notifWindow.theme
+                        mode: "input"
+                        expanded: notifWindow.micExpanded
+                    }
                 }
             }
 
@@ -475,9 +518,10 @@ LayerWindow {
                 dndActive: notifWindow.settingsService?.dndEnabled ?? false
                 onClearRequested: notifWindow.clearRequested()
                 onDndRequested: enabled => {
-                    if (!notifWindow.settingsService) return;
-                    notifWindow.settingsService.dndEnabled = enabled;
-                    notifWindow.settingsService.saveSettings(false);
+                    if (!notifWindow.settingsService)
+                        return
+                    notifWindow.settingsService.dndEnabled = enabled
+                    notifWindow.settingsService.saveSettings(false)
                 }
                 Layout.fillWidth: true
                 Layout.fillHeight: true

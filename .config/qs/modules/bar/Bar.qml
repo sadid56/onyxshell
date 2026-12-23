@@ -10,14 +10,24 @@ LayerWindow {
     fillScreen: false
     exclusionPolicy: "normal"
     property bool isBottom: false
-    anchors { top: !barWindow.isBottom; bottom: barWindow.isBottom; left: true; right: true }
+    anchors {
+        top: !barWindow.isBottom
+        bottom: barWindow.isBottom
+        left: true
+        right: true
+    }
     implicitHeight: Math.max(Tokens.bar.minWindowHeight, barHeight + barCornerRadius)
 
     property bool userHidden: false
     property bool isFullscreen: false
     visible: !barWindow.isFullscreen && !barWindow.userHidden
 
-    margins { top: 0; bottom: 0; left: 0; right: 0 }
+    margins {
+        top: 0
+        bottom: 0
+        left: 0
+        right: 0
+    }
     exclusiveZone: visible ? barHeight : 0
 
     property var theme: UiDefaults.theme
@@ -33,14 +43,14 @@ LayerWindow {
     property Component statusIndicators
     property bool dnd: false
     property bool clock24h: true
-    signal launcherRequested()
-    signal notificationsRequested()
-    signal calendarRequested()
-    signal wifiRequested()
-    signal mediaRequested()
-    signal systemMonitorRequested()
+    signal launcherRequested
+    signal notificationsRequested
+    signal calendarRequested
+    signal wifiRequested
+    signal mediaRequested
+    signal systemMonitorRequested
     signal trayRequested(var item, real centerX)
-    signal trayDismissed()
+    signal trayDismissed
     signal showNotification(var notification)
     property int notifCount: 0
 
@@ -56,49 +66,51 @@ LayerWindow {
     readonly property real rightIslandBaseWidth: Tokens.bar.rightIsland
 
     function chipColor(active, hovered) {
-        if (active) return barWindow.theme.getColor("secondaryContainer");
-        if (hovered) return Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7);
-        return "transparent";
+        if (active)
+            return barWindow.theme.getColor("secondaryContainer")
+        if (hovered)
+            return Qt.alpha(barWindow.theme.getColor("surfaceVariant"), 0.7)
+        return "transparent"
     }
 
     function getClockX() {
-        return barWindow.width / 2;
+        return barWindow.width / 2
     }
 
     function getDistroX() {
         if (leftSection && leftSection.distroButton) {
-            var p = leftSection.distroButton.mapToItem(null, 0, 0);
-            return p.x + leftSection.distroButton.width / 2;
+            var p = leftSection.distroButton.mapToItem(null, 0, 0)
+            return p.x + leftSection.distroButton.width / 2
         }
-        return 32;
+        return 32
     }
 
     function getMediaX() {
         if (leftSection && leftSection.mediaChip && leftSection.mediaChip.visible) {
-            var p = leftSection.mediaChip.mapToItem(null, 0, 0);
-            return p.x + leftSection.mediaChip.width / 2;
+            var p = leftSection.mediaChip.mapToItem(null, 0, 0)
+            return p.x + leftSection.mediaChip.width / 2
         }
-        return 120;
+        return 120
     }
 
     function getWifiX() {
         if (rightSection && rightSection.netChip) {
-            var p = rightSection.netChip.mapToItem(null, 0, 0);
-            return p.x + rightSection.netChip.width / 2;
+            var p = rightSection.netChip.mapToItem(null, 0, 0)
+            return p.x + rightSection.netChip.width / 2
         }
-        return barWindow.width - 200;
+        return barWindow.width - 200
     }
 
     function getNotifX() {
         if (rightSection && rightSection.notifButtonItem) {
-            var p = rightSection.notifButtonItem.mapToItem(null, 0, 0);
-            return p.x + rightSection.notifButtonItem.width / 2;
+            var p = rightSection.notifButtonItem.mapToItem(null, 0, 0)
+            return p.x + rightSection.notifButtonItem.width / 2
         }
-        return barWindow.width - 32;
+        return barWindow.width - 32
     }
 
     function getPowerX() {
-        return barWindow.width - 32;
+        return barWindow.width - 32
     }
 
     Item {

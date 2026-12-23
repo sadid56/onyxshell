@@ -21,29 +21,51 @@ LayerWindow {
     property var displayService: null
     property var shellState: null
     property string distroIcon: ""
-    signal wallpaperRequested()
-    signal resetRequested()
-    signal editRequested()
-    signal reloadRequested()
+    signal wallpaperRequested
+    signal resetRequested
+    signal editRequested
+    signal reloadRequested
     property var sysStats
     property var appService
     property int activeTab: 0
     readonly property bool compact: modalCard.width < Tokens.settings.compactAt
 
     readonly property var tabs: [
-        { label: "Appearance", icon: "system/palette.svg" },
-        { label: "Layout", icon: "system/layout.svg" },
-        { label: "Input & Display", icon: "system/monitor.svg" },
-        { label: "Notifications", icon: "notifications/bell.svg" },
-        { label: "Gaming & Privacy", icon: "system/zap.svg" },
-        { label: "Recording", icon: "actions/crop.svg" },
-        { label: "About", icon: "system/info.svg" }
+        {
+            label: "Appearance",
+            icon: "system/palette.svg"
+        },
+        {
+            label: "Layout",
+            icon: "system/layout.svg"
+        },
+        {
+            label: "Input & Display",
+            icon: "system/monitor.svg"
+        },
+        {
+            label: "Notifications",
+            icon: "notifications/bell.svg"
+        },
+        {
+            label: "Gaming & Privacy",
+            icon: "system/zap.svg"
+        },
+        {
+            label: "Recording",
+            icon: "actions/crop.svg"
+        },
+        {
+            label: "About",
+            icon: "system/info.svg"
+        }
     ]
 
     onActiveTabChanged: contentFlick.contentY = 0
 
     onActiveChanged: {
-        if (active) keyScope.forceActiveFocus();
+        if (active)
+            keyScope.forceActiveFocus()
     }
 
     Item {
@@ -57,7 +79,12 @@ LayerWindow {
         anchors.fill: parent
         color: Qt.alpha(settingsWindow.theme.getColor("shadow"), 0.33)
         opacity: settingsWindow.active ? 1.0 : 0.0
-        Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.standard } }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.standard
+            }
+        }
 
         MouseArea {
             anchors.fill: parent
@@ -79,8 +106,18 @@ LayerWindow {
 
         opacity: settingsWindow.active ? 1.0 : 0.0
         scale: settingsWindow.active ? 1.0 : 0.95
-        Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.standard } }
-        Behavior on scale { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.standard
+            }
+        }
+        Behavior on scale {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.emphasized
+            }
+        }
 
         layer.enabled: settingsWindow.visible
         layer.effect: MultiEffect {
@@ -90,7 +127,9 @@ LayerWindow {
             shadowVerticalOffset: Tokens.space.compact
         }
 
-        MouseArea { anchors.fill: parent }
+        MouseArea {
+            anchors.fill: parent
+        }
 
         ColumnLayout {
             anchors.fill: parent
@@ -116,9 +155,7 @@ LayerWindow {
                     width: Tokens.targetSize
                     height: Tokens.targetSize
                     radius: height / 2
-                    color: closeMouse.containsMouse
-                        ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.85)
-                        : "transparent"
+                    color: closeMouse.containsMouse ? Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.85) : "transparent"
 
                     UI.Icon {
                         anchors.centerIn: parent
@@ -154,11 +191,13 @@ LayerWindow {
                         Layout.preferredHeight: Tokens.list.settingRow
                         Layout.bottomMargin: Tokens.space.compact
                         radius: Tokens.radius.panel
-                        color: cfgBtnMouse.containsMouse
-                            ? settingsWindow.theme.getColor("primary")
-                            : settingsWindow.theme.getColor("primaryContainer")
+                        color: cfgBtnMouse.containsMouse ? settingsWindow.theme.getColor("primary") : settingsWindow.theme.getColor("primaryContainer")
 
-                        Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Tokens.motion.fast
+                            }
+                        }
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -167,9 +206,7 @@ LayerWindow {
                             UI.Icon {
                                 size: Tokens.icon.md
                                 icon: "system/terminal.svg"
-                                color: cfgBtnMouse.containsMouse
-                                    ? settingsWindow.theme.getColor("onPrimary")
-                                    : settingsWindow.theme.getColor("onPrimaryContainer")
+                                color: cfgBtnMouse.containsMouse ? settingsWindow.theme.getColor("onPrimary") : settingsWindow.theme.getColor("onPrimaryContainer")
                             }
 
                             UI.Typography {
@@ -178,9 +215,7 @@ LayerWindow {
                                 text: "Config file"
                                 variant: "labelLarge"
                                 font.bold: true
-                                color: cfgBtnMouse.containsMouse
-                                    ? settingsWindow.theme.getColor("onPrimary")
-                                    : settingsWindow.theme.getColor("onPrimaryContainer")
+                                color: cfgBtnMouse.containsMouse ? settingsWindow.theme.getColor("onPrimary") : settingsWindow.theme.getColor("onPrimaryContainer")
                             }
                         }
 
@@ -189,8 +224,8 @@ LayerWindow {
                             label: "Open config file"
                             anchors.fill: parent
                             onActivated: {
-                                settingsWindow.active = false;
-                                settingsWindow.editRequested();
+                                settingsWindow.active = false
+                                settingsWindow.editRequested()
                             }
                         }
                     }
@@ -205,12 +240,18 @@ LayerWindow {
                             radius: height / 2
                             readonly property bool selected: settingsWindow.activeTab === index
                             color: {
-                                if (selected) return Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.95);
-                                if (navMouse.containsMouse) return Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45);
-                                return "transparent";
+                                if (selected)
+                                    return Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.95)
+                                if (navMouse.containsMouse)
+                                    return Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45)
+                                return "transparent"
                             }
 
-                            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Tokens.motion.fast
+                                }
+                            }
 
                             RowLayout {
                                 anchors.fill: parent
@@ -221,9 +262,7 @@ LayerWindow {
                                 UI.Icon {
                                     size: Tokens.icon.action
                                     icon: modelData.icon
-                                    color: navItem.selected
-                                        ? settingsWindow.theme.getColor("primary")
-                                        : settingsWindow.theme.getColor("onSurfaceVariant")
+                                    color: navItem.selected ? settingsWindow.theme.getColor("primary") : settingsWindow.theme.getColor("onSurfaceVariant")
                                 }
 
                                 UI.Typography {
@@ -233,9 +272,7 @@ LayerWindow {
                                     text: modelData.label
                                     variant: "labelLarge"
                                     font.bold: navItem.selected
-                                    color: navItem.selected
-                                        ? settingsWindow.theme.getColor("onSurface")
-                                        : settingsWindow.theme.getColor("onSurfaceVariant")
+                                    color: navItem.selected ? settingsWindow.theme.getColor("onSurface") : settingsWindow.theme.getColor("onSurfaceVariant")
                                     elide: Text.ElideRight
                                 }
                             }
@@ -251,15 +288,15 @@ LayerWindow {
                         }
                     }
 
-                    Item { Layout.fillHeight: true }
+                    Item {
+                        Layout.fillHeight: true
+                    }
 
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: Tokens.control.standard
                         radius: height / 2
-                        color: reloadMouse.containsMouse
-                            ? Qt.alpha(settingsWindow.theme.getColor("primary"), 0.2)
-                            : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45)
+                        color: reloadMouse.containsMouse ? Qt.alpha(settingsWindow.theme.getColor("primary"), 0.2) : Qt.alpha(settingsWindow.theme.getColor("surfaceVariant"), 0.45)
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -291,9 +328,7 @@ LayerWindow {
                         Layout.fillWidth: true
                         Layout.preferredHeight: Tokens.control.standard
                         radius: height / 2
-                        color: resetMouse.containsMouse
-                            ? Qt.alpha(settingsWindow.theme.getColor("error"), 0.18)
-                            : "transparent"
+                        color: resetMouse.containsMouse ? Qt.alpha(settingsWindow.theme.getColor("error"), 0.18) : "transparent"
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -317,8 +352,8 @@ LayerWindow {
                             label: "Reset defaults"
                             anchors.fill: parent
                             onActivated: {
-                                settingsWindow.active = false;
-                                settingsWindow.resetRequested();
+                                settingsWindow.active = false
+                                settingsWindow.resetRequested()
                             }
                         }
                     }
@@ -343,16 +378,17 @@ LayerWindow {
                             target: contentFlick.Window.window
 
                             function onActiveFocusItemChanged() {
-                                const item = contentFlick.Window.window?.activeFocusItem;
+                                const item = contentFlick.Window.window?.activeFocusItem
                                 for (let node = item; node; node = node.parent) {
-                                    if (node !== contentColumn) continue;
-                                    const y = item.mapToItem(contentColumn, 0, 0).y;
-                                    const bottom = y + item.height + Tokens.space.sm;
+                                    if (node !== contentColumn)
+                                        continue
+                                    const y = item.mapToItem(contentColumn, 0, 0).y
+                                    const bottom = y + item.height + Tokens.space.sm
                                     if (y < contentFlick.contentY)
-                                        contentFlick.contentY = Math.max(0, y - Tokens.space.sm);
+                                        contentFlick.contentY = Math.max(0, y - Tokens.space.sm)
                                     else if (bottom > contentFlick.contentY + contentFlick.height)
-                                        contentFlick.contentY = bottom - contentFlick.height;
-                                    break;
+                                        contentFlick.contentY = bottom - contentFlick.height
+                                    break
                                 }
                             }
                         }

@@ -28,7 +28,11 @@ RowLayout {
             color: barWindow.chipColor(barWindow.dashboardActive, distroButton.containsMouse)
             border.width: (barWindow && barWindow.dashboardActive) ? 1 : 0
             border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
-            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.fast
+                }
+            }
         }
 
         DistroLogo {
@@ -69,8 +73,16 @@ RowLayout {
         Layout.alignment: Qt.AlignVCenter
         visible: mediaBarItem.hasMedia
 
-        Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
-        Behavior on border.width { NumberAnimation { duration: Tokens.motion.fast } }
+        Behavior on color {
+            ColorAnimation {
+                duration: Tokens.motion.fast
+            }
+        }
+        Behavior on border.width {
+            NumberAnimation {
+                duration: Tokens.motion.fast
+            }
+        }
 
         MediaBarWidget {
             id: mediaBarItem

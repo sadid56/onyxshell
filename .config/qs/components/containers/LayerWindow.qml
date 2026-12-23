@@ -6,9 +6,9 @@ PanelWindow {
     id: layerWindow
 
     property bool fillScreen: true
-    property string layerRole: "overlay"        // "overlay" | "top" | "bottom" | "background"
-    property string focusPolicy: "none"         // "none" | "ondemand" | "exclusive"
-    property string exclusionPolicy: "ignore"   // "ignore" | "normal" | "auto"
+    property string layerRole: "overlay"
+    property string focusPolicy: "none"
+    property string exclusionPolicy: "ignore"
 
     anchors {
         top: fillScreen
@@ -20,21 +20,28 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.layer: {
-        if (layerRole === "background") return WlrLayer.Background;
-        if (layerRole === "bottom") return WlrLayer.Bottom;
-        if (layerRole === "top") return WlrLayer.Top;
-        return WlrLayer.Overlay;
+        if (layerRole === "background")
+            return WlrLayer.Background
+        if (layerRole === "bottom")
+            return WlrLayer.Bottom
+        if (layerRole === "top")
+            return WlrLayer.Top
+        return WlrLayer.Overlay
     }
 
     exclusionMode: {
-        if (exclusionPolicy === "normal") return ExclusionMode.Normal;
-        if (exclusionPolicy === "auto") return ExclusionMode.Auto;
-        return ExclusionMode.Ignore;
+        if (exclusionPolicy === "normal")
+            return ExclusionMode.Normal
+        if (exclusionPolicy === "auto")
+            return ExclusionMode.Auto
+        return ExclusionMode.Ignore
     }
 
     WlrLayershell.keyboardFocus: {
-        if (focusPolicy === "exclusive") return WlrKeyboardFocus.Exclusive;
-        if (focusPolicy === "ondemand") return WlrKeyboardFocus.OnDemand;
-        return WlrKeyboardFocus.None;
+        if (focusPolicy === "exclusive")
+            return WlrKeyboardFocus.Exclusive
+        if (focusPolicy === "ondemand")
+            return WlrKeyboardFocus.OnDemand
+        return WlrKeyboardFocus.None
     }
 }

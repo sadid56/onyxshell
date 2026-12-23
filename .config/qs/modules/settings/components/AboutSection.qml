@@ -24,8 +24,9 @@ ColumnLayout {
         id: osReleaseFile
         path: "/etc/os-release"
         onLoaded: {
-            var m = text().match(/^PRETTY_NAME="?([^"\n]+)"?/m);
-            if (m) aboutRoot.osName = m[1];
+            var m = text().match(/^PRETTY_NAME="?([^"\n]+)"?/m)
+            if (m)
+                aboutRoot.osName = m[1]
         }
     }
 
@@ -45,8 +46,9 @@ ColumnLayout {
         id: cpuinfoFile
         path: "/proc/cpuinfo"
         onLoaded: {
-            var m = text().match(/^model name\s*:\s*(.+)$/m);
-            if (m) aboutRoot.cpuModel = m[1].trim();
+            var m = text().match(/^model name\s*:\s*(.+)$/m)
+            if (m)
+                aboutRoot.cpuModel = m[1].trim()
         }
     }
 
@@ -54,10 +56,10 @@ ColumnLayout {
         id: uptimeFile
         path: "/proc/uptime"
         onLoaded: {
-            var mins = Math.floor(parseFloat(text()) / 60);
-            var days = Math.floor(mins / 1440);
-            var hrs = Math.floor(mins / 60) % 24;
-            aboutRoot.uptimeText = (days ? days + "d " : "") + (hrs ? hrs + "h " : "") + (mins % 60) + "m";
+            var mins = Math.floor(parseFloat(text()) / 60)
+            var days = Math.floor(mins / 1440)
+            var hrs = Math.floor(mins / 60) % 24
+            aboutRoot.uptimeText = (days ? days + "d " : "") + (hrs ? hrs + "h " : "") + (mins % 60) + "m"
         }
     }
 
@@ -107,13 +109,41 @@ ColumnLayout {
 
         Repeater {
             model: [
-                { icon: "system/monitor.svg", label: "OS", value: aboutRoot.osName },
-                { icon: "system/terminal.svg", label: "Kernel", value: aboutRoot.kernelVersion || "—" },
-                { icon: "system/globe.svg", label: "Host", value: aboutRoot.hostName || "—" },
-                { icon: "system/cpu.svg", label: "CPU", value: aboutRoot.cpuModel || "—" },
-                { icon: "system/memory.svg", label: "Memory", value: (aboutRoot.sysStats && aboutRoot.sysStats.memTotalMb > 0) ? (aboutRoot.sysStats.memTotalMb / 1024).toFixed(1) + " GiB" : "—" },
-                { icon: "system/clock.svg", label: "Uptime", value: aboutRoot.uptimeText || "—" },
-                { icon: "system/layout.svg", label: "Compositor", value: "Hyprland (Wayland)" }
+                {
+                    icon: "system/monitor.svg",
+                    label: "OS",
+                    value: aboutRoot.osName
+                },
+                {
+                    icon: "system/terminal.svg",
+                    label: "Kernel",
+                    value: aboutRoot.kernelVersion || "—"
+                },
+                {
+                    icon: "system/globe.svg",
+                    label: "Host",
+                    value: aboutRoot.hostName || "—"
+                },
+                {
+                    icon: "system/cpu.svg",
+                    label: "CPU",
+                    value: aboutRoot.cpuModel || "—"
+                },
+                {
+                    icon: "system/memory.svg",
+                    label: "Memory",
+                    value: (aboutRoot.sysStats && aboutRoot.sysStats.memTotalMb > 0) ? (aboutRoot.sysStats.memTotalMb / 1024).toFixed(1) + " GiB" : "—"
+                },
+                {
+                    icon: "system/clock.svg",
+                    label: "Uptime",
+                    value: aboutRoot.uptimeText || "—"
+                },
+                {
+                    icon: "system/layout.svg",
+                    label: "Compositor",
+                    value: "Hyprland (Wayland)"
+                }
             ]
 
             delegate: RowLayout {

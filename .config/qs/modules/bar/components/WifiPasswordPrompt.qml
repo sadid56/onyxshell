@@ -16,26 +16,26 @@ ColumnLayout {
     property bool isConnecting: false
     readonly property bool isValidPassword: passwordInput.text.trim().length >= 8
 
-    signal cancelRequested()
+    signal cancelRequested
     signal connectRequested(string password)
 
     onVisibleChanged: {
         if (!visible) {
-            passwordInput.text = "";
-            isConnecting = false;
+            passwordInput.text = ""
+            isConnecting = false
         }
     }
 
     function focusInput() {
-        passwordInput.forceFocus();
-        errorMessage = "";
-        isConnecting = false;
+        passwordInput.forceFocus()
+        errorMessage = ""
+        isConnecting = false
     }
 
     function showError(msg) {
-        isConnecting = false;
-        errorMessage = msg && msg !== "" ? msg : "Incorrect password. Please try again.";
-        passwordInput.forceFocus();
+        isConnecting = false
+        errorMessage = msg && msg !== "" ? msg : "Incorrect password. Please try again."
+        passwordInput.forceFocus()
     }
 
     UI.Typography {
@@ -64,19 +64,19 @@ ColumnLayout {
         echoMode: TextInput.Password
         onTextChanged: {
             if (promptRoot.errorMessage !== "") {
-                promptRoot.errorMessage = "";
+                promptRoot.errorMessage = ""
             }
         }
         onEscapePressed: {
-            passwordInput.text = "";
-            promptRoot.errorMessage = "";
-            promptRoot.cancelRequested();
+            passwordInput.text = ""
+            promptRoot.errorMessage = ""
+            promptRoot.cancelRequested()
         }
         onReturnPressed: {
             if (promptRoot.isValidPassword && !promptRoot.isConnecting) {
-                promptRoot.isConnecting = true;
-                promptRoot.errorMessage = "";
-                promptRoot.connectRequested(passwordInput.text);
+                promptRoot.isConnecting = true
+                promptRoot.errorMessage = ""
+                promptRoot.connectRequested(passwordInput.text)
             }
         }
     }
@@ -133,10 +133,10 @@ ColumnLayout {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    passwordInput.text = "";
-                    promptRoot.errorMessage = "";
-                    promptRoot.isConnecting = false;
-                    promptRoot.cancelRequested();
+                    passwordInput.text = ""
+                    promptRoot.errorMessage = ""
+                    promptRoot.isConnecting = false
+                    promptRoot.cancelRequested()
                 }
             }
         }
@@ -145,13 +145,19 @@ ColumnLayout {
             Layout.fillWidth: true
             height: Tokens.control.field
             radius: Tokens.radius.sm
-            color: promptRoot.isValidPassword
-                   ? promptRoot.theme.getColor("primary")
-                   : promptRoot.theme.getColor("surfaceVariant")
+            color: promptRoot.isValidPassword ? promptRoot.theme.getColor("primary") : promptRoot.theme.getColor("surfaceVariant")
             opacity: (promptRoot.isValidPassword && !promptRoot.isConnecting) ? 1.0 : 0.45
 
-            Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast } }
-            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Tokens.motion.fast
+                }
+            }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.fast
+                }
+            }
 
             UI.Typography {
                 theme: promptRoot.theme
@@ -159,9 +165,7 @@ ColumnLayout {
                 text: promptRoot.isConnecting ? "Connecting..." : "Connect"
                 variant: "labelMedium"
                 font.bold: true
-                color: promptRoot.isValidPassword
-                       ? promptRoot.theme.getColor("onPrimary")
-                       : promptRoot.theme.getColor("outline")
+                color: promptRoot.isValidPassword ? promptRoot.theme.getColor("onPrimary") : promptRoot.theme.getColor("outline")
             }
 
             MouseArea {
@@ -170,9 +174,9 @@ ColumnLayout {
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: {
                     if (promptRoot.isValidPassword && !promptRoot.isConnecting) {
-                        promptRoot.isConnecting = true;
-                        promptRoot.errorMessage = "";
-                        promptRoot.connectRequested(passwordInput.text);
+                        promptRoot.isConnecting = true
+                        promptRoot.errorMessage = ""
+                        promptRoot.connectRequested(passwordInput.text)
                     }
                 }
             }

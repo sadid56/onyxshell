@@ -13,8 +13,14 @@ ColumnLayout {
     property var recordingService: null
 
     readonly property var qualityOptions: [
-        { label: "Standard", value: "standard" },
-        { label: "High", value: "high" }
+        {
+            label: "Standard",
+            value: "standard"
+        },
+        {
+            label: "High",
+            value: "high"
+        }
     ]
 
     Rectangle {
@@ -30,9 +36,7 @@ ColumnLayout {
             anchors.top: parent.top
             anchors.margins: Tokens.space.md
             theme: recordingRoot.theme
-            text: (recordingRoot.recordingService && recordingRoot.recordingService.available)
-                ? ("Detected backend: " + recordingRoot.recordingService.backend + (recordingRoot.recordingService.regionSupported ? " (monitor & region capture supported)" : " (monitor capture supported; install slurp for region capture)"))
-                : "No recording backend detected. Install 'wf-recorder' or 'gpu-screen-recorder' to enable recording."
+            text: (recordingRoot.recordingService && recordingRoot.recordingService.available) ? ("Detected backend: " + recordingRoot.recordingService.backend + (recordingRoot.recordingService.regionSupported ? " (monitor & region capture supported)" : " (monitor capture supported; install slurp for region capture)")) : "No recording backend detected. Install 'wf-recorder' or 'gpu-screen-recorder' to enable recording."
             variant: "bodySmall"
             colorRole: "onSurfaceVariant"
             wrapMode: Text.WordWrap
@@ -56,9 +60,10 @@ ColumnLayout {
             placeholderText: "~/Videos (default)"
             text: recordingRoot.settingsService ? recordingRoot.settingsService.recordingDir : ""
             onEditingFinished: {
-                if (!recordingRoot.settingsService) return;
-                recordingRoot.settingsService.recordingDir = text.trim();
-                recordingRoot.settingsService.saveSettings(false);
+                if (!recordingRoot.settingsService)
+                    return
+                recordingRoot.settingsService.recordingDir = text.trim()
+                recordingRoot.settingsService.saveSettings(false)
             }
         }
     }
@@ -70,9 +75,10 @@ ColumnLayout {
         options: recordingRoot.qualityOptions
         currentValue: recordingRoot.settingsService ? recordingRoot.settingsService.recordingQuality : "standard"
         onSelected: val => {
-            if (!recordingRoot.settingsService) return;
-            recordingRoot.settingsService.recordingQuality = val;
-            recordingRoot.settingsService.saveSettings(false);
+            if (!recordingRoot.settingsService)
+                return
+            recordingRoot.settingsService.recordingQuality = val
+            recordingRoot.settingsService.saveSettings(false)
         }
     }
 
@@ -82,9 +88,10 @@ ColumnLayout {
         title: "Include System Audio by Default"
         checked: recordingRoot.settingsService ? recordingRoot.settingsService.recordingSystemAudio : true
         onToggled: val => {
-            if (!recordingRoot.settingsService) return;
-            recordingRoot.settingsService.recordingSystemAudio = val;
-            recordingRoot.settingsService.saveSettings(false);
+            if (!recordingRoot.settingsService)
+                return
+            recordingRoot.settingsService.recordingSystemAudio = val
+            recordingRoot.settingsService.saveSettings(false)
         }
     }
 
@@ -95,9 +102,10 @@ ColumnLayout {
         subtitle: "Disabled by default so microphone audio is never captured silently"
         checked: recordingRoot.settingsService ? recordingRoot.settingsService.recordingMicAudio : false
         onToggled: val => {
-            if (!recordingRoot.settingsService) return;
-            recordingRoot.settingsService.recordingMicAudio = val;
-            recordingRoot.settingsService.saveSettings(false);
+            if (!recordingRoot.settingsService)
+                return
+            recordingRoot.settingsService.recordingMicAudio = val
+            recordingRoot.settingsService.saveSettings(false)
         }
     }
 }

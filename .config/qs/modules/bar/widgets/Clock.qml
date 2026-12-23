@@ -13,14 +13,18 @@ Item {
     property var theme: UiDefaults.theme
     property bool use24h: true
     readonly property alias containsMouse: clockArea.containsMouse
-    signal calendarRequested()
+    signal calendarRequested
 
     function updateTime() {
-        var date = new Date();
-        var timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !clockRoot.use24h });
-        var day = date.getDate();
-        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        clockText.text = timeStr + " • " + day + " " + months[date.getMonth()];
+        var date = new Date()
+        var timeStr = date.toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: !clockRoot.use24h
+        })
+        var day = date.getDate()
+        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        clockText.text = timeStr + " • " + day + " " + months[date.getMonth()]
     }
 
     onUse24hChanged: updateTime()

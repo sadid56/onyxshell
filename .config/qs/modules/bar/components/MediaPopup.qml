@@ -32,13 +32,13 @@ LayerWindow {
         running: false
         repeat: false
         onTriggered: {
-            mediaWindow.active = false;
+            mediaWindow.active = false
         }
     }
 
     onActiveChanged: {
         if (active) {
-            closeTimer.stop();
+            closeTimer.stop()
         }
     }
 
@@ -58,9 +58,7 @@ LayerWindow {
     readonly property int currentBarHeight: Tokens.preferences?.barHeight ?? Tokens.bar.height
     readonly property int hyprGap: Tokens.space.sm
     readonly property bool isBottomBar: Tokens.preferences?.barPosition === "bottom"
-    readonly property int popupTopY: isBottomBar
-        ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - popupHeight)
-        : currentBarHeight + hyprGap
+    readonly property int popupTopY: isBottomBar ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - popupHeight) : currentBarHeight + hyprGap
 
     Rectangle {
         id: morphContainer
@@ -85,12 +83,32 @@ LayerWindow {
 
         transform: Translate {
             y: mediaWindow.active ? 0 : (mediaWindow.isBottomBar ? 12 : -12)
-            Behavior on y { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+            Behavior on y {
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.emphasized
+                }
+            }
         }
 
-        Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
-        Behavior on scale { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
-        Behavior on y { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Tokens.motion.fast
+                easing.type: Tokens.motion.standard
+            }
+        }
+        Behavior on scale {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.emphasized
+            }
+        }
+        Behavior on y {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.emphasized
+            }
+        }
 
         layer.enabled: Tokens.shadowsEnabled && mediaWindow.visible
         layer.effect: MultiEffect {

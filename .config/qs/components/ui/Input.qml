@@ -22,16 +22,16 @@ Rectangle {
     property bool clearButtonEnabled: true
     property alias textInput: textInput
 
-    signal escapePressed()
-    signal downPressed()
-    signal upPressed()
-    signal leftPressed()
-    signal rightPressed()
-    signal returnPressed()
-    signal editingFinished()
+    signal escapePressed
+    signal downPressed
+    signal upPressed
+    signal leftPressed
+    signal rightPressed
+    signal returnPressed
+    signal editingFinished
 
     function forceFocus() {
-        textInput.forceActiveFocus();
+        textInput.forceActiveFocus()
     }
 
     MouseArea {
@@ -65,7 +65,11 @@ Rectangle {
             visible: inputRoot.icon !== "" && inputRoot.icon.length <= 2
             Layout.alignment: Qt.AlignVCenter
 
-            Behavior on color { ColorAnimation { duration: Tokens.motion.normal } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.normal
+                }
+            }
         }
 
         TextInput {
@@ -92,23 +96,23 @@ Rectangle {
 
             Keys.onPressed: event => {
                 if (event.key === Qt.Key_Escape) {
-                    inputRoot.escapePressed();
-                    event.accepted = true;
+                    inputRoot.escapePressed()
+                    event.accepted = true
                 } else if (event.key === Qt.Key_Down) {
-                    inputRoot.downPressed();
-                    event.accepted = true;
+                    inputRoot.downPressed()
+                    event.accepted = true
                 } else if (event.key === Qt.Key_Up) {
-                    inputRoot.upPressed();
-                    event.accepted = true;
+                    inputRoot.upPressed()
+                    event.accepted = true
                 } else if (event.key === Qt.Key_Left && (!textInput.text || textInput.cursorPosition === 0)) {
-                    inputRoot.leftPressed();
-                    event.accepted = true;
+                    inputRoot.leftPressed()
+                    event.accepted = true
                 } else if (event.key === Qt.Key_Right && (!textInput.text || textInput.cursorPosition === textInput.text.length)) {
-                    inputRoot.rightPressed();
-                    event.accepted = true;
+                    inputRoot.rightPressed()
+                    event.accepted = true
                 } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                    inputRoot.returnPressed();
-                    event.accepted = true;
+                    inputRoot.returnPressed()
+                    event.accepted = true
                 }
             }
         }
@@ -122,7 +126,11 @@ Rectangle {
             visible: inputRoot.clearButtonEnabled && textInput.text.length > 0
             Layout.alignment: Qt.AlignVCenter
 
-            Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.instant
+                }
+            }
 
             Icon {
                 anchors.centerIn: parent
@@ -137,8 +145,8 @@ Rectangle {
                 label: "Clear text"
                 anchors.fill: parent
                 onActivated: {
-                    textInput.text = "";
-                    textInput.forceActiveFocus();
+                    textInput.text = ""
+                    textInput.forceActiveFocus()
                 }
             }
         }

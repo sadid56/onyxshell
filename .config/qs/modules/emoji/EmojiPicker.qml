@@ -25,24 +25,26 @@ Popup {
         path: emojiWindow.emojisPath
         onLoaded: {
             try {
-                var parsed = JSON.parse(text());
-                if (Array.isArray(parsed)) emojiWindow.allEmojis = parsed;
+                var parsed = JSON.parse(text())
+                if (Array.isArray(parsed))
+                    emojiWindow.allEmojis = parsed
             } catch (e) {}
         }
     }
 
     function pickEmoji(emojiChar) {
-        if (!emojiChar) return;
-        Quickshell.execDetached(["wl-copy", "--", emojiChar]);
-        emojiWindow.active = false;
+        if (!emojiChar)
+            return
+        Quickshell.execDetached(["wl-copy", "--", emojiChar])
+        emojiWindow.active = false
     }
 
     onActiveChanged: {
         if (active) {
-            searchInput.text = "";
-            emojiWindow.searchQuery = "";
-            emojiGrid.currentIndex = 0;
-            Qt.callLater(() => searchInput.forceFocus());
+            searchInput.text = ""
+            emojiWindow.searchQuery = ""
+            emojiGrid.currentIndex = 0
+            Qt.callLater(() => searchInput.forceFocus())
         }
     }
 
@@ -66,20 +68,20 @@ Popup {
             icon: UiIcons.getIcon("actions/search.svg")
 
             onTextChanged: {
-                emojiWindow.searchQuery = text;
-                emojiGrid.currentIndex = emojiWindow.filteredEmojis.length > 0 ? 0 : -1;
+                emojiWindow.searchQuery = text
+                emojiGrid.currentIndex = emojiWindow.filteredEmojis.length > 0 ? 0 : -1
             }
             onEscapePressed: emojiWindow.active = false
             onReturnPressed: {
-                var idx = (emojiGrid.currentIndex >= 0 && emojiGrid.currentIndex < emojiWindow.filteredEmojis.length) ? emojiGrid.currentIndex : 0;
+                var idx = (emojiGrid.currentIndex >= 0 && emojiGrid.currentIndex < emojiWindow.filteredEmojis.length) ? emojiGrid.currentIndex : 0
                 if (emojiWindow.filteredEmojis.length > 0) {
-                    emojiWindow.pickEmoji(emojiWindow.filteredEmojis[idx].e);
+                    emojiWindow.pickEmoji(emojiWindow.filteredEmojis[idx].e)
                 }
             }
             onDownPressed: {
                 if (emojiGrid.count > 0) {
-                    emojiGrid.currentIndex = Math.min(emojiGrid.count - 1, Math.max(0, emojiGrid.currentIndex));
-                    emojiGrid.forceActiveFocus();
+                    emojiGrid.currentIndex = Math.min(emojiGrid.count - 1, Math.max(0, emojiGrid.currentIndex))
+                    emojiGrid.forceActiveFocus()
                 }
             }
         }
@@ -121,12 +123,14 @@ Popup {
             Keys.onEscapePressed: emojiWindow.active = false
             Keys.onReturnPressed: {
                 if (currentIndex >= 0 && currentIndex < emojiWindow.filteredEmojis.length) {
-                    emojiWindow.pickEmoji(emojiWindow.filteredEmojis[currentIndex].e);
+                    emojiWindow.pickEmoji(emojiWindow.filteredEmojis[currentIndex].e)
                 }
             }
             Keys.onUpPressed: {
-                if (currentIndex < cols) searchInput.forceFocus();
-                else moveCurrentIndexUp();
+                if (currentIndex < cols)
+                    searchInput.forceFocus()
+                else
+                    moveCurrentIndexUp()
             }
 
             delegate: Item {
@@ -138,9 +142,7 @@ Popup {
                     width: Tokens.icon.preview
                     height: Tokens.icon.preview
                     radius: Tokens.radius.md
-                    color: (cellMouse.containsMouse || emojiGrid.currentIndex === index)
-                        ? emojiWindow.theme.getColor("secondaryContainer")
-                        : "transparent"
+                    color: (cellMouse.containsMouse || emojiGrid.currentIndex === index) ? emojiWindow.theme.getColor("secondaryContainer") : "transparent"
 
                     Text {
                         anchors.centerIn: parent

@@ -53,13 +53,14 @@ ColumnLayout {
                 readonly property bool isFirst: index === 0
                 readonly property bool isLast: index === segRow.options.length - 1
                 radius: isSelected ? height / 2 : Tokens.radius.sm
-                color: isSelected
-                    ? segRow.theme.getColor("primary")
-                    : (chipMouse.containsMouse
-                        ? Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.95)
-                        : Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.55))
+                color: isSelected ? segRow.theme.getColor("primary") : (chipMouse.containsMouse ? Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.95) : Qt.alpha(segRow.theme.getColor("surfaceVariant"), 0.55))
 
-                Behavior on radius { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
+                Behavior on radius {
+                    NumberAnimation {
+                        duration: Tokens.motion.fast
+                        easing.type: Tokens.motion.enter
+                    }
+                }
 
                 UI.Typography {
                     anchors.centerIn: parent
@@ -70,9 +71,7 @@ ColumnLayout {
                     text: modelData.label
                     variant: "labelMedium"
                     font.bold: chip.isSelected
-                    color: chip.isSelected
-                        ? segRow.theme.getColor("onPrimary")
-                        : segRow.theme.getColor("onSurface")
+                    color: chip.isSelected ? segRow.theme.getColor("onPrimary") : segRow.theme.getColor("onSurface")
                 }
 
                 UI.ActionArea {

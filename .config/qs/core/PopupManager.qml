@@ -32,7 +32,7 @@ QtObject {
     property var usbStorageService: null
     property string distroIcon: ""
     property string quickshellDir: Quickshell.env("HOME") + "/.config/qs"
-    signal clearNotificationsRequested()
+    signal clearNotificationsRequested
     signal wallpaperRequested(string path)
     property var appService: null
     property var sysStats: null
@@ -60,143 +60,155 @@ QtObject {
 
     function updateCenterPopupWidth() {
         if (dashboardLoader.loaded && dashboardLoader.item && dashboardLoader.item.active) {
-            activeCenterPopupWidth = dashboardLoader.item.popupWidth || Tokens.panel.launcherWidth;
-            return;
+            activeCenterPopupWidth = dashboardLoader.item.popupWidth || Tokens.panel.launcherWidth
+            return
         }
         if (calendarLoader.loaded && calendarLoader.item && calendarLoader.item.active) {
-            activeCenterPopupWidth = calendarLoader.item.popupWidth || Tokens.panel.wide;
-            return;
+            activeCenterPopupWidth = calendarLoader.item.popupWidth || Tokens.panel.wide
+            return
         }
         if (clipboardLoader.loaded && clipboardLoader.item && clipboardLoader.item.active) {
-            activeCenterPopupWidth = clipboardLoader.item.popupWidth || Tokens.panel.wide;
-            return;
+            activeCenterPopupWidth = clipboardLoader.item.popupWidth || Tokens.panel.wide
+            return
         }
-        activeCenterPopupWidth = 0;
+        activeCenterPopupWidth = 0
     }
 
     function showNotification(notif) {
         if (statusBar && typeof statusBar.showNotification === "function") {
-            statusBar.showNotification(notif);
+            statusBar.showNotification(notif)
         }
     }
 
     function closeAllPopupsExcept(excludeLoader) {
-        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, settingsLoader, keybindsLoader, emojiLoader, mediaLoader, overviewLoader, usbStorageLoader];
+        var loaders = [dashboardLoader, notifsLoader, calendarLoader, wifiLoader, clipboardLoader, wallpaperSelectorLoader, powerMenuLoader, settingsLoader, keybindsLoader, emojiLoader, mediaLoader, overviewLoader, usbStorageLoader]
         for (var i = 0; i < loaders.length; i++) {
-            var l = loaders[i];
-            if (l !== excludeLoader && l.loaded && l.item) l.item.active = false;
+            var l = loaders[i]
+            if (l !== excludeLoader && l.loaded && l.item)
+                l.item.active = false
         }
         if (trayMenuPopup && trayMenuPopup !== excludeLoader && trayMenuPopup.active) {
-            trayMenuPopup.active = false;
+            trayMenuPopup.active = false
         }
-        updateCenterPopupWidth();
+        updateCenterPopupWidth()
     }
 
     function showTrayMenu(trayItem, centerX) {
-        closeAllPopupsExcept(trayMenuPopup);
-        trayMenuPopup.closeTimer.stop();
-        if (trayItem && trayItem.menu && trayItem.menu.menu) trayItem.menu.menu.updateLayout();
-        trayMenuPopup.activeTrayItem = trayItem;
-        trayMenuPopup.targetX = centerX;
-        trayMenuPopup.active = true;
+        closeAllPopupsExcept(trayMenuPopup)
+        trayMenuPopup.closeTimer.stop()
+        if (trayItem && trayItem.menu && trayItem.menu.menu)
+            trayItem.menu.menu.updateLayout()
+        trayMenuPopup.activeTrayItem = trayItem
+        trayMenuPopup.targetX = centerX
+        trayMenuPopup.active = true
     }
 
     function hideTrayMenu() {
-        trayMenuPopup.closeTimer.restart();
+        trayMenuPopup.closeTimer.restart()
     }
 
     function toggleOverview(mode) {
-        const targetMode = mode === "all" ? "all" : "current";
+        const targetMode = mode === "all" ? "all" : "current"
         if (!overviewLoader.loaded) {
-            closeAllPopupsExcept(overviewLoader);
-            overviewLoader.loaded = true;
+            closeAllPopupsExcept(overviewLoader)
+            overviewLoader.loaded = true
             Qt.callLater(() => {
                 if (overviewLoader.item) {
-                    overviewLoader.item.mode = targetMode;
-                    overviewLoader.item.active = true;
+                    overviewLoader.item.mode = targetMode
+                    overviewLoader.item.active = true
                 }
-                updateCenterPopupWidth();
-            });
-            return;
+                updateCenterPopupWidth()
+            })
+            return
         }
-        const item = overviewLoader.item;
-        if (!item) return;
+        const item = overviewLoader.item
+        if (!item)
+            return
         if (item.active && item.mode === targetMode) {
-            item.active = false;
+            item.active = false
         } else {
-            if (!item.active) closeAllPopupsExcept(overviewLoader);
-            item.mode = targetMode;
-            item.active = true;
+            if (!item.active)
+                closeAllPopupsExcept(overviewLoader)
+            item.mode = targetMode
+            item.active = true
         }
-        updateCenterPopupWidth();
+        updateCenterPopupWidth()
     }
 
     function toggleLoaderActive(loader, targetXVal) {
         if (!loader.loaded) {
-            closeAllPopupsExcept(loader);
-            loader.loaded = true;
+            closeAllPopupsExcept(loader)
+            loader.loaded = true
             Qt.callLater(() => {
                 if (loader.item) {
-                    if (targetXVal !== undefined && "targetX" in loader.item) loader.item.targetX = targetXVal;
-                    loader.item.active = true;
+                    if (targetXVal !== undefined && "targetX" in loader.item)
+                        loader.item.targetX = targetXVal
+                    loader.item.active = true
                 }
-                updateCenterPopupWidth();
-            });
+                updateCenterPopupWidth()
+            })
         } else if (loader.item) {
-            if (targetXVal !== undefined && "targetX" in loader.item) loader.item.targetX = targetXVal;
-            var nextState = !loader.item.active;
-            if (nextState) closeAllPopupsExcept(loader);
-            loader.item.active = nextState;
-            updateCenterPopupWidth();
+            if (targetXVal !== undefined && "targetX" in loader.item)
+                loader.item.targetX = targetXVal
+            var nextState = !loader.item.active
+            if (nextState)
+                closeAllPopupsExcept(loader)
+            loader.item.active = nextState
+            updateCenterPopupWidth()
         }
     }
 
     function stopLoaderTimerAndActivate(loader, targetXVal) {
-        closeAllPopupsExcept(loader);
+        closeAllPopupsExcept(loader)
         if (!loader.loaded) {
-            loader.loaded = true;
+            loader.loaded = true
             Qt.callLater(() => {
                 if (loader.item) {
-                    if (targetXVal !== undefined && "targetX" in loader.item) loader.item.targetX = targetXVal;
-                    loader.item.closeTimer?.stop?.();
-                    loader.item.active = true;
+                    if (targetXVal !== undefined && "targetX" in loader.item)
+                        loader.item.targetX = targetXVal
+                    loader.item.closeTimer?.stop?.()
+                    loader.item.active = true
                 }
-                updateCenterPopupWidth();
-            });
+                updateCenterPopupWidth()
+            })
         } else if (loader.item) {
-            if (targetXVal !== undefined && "targetX" in loader.item) loader.item.targetX = targetXVal;
-            loader.item.closeTimer?.stop?.();
-            loader.item.active = true;
-            updateCenterPopupWidth();
+            if (targetXVal !== undefined && "targetX" in loader.item)
+                loader.item.targetX = targetXVal
+            loader.item.closeTimer?.stop?.()
+            loader.item.active = true
+            updateCenterPopupWidth()
         }
     }
 
     function restartLoaderTimer(loader) {
         if (loader.loaded && loader.item && loader.item.closeTimer && typeof loader.item.closeTimer.restart === "function") {
-            loader.item.closeTimer.restart();
+            loader.item.closeTimer.restart()
         }
     }
 
     function openMicControls(targetXVal) {
-        stopLoaderTimerAndActivate(notifsLoader, targetXVal);
+        stopLoaderTimerAndActivate(notifsLoader, targetXVal)
         Qt.callLater(() => {
             if (notifsLoader.item) {
-                notifsLoader.item.micExpanded = true;
+                notifsLoader.item.micExpanded = true
             }
-        });
+        })
     }
 
     function setLoaderInactive(loader) {
         if (loader.loaded && loader.item) {
-            loader.item.active = false;
-            updateCenterPopupWidth();
+            loader.item.active = false
+            updateCenterPopupWidth()
         }
     }
 
     property list<QtObject> elements: [
         AutoUnloadLoader {
             id: mediaLoader
-            sourceComponent: MediaPopup { theme: popupManager.theme; mediaService: popupManager.mediaService }
+            sourceComponent: MediaPopup {
+                theme: popupManager.theme
+                mediaService: popupManager.mediaService
+            }
         },
         AutoUnloadLoader {
             id: notifsLoader
@@ -215,17 +227,32 @@ QtObject {
         },
         AutoUnloadLoader {
             id: calendarLoader
-            onItemInitialized: item => { item.activeChanged.connect(() => { popupManager.updateCenterPopupWidth(); }); }
-            sourceComponent: CalendarPopup { theme: popupManager.theme }
+            onItemInitialized: item => {
+                item.activeChanged.connect(() => {
+                    popupManager.updateCenterPopupWidth()
+                })
+            }
+            sourceComponent: CalendarPopup {
+                theme: popupManager.theme
+            }
         },
         AutoUnloadLoader {
             id: wifiLoader
-            sourceComponent: WifiPopup { theme: popupManager.theme }
+            sourceComponent: WifiPopup {
+                theme: popupManager.theme
+            }
         },
         AutoUnloadLoader {
             id: clipboardLoader
-            onItemInitialized: item => { item.activeChanged.connect(() => { popupManager.updateCenterPopupWidth(); }); }
-            sourceComponent: ClipboardManager { theme: popupManager.theme; clipService: popupManager.clipboardService }
+            onItemInitialized: item => {
+                item.activeChanged.connect(() => {
+                    popupManager.updateCenterPopupWidth()
+                })
+            }
+            sourceComponent: ClipboardManager {
+                theme: popupManager.theme
+                clipService: popupManager.clipboardService
+            }
         },
         AutoUnloadLoader {
             id: wallpaperSelectorLoader
@@ -238,7 +265,11 @@ QtObject {
         },
         AutoUnloadLoader {
             id: dashboardLoader
-            onItemInitialized: item => { item.activeChanged.connect(() => { popupManager.updateCenterPopupWidth(); }); }
+            onItemInitialized: item => {
+                item.activeChanged.connect(() => {
+                    popupManager.updateCenterPopupWidth()
+                })
+            }
             sourceComponent: AppLauncher {
                 theme: popupManager.theme
                 appService: popupManager.appService
@@ -279,7 +310,9 @@ QtObject {
         },
         AutoUnloadLoader {
             id: keybindsLoader
-            sourceComponent: KeybindsPopup { theme: popupManager.theme }
+            sourceComponent: KeybindsPopup {
+                theme: popupManager.theme
+            }
         },
         AutoUnloadLoader {
             id: emojiLoader
@@ -288,8 +321,12 @@ QtObject {
                 emojisPath: popupManager.quickshellDir + "/assets/emojis.json"
             }
         },
-        PowerService { id: powerService },
-        WindowService { id: windowServiceObj },
+        PowerService {
+            id: powerService
+        },
+        WindowService {
+            id: windowServiceObj
+        },
         AutoUnloadLoader {
             id: overviewLoader
             loaded: true
@@ -313,8 +350,17 @@ QtObject {
             theme: popupManager.theme
             onCopyRequested: text => Quickshell.execDetached(["wl-copy", "--", text])
         },
-        TrayMenuPopup { id: trayMenuPopup; theme: popupManager.theme },
-        ConfirmationModal { id: confirmationModal; theme: popupManager.theme },
-        OsdPopup { id: osdPopup; theme: popupManager.theme }
+        TrayMenuPopup {
+            id: trayMenuPopup
+            theme: popupManager.theme
+        },
+        ConfirmationModal {
+            id: confirmationModal
+            theme: popupManager.theme
+        },
+        OsdPopup {
+            id: osdPopup
+            theme: popupManager.theme
+        }
     ]
 }

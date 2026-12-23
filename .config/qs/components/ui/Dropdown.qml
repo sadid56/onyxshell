@@ -14,7 +14,7 @@ Item {
     property var theme: UiDefaults.theme
     property string placeholder: "Select..."
     property string accessibleName: placeholder
-    property var options: [] // [{ label: "60 Hz", value: "..." }]
+    property var options: [] 
     property var currentValue: null
     property bool expanded: false
     property int maxMenuHeight: Tokens.control.menuLimit
@@ -23,32 +23,29 @@ Item {
     signal selected(var value)
 
     readonly property var currentOption: {
-        const list = options || [];
+        const list = options || []
         for (let i = 0; i < list.length; i++) {
-            const opt = list[i];
-            if (opt && String(opt.value) === String(currentValue)) return opt;
+            const opt = list[i]
+            if (opt && String(opt.value) === String(currentValue))
+                return opt
         }
-        return null;
+        return null
     }
 
     readonly property string displayText: currentOption ? String(currentOption.label || "") : placeholder
 
     onEnabledChanged: {
-        if (!enabled) expanded = false;
+        if (!enabled)
+            expanded = false
     }
 
-    // Material 3 Trigger Pill
     Rectangle {
         id: triggerRect
         anchors.fill: parent
         radius: dropdownRoot.expanded ? Tokens.radius.md : height / 2
-        color: triggerArea.containsMouse
-            ? Qt.alpha(dropdownRoot.theme.getColor("surfaceVariant"), 0.92)
-            : Qt.alpha(dropdownRoot.theme.getColor("surfaceVariant"), 0.58)
+        color: triggerArea.containsMouse ? Qt.alpha(dropdownRoot.theme.getColor("surfaceVariant"), 0.92) : Qt.alpha(dropdownRoot.theme.getColor("surfaceVariant"), 0.58)
         border.width: dropdownRoot.expanded ? 1.5 : 1
-        border.color: dropdownRoot.expanded
-            ? dropdownRoot.theme.getColor("primary")
-            : Qt.alpha(dropdownRoot.theme.getColor("outlineVariant"), 0.45)
+        border.color: dropdownRoot.expanded ? dropdownRoot.theme.getColor("primary") : Qt.alpha(dropdownRoot.theme.getColor("outlineVariant"), 0.45)
 
         Keys.onEscapePressed: dropdownRoot.expanded = false
 
@@ -64,20 +61,21 @@ Item {
                 text: dropdownRoot.displayText
                 variant: "labelMedium"
                 font.bold: Boolean(dropdownRoot.currentOption)
-                color: dropdownRoot.currentOption
-                    ? dropdownRoot.theme.getColor("onSurface")
-                    : dropdownRoot.theme.getColor("onSurfaceVariant")
+                color: dropdownRoot.currentOption ? dropdownRoot.theme.getColor("onSurface") : dropdownRoot.theme.getColor("onSurfaceVariant")
                 elide: Text.ElideRight
             }
 
             Icon {
                 size: Tokens.icon.sm
                 icon: "actions/chevron-down.svg"
-                color: dropdownRoot.expanded
-                    ? dropdownRoot.theme.getColor("primary")
-                    : dropdownRoot.theme.getColor("onSurfaceVariant")
+                color: dropdownRoot.expanded ? dropdownRoot.theme.getColor("primary") : dropdownRoot.theme.getColor("onSurfaceVariant")
                 rotation: dropdownRoot.expanded ? 180 : 0
-                Behavior on rotation { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
+                Behavior on rotation {
+                    NumberAnimation {
+                        duration: Tokens.motion.fast
+                        easing.type: Tokens.motion.enter
+                    }
+                }
             }
         }
 
@@ -91,7 +89,6 @@ Item {
         }
     }
 
-    // Absolute Floating Material 3 Menu Panel
     Rectangle {
         id: menuPanel
         visible: dropdownRoot.expanded
@@ -131,10 +128,10 @@ Item {
                 readonly property bool isCurrent: modelData && String(modelData.value) === String(dropdownRoot.currentValue)
                 color: {
                     if (isCurrent)
-                        return dropdownRoot.theme.getColor("primary");
+                        return dropdownRoot.theme.getColor("primary")
                     if (optionArea.containsMouse)
-                        return Qt.alpha(dropdownRoot.theme.getColor("surfaceVariant"), 0.85);
-                    return "transparent";
+                        return Qt.alpha(dropdownRoot.theme.getColor("surfaceVariant"), 0.85)
+                    return "transparent"
                 }
 
                 RowLayout {
@@ -149,9 +146,7 @@ Item {
                         text: modelData ? String(modelData.label || "") : ""
                         variant: "labelMedium"
                         font.bold: optionItem.isCurrent
-                        color: optionItem.isCurrent
-                            ? dropdownRoot.theme.getColor("onPrimary")
-                            : dropdownRoot.theme.getColor("onSurface")
+                        color: optionItem.isCurrent ? dropdownRoot.theme.getColor("onPrimary") : dropdownRoot.theme.getColor("onSurface")
                         elide: Text.ElideRight
                     }
 
@@ -169,9 +164,9 @@ Item {
                     anchors.fill: parent
                     label: modelData ? String(modelData.label || "") : ""
                     onActivated: {
-                        dropdownRoot.expanded = false;
+                        dropdownRoot.expanded = false
                         if (modelData && !optionItem.isCurrent) {
-                            dropdownRoot.selected(modelData.value);
+                            dropdownRoot.selected(modelData.value)
                         }
                     }
                 }

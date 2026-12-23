@@ -35,8 +35,7 @@ LayerWindow {
     readonly property int fittedWidth: Math.max(1, Math.min(popupWidth, safeWidth - 2 * hyprGap))
     readonly property int fittedHeight: Math.max(1, Math.min(popupHeight, safeHeight - currentBarHeight - 2 * hyprGap))
     property bool isBottomBar: Tokens.preferences?.barPosition === "bottom"
-    readonly property int popupTopY: isBottomBar
-        ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - fittedHeight) : currentBarHeight + hyprGap
+    readonly property int popupTopY: isBottomBar ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - fittedHeight) : currentBarHeight + hyprGap
 
     property real contentRectX: targetX > 0 ? Math.max(hyprGap, Math.min(targetX - fittedWidth / 2, safeWidth - fittedWidth - hyprGap)) : ((safeWidth - fittedWidth) / 2)
     property real contentRectY: popupWindow.active ? popupTopY : (isBottomBar ? (popupTopY + 10) : (popupTopY - 10))
@@ -49,7 +48,7 @@ LayerWindow {
         running: false
         repeat: false
         onTriggered: {
-            popupWindow.active = false;
+            popupWindow.active = false
         }
     }
 
@@ -62,8 +61,8 @@ LayerWindow {
 
     onActiveChanged: {
         if (active) {
-            openGuard.running = true;
-            popupWindow.closeTimer.stop();
+            openGuard.running = true
+            popupWindow.closeTimer.stop()
         }
     }
 
@@ -91,12 +90,32 @@ LayerWindow {
 
         transform: Translate {
             y: popupWindow.active ? 0 : (popupWindow.isBottomBar ? 12 : -12)
-            Behavior on y { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+            Behavior on y {
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.emphasized
+                }
+            }
         }
 
-        Behavior on height { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
-        Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
-        Behavior on scale { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+        Behavior on height {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.emphasized
+            }
+        }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Tokens.motion.fast
+                easing.type: Tokens.motion.standard
+            }
+        }
+        Behavior on scale {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.emphasized
+            }
+        }
 
         opacity: popupWindow.active ? 1.0 : 0.0
         scale: popupWindow.active ? 1.0 : 0.95
@@ -115,7 +134,7 @@ LayerWindow {
             anchors.fill: parent
             hoverEnabled: true
             onEntered: {
-                popupWindow.closeTimer.stop();
+                popupWindow.closeTimer.stop()
             }
             onClicked: {}
         }

@@ -3,7 +3,7 @@
   "barHeight": 36,
   "cornerRadius": 20,
   "dndEnabled": false,
-  "mutedApps": ["antigravity-ide"],
+  "mutedApps": [""],
   "fontFamily": "Noto Sans",
   "fontMono": "JetBrainsMono Nerd Font",
   "fontSize": 12,

@@ -20,18 +20,21 @@ LayerWindow {
     property bool loaded: false
 
     readonly property var groupedShortcuts: {
-        var order = [];
-        var map = {};
+        var order = []
+        var map = {}
         for (var i = 0; i < shortcuts.length; i++) {
-            var entry = shortcuts[i];
-            var grp = entry.group || "General";
+            var entry = shortcuts[i]
+            var grp = entry.group || "General"
             if (!map[grp]) {
-                map[grp] = { group: grp, items: [] };
-                order.push(map[grp]);
+                map[grp] = {
+                    group: grp,
+                    items: []
+                }
+                order.push(map[grp])
             }
-            map[grp].items.push(entry);
+            map[grp].items.push(entry)
         }
-        return order;
+        return order
     }
 
     Process {
@@ -40,19 +43,21 @@ LayerWindow {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    var parsed = JSON.parse(text.trim());
-                    if (Array.isArray(parsed)) kbPopup.shortcuts = parsed;
+                    var parsed = JSON.parse(text.trim())
+                    if (Array.isArray(parsed))
+                        kbPopup.shortcuts = parsed
                 } catch (e) {}
-                kbPopup.loaded = true;
+                kbPopup.loaded = true
             }
         }
     }
 
     onActiveChanged: {
         if (active) {
-            if (!keybindsFetcher.running) keybindsFetcher.running = true;
-            listFlick.contentY = 0;
-            Qt.callLater(() => modalCard.forceActiveFocus());
+            if (!keybindsFetcher.running)
+                keybindsFetcher.running = true
+            listFlick.contentY = 0
+            Qt.callLater(() => modalCard.forceActiveFocus())
         }
     }
 
@@ -60,7 +65,12 @@ LayerWindow {
         anchors.fill: parent
         color: Qt.alpha(kbPopup.theme.getColor("shadow"), 0.35)
         opacity: kbPopup.active ? 1.0 : 0.0
-        Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.standard } }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.standard
+            }
+        }
 
         MouseArea {
             anchors.fill: parent
@@ -83,8 +93,18 @@ LayerWindow {
 
         opacity: kbPopup.active ? 1.0 : 0.0
         scale: kbPopup.active ? 1.0 : 0.95
-        Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.standard } }
-        Behavior on scale { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.standard
+            }
+        }
+        Behavior on scale {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.emphasized
+            }
+        }
 
         layer.enabled: kbPopup.visible
         layer.effect: MultiEffect {
@@ -94,7 +114,9 @@ LayerWindow {
             shadowVerticalOffset: Tokens.space.compact
         }
 
-        MouseArea { anchors.fill: parent }
+        MouseArea {
+            anchors.fill: parent
+        }
 
         ColumnLayout {
             anchors.fill: parent

@@ -9,7 +9,7 @@ Item {
 
     property var theme: UiDefaults.theme
     property var mediaService
-    signal mediaRequested()
+    signal mediaRequested
     property bool showDivider: false
     readonly property alias containsMouse: mainMouseArea.containsMouse
 
@@ -22,8 +22,18 @@ Item {
     opacity: hasMedia ? 1.0 : 0.0
     clip: true
 
-    Behavior on implicitWidth { NumberAnimation { duration: Tokens.motion.slow; easing.type: Tokens.motion.enter } }
-    Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.standard } }
+    Behavior on implicitWidth {
+        NumberAnimation {
+            duration: Tokens.motion.slow
+            easing.type: Tokens.motion.enter
+        }
+    }
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Tokens.motion.normal
+            easing.type: Tokens.motion.standard
+        }
+    }
 
     Layout.alignment: Qt.AlignVCenter
 
@@ -61,8 +71,16 @@ Item {
             opacity: mediaBarRoot.isPlaying ? 1.0 : 0.65
             Layout.alignment: Qt.AlignVCenter
 
-            Behavior on color { ColorAnimation { duration: Tokens.motion.normal } }
-            Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.normal
+                }
+            }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                }
+            }
         }
 
         UI.Typography {
@@ -71,20 +89,25 @@ Item {
             Layout.maximumWidth: Tokens.bar.mediaLimit
             Layout.alignment: Qt.AlignVCenter
             text: {
-                if (!mediaBarRoot.mediaService) return "";
-                var t = mediaBarRoot.mediaService.mediaTitle || "";
-                var a = mediaBarRoot.mediaService.mediaArtist || "";
+                if (!mediaBarRoot.mediaService)
+                    return ""
+                var t = mediaBarRoot.mediaService.mediaTitle || ""
+                var a = mediaBarRoot.mediaService.mediaArtist || ""
                 if (t === "No media playing" || t === "") {
-                    return mediaBarRoot.mediaService.isPlaying ? "Playing Media" : "";
+                    return mediaBarRoot.mediaService.isPlaying ? "Playing Media" : ""
                 }
-                return a ? (t + " • " + a) : t;
+                return a ? (t + " • " + a) : t
             }
             variant: "bodyMedium"
             font.bold: true
             colorRole: mediaBarRoot.isPlaying ? "onSurface" : "outline"
             opacity: mediaBarRoot.isPlaying ? 1.0 : 0.65
             elide: Text.ElideRight
-            Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal } }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                }
+            }
         }
     }
 }

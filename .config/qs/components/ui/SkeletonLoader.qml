@@ -24,8 +24,18 @@ Item {
     SequentialAnimation on opacity {
         loops: Animation.Infinite
         running: Tokens.animated && skeletonRoot.running && skeletonRoot.visible
-        NumberAnimation { from: 0.35; to: 0.85; duration: Tokens.motion.pulse; easing.type: Tokens.motion.oscillate }
-        NumberAnimation { from: 0.85; to: 0.35; duration: Tokens.motion.pulse; easing.type: Tokens.motion.oscillate }
+        NumberAnimation {
+            from: 0.35
+            to: 0.85
+            duration: Tokens.motion.pulse
+            easing.type: Tokens.motion.oscillate
+        }
+        NumberAnimation {
+            from: 0.85
+            to: 0.35
+            duration: Tokens.motion.pulse
+            easing.type: Tokens.motion.oscillate
+        }
     }
 
     Column {

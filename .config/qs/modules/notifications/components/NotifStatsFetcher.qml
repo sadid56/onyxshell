@@ -21,10 +21,13 @@ Item {
     property int brightness: 0
     property string uptime: ""
     readonly property string profile: {
-        if (PowerProfiles.profile === PowerProfile.Performance) return "performance";
-        if (PowerProfiles.profile === PowerProfile.PowerSaver) return "power-saver";
-        if (PowerProfiles.profile === PowerProfile.Balanced) return "balanced";
-        return "";
+        if (PowerProfiles.profile === PowerProfile.Performance)
+            return "performance"
+        if (PowerProfiles.profile === PowerProfile.PowerSaver)
+            return "power-saver"
+        if (PowerProfiles.profile === PowerProfile.Balanced)
+            return "balanced"
+        return ""
     }
     property bool nightLightEnabled: false
     property int nightLightValue: 50
@@ -35,17 +38,21 @@ Item {
     }
 
     function setVolume(value) {
-        if (!speaker) return;
-        if (value > 0) speaker.volume = Math.min(value, 150) / 100;
-        speaker.muted = value === 0;
+        if (!speaker)
+            return
+        if (value > 0)
+            speaker.volume = Math.min(value, 150) / 100
+        speaker.muted = value === 0
     }
 
     function setMic(value) {
-        if (mic) mic.volume = value / 100;
+        if (mic)
+            mic.volume = value / 100
     }
 
     function toggleMute(audio) {
-        if (audio) audio.muted = !audio.muted;
+        if (audio)
+            audio.muted = !audio.muted
     }
 
     FolderListModel {
@@ -71,16 +78,19 @@ Item {
     }
 
     function readBrightness() {
-        if (!maximum.loaded || !level.loaded || brightnessDelay.running || brightnessWriter.running) return;
-        const max = Number(maximum.text());
-        if (max > 0) brightness = Math.round(Number(level.text()) * 100 / max);
+        if (!maximum.loaded || !level.loaded || brightnessDelay.running || brightnessWriter.running)
+            return
+        const max = Number(maximum.text())
+        if (max > 0)
+            brightness = Math.round(Number(level.text()) * 100 / max)
     }
 
     function setBrightness(value) {
-        if (!device) return;
-        brightness = value;
-        brightnessRequested(value);
-        brightnessDelay.restart();
+        if (!device)
+            return
+        brightness = value
+        brightnessRequested(value)
+        brightnessDelay.restart()
     }
 
     Timer {
@@ -88,11 +98,11 @@ Item {
         interval: 50
         onTriggered: {
             if (brightnessWriter.running) {
-                restart();
-                return;
+                restart()
+                return
             }
-            brightnessWriter.command = ["brightnessctl", "-d", stats.device, "set", stats.brightness + "%"];
-            brightnessWriter.running = true;
+            brightnessWriter.command = ["brightnessctl", "-d", stats.device, "set", stats.brightness + "%"]
+            brightnessWriter.running = true
         }
     }
 
@@ -105,11 +115,10 @@ Item {
         id: uptimeFile
         path: "/proc/uptime"
         onLoaded: {
-            const minutes = Math.floor(parseFloat(text()) / 60);
-            const days = Math.floor(minutes / 1440);
-            const hours = Math.floor(minutes / 60) % 24;
-            stats.uptime = "Up " + (days ? days + "d " : "") +
-                (hours ? hours + "h " : "") + minutes % 60 + "m";
+            const minutes = Math.floor(parseFloat(text()) / 60)
+            const days = Math.floor(minutes / 1440)
+            const hours = Math.floor(minutes / 60) % 24
+            stats.uptime = "Up " + (days ? days + "d " : "") + (hours ? hours + "h " : "") + minutes % 60 + "m"
         }
     }
 
@@ -131,19 +140,19 @@ Item {
 
     function setProfile(name) {
         if (name === "performance" && PowerProfiles.hasPerformanceProfile) {
-            PowerProfiles.profile = PowerProfile.Performance;
+            PowerProfiles.profile = PowerProfile.Performance
         } else if (name === "power-saver") {
-            PowerProfiles.profile = PowerProfile.PowerSaver;
+            PowerProfiles.profile = PowerProfile.PowerSaver
         } else if (name === "balanced") {
-            PowerProfiles.profile = PowerProfile.Balanced;
+            PowerProfiles.profile = PowerProfile.Balanced
         }
     }
 
     function setNightLight(enabled, value) {
-        nightLightEnabled = enabled;
-        nightLightValue = Math.round(value);
-        nightLightRequested(nightLightValue, enabled);
-        nightDelay.restart();
+        nightLightEnabled = enabled
+        nightLightValue = Math.round(value)
+        nightLightRequested(nightLightValue, enabled)
+        nightDelay.restart()
     }
 
     Timer {
@@ -151,19 +160,19 @@ Item {
         interval: 60
         onTriggered: {
             if (nightWriter.running) {
-                restart();
-                return;
+                restart()
+                return
             }
-            nightWriter.command = [stats.nightScript, stats.nightLightEnabled ? "set" : "off",
-                                   String(stats.nightLightValue)];
-            nightWriter.running = true;
+            nightWriter.command = [stats.nightScript, stats.nightLightEnabled ? "set" : "off", String(stats.nightLightValue)]
+            nightWriter.running = true
         }
     }
 
     Process {
         id: nightWriter
         onExited: {
-            if (!nightDelay.running) nightReader.running = true;
+            if (!nightDelay.running)
+                nightReader.running = true
         }
     }
 
@@ -172,17 +181,19 @@ Item {
         command: [stats.nightScript, "read"]
         stdout: StdioCollector {
             onStreamFinished: {
-                if (nightDelay.running || nightWriter.running) return;
-                const value = text.trim();
-                stats.nightLightEnabled = /^\d+$/.test(value);
-                if (stats.nightLightEnabled) stats.nightLightValue = Number(value);
+                if (nightDelay.running || nightWriter.running)
+                    return
+                const value = text.trim()
+                stats.nightLightEnabled = /^\d+$/.test(value)
+                if (stats.nightLightEnabled)
+                    stats.nightLightValue = Number(value)
             }
         }
     }
 
     onActiveChanged: {
         if (active) {
-            nightReader.running = true;
+            nightReader.running = true
         }
     }
 }

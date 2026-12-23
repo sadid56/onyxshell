@@ -43,38 +43,39 @@ LayerWindow {
     }
 
     function showNotification(notif) {
-        if (!notif) return;
-        var uid = notif.id ? String(notif.id) : ("toast_" + Date.now() + "_" + Math.floor(Math.random() * 10000));
-        var app = (notif.appName || notif.applicationName || "Notification").trim();
-        var sum = (notif.summary || "Notification").trim();
-        var bdy = (notif.body || "").replace(/\n/g, " ").trim();
-        var ic = notif.appIcon || notif.icon || "";
-        var isEmoji = Boolean(notif.isEmoji);
-        var emojiChar = notif.emojiChar || "";
-        var isCritical = Boolean(notif.isCritical || notif.urgency === 2);
-        var role = notif.semanticRole || (isCritical ? "error" : "primary");
+        if (!notif)
+            return
+        var uid = notif.id ? String(notif.id) : ("toast_" + Date.now() + "_" + Math.floor(Math.random() * 10000))
+        var app = (notif.appName || notif.applicationName || "Notification").trim()
+        var sum = (notif.summary || "Notification").trim()
+        var bdy = (notif.body || "").replace(/\n/g, " ").trim()
+        var ic = notif.appIcon || notif.icon || ""
+        var isEmoji = Boolean(notif.isEmoji)
+        var emojiChar = notif.emojiChar || ""
+        var isCritical = Boolean(notif.isCritical || notif.urgency === 2)
+        var role = notif.semanticRole || (isCritical ? "error" : "primary")
 
-        var actionsList = [];
+        var actionsList = []
         if (notif.actions && notif.actions.length > 0) {
             for (var i = 0; i < notif.actions.length; i++) {
-                var a = notif.actions[i];
+                var a = notif.actions[i]
                 if (a && a.text && a.identifier !== "default") {
-                    actionsList.push(a);
+                    actionsList.push(a)
                 }
             }
         }
 
         if (toastModel.count >= 4) {
-            var oldestUid = toastModel.get(0).uid;
-            removeToast(oldestUid);
+            var oldestUid = toastModel.get(0).uid
+            removeToast(oldestUid)
         }
 
-        var map = Object.assign({}, toastObjects);
+        var map = Object.assign({}, toastObjects)
         map[uid] = {
             rawNotif: notif,
             actions: actionsList
-        };
-        toastObjects = map;
+        }
+        toastObjects = map
 
         toastModel.append({
             "uid": uid,
@@ -87,33 +88,33 @@ LayerWindow {
             "isCritical": isCritical,
             "semanticRole": role,
             "hasActions": actionsList.length > 0
-        });
+        })
     }
 
     function removeToast(uid) {
         for (var i = 0; i < toastModel.count; i++) {
             if (toastModel.get(i).uid === uid) {
-                toastModel.remove(i);
-                break;
+                toastModel.remove(i)
+                break
             }
         }
-        var map = Object.assign({}, toastObjects);
-        delete map[uid];
-        toastObjects = map;
+        var map = Object.assign({}, toastObjects)
+        delete map[uid]
+        toastObjects = map
     }
 
     function redirectToApp(uid) {
-        Activation.openNotification(ToplevelManager.toplevels.values, toastObjects[uid]?.rawNotif);
+        Activation.openNotification(ToplevelManager.toplevels.values, toastObjects[uid]?.rawNotif)
     }
 
     function resolveIcon(appIcon, appName, summary) {
-        var app = (appName || "").toLowerCase();
-        var sum = (summary || "").toLowerCase();
+        var app = (appName || "").toLowerCase()
+        var sum = (summary || "").toLowerCase()
 
         if (app.indexOf("hyprshot") !== -1 || app.indexOf("screenshot") !== -1 || sum.indexOf("screenshot") !== -1 || sum.indexOf("hyprshot") !== -1) {
-            return UiIcons.getIcon("actions/crop.svg");
+            return UiIcons.getIcon("actions/crop.svg")
         }
-        return UiIcons.getAppIcon(appIcon);
+        return UiIcons.getAppIcon(appIcon)
     }
 
     ColumnLayout {
@@ -144,9 +145,7 @@ LayerWindow {
                 readonly property bool itemIsCritical: isCritical
                 readonly property string itemRole: semanticRole
                 readonly property bool itemHasActions: hasActions
-                readonly property color accentColor: itemRole === "error"
-                    ? toastWindow.theme.getColor("error")
-                    : (itemRole === "tertiary" ? toastWindow.theme.getColor("tertiary") : toastWindow.theme.getColor("primary"))
+                readonly property color accentColor: itemRole === "error" ? toastWindow.theme.getColor("error") : (itemRole === "tertiary" ? toastWindow.theme.getColor("tertiary") : toastWindow.theme.getColor("primary"))
 
                 readonly property var extraData: toastWindow.toastObjects[itemUid] || null
                 readonly property var notifActions: (extraData && extraData.actions) ? extraData.actions : []
@@ -160,22 +159,52 @@ LayerWindow {
                 scale: 0.96
 
                 Component.onCompleted: {
-                    enterAnim.start();
+                    enterAnim.start()
                 }
 
                 ParallelAnimation {
                     id: enterAnim
-                    NumberAnimation { target: cardTranslate; property: "x"; to: 0; duration: Tokens.motion.slow; easing.type: Tokens.motion.emphasized }
-                    NumberAnimation { target: toastCardRoot; property: "scale"; to: 1.0; duration: Tokens.motion.slow; easing.type: Tokens.motion.emphasized }
+                    NumberAnimation {
+                        target: cardTranslate
+                        property: "x"
+                        to: 0
+                        duration: Tokens.motion.slow
+                        easing.type: Tokens.motion.emphasized
+                    }
+                    NumberAnimation {
+                        target: toastCardRoot
+                        property: "scale"
+                        to: 1.0
+                        duration: Tokens.motion.slow
+                        easing.type: Tokens.motion.emphasized
+                    }
                 }
 
                 ParallelAnimation {
                     id: exitAnim
-                    NumberAnimation { target: cardTranslate; property: "x"; to: 80; duration: Tokens.motion.normal; easing.type: Tokens.motion.exitQuint }
-                    NumberAnimation { target: toastCardRoot; property: "opacity"; to: 0.0; duration: Tokens.motion.fast; easing.type: Tokens.motion.leave }
-                    NumberAnimation { target: toastCardRoot; property: "scale"; to: 0.94; duration: Tokens.motion.normal; easing.type: Tokens.motion.exitQuint }
+                    NumberAnimation {
+                        target: cardTranslate
+                        property: "x"
+                        to: 80
+                        duration: Tokens.motion.normal
+                        easing.type: Tokens.motion.exitQuint
+                    }
+                    NumberAnimation {
+                        target: toastCardRoot
+                        property: "opacity"
+                        to: 0.0
+                        duration: Tokens.motion.fast
+                        easing.type: Tokens.motion.leave
+                    }
+                    NumberAnimation {
+                        target: toastCardRoot
+                        property: "scale"
+                        to: 0.94
+                        duration: Tokens.motion.normal
+                        easing.type: Tokens.motion.exitQuint
+                    }
                     onStopped: {
-                        toastWindow.removeToast(itemUid);
+                        toastWindow.removeToast(itemUid)
                     }
                 }
 
@@ -185,7 +214,8 @@ LayerWindow {
                     running: true
                     repeat: false
                     onTriggered: {
-                        if (!exitAnim.running) exitAnim.start();
+                        if (!exitAnim.running)
+                            exitAnim.start()
                     }
                 }
 
@@ -196,16 +226,16 @@ LayerWindow {
                     anchors.right: parent.right
                     implicitHeight: contentCol.implicitHeight + Tokens.space.xxl
                     radius: Tokens.radius.panel
-                    color: itemRole === "error"
-                        ? toastWindow.theme.getColor("errorContainer")
-                        : toastWindow.theme.getColor("surface")
+                    color: itemRole === "error" ? toastWindow.theme.getColor("errorContainer") : toastWindow.theme.getColor("surface")
                     border.width: itemIsCritical ? 2 : 1
-                    border.color: itemIsCritical
-                        ? Qt.alpha(toastCardRoot.accentColor, 0.9)
-                        : Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.55)
+                    border.color: itemIsCritical ? Qt.alpha(toastCardRoot.accentColor, 0.9) : Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.55)
                     clip: true
 
-                    Behavior on border.color { ColorAnimation { duration: Tokens.motion.fast } }
+                    Behavior on border.color {
+                        ColorAnimation {
+                            duration: Tokens.motion.fast
+                        }
+                    }
 
                     layer.enabled: Tokens.shadowsEnabled
                     layer.effect: MultiEffect {
@@ -222,18 +252,19 @@ LayerWindow {
                         cursorShape: Qt.PointingHandCursor
 
                         onEntered: {
-                            autoDismissTimer.stop();
+                            autoDismissTimer.stop()
                         }
 
                         onExited: {
                             if (!exitAnim.running) {
-                                autoDismissTimer.restart();
+                                autoDismissTimer.restart()
                             }
                         }
 
                         onClicked: {
-                            toastWindow.redirectToApp(itemUid);
-                            if (!exitAnim.running) exitAnim.start();
+                            toastWindow.redirectToApp(itemUid)
+                            if (!exitAnim.running)
+                                exitAnim.start()
                         }
                     }
 
@@ -256,9 +287,7 @@ LayerWindow {
                                 width: Tokens.control.compact
                                 height: Tokens.control.compact
                                 radius: height / 2
-                                color: itemRole === "error"
-                                    ? Qt.alpha(toastWindow.theme.getColor("error"), 0.28)
-                                    : Qt.alpha(toastWindow.theme.getColor("primaryContainer"), 0.45)
+                                color: itemRole === "error" ? Qt.alpha(toastWindow.theme.getColor("error"), 0.28) : Qt.alpha(toastWindow.theme.getColor("primaryContainer"), 0.45)
                                 Layout.alignment: Qt.AlignVCenter
                                 clip: true
 
@@ -306,23 +335,24 @@ LayerWindow {
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: height / 2
-                                    color: closeBtn.containsMouse
-                                        ? Qt.alpha(toastWindow.theme.getColor("onSurface"), 0.12)
-                                        : "transparent"
-                                    Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+                                    color: closeBtn.containsMouse ? Qt.alpha(toastWindow.theme.getColor("onSurface"), 0.12) : "transparent"
+                                    Behavior on color {
+                                        ColorAnimation {
+                                            duration: Tokens.motion.instant
+                                        }
+                                    }
 
                                     UI.Icon {
                                         anchors.centerIn: parent
                                         size: Tokens.icon.tiny
                                         icon: "actions/dismiss.svg"
-                                        color: closeBtn.containsMouse
-                                            ? toastWindow.theme.getColor("primary")
-                                            : toastWindow.theme.getColor("onSurfaceVariant")
+                                        color: closeBtn.containsMouse ? toastWindow.theme.getColor("primary") : toastWindow.theme.getColor("onSurfaceVariant")
                                     }
                                 }
 
                                 onClicked: {
-                                    if (!exitAnim.running) exitAnim.start();
+                                    if (!exitAnim.running)
+                                        exitAnim.start()
                                 }
                             }
                         }
@@ -362,13 +392,15 @@ LayerWindow {
                                     implicitHeight: Tokens.control.compact
                                     implicitWidth: actionText.implicitWidth + Tokens.space.xl
                                     radius: Tokens.radius.sm
-                                    color: actionMouse.containsMouse
-                                        ? Qt.alpha(toastWindow.theme.getColor("primary"), 0.25)
-                                        : Qt.alpha(toastWindow.theme.getColor("surfaceVariant"), 0.65)
+                                    color: actionMouse.containsMouse ? Qt.alpha(toastWindow.theme.getColor("primary"), 0.25) : Qt.alpha(toastWindow.theme.getColor("surfaceVariant"), 0.65)
                                     border.width: Tokens.space.hairline
                                     border.color: Qt.alpha(toastWindow.theme.getColor("outlineVariant"), 0.25)
 
-                                    Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+                                    Behavior on color {
+                                        ColorAnimation {
+                                            duration: Tokens.motion.instant
+                                        }
+                                    }
 
                                     UI.Typography {
                                         id: actionText
@@ -376,9 +408,7 @@ LayerWindow {
                                         text: modelData.text || "Action"
                                         font.pixelSize: Tokens.typeScale.labelMedium
                                         font.weight: Font.Medium
-                                        color: actionMouse.containsMouse
-                                            ? toastWindow.theme.getColor("primary")
-                                            : toastWindow.theme.getColor("onSurface")
+                                        color: actionMouse.containsMouse ? toastWindow.theme.getColor("primary") : toastWindow.theme.getColor("onSurface")
                                     }
 
                                     MouseArea {
@@ -388,9 +418,10 @@ LayerWindow {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: {
                                             try {
-                                                modelData.invoke();
-                                            } catch(e) {}
-                                            if (!exitAnim.running) exitAnim.start();
+                                                modelData.invoke()
+                                            } catch (e) {}
+                                            if (!exitAnim.running)
+                                                exitAnim.start()
                                         }
                                     }
                                 }

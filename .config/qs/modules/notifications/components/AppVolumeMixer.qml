@@ -19,20 +19,22 @@ Item {
     property bool expanded: false
 
     readonly property var appGroups: {
-        if (!expanded || !Pipewire.ready || !Pipewire.nodes) return [];
-        return PrivacyLogic.groupPlaybackStreams(Pipewire.nodes.values);
+        if (!expanded || !Pipewire.ready || !Pipewire.nodes)
+            return []
+        return PrivacyLogic.groupPlaybackStreams(Pipewire.nodes.values)
     }
 
     readonly property var trackedNodes: {
-        if (!expanded) return [];
-        var nodes = [];
+        if (!expanded)
+            return []
+        var nodes = []
         for (var i = 0; i < appGroups.length; i++) {
-            var grp = appGroups[i].nodes;
+            var grp = appGroups[i].nodes
             for (var j = 0; j < grp.length; j++) {
-                nodes.push(grp[j]);
+                nodes.push(grp[j])
             }
         }
-        return nodes;
+        return nodes
     }
 
     PwObjectTracker {
@@ -40,55 +42,71 @@ Item {
     }
 
     function groupVolumePercent(nodes) {
-        if (!nodes || nodes.length === 0) return 0;
-        var sum = 0;
-        var count = 0;
+        if (!nodes || nodes.length === 0)
+            return 0
+        var sum = 0
+        var count = 0
         for (var i = 0; i < nodes.length; i++) {
-            var a = nodes[i] && nodes[i].ready ? nodes[i].audio : null;
+            var a = nodes[i] && nodes[i].ready ? nodes[i].audio : null
             if (a) {
-                sum += a.muted ? 0 : Math.round(a.volume * 100);
-                count++;
+                sum += a.muted ? 0 : Math.round(a.volume * 100)
+                count++
             }
         }
-        return count > 0 ? Math.min(150, Math.round(sum / count)) : 0;
+        return count > 0 ? Math.min(150, Math.round(sum / count)) : 0
     }
 
     function isGroupMuted(nodes) {
-        if (!nodes || nodes.length === 0) return false;
-        var anyReady = false;
+        if (!nodes || nodes.length === 0)
+            return false
+        var anyReady = false
         for (var i = 0; i < nodes.length; i++) {
-            var a = nodes[i] && nodes[i].ready ? nodes[i].audio : null;
+            var a = nodes[i] && nodes[i].ready ? nodes[i].audio : null
             if (a) {
-                anyReady = true;
-                if (!a.muted) return false;
+                anyReady = true
+                if (!a.muted)
+                    return false
             }
         }
-        return anyReady;
+        return anyReady
     }
 
     function setGroupVolume(nodes, percent) {
-        if (!nodes) return;
-        var clamped = Math.max(0, Math.min(150, percent)) / 100.0;
+        if (!nodes)
+            return
+        var clamped = Math.max(0, Math.min(150, percent)) / 100.0
         for (var i = 0; i < nodes.length; i++) {
-            var a = nodes[i] && nodes[i].ready ? nodes[i].audio : null;
+            var a = nodes[i] && nodes[i].ready ? nodes[i].audio : null
             if (a) {
-                if (percent > 0) a.volume = clamped;
-                a.muted = percent === 0;
+                if (percent > 0)
+                    a.volume = clamped
+                a.muted = percent === 0
             }
         }
     }
 
     function toggleGroupMute(nodes) {
-        if (!nodes) return;
-        var nextMuted = !isGroupMuted(nodes);
+        if (!nodes)
+            return
+        var nextMuted = !isGroupMuted(nodes)
         for (var i = 0; i < nodes.length; i++) {
-            var a = nodes[i] && nodes[i].ready ? nodes[i].audio : null;
-            if (a) a.muted = nextMuted;
+            var a = nodes[i] && nodes[i].ready ? nodes[i].audio : null
+            if (a)
+                a.muted = nextMuted
         }
     }
 
-    Behavior on implicitHeight { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
-    Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast } }
+    Behavior on implicitHeight {
+        NumberAnimation {
+            duration: Tokens.motion.normal
+            easing.type: Tokens.motion.enter
+        }
+    }
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Tokens.motion.fast
+        }
+    }
 
     Rectangle {
         id: cardWrapper
@@ -150,9 +168,7 @@ Item {
                             UI.Typography {
                                 Layout.fillWidth: true
                                 theme: mixerRoot.theme
-                                text: modelData.nodes.length > 1
-                                    ? (modelData.appName + " (" + modelData.nodes.length + ")")
-                                    : modelData.appName
+                                text: modelData.nodes.length > 1 ? (modelData.appName + " (" + modelData.nodes.length + ")") : modelData.appName
                                 variant: "labelMedium"
                                 colorRole: "onSurface"
                                 elide: Text.ElideRight

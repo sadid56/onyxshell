@@ -1,7 +1,6 @@
 import QtQuick
 import "../../design"
 
-// The containing row owns input and accessibility.
 Rectangle {
     id: track
     property var theme: UiDefaults.theme
@@ -13,7 +12,11 @@ Rectangle {
     color: checked ? theme.getColor("primary") : "transparent"
     border.width: checked ? 0 : Tokens.control.switchBorder
     border.color: Qt.alpha(theme.getColor("outline"), 0.75)
-    Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+    Behavior on color {
+        ColorAnimation {
+            duration: Tokens.motion.fast
+        }
+    }
 
     Rectangle {
         width: track.checked ? Tokens.control.switchOn : Tokens.control.switchOff
@@ -23,8 +26,23 @@ Rectangle {
         readonly property real inset: (parent.height - height) / 2
         x: track.checked ? parent.width - width - inset : inset
         color: track.theme.getColor(track.checked ? "onPrimary" : "outline")
-        Behavior on x { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
-        Behavior on width { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
-        Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+        
+        Behavior on x {
+            NumberAnimation {
+                duration: Tokens.motion.fast
+                easing.type: Tokens.motion.enter
+            }
+        }
+        Behavior on width {
+            NumberAnimation {
+                duration: Tokens.motion.fast
+                easing.type: Tokens.motion.enter
+            }
+        }
+        Behavior on color {
+            ColorAnimation {
+                duration: Tokens.motion.fast
+            }
+        }
     }
 }

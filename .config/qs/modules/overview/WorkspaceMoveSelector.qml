@@ -12,8 +12,8 @@ Item {
     required property int currentWorkspace
     required property bool expanded
     required property real maxExpandedWidth
-    signal expandRequested()
-    signal collapseRequested()
+    signal expandRequested
+    signal collapseRequested
     signal workspaceSelected(int workspaceId)
 
     readonly property bool narrow: maxExpandedWidth < Tokens.overview.narrowAt
@@ -31,13 +31,14 @@ Item {
         repeat: false
         onTriggered: {
             if (!triggerMouse.containsMouse && !pillHover.hovered) {
-                selectorRoot.collapseRequested();
+                selectorRoot.collapseRequested()
             }
         }
     }
 
     onExpandedChanged: {
-        if (expanded) collapseDelay.stop();
+        if (expanded)
+            collapseDelay.stop()
     }
 
     Rectangle {
@@ -46,10 +47,10 @@ Item {
         radius: height / 2
         color: {
             if (triggerMouse.pressed)
-                return selectorRoot.theme.getColor("primaryContainer");
+                return selectorRoot.theme.getColor("primaryContainer")
             if (triggerMouse.containsMouse || selectorRoot.expanded)
-                return selectorRoot.theme.getColor("surfaceVariant");
-            return "transparent";
+                return selectorRoot.theme.getColor("surfaceVariant")
+            return "transparent"
         }
         border.width: triggerMouse.activeFocus ? Tokens.focusWidth : 0
         border.color: selectorRoot.theme.getColor("primary")
@@ -58,9 +59,7 @@ Item {
             anchors.centerIn: parent
             size: Tokens.icon.sm
             icon: "system/layout.svg"
-            color: (triggerMouse.containsMouse || selectorRoot.expanded)
-                ? selectorRoot.theme.getColor("primary")
-                : selectorRoot.theme.getColor("onSurfaceVariant")
+            color: (triggerMouse.containsMouse || selectorRoot.expanded) ? selectorRoot.theme.getColor("primary") : selectorRoot.theme.getColor("onSurfaceVariant")
         }
 
         MouseArea {
@@ -74,27 +73,32 @@ Item {
             Accessible.onPressAction: selectorRoot.expanded ? selectorRoot.collapseRequested() : selectorRoot.expandRequested()
 
             onEntered: {
-                collapseDelay.stop();
-                selectorRoot.expandRequested();
+                collapseDelay.stop()
+                selectorRoot.expandRequested()
             }
             onExited: {
-                if (selectorRoot.expanded) collapseDelay.restart();
+                if (selectorRoot.expanded)
+                    collapseDelay.restart()
             }
             onClicked: mouse => {
-                mouse.accepted = true;
-                if (selectorRoot.expanded) selectorRoot.collapseRequested();
-                else selectorRoot.expandRequested();
+                mouse.accepted = true
+                if (selectorRoot.expanded)
+                    selectorRoot.collapseRequested()
+                else
+                    selectorRoot.expandRequested()
             }
             Keys.onPressed: event => {
                 if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
-                    event.accepted = true;
-                    if (selectorRoot.expanded) selectorRoot.collapseRequested();
-                    else selectorRoot.expandRequested();
+                    event.accepted = true
+                    if (selectorRoot.expanded)
+                        selectorRoot.collapseRequested()
+                    else
+                        selectorRoot.expandRequested()
                 } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9 && selectorRoot.expanded) {
-                    const ws = event.key - Qt.Key_0;
+                    const ws = event.key - Qt.Key_0
                     if (ws !== selectorRoot.currentWorkspace) {
-                        event.accepted = true;
-                        selectorRoot.workspaceSelected(ws);
+                        event.accepted = true
+                        selectorRoot.workspaceSelected(ws)
                     }
                 }
             }
@@ -124,14 +128,26 @@ Item {
             shadowVerticalOffset: Tokens.space.xs
         }
 
-        Behavior on width { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
-        Behavior on height { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
+        Behavior on width {
+            NumberAnimation {
+                duration: Tokens.motion.fast
+                easing.type: Tokens.motion.enter
+            }
+        }
+        Behavior on height {
+            NumberAnimation {
+                duration: Tokens.motion.fast
+                easing.type: Tokens.motion.enter
+            }
+        }
 
         HoverHandler {
             id: pillHover
             onHoveredChanged: {
-                if (hovered) collapseDelay.stop();
-                else if (selectorRoot.expanded) collapseDelay.restart();
+                if (hovered)
+                    collapseDelay.stop()
+                else if (selectorRoot.expanded)
+                    collapseDelay.restart()
             }
         }
 
@@ -158,10 +174,10 @@ Item {
                     radius: width / 2
                     color: {
                         if (isCurrent || wsMouse.pressed)
-                            return selectorRoot.theme.getColor("primary");
+                            return selectorRoot.theme.getColor("primary")
                         if (wsMouse.containsMouse)
-                            return selectorRoot.theme.getColor("primaryContainer");
-                        return selectorRoot.theme.getColor("surfaceVariant");
+                            return selectorRoot.theme.getColor("primaryContainer")
+                        return selectorRoot.theme.getColor("surfaceVariant")
                     }
                     border.width: wsMouse.activeFocus ? Tokens.focusWidth : 0
                     border.color: selectorRoot.theme.getColor("primary")
@@ -174,10 +190,10 @@ Item {
                         text: String(wsChip.wsNum)
                         color: {
                             if (wsChip.isCurrent || wsMouse.pressed)
-                                return selectorRoot.theme.getColor("onPrimary");
+                                return selectorRoot.theme.getColor("onPrimary")
                             if (wsMouse.containsMouse)
-                                return selectorRoot.theme.getColor("onPrimaryContainer");
-                            return selectorRoot.theme.getColor("onSurface");
+                                return selectorRoot.theme.getColor("onPrimaryContainer")
+                            return selectorRoot.theme.getColor("onSurface")
                         }
                     }
 
@@ -190,16 +206,17 @@ Item {
                         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                         Accessible.role: Accessible.Button
                         Accessible.name: "Move to workspace " + wsChip.wsNum
-                        Accessible.onPressAction: if (enabled) selectorRoot.workspaceSelected(wsChip.wsNum)
+                        Accessible.onPressAction: if (enabled)
+                            selectorRoot.workspaceSelected(wsChip.wsNum)
 
                         onClicked: mouse => {
-                            mouse.accepted = true;
-                            selectorRoot.workspaceSelected(wsChip.wsNum);
+                            mouse.accepted = true
+                            selectorRoot.workspaceSelected(wsChip.wsNum)
                         }
                         Keys.onPressed: event => {
                             if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) && enabled) {
-                                event.accepted = true;
-                                selectorRoot.workspaceSelected(wsChip.wsNum);
+                                event.accepted = true
+                                selectorRoot.workspaceSelected(wsChip.wsNum)
                             }
                         }
                     }

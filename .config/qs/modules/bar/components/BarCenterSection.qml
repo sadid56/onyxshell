@@ -16,9 +16,22 @@ Item {
         color: barWindow.chipColor(barWindow.calendarActive, clockTextItem.containsMouse)
         border.width: (barWindow && barWindow.calendarActive) ? 1 : 0
         border.color: Qt.alpha(barWindow.theme.getColor("outlineVariant"), 0.5)
-        Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
-        Behavior on border.width { NumberAnimation { duration: Tokens.motion.fast } }
-        Behavior on width { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+        Behavior on color {
+            ColorAnimation {
+                duration: Tokens.motion.fast
+            }
+        }
+        Behavior on border.width {
+            NumberAnimation {
+                duration: Tokens.motion.fast
+            }
+        }
+        Behavior on width {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.emphasized
+            }
+        }
     }
 
     Clock {

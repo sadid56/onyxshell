@@ -21,17 +21,23 @@ Item {
     readonly property bool isFailed: wifiWindow ? (wifiWindow.failedSsid === delegateWrapper.netInfo.ssid) : false
 
     readonly property string statusText: {
-        if (isConnecting) return "Connecting...";
-        if (isFailed) return "Failed";
-        if (delegateWrapper.netInfo.active) return "Connected";
-        if (delegateWrapper.netInfo.saved) return "Saved";
-        return "";
+        if (isConnecting)
+            return "Connecting..."
+        if (isFailed)
+            return "Failed"
+        if (delegateWrapper.netInfo.active)
+            return "Connected"
+        if (delegateWrapper.netInfo.saved)
+            return "Saved"
+        return ""
     }
 
     readonly property color statusColor: {
-        if (isFailed) return delegateWrapper.theme.getColor("error");
-        if (isConnecting || delegateWrapper.netInfo.active || delegateWrapper.netInfo.saved) return delegateWrapper.theme.getColor("primary");
-        return delegateWrapper.theme.getColor("outline");
+        if (isFailed)
+            return delegateWrapper.theme.getColor("error")
+        if (isConnecting || delegateWrapper.netInfo.active || delegateWrapper.netInfo.saved)
+            return delegateWrapper.theme.getColor("primary")
+        return delegateWrapper.theme.getColor("outline")
     }
 
     signal itemClicked(var info)
@@ -50,21 +56,22 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: (delegateWrapper.netInfo.active || delegateWrapper.isConnecting) ? Qt.ArrowCursor : Qt.PointingHandCursor
+
         z: 3
         onEntered: {
             if (parentListView) {
-                parentListView.currentIndex = index;
-                parentListView.hoverItem(index, delegateWrapper.y, delegateWrapper.height);
+                parentListView.currentIndex = index
+                parentListView.hoverItem(index, delegateWrapper.y, delegateWrapper.height)
             }
         }
         onExited: {
             if (parentListView) {
-                parentListView.unhoverItem(index);
+                parentListView.unhoverItem(index)
             }
         }
         onActivated: {
             if (!delegateWrapper.isConnecting) {
-                delegateWrapper.itemClicked(delegateWrapper.netInfo);
+                delegateWrapper.itemClicked(delegateWrapper.netInfo)
             }
         }
     }
@@ -82,10 +89,10 @@ Item {
             radius: height / 2
             color: {
                 if (delegateWrapper.netInfo.active || delegateWrapper.isConnecting)
-                    return Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.20);
+                    return Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.20)
                 if (delegateWrapper.isFailed)
-                    return Qt.alpha(delegateWrapper.theme.getColor("error"), 0.20);
-                return Qt.alpha(delegateWrapper.theme.getColor("surfaceVariant"), 0.60);
+                    return Qt.alpha(delegateWrapper.theme.getColor("error"), 0.20)
+                return Qt.alpha(delegateWrapper.theme.getColor("surfaceVariant"), 0.60)
             }
             Layout.alignment: Qt.AlignVCenter
 
@@ -107,13 +114,15 @@ Item {
             text: delegateWrapper.netInfo.ssid
             variant: "bodyMedium"
             font.bold: delegateWrapper.netInfo.active || delegateWrapper.netInfo.saved || delegateWrapper.isConnecting
-            color: (delegateWrapper.netInfo.active || delegateWrapper.isConnecting)
-                ? delegateWrapper.theme.getColor("primary")
-                : delegateWrapper.theme.getColor("onSurface")
+            color: (delegateWrapper.netInfo.active || delegateWrapper.isConnecting) ? delegateWrapper.theme.getColor("primary") : delegateWrapper.theme.getColor("onSurface")
             Layout.fillWidth: true
             elide: Text.ElideRight
             Layout.alignment: Qt.AlignVCenter
-            Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.instant
+                }
+            }
         }
 
         RowLayout {
@@ -161,7 +170,11 @@ Item {
                 color: delegateWrapper.statusColor
                 visible: delegateWrapper.statusText !== ""
                 Layout.alignment: Qt.AlignVCenter
-                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.instant
+                    }
+                }
             }
 
             IconImage {

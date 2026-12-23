@@ -6,37 +6,41 @@ import "../core"
 QtObject {
     id: root
 
-    property Paths paths: Paths {}
     property list<string> entries: []
     property var imagePreviews: ({})
     property var pinnedEntries: []
 
     function isPinned(entryText) {
-        if (!entryText) return false;
-        const content = entryId(entryText);
-        return root.pinnedEntries.indexOf(content) !== -1;
+        if (!entryText)
+            return false
+        const content = entryId(entryText)
+        return root.pinnedEntries.indexOf(content) !== -1
     }
 
     function togglePin(entryText) {
-        if (!entryText) return;
-        const content = entryId(entryText);
-        var arr = root.pinnedEntries.slice();
-        var idx = arr.indexOf(content);
+        if (!entryText)
+            return
+        const content = entryId(entryText)
+        var arr = root.pinnedEntries.slice()
+        var idx = arr.indexOf(content)
         if (idx !== -1) {
-            arr.splice(idx, 1);
+            arr.splice(idx, 1)
         } else {
-            arr.push(content);
+            arr.push(content)
         }
-        root.pinnedEntries = arr;
-        savePinned();
+        root.pinnedEntries = arr
+        savePinned()
     }
 
-    readonly property string cacheDir: (paths && paths.cacheDir) ? paths.cacheDir : ((Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/qs")
+    readonly property string cacheDir: shellConfig.cacheDir
+    readonly property string clipboardScript: shellConfig.getScript("clipboard.py")
     readonly property string pinnedFilePath: cacheDir + "/pinned_clips.json"
 
     function savePinned() {
-        var jsonStr = JSON.stringify({ ids: root.pinnedEntries });
-        pinnedFile.setText(jsonStr);
+        var jsonStr = JSON.stringify({
+            ids: root.pinnedEntries
+        })
+        pinnedFile.setText(jsonStr)
     }
 
     property var pinnedFile: FileView {
@@ -50,95 +54,99 @@ QtObject {
     }
 
     function loadPins() {
-        const text = pinnedFile.text();
-        if (!text) return;
+        const text = pinnedFile.text()
+        if (!text)
+            return
         try {
-            const data = JSON.parse(text);
+            const data = JSON.parse(text)
             if (Array.isArray(data)) {
-                if (!entries.length) return;
-                pinnedEntries = entries.filter(line => data.includes(line.slice(line.indexOf("\t") + 1)))
-                                       .map(line => entryId(line));
-                savePinned();
+                if (!entries.length)
+                    return
+                pinnedEntries = entries.filter(line => data.includes(line.slice(line.indexOf("\t") + 1))).map(line => entryId(line))
+                savePinned()
             } else if (Array.isArray(data.ids)) {
-                pinnedEntries = data.ids.filter(id => /^\d+$/.test(id));
+                pinnedEntries = data.ids.filter(id => /^\d+$/.test(id))
             }
         } catch (error) {
-            console.error("Invalid clipboard pins", error);
+            console.error("Invalid clipboard pins", error)
         }
     }
 
     function refresh() {
         if (readProc.running) {
-            refreshTimer.restart();
-            return;
+            refreshTimer.restart()
+            return
         }
-        readProc.running = true;
+        readProc.running = true
     }
 
     function entryId(entry) {
-        return entry.split("\t", 1)[0];
+        return entry.split("\t", 1)[0]
     }
 
     function copyEntry(entry) {
-        Quickshell.execDetached([paths.clipboard, "copy", entryId(entry)]);
+        Quickshell.execDetached([clipboardScript, "copy", entryId(entry)])
     }
 
     function deleteEntry(entry) {
         if (isPinned(entry)) {
-            togglePin(entry);
+            togglePin(entry)
         }
-        var arr = root.entries.slice();
-        var idx = arr.indexOf(entry);
+        var arr = root.entries.slice()
+        var idx = arr.indexOf(entry)
         if (idx !== -1) {
-            arr.splice(idx, 1);
-            root.entries = arr;
+            arr.splice(idx, 1)
+            root.entries = arr
         }
-        Quickshell.execDetached([paths.clipboard, "delete", entryId(entry)]);
-        refreshTimer.restart();
+        Quickshell.execDetached([clipboardScript, "delete", entryId(entry)])
+        refreshTimer.restart()
     }
 
     function wipe() {
-        if (!wipeProcess.running) wipeProcess.running = true;
+        if (!wipeProcess.running)
+            wipeProcess.running = true
     }
 
     property var wipeProcess: Process {
         id: wipeProcess
-        command: [root.paths.clipboard, "wipe"]
+        command: [root.clipboardScript, "wipe"]
         onExited: code => {
             if (code === 0) {
-                root.entries = [];
-                root.imagePreviews = ({});
-                root.pinnedEntries = [];
-                root.savePinned();
+                root.entries = []
+                root.imagePreviews = ({})
+                root.pinnedEntries = []
+                root.savePinned()
             } else {
-                console.error("Clipboard wipe failed", code);
+                console.error("Clipboard wipe failed", code)
             }
-            refreshTimer.restart();
+            refreshTimer.restart()
         }
     }
 
     function getImagePreview(entry) {
-        const path = imagePreviews[entryId(entry)];
-        return path ? "file://" + path : "";
+        const path = imagePreviews[entryId(entry)]
+        return path ? "file://" + path : ""
     }
 
     function isImageEntry(entry) {
-        return /\[\[\s*binary data/.test(entry);
+        return /\[\[\s*binary data/.test(entry)
     }
 
     property var readProc: Process {
         id: readProc
-        command: [root.paths.clipboard, "list"]
+        command: [root.clipboardScript, "list"]
 
         stdout: SplitParser {
             onRead: line => {
-                if (!line.trim()) return;
-                const result = JSON.parse(line);
+                if (!line.trim())
+                    return
+                const result = JSON.parse(line)
                 if (result.entries) {
-                    root.entries = result.entries;
-                    root.loadPins();
+                    root.entries = result.entries
+                    root.loadPins()
                 }
-                if (result.images) root.imagePreviews = result.images;
+                if (result.images)
+                    root.imagePreviews = result.images
             }
         }
     }
@@ -147,7 +155,7 @@ QtObject {
         target: Quickshell
 
         function onClipboardTextChanged() {
-            refreshTimer.restart();
+            refreshTimer.restart()
         }
     }
 
@@ -160,6 +168,6 @@ QtObject {
     }
 
     Component.onCompleted: {
-        refresh();
+        refresh()
     }
 }

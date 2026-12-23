@@ -59,9 +59,7 @@ Item {
                     height: Tokens.control.small
                     radius: height / 2
                     opacity: minusMouse.enabled ? 1 : Tokens.disabledOpacity
-                    color: minusMouse.containsMouse
-                        ? Qt.alpha(stepperRow.theme.getColor("primary"), 0.22)
-                        : "transparent"
+                    color: minusMouse.containsMouse ? Qt.alpha(stepperRow.theme.getColor("primary"), 0.22) : "transparent"
 
                     UI.Typography {
                         anchors.centerIn: parent
@@ -79,8 +77,9 @@ Item {
                         Accessible.description: stepperRow.value + stepperRow.suffix
                         anchors.fill: parent
                         onActivated: {
-                            var next = Math.max(stepperRow.min, stepperRow.value - stepperRow.step);
-                            if (next !== stepperRow.value) stepperRow.changed(next);
+                            var next = Math.max(stepperRow.min, stepperRow.value - stepperRow.step)
+                            if (next !== stepperRow.value)
+                                stepperRow.changed(next)
                         }
                     }
                 }
@@ -100,9 +99,7 @@ Item {
                     height: Tokens.control.small
                     radius: height / 2
                     opacity: plusMouse.enabled ? 1 : Tokens.disabledOpacity
-                    color: plusMouse.containsMouse
-                        ? Qt.alpha(stepperRow.theme.getColor("primary"), 0.22)
-                        : "transparent"
+                    color: plusMouse.containsMouse ? Qt.alpha(stepperRow.theme.getColor("primary"), 0.22) : "transparent"
 
                     UI.Typography {
                         anchors.centerIn: parent
@@ -120,8 +117,9 @@ Item {
                         Accessible.description: stepperRow.value + stepperRow.suffix
                         anchors.fill: parent
                         onActivated: {
-                            var next = Math.min(stepperRow.max, stepperRow.value + stepperRow.step);
-                            if (next !== stepperRow.value) stepperRow.changed(next);
+                            var next = Math.min(stepperRow.max, stepperRow.value + stepperRow.step)
+                            if (next !== stepperRow.value)
+                                stepperRow.changed(next)
                         }
                     }
                 }

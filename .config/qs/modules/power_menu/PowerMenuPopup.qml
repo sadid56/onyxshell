@@ -20,36 +20,76 @@ LayerWindow {
     property bool suspendSupported: true
 
     readonly property var powerActions: [
-        { action: "lock", label: "Lock", subLabel: "Secure session", icon: "system/lock-closed.svg", key: "L", role: "primary", enabled: true },
-        { action: "suspend", label: "Suspend", subLabel: suspendSupported ? "Sleep & lock" : "Unavailable", icon: "system/moon.svg", key: "S", role: "secondary", enabled: suspendSupported },
-        { action: "logout", label: "Log Out", subLabel: "End current session", icon: "system/logout.svg", key: "E", role: "secondary", enabled: true },
-        { action: "reboot", label: "Restart", subLabel: "Reboot device", icon: "system/arrow-clockwise-filled.svg", key: "R", role: "tertiary", enabled: true },
-        { action: "shutdown", label: "Power Off", subLabel: "Shut down PC", icon: "system/power.svg", key: "P", role: "error", enabled: true }
+        {
+            action: "lock",
+            label: "Lock",
+            subLabel: "Secure session",
+            icon: "system/lock-closed.svg",
+            key: "L",
+            role: "primary",
+            enabled: true
+        },
+        {
+            action: "suspend",
+            label: "Suspend",
+            subLabel: suspendSupported ? "Sleep & lock" : "Unavailable",
+            icon: "system/moon.svg",
+            key: "S",
+            role: "secondary",
+            enabled: suspendSupported
+        },
+        {
+            action: "logout",
+            label: "Log Out",
+            subLabel: "End current session",
+            icon: "system/logout.svg",
+            key: "E",
+            role: "secondary",
+            enabled: true
+        },
+        {
+            action: "reboot",
+            label: "Restart",
+            subLabel: "Reboot device",
+            icon: "system/arrow-clockwise-filled.svg",
+            key: "R",
+            role: "tertiary",
+            enabled: true
+        },
+        {
+            action: "shutdown",
+            label: "Power Off",
+            subLabel: "Shut down PC",
+            icon: "system/power.svg",
+            key: "P",
+            role: "error",
+            enabled: true
+        }
     ]
 
     function stepSelection(delta) {
-        const count = powerActions.length;
+        const count = powerActions.length
         for (let i = 0; i < count; i++) {
-            const next = (selectedIndex + delta * (i + 1) + count * count) % count;
+            const next = (selectedIndex + delta * (i + 1) + count * count) % count
             if (powerActions[next].enabled !== false) {
-                selectedIndex = next;
-                return;
+                selectedIndex = next
+                return
             }
         }
     }
 
     function executePowerAction(action) {
-        const entry = powerActions.find(item => item.action === action);
-        if (!entry || entry.enabled === false) return;
-
-        powerWindow.active = false;
-        powerWindow.actionRequested(action);
+        const entry = powerActions.find(item => item.action === action)
+        if (!entry || entry.enabled === false)
+            return
+        powerWindow.active = false
+        powerWindow.actionRequested(action)
     }
 
     onActiveChanged: {
         if (active) {
-            selectedIndex = 0;
-            keyFocusItem.forceActiveFocus();
+            selectedIndex = 0
+            keyFocusItem.forceActiveFocus()
         }
     }
 
@@ -61,12 +101,12 @@ LayerWindow {
         Keys.onEscapePressed: powerWindow.active = false
         Keys.onReturnPressed: {
             if (selectedIndex >= 0 && selectedIndex < powerActions.length) {
-                executePowerAction(powerActions[selectedIndex].action);
+                executePowerAction(powerActions[selectedIndex].action)
             }
         }
         Keys.onEnterPressed: {
             if (selectedIndex >= 0 && selectedIndex < powerActions.length) {
-                executePowerAction(powerActions[selectedIndex].action);
+                executePowerAction(powerActions[selectedIndex].action)
             }
         }
         Keys.onRightPressed: powerWindow.stepSelection(1)
@@ -75,12 +115,36 @@ LayerWindow {
         Keys.onBacktabPressed: powerWindow.stepSelection(-1)
     }
 
-    Shortcut { sequence: "Escape"; enabled: powerWindow.active; onActivated: powerWindow.active = false }
-    Shortcut { sequence: "l"; enabled: powerWindow.active; onActivated: executePowerAction("lock") }
-    Shortcut { sequence: "s"; enabled: powerWindow.active && powerWindow.suspendSupported; onActivated: executePowerAction("suspend") }
-    Shortcut { sequence: "e"; enabled: powerWindow.active; onActivated: executePowerAction("logout") }
-    Shortcut { sequence: "r"; enabled: powerWindow.active; onActivated: executePowerAction("reboot") }
-    Shortcut { sequence: "p"; enabled: powerWindow.active; onActivated: executePowerAction("shutdown") }
+    Shortcut {
+        sequence: "Escape"
+        enabled: powerWindow.active
+        onActivated: powerWindow.active = false
+    }
+    Shortcut {
+        sequence: "l"
+        enabled: powerWindow.active
+        onActivated: executePowerAction("lock")
+    }
+    Shortcut {
+        sequence: "s"
+        enabled: powerWindow.active && powerWindow.suspendSupported
+        onActivated: executePowerAction("suspend")
+    }
+    Shortcut {
+        sequence: "e"
+        enabled: powerWindow.active
+        onActivated: executePowerAction("logout")
+    }
+    Shortcut {
+        sequence: "r"
+        enabled: powerWindow.active
+        onActivated: executePowerAction("reboot")
+    }
+    Shortcut {
+        sequence: "p"
+        enabled: powerWindow.active
+        onActivated: executePowerAction("shutdown")
+    }
 
     Rectangle {
         id: modalBackdrop
@@ -88,7 +152,12 @@ LayerWindow {
         color: Tokens.fallback.black
         opacity: powerWindow.active ? 0.72 : 0.0
 
-        Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.enter
+            }
+        }
 
         MouseArea {
             anchors.fill: parent
@@ -105,8 +174,18 @@ LayerWindow {
         scale: powerWindow.active ? 1.0 : 0.95
         opacity: powerWindow.active ? 1.0 : 0.0
 
-        Behavior on scale { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
-        Behavior on opacity { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+        Behavior on scale {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.enter
+            }
+        }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.enter
+            }
+        }
 
         ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
@@ -147,8 +226,10 @@ LayerWindow {
                     enabled: modelData.enabled !== false
                     opacity: enabled ? 1.0 : Tokens.disabledOpacity
                     isSelected: (powerWindow.selectedIndex === index)
-                    onHoverEntered: if (enabled) powerWindow.selectedIndex = index
-                    onTileClicked: if (enabled) powerWindow.executePowerAction(modelData.action)
+                    onHoverEntered: if (enabled)
+                        powerWindow.selectedIndex = index
+                    onTileClicked: if (enabled)
+                        powerWindow.executePowerAction(modelData.action)
                 }
             }
         }

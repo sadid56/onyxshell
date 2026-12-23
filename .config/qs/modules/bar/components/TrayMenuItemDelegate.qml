@@ -16,34 +16,41 @@ Item {
     property bool isSubMenu: false
 
     signal hovered(real yPos, real itemHeight)
-    signal unhovered()
+    signal unhovered
 
     readonly property bool isItemEnabled: itemModel ? (itemModel.enabled !== false) : false
     readonly property bool isSeparator: itemModel ? Boolean(itemModel.isSeparator) : false
 
     readonly property bool isCheckmark: {
-        if (!itemModel) return false;
-        var t = itemModel.toggleType;
-        return t === 1 || t === "checkmark" || (typeof DBusMenuItem !== "undefined" && t === DBusMenuItem.Checkmark);
+        if (!itemModel)
+            return false
+        var t = itemModel.toggleType
+        return t === 1 || t === "checkmark" || (typeof DBusMenuItem !== "undefined" && t === DBusMenuItem.Checkmark)
     }
 
     readonly property bool isRadio: {
-        if (!itemModel) return false;
-        var t = itemModel.toggleType;
-        return t === 2 || t === "radio" || (typeof DBusMenuItem !== "undefined" && t === DBusMenuItem.Radio);
+        if (!itemModel)
+            return false
+        var t = itemModel.toggleType
+        return t === 2 || t === "radio" || (typeof DBusMenuItem !== "undefined" && t === DBusMenuItem.Radio)
     }
 
     readonly property bool hasToggle: isCheckmark || isRadio
 
     readonly property bool hasIcon: {
-        if (isSeparator) return false;
-        if (!itemModel) return false;
-        if (hasToggle && itemModel.checkState === Qt.Checked) return true;
-        var ic = itemModel.icon;
-        if (ic === null || ic === undefined) return false;
-        var str = String(ic).trim();
-        if (str === "" || str === "null" || str === "undefined" || str === "[object Object]") return false;
-        return true;
+        if (isSeparator)
+            return false
+        if (!itemModel)
+            return false
+        if (hasToggle && itemModel.checkState === Qt.Checked)
+            return true
+        var ic = itemModel.icon
+        if (ic === null || ic === undefined)
+            return false
+        var str = String(ic).trim()
+        if (str === "" || str === "null" || str === "undefined" || str === "[object Object]")
+            return false
+        return true
     }
 
     width: parent ? parent.width : Tokens.list.fallbackWidth
@@ -106,10 +113,12 @@ Item {
             height: Tokens.icon.sm
             visible: !entryDelegate.hasToggle && entryDelegate.itemModel && Boolean(entryDelegate.itemModel.icon)
             source: {
-                if (!entryDelegate.itemModel || !entryDelegate.itemModel.icon) return "";
-                var ic = entryDelegate.itemModel.icon;
-                if (ic.startsWith("/") || ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("qrc:/")) return ic;
-                return "image://icon/" + ic;
+                if (!entryDelegate.itemModel || !entryDelegate.itemModel.icon)
+                    return ""
+                var ic = entryDelegate.itemModel.icon
+                if (ic.startsWith("/") || ic.startsWith("file://") || ic.startsWith("image://") || ic.startsWith("qrc:/"))
+                    return ic
+                return "image://icon/" + ic
             }
         }
     }
@@ -155,46 +164,44 @@ Item {
         z: 3
         onEntered: {
             if (entryDelegate.popupWindow) {
-                if (entryDelegate.popupWindow.closeTimer) entryDelegate.popupWindow.closeTimer.stop();
-                if (entryDelegate.popupWindow.subMenuCloseTimer) entryDelegate.popupWindow.subMenuCloseTimer.stop();
+                if (entryDelegate.popupWindow.closeTimer)
+                    entryDelegate.popupWindow.closeTimer.stop()
+                if (entryDelegate.popupWindow.subMenuCloseTimer)
+                    entryDelegate.popupWindow.subMenuCloseTimer.stop()
             }
-            entryDelegate.hovered(entryDelegate.y, entryDelegate.height);
+            entryDelegate.hovered(entryDelegate.y, entryDelegate.height)
 
             if (entryDelegate.itemModel && entryDelegate.itemModel.hasChildren) {
-                entryDelegate.itemModel?.sendOpened?.();
-                entryDelegate.itemModel?.updateLayout?.();
+                entryDelegate.itemModel?.sendOpened?.()
+                entryDelegate.itemModel?.updateLayout?.()
                 if (entryDelegate.popupWindow && typeof entryDelegate.popupWindow.openSubMenu === "function") {
-                    var anchorPos = (entryDelegate.popupWindow.morphAnchorRef)
-                        ? entryDelegate.mapToItem(entryDelegate.popupWindow.morphAnchorRef, 0, 0)
-                        : entryDelegate.mapToItem(null, 0, 0);
-                    entryDelegate.popupWindow.openSubMenu(entryDelegate.itemModel, anchorPos.y - 4);
+                    var anchorPos = (entryDelegate.popupWindow.morphAnchorRef) ? entryDelegate.mapToItem(entryDelegate.popupWindow.morphAnchorRef, 0, 0) : entryDelegate.mapToItem(null, 0, 0)
+                    entryDelegate.popupWindow.openSubMenu(entryDelegate.itemModel, anchorPos.y - 4)
                 }
             } else if (!entryDelegate.isSubMenu) {
                 if (entryDelegate.popupWindow) {
-                    entryDelegate.popupWindow.activeSubMenuItem = null;
+                    entryDelegate.popupWindow.activeSubMenuItem = null
                 }
             }
         }
         onExited: {
-            entryDelegate.unhovered();
+            entryDelegate.unhovered()
         }
         onClicked: {
             if (entryDelegate.itemModel && entryDelegate.itemModel.hasChildren) {
-                entryDelegate.itemModel?.sendOpened?.();
-                entryDelegate.itemModel?.updateLayout?.();
+                entryDelegate.itemModel?.sendOpened?.()
+                entryDelegate.itemModel?.updateLayout?.()
                 if (entryDelegate.popupWindow && typeof entryDelegate.popupWindow.openSubMenu === "function") {
-                    var anchorPos = (entryDelegate.popupWindow.morphAnchorRef)
-                        ? entryDelegate.mapToItem(entryDelegate.popupWindow.morphAnchorRef, 0, 0)
-                        : entryDelegate.mapToItem(null, 0, 0);
-                    entryDelegate.popupWindow.openSubMenu(entryDelegate.itemModel, anchorPos.y - 4);
+                    var anchorPos = (entryDelegate.popupWindow.morphAnchorRef) ? entryDelegate.mapToItem(entryDelegate.popupWindow.morphAnchorRef, 0, 0) : entryDelegate.mapToItem(null, 0, 0)
+                    entryDelegate.popupWindow.openSubMenu(entryDelegate.itemModel, anchorPos.y - 4)
                 }
-                return;
+                return
             }
             if (entryDelegate.itemModel && typeof entryDelegate.itemModel.triggered === "function") {
-                entryDelegate.itemModel.triggered();
+                entryDelegate.itemModel.triggered()
             }
             if (entryDelegate.popupWindow) {
-                entryDelegate.popupWindow.active = false;
+                entryDelegate.popupWindow.active = false
             }
         }
     }

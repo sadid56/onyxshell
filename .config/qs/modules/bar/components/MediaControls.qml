@@ -16,8 +16,8 @@ ClippingRectangle {
     property string mediaStatus: mediaService ? mediaService.mediaStatus : "Stopped"
     property bool optimisticPlaying: mediaStatus === "Playing"
     onMediaStatusChanged: {
-        optimisticSyncTimer.stop();
-        optimisticPlaying = (mediaStatus === "Playing");
+        optimisticSyncTimer.stop()
+        optimisticPlaying = (mediaStatus === "Playing")
     }
     Timer {
         id: optimisticSyncTimer
@@ -35,10 +35,11 @@ ClippingRectangle {
     signal controlAction(string action)
 
     function formatTime(secs) {
-        if (isNaN(secs) || secs < 0) return "0:00";
-        var m = Math.floor(secs / 60);
-        var s = secs % 60;
-        return m + ":" + (s < 10 ? "0" : "") + s;
+        if (isNaN(secs) || secs < 0)
+            return "0:00"
+        var m = Math.floor(secs / 60)
+        var s = secs % 60
+        return m + ":" + (s < 10 ? "0" : "") + s
     }
 
     Image {
@@ -127,13 +128,19 @@ ClippingRectangle {
                         onEntered: parent.scale = Tokens.animated ? 1.08 : 1
                         onExited: parent.scale = 1.0
                         onActivated: {
-                            mediaRoot.optimisticPlaying = !mediaRoot.optimisticPlaying;
-                            optimisticSyncTimer.restart();
-                            if (mediaRoot.mediaService) mediaRoot.mediaService.playPause();
-                            mediaRoot.controlAction("play-pause");
+                            mediaRoot.optimisticPlaying = !mediaRoot.optimisticPlaying
+                            optimisticSyncTimer.restart()
+                            if (mediaRoot.mediaService)
+                                mediaRoot.mediaService.playPause()
+                            mediaRoot.controlAction("play-pause")
                         }
                     }
-                    Behavior on scale { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.spring } }
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: Tokens.motion.fast
+                            easing.type: Tokens.motion.spring
+                        }
+                    }
                 }
             }
             RowLayout {
@@ -154,14 +161,25 @@ ClippingRectangle {
                     UI.ActionArea {
                         label: "Previous track"
                         anchors.fill: parent
-                        onEntered: { parent.scale = Tokens.animated ? 1.1 : 1; parent.opacity = 1.0; }
-                        onExited: { parent.scale = 1.0; parent.opacity = 0.85; }
+                        onEntered: {
+                            parent.scale = Tokens.animated ? 1.1 : 1
+                            parent.opacity = 1.0
+                        }
+                        onExited: {
+                            parent.scale = 1.0
+                            parent.opacity = 0.85
+                        }
                         onActivated: {
-                            if (mediaRoot.mediaService) mediaRoot.mediaService.previous();
-                            mediaRoot.controlAction("previous");
+                            if (mediaRoot.mediaService)
+                                mediaRoot.mediaService.previous()
+                            mediaRoot.controlAction("previous")
                         }
                     }
-                    Behavior on scale { NumberAnimation { duration: Tokens.motion.instant } }
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: Tokens.motion.instant
+                        }
+                    }
                 }
                 MediaWaveProgressBar {
                     id: waveCanvas
@@ -189,14 +207,25 @@ ClippingRectangle {
                     UI.ActionArea {
                         label: "Next track"
                         anchors.fill: parent
-                        onEntered: { parent.scale = Tokens.animated ? 1.1 : 1; parent.opacity = 1.0; }
-                        onExited: { parent.scale = 1.0; parent.opacity = 0.85; }
+                        onEntered: {
+                            parent.scale = Tokens.animated ? 1.1 : 1
+                            parent.opacity = 1.0
+                        }
+                        onExited: {
+                            parent.scale = 1.0
+                            parent.opacity = 0.85
+                        }
                         onActivated: {
-                            if (mediaRoot.mediaService) mediaRoot.mediaService.next();
-                            mediaRoot.controlAction("next");
+                            if (mediaRoot.mediaService)
+                                mediaRoot.mediaService.next()
+                            mediaRoot.controlAction("next")
                         }
                     }
-                    Behavior on scale { NumberAnimation { duration: Tokens.motion.instant } }
+                    Behavior on scale {
+                        NumberAnimation {
+                            duration: Tokens.motion.instant
+                        }
+                    }
                 }
             }
         }

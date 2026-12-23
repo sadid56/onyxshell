@@ -18,28 +18,29 @@ Item {
     z: 1
 
     readonly property string entryText: (rawEntryData !== undefined && rawEntryData !== null) ? String(rawEntryData) : ""
+
     property bool isImage: (clipService && clipService.isImageEntry(entryText)) || entryText.indexOf("[[ binary data") !== -1
     property string imageSource: (isImage && clipService) ? clipService.getImagePreview(entryText) : ""
     property string cleanDisplay: {
-        var t = entryText.indexOf("\t") !== -1 ? entryText.substring(entryText.indexOf("\t") + 1) : entryText;
-        t = t.replace(/\r?\n|\r/g, " ").trim();
+        var t = entryText.indexOf("\t") !== -1 ? entryText.substring(entryText.indexOf("\t") + 1) : entryText
+        t = t.replace(/\r?\n|\r/g, " ").trim()
         if (t.indexOf("[[ binary data") !== -1) {
-            var match = t.match(/\[\[ binary data (?:[\d.]+\s*\w+)?\s*(\w+)?\s*([\dx]+)? \]\]/);
-            var res = match && match[2] ? match[2] : "";
-            var fmt = match && match[1] ? match[1].toUpperCase() : "PNG";
-            return res ? ("Image • " + fmt + " (" + res + ")") : ("Image • " + fmt);
+            var match = t.match(/\[\[ binary data (?:[\d.]+\s*\w+)?\s*(\w+)?\s*([\dx]+)? \]\]/)
+            var res = match && match[2] ? match[2] : ""
+            var fmt = match && match[1] ? match[1].toUpperCase() : "PNG"
+            return res ? ("Image • " + fmt + " (" + res + ")") : ("Image • " + fmt)
         }
-        return t;
+        return t
     }
     property bool isPinned: clipService ? clipService.isPinned(entryText) : false
 
     readonly property bool isHovered: mouseArea.containsMouse || (typeof pinMouse !== "undefined" && pinMouse.containsMouse) || (typeof deleteMouse !== "undefined" && deleteMouse.containsMouse)
 
-    signal itemClicked()
+    signal itemClicked
     signal hovered(real yPos, real itemHeight)
-    signal unhovered()
-    signal pinRequested()
-    signal deleteRequested()
+    signal unhovered
+    signal pinRequested
+    signal deleteRequested
 
     MouseArea {
         id: mouseArea
@@ -50,7 +51,7 @@ Item {
         onEntered: delegateWrapper.hovered(delegateWrapper.y, delegateWrapper.height)
         onExited: {
             if (!pinMouse.containsMouse && !deleteMouse.containsMouse) {
-                delegateWrapper.unhovered();
+                delegateWrapper.unhovered()
             }
         }
         onClicked: delegateWrapper.itemClicked()
@@ -68,9 +69,7 @@ Item {
             width: Tokens.list.avatar
             height: Tokens.list.avatar
             radius: Tokens.radius.sm
-            color: delegateWrapper.isSelected
-                ? Qt.alpha(delegateWrapper.theme.getColor("onSecondaryContainer"), 0.15)
-                : Qt.alpha(delegateWrapper.theme.getColor("surfaceVariant"), 0.70)
+            color: delegateWrapper.isSelected ? Qt.alpha(delegateWrapper.theme.getColor("onSecondaryContainer"), 0.15) : Qt.alpha(delegateWrapper.theme.getColor("surfaceVariant"), 0.70)
             Layout.alignment: Qt.AlignVCenter
 
             Image {
@@ -92,9 +91,7 @@ Item {
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     colorization: 1.0
-                    colorizationColor: delegateWrapper.isSelected
-                        ? delegateWrapper.theme.getColor("onSecondaryContainer")
-                        : delegateWrapper.theme.getColor("onSurfaceVariant")
+                    colorizationColor: delegateWrapper.isSelected ? delegateWrapper.theme.getColor("onSecondaryContainer") : delegateWrapper.theme.getColor("onSurfaceVariant")
                 }
             }
         }
@@ -125,17 +122,31 @@ Item {
                 z: 10
                 color: {
                     if (pinMouse.containsMouse)
-                        return Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.25);
+                        return Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.25)
                     if (delegateWrapper.isPinned)
-                        return Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.15);
-                    return "transparent";
+                        return Qt.alpha(delegateWrapper.theme.getColor("primary"), 0.15)
+                    return "transparent"
                 }
                 opacity: (delegateWrapper.isPinned || delegateWrapper.isSelected || delegateWrapper.isHovered) ? 1.0 : 0.0
                 Layout.alignment: Qt.AlignVCenter
 
-                Behavior on Layout.preferredWidth { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
-                Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
-                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+                Behavior on Layout.preferredWidth {
+                    NumberAnimation {
+                        duration: Tokens.motion.fast
+                        easing.type: Tokens.motion.enter
+                    }
+                }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Tokens.motion.fast
+                        easing.type: Tokens.motion.standard
+                    }
+                }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.instant
+                    }
+                }
 
                 IconImage {
                     anchors.centerIn: parent
@@ -145,9 +156,7 @@ Item {
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         colorization: 1.0
-                        colorizationColor: delegateWrapper.isPinned
-                            ? delegateWrapper.theme.getColor("primary")
-                            : delegateWrapper.theme.getColor("onSurfaceVariant")
+                        colorizationColor: delegateWrapper.isPinned ? delegateWrapper.theme.getColor("primary") : delegateWrapper.theme.getColor("onSurfaceVariant")
                     }
                 }
 
@@ -159,12 +168,12 @@ Item {
                     onEntered: delegateWrapper.hovered(delegateWrapper.y, delegateWrapper.height)
                     onExited: {
                         if (!mouseArea.containsMouse && !deleteMouse.containsMouse) {
-                            delegateWrapper.unhovered();
+                            delegateWrapper.unhovered()
                         }
                     }
                     onClicked: mouse => {
-                        mouse.accepted = true;
-                        delegateWrapper.pinRequested();
+                        mouse.accepted = true
+                        delegateWrapper.pinRequested()
                     }
                 }
             }
@@ -178,15 +187,27 @@ Item {
                 radius: height / 2
                 clip: true
                 z: 10
-                color: deleteMouse.containsMouse
-                    ? Qt.alpha(delegateWrapper.theme.getColor("error"), 0.25)
-                    : "transparent"
+                color: deleteMouse.containsMouse ? Qt.alpha(delegateWrapper.theme.getColor("error"), 0.25) : "transparent"
                 opacity: (delegateWrapper.isSelected || delegateWrapper.isHovered) ? 1.0 : 0.0
                 Layout.alignment: Qt.AlignVCenter
 
-                Behavior on Layout.preferredWidth { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
-                Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
-                Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+                Behavior on Layout.preferredWidth {
+                    NumberAnimation {
+                        duration: Tokens.motion.fast
+                        easing.type: Tokens.motion.enter
+                    }
+                }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Tokens.motion.fast
+                        easing.type: Tokens.motion.standard
+                    }
+                }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Tokens.motion.instant
+                    }
+                }
 
                 IconImage {
                     anchors.centerIn: parent
@@ -196,9 +217,7 @@ Item {
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         colorization: 1.0
-                        colorizationColor: deleteMouse.containsMouse
-                            ? delegateWrapper.theme.getColor("error")
-                            : delegateWrapper.theme.getColor("onSurfaceVariant")
+                        colorizationColor: deleteMouse.containsMouse ? delegateWrapper.theme.getColor("error") : delegateWrapper.theme.getColor("onSurfaceVariant")
                     }
                 }
 
@@ -210,12 +229,12 @@ Item {
                     onEntered: delegateWrapper.hovered(delegateWrapper.y, delegateWrapper.height)
                     onExited: {
                         if (!mouseArea.containsMouse && !pinMouse.containsMouse) {
-                            delegateWrapper.unhovered();
+                            delegateWrapper.unhovered()
                         }
                     }
                     onClicked: mouse => {
-                        mouse.accepted = true;
-                        delegateWrapper.deleteRequested();
+                        mouse.accepted = true
+                        delegateWrapper.deleteRequested()
                     }
                 }
             }

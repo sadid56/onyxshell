@@ -22,8 +22,18 @@ Item {
     opacity: isSelected ? 1.0 : (isHovered ? 0.9 : 0.75)
     z: isSelected ? 5 : (isHovered ? 2 : 1)
 
-    Behavior on scale { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.enter } }
-    Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
+    Behavior on scale {
+        NumberAnimation {
+            duration: Tokens.motion.fast
+            easing.type: Tokens.motion.enter
+        }
+    }
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Tokens.motion.fast
+            easing.type: Tokens.motion.standard
+        }
+    }
 
     ClippingRectangle {
         id: cardBg
@@ -48,8 +58,14 @@ Item {
             anchors.right: parent.right
             height: Tokens.artwork.wallpaperCaption
             gradient: Gradient {
-                GradientStop { position: 0.0; color: "transparent" }
-                GradientStop { position: 1.0; color: Tokens.fallback.captionShade }
+                GradientStop {
+                    position: 0.0
+                    color: "transparent"
+                }
+                GradientStop {
+                    position: 1.0
+                    color: Tokens.fallback.captionShade
+                }
             }
 
             UI.Typography {
@@ -73,13 +89,21 @@ Item {
         radius: Tokens.radius.panel
         color: "transparent"
         border.width: cardRoot.isSelected ? 3 : (cardRoot.isHovered ? 2 : 0)
-        border.color: cardRoot.isSelected
-            ? ((wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("primary") : Tokens.fallback.primary)
-            : ((wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("outlineVariant") : Tokens.fallback.outline)
+        border.color: cardRoot.isSelected ? ((wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("primary") : Tokens.fallback.primary) : ((wallpaperWindow && wallpaperWindow.theme) ? wallpaperWindow.theme.getColor("outlineVariant") : Tokens.fallback.outline)
         z: 10
 
-        Behavior on border.width { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
-        Behavior on border.color { ColorAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.standard } }
+        Behavior on border.width {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.enter
+            }
+        }
+        Behavior on border.color {
+            ColorAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.standard
+            }
+        }
     }
 
     MouseArea {
@@ -90,11 +114,11 @@ Item {
         z: 11
         onClicked: {
             if (wallpapersListInst) {
-                wallpapersListInst.currentIndex = index;
-                wallpapersListInst.contentX = wallpaperWindow ? wallpaperWindow.getScrollTarget(index) : 0;
+                wallpapersListInst.currentIndex = index
+                wallpapersListInst.contentX = wallpaperWindow ? wallpaperWindow.getScrollTarget(index) : 0
             }
             if (wallpaperWindow && wallpaperWindow.wallpaperSetter && modelData) {
-                wallpaperWindow.wallpaperSetter.applyWallpaper(modelData.path, true);
+                wallpaperWindow.wallpaperSetter.applyWallpaper(modelData.path, true)
             }
         }
     }

@@ -12,9 +12,18 @@ ColumnLayout {
     property var settingsService
     property var shellState: null
     readonly property var vrrOptions: [
-        { label: "Off", value: 0 },
-        { label: "Always", value: 1 },
-        { label: "Fullscreen", value: 2 }
+        {
+            label: "Off",
+            value: 0
+        },
+        {
+            label: "Always",
+            value: 1
+        },
+        {
+            label: "Fullscreen",
+            value: 2
+        }
     ]
 
     SettingSwitchRow {
@@ -24,7 +33,8 @@ ColumnLayout {
         subtitle: "Applies temporary runtime overrides and restores previous settings on exit"
         checked: Boolean(gamingPrivacyRoot.shellState && gamingPrivacyRoot.shellState.gamingModeEnabled)
         onToggled: val => {
-            if (gamingPrivacyRoot.shellState) gamingPrivacyRoot.shellState.setGamingMode(val);
+            if (gamingPrivacyRoot.shellState)
+                gamingPrivacyRoot.shellState.setGamingMode(val)
         }
     }
 
@@ -34,9 +44,10 @@ ColumnLayout {
         title: "Disable Animations in Gaming Mode"
         checked: gamingPrivacyRoot.settingsService ? gamingPrivacyRoot.settingsService.gamingDisableAnimations : true
         onToggled: val => {
-            if (!gamingPrivacyRoot.settingsService) return;
-            gamingPrivacyRoot.settingsService.gamingDisableAnimations = val;
-            gamingPrivacyRoot.settingsService.saveSettings(false);
+            if (!gamingPrivacyRoot.settingsService)
+                return
+            gamingPrivacyRoot.settingsService.gamingDisableAnimations = val
+            gamingPrivacyRoot.settingsService.saveSettings(false)
         }
     }
 
@@ -46,10 +57,11 @@ ColumnLayout {
         title: "Disable Blur & Shadows in Gaming Mode"
         checked: gamingPrivacyRoot.settingsService ? (gamingPrivacyRoot.settingsService.gamingDisableBlur && gamingPrivacyRoot.settingsService.gamingDisableShadows) : true
         onToggled: val => {
-            if (!gamingPrivacyRoot.settingsService) return;
-            gamingPrivacyRoot.settingsService.gamingDisableBlur = val;
-            gamingPrivacyRoot.settingsService.gamingDisableShadows = val;
-            gamingPrivacyRoot.settingsService.saveSettings(false);
+            if (!gamingPrivacyRoot.settingsService)
+                return
+            gamingPrivacyRoot.settingsService.gamingDisableBlur = val
+            gamingPrivacyRoot.settingsService.gamingDisableShadows = val
+            gamingPrivacyRoot.settingsService.saveSettings(false)
         }
     }
 
@@ -60,9 +72,10 @@ ColumnLayout {
         subtitle: "Critical battery warnings still appear"
         checked: gamingPrivacyRoot.settingsService ? gamingPrivacyRoot.settingsService.gamingAutoDnd : true
         onToggled: val => {
-            if (!gamingPrivacyRoot.settingsService) return;
-            gamingPrivacyRoot.settingsService.gamingAutoDnd = val;
-            gamingPrivacyRoot.settingsService.saveSettings(false);
+            if (!gamingPrivacyRoot.settingsService)
+                return
+            gamingPrivacyRoot.settingsService.gamingAutoDnd = val
+            gamingPrivacyRoot.settingsService.saveSettings(false)
         }
     }
 
@@ -72,9 +85,10 @@ ColumnLayout {
         title: "Inhibit Idle Lock & Suspend in Gaming Mode"
         checked: gamingPrivacyRoot.settingsService ? gamingPrivacyRoot.settingsService.gamingIdleInhibit : true
         onToggled: val => {
-            if (!gamingPrivacyRoot.settingsService) return;
-            gamingPrivacyRoot.settingsService.gamingIdleInhibit = val;
-            gamingPrivacyRoot.settingsService.saveSettings(false);
+            if (!gamingPrivacyRoot.settingsService)
+                return
+            gamingPrivacyRoot.settingsService.gamingIdleInhibit = val
+            gamingPrivacyRoot.settingsService.saveSettings(false)
         }
     }
 
@@ -85,9 +99,10 @@ ColumnLayout {
         subtitle: "System-wide setting; restored on exit if still owned by OnyxShell"
         checked: gamingPrivacyRoot.settingsService ? gamingPrivacyRoot.settingsService.gamingPerformanceProfile : false
         onToggled: val => {
-            if (!gamingPrivacyRoot.settingsService) return;
-            gamingPrivacyRoot.settingsService.gamingPerformanceProfile = val;
-            gamingPrivacyRoot.settingsService.saveSettings(false);
+            if (!gamingPrivacyRoot.settingsService)
+                return
+            gamingPrivacyRoot.settingsService.gamingPerformanceProfile = val
+            gamingPrivacyRoot.settingsService.saveSettings(false)
         }
     }
 
@@ -98,9 +113,10 @@ ColumnLayout {
         subtitle: "Low-latency frames for fullscreen Steam / gamescope"
         checked: gamingPrivacyRoot.settingsService ? gamingPrivacyRoot.settingsService.allowTearing : true
         onToggled: val => {
-            if (!gamingPrivacyRoot.settingsService) return;
-            gamingPrivacyRoot.settingsService.allowTearing = val;
-            gamingPrivacyRoot.settingsService.saveSettings(true);
+            if (!gamingPrivacyRoot.settingsService)
+                return
+            gamingPrivacyRoot.settingsService.allowTearing = val
+            gamingPrivacyRoot.settingsService.saveSettings(true)
         }
     }
 
@@ -111,9 +127,10 @@ ColumnLayout {
         options: gamingPrivacyRoot.vrrOptions
         currentValue: gamingPrivacyRoot.settingsService ? gamingPrivacyRoot.settingsService.vrrMode : 1
         onSelected: val => {
-            if (!gamingPrivacyRoot.settingsService) return;
-            gamingPrivacyRoot.settingsService.vrrMode = val;
-            gamingPrivacyRoot.settingsService.saveSettings(true);
+            if (!gamingPrivacyRoot.settingsService)
+                return
+            gamingPrivacyRoot.settingsService.vrrMode = val
+            gamingPrivacyRoot.settingsService.saveSettings(true)
         }
     }
 
@@ -132,9 +149,10 @@ ColumnLayout {
         subtitle: "Show status bar indicator when apps actively capture the microphone"
         checked: gamingPrivacyRoot.settingsService ? gamingPrivacyRoot.settingsService.showMicIndicator : true
         onToggled: val => {
-            if (!gamingPrivacyRoot.settingsService) return;
-            gamingPrivacyRoot.settingsService.showMicIndicator = val;
-            gamingPrivacyRoot.settingsService.saveSettings(false);
+            if (!gamingPrivacyRoot.settingsService)
+                return
+            gamingPrivacyRoot.settingsService.showMicIndicator = val
+            gamingPrivacyRoot.settingsService.saveSettings(false)
         }
     }
 
@@ -145,9 +163,10 @@ ColumnLayout {
         subtitle: "Show status bar indicator for PipeWire screen sharing and recording"
         checked: gamingPrivacyRoot.settingsService ? gamingPrivacyRoot.settingsService.showScreenCaptureIndicator : true
         onToggled: val => {
-            if (!gamingPrivacyRoot.settingsService) return;
-            gamingPrivacyRoot.settingsService.showScreenCaptureIndicator = val;
-            gamingPrivacyRoot.settingsService.saveSettings(false);
+            if (!gamingPrivacyRoot.settingsService)
+                return
+            gamingPrivacyRoot.settingsService.showScreenCaptureIndicator = val
+            gamingPrivacyRoot.settingsService.saveSettings(false)
         }
     }
 }

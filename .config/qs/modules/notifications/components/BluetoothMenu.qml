@@ -22,71 +22,95 @@ Item {
     readonly property bool btEnabled: adapter ? adapter.enabled : false
 
     readonly property var pairedDevices: {
-        if (!adapter || !adapter.devices) return [];
-        var list = [];
-        var vals = adapter.devices.values;
+        if (!adapter || !adapter.devices)
+            return []
+        var list = []
+        var vals = adapter.devices.values
         for (var i = 0; i < vals.length; i++) {
-            var d = vals[i];
+            var d = vals[i]
             if (d && (d.paired || d.bonded || d.connected)) {
-                list.push(d);
+                list.push(d)
             }
         }
-        list.sort((a, b) => (b.connected ? 1 : 0) - (a.connected ? 1 : 0));
-        return list;
+        list.sort((a, b) => (b.connected ? 1 : 0) - (a.connected ? 1 : 0))
+        return list
     }
 
     readonly property var availableDevices: {
-        if (!adapter || !adapter.devices || !btEnabled) return [];
-        var list = [];
-        var vals = adapter.devices.values;
+        if (!adapter || !adapter.devices || !btEnabled)
+            return []
+        var list = []
+        var vals = adapter.devices.values
         for (var i = 0; i < vals.length; i++) {
-            var d = vals[i];
-            if (!d || d.paired || d.bonded || d.connected) continue;
-            var nm = String(d.name || "").trim();
-            if (!nm || nm === String(d.address || "").trim()) continue;
-            list.push(d);
+            var d = vals[i]
+            if (!d || d.paired || d.bonded || d.connected)
+                continue
+            var nm = String(d.name || "").trim()
+            if (!nm || nm === String(d.address || "").trim())
+                continue
+            list.push(d)
         }
-        return list;
+        return list
     }
 
     function setScanning(enable) {
         if (!adapter || !btEnabled) {
-            isScanning = false;
-            return;
+            isScanning = false
+            return
         }
-        isScanning = enable;
-        try { adapter.discovering = enable; } catch (e) {}
+        isScanning = enable
+        try {
+            adapter.discovering = enable
+        } catch (e) {}
         if (enable) {
-            try { adapter.discoverable = true; } catch (e) {}
-            try { adapter.pairable = true; } catch (e) {}
-            Quickshell.execDetached(["sh", "-c", "bluetoothctl pairable on && bluetoothctl discoverable on"]);
+            try {
+                adapter.discoverable = true
+            } catch (e) {}
+            try {
+                adapter.pairable = true
+            } catch (e) {}
+            Quickshell.execDetached(["sh", "-c", "bluetoothctl pairable on && bluetoothctl discoverable on"])
         }
     }
 
     function pairAndConnect(dev) {
-        if (!dev) return;
+        if (!dev)
+            return
         try {
-            if (typeof dev.pair === "function") dev.pair();
-            if (typeof dev.connect === "function") dev.connect();
+            if (typeof dev.pair === "function")
+                dev.pair()
+            if (typeof dev.connect === "function")
+                dev.connect()
         } catch (e) {}
         if (dev.address) {
-            var addr = String(dev.address).trim();
+            var addr = String(dev.address).trim()
             if (/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/.test(addr)) {
-                Quickshell.execDetached(["sh", "-c", "bluetoothctl trust '" + addr + "' && bluetoothctl pair '" + addr + "' && bluetoothctl connect '" + addr + "'"]);
+                Quickshell.execDetached(["sh", "-c", "bluetoothctl trust '" + addr + "' && bluetoothctl pair '" + addr + "' && bluetoothctl connect '" + addr + "'"])
             }
         }
     }
 
     onExpandedChanged: {
-        if (!expanded && isScanning) setScanning(false);
+        if (!expanded && isScanning)
+            setScanning(false)
     }
 
     onBtEnabledChanged: {
-        if (!btEnabled && isScanning) isScanning = false;
+        if (!btEnabled && isScanning)
+            isScanning = false
     }
 
-    Behavior on implicitHeight { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
-    Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast } }
+    Behavior on implicitHeight {
+        NumberAnimation {
+            duration: Tokens.motion.normal
+            easing.type: Tokens.motion.enter
+        }
+    }
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Tokens.motion.fast
+        }
+    }
 
     Rectangle {
         id: cardWrapper
@@ -126,11 +150,7 @@ Item {
                     implicitWidth: scanRow.implicitWidth + Tokens.space.roomy
                     height: Tokens.control.button
                     radius: height / 2
-                    color: btMenuRoot.isScanning
-                        ? btMenuRoot.theme.getColor("primary")
-                        : (scanArea.containsMouse
-                            ? Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.9)
-                            : Qt.alpha(btMenuRoot.theme.getColor("surface"), 0.7))
+                    color: btMenuRoot.isScanning ? btMenuRoot.theme.getColor("primary") : (scanArea.containsMouse ? Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.9) : Qt.alpha(btMenuRoot.theme.getColor("surface"), 0.7))
 
                     RowLayout {
                         id: scanRow
@@ -140,9 +160,7 @@ Item {
                         UI.Icon {
                             size: Tokens.icon.sm
                             icon: "system/arrow-clockwise-filled.svg"
-                            color: btMenuRoot.isScanning
-                                ? btMenuRoot.theme.getColor("onPrimary")
-                                : btMenuRoot.theme.getColor("onSurface")
+                            color: btMenuRoot.isScanning ? btMenuRoot.theme.getColor("onPrimary") : btMenuRoot.theme.getColor("onSurface")
                         }
 
                         UI.Typography {
@@ -150,9 +168,7 @@ Item {
                             text: btMenuRoot.isScanning ? "Stop" : "Scan"
                             variant: "labelSmall"
                             font.bold: true
-                            color: btMenuRoot.isScanning
-                                ? btMenuRoot.theme.getColor("onPrimary")
-                                : btMenuRoot.theme.getColor("onSurface")
+                            color: btMenuRoot.isScanning ? btMenuRoot.theme.getColor("onPrimary") : btMenuRoot.theme.getColor("onSurface")
                         }
                     }
 
@@ -170,11 +186,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.margins: Tokens.space.sm
                 theme: btMenuRoot.theme
-                text: !btMenuRoot.adapter
-                    ? "No Bluetooth adapter"
-                    : (!btMenuRoot.btEnabled
-                        ? "Bluetooth is turned off"
-                        : (btMenuRoot.isScanning ? "Looking for nearby devices…" : "No paired devices — tap Scan to pair"))
+                text: !btMenuRoot.adapter ? "No Bluetooth adapter" : (!btMenuRoot.btEnabled ? "Bluetooth is turned off" : (btMenuRoot.isScanning ? "Looking for nearby devices…" : "No paired devices — tap Scan to pair"))
                 variant: "bodySmall"
                 colorRole: "onSurfaceVariant"
                 horizontalAlignment: Text.AlignHCenter
@@ -191,11 +203,7 @@ Item {
                     Layout.preferredHeight: Tokens.list.deviceRow
                     radius: height / 2
                     readonly property bool isConn: modelData.connected
-                    color: isConn
-                        ? btMenuRoot.theme.getColor("primary")
-                        : (devMouse.containsMouse
-                            ? Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.85)
-                            : "transparent")
+                    color: isConn ? btMenuRoot.theme.getColor("primary") : (devMouse.containsMouse ? Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.85) : "transparent")
 
                     RowLayout {
                         anchors.fill: parent
@@ -207,18 +215,14 @@ Item {
                             width: Tokens.control.button
                             height: Tokens.control.button
                             radius: height / 2
-                            color: devItem.isConn
-                                ? Qt.alpha(btMenuRoot.theme.getColor("onPrimary"), 0.16)
-                                : Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.65)
+                            color: devItem.isConn ? Qt.alpha(btMenuRoot.theme.getColor("onPrimary"), 0.16) : Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.65)
                             Layout.alignment: Qt.AlignVCenter
 
                             UI.Icon {
                                 anchors.centerIn: parent
                                 size: Tokens.icon.sm
                                 icon: devItem.isConn ? "bluetooth/bluetooth.svg" : "bluetooth/bluetooth-disabled.svg"
-                                color: devItem.isConn
-                                    ? btMenuRoot.theme.getColor("onPrimary")
-                                    : btMenuRoot.theme.getColor("onSurfaceVariant")
+                                color: devItem.isConn ? btMenuRoot.theme.getColor("onPrimary") : btMenuRoot.theme.getColor("onSurfaceVariant")
                             }
                         }
 
@@ -228,9 +232,8 @@ Item {
                             text: modelData.name || "Bluetooth Device"
                             variant: "labelMedium"
                             font.bold: devItem.isConn
-                            color: devItem.isConn
-                                ? btMenuRoot.theme.getColor("onPrimary")
-                                : btMenuRoot.theme.getColor("onSurface")
+                            color: devItem.isConn ? btMenuRoot.theme.getColor("onPrimary") : btMenuRoot.theme.getColor("onSurface")
+
                             elide: Text.ElideRight
                         }
 
@@ -257,11 +260,11 @@ Item {
                         label: (devItem.isConn ? "Disconnect " : "Connect ") + (modelData.name || "Bluetooth Device")
                         onActivated: {
                             if (modelData.connected) {
-                                modelData.connected = false;
+                                modelData.connected = false
                             } else if (typeof modelData.connect === "function") {
-                                modelData.connect();
+                                modelData.connect()
                             } else {
-                                modelData.connected = true;
+                                modelData.connected = true
                             }
                         }
                     }
@@ -297,9 +300,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: Tokens.list.deviceRow
                     radius: height / 2
-                    color: availMouse.containsMouse
-                        ? Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.85)
-                        : "transparent"
+                    color: availMouse.containsMouse ? Qt.alpha(btMenuRoot.theme.getColor("surfaceVariant"), 0.85) : "transparent"
 
                     RowLayout {
                         anchors.fill: parent

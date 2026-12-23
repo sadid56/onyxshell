@@ -21,11 +21,11 @@ Item {
     readonly property string title: client?.title || app?.name || client?.appId || "Window"
     readonly property string icon: app?.icon || UiIcons.defaultAppIcon
 
-    signal chosen()
-    signal hovered()
-    signal closeRequested()
-    signal moveExpandRequested()
-    signal moveCollapseRequested()
+    signal chosen
+    signal hovered
+    signal closeRequested
+    signal moveExpandRequested
+    signal moveCollapseRequested
     signal moveToWorkspace(int workspaceId)
 
     Rectangle {
@@ -80,9 +80,7 @@ Item {
                 height: Tokens.control.tiny
                 implicitWidth: Math.max(Tokens.control.small, wsLabel.implicitWidth + Tokens.space.sm)
                 radius: height / 2
-                color: card.selected
-                    ? card.theme.getColor("primary")
-                    : card.theme.getColor("secondaryContainer")
+                color: card.selected ? card.theme.getColor("primary") : card.theme.getColor("secondaryContainer")
 
                 UI.Typography {
                     id: wsLabel
@@ -90,9 +88,7 @@ Item {
                     theme: card.theme
                     variant: "labelSmall"
                     font.bold: true
-                    color: card.selected
-                        ? card.theme.getColor("onPrimary")
-                        : card.theme.getColor("onSecondaryContainer")
+                    color: card.selected ? card.theme.getColor("onPrimary") : card.theme.getColor("onSecondaryContainer")
                     text: String(card.modelData.workspace)
                     Accessible.name: "Workspace " + text
                 }

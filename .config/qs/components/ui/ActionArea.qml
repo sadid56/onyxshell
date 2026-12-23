@@ -7,7 +7,7 @@ MouseArea {
     required property string label
     property color highlight: UiDefaults.theme.getColor("primary")
     property real corner: parent?.radius ?? Tokens.radius.sm
-    signal activated()
+    signal activated
 
     activeFocusOnTab: enabled && visible
     hoverEnabled: true
@@ -19,19 +19,23 @@ MouseArea {
     onClicked: activated()
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            event.accepted = true;
-            if (!event.isAutoRepeat) activated();
+            event.accepted = true
+            if (!event.isAutoRepeat)
+                activated()
         }
     }
 
     Rectangle {
         anchors.fill: parent
         radius: action.corner
-        color: action.pressed ? Qt.alpha(action.highlight, 0.20)
-            : action.containsMouse ? Qt.alpha(action.highlight, 0.08) : "transparent"
+        color: action.pressed ? Qt.alpha(action.highlight, 0.20) : action.containsMouse ? Qt.alpha(action.highlight, 0.08) : "transparent"
         border.width: action.activeFocus ? Tokens.focusWidth : 0
         border.color: action.highlight
 
-        Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+        Behavior on color {
+            ColorAnimation {
+                duration: Tokens.motion.instant
+            }
+        }
     }
 }

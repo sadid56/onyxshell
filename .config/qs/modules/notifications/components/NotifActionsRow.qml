@@ -15,8 +15,18 @@ Item {
 
     property var cardItem
     property var theme: UiDefaults.theme
-    Behavior on implicitHeight { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
-    Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
+    Behavior on implicitHeight {
+        NumberAnimation {
+            duration: Tokens.motion.normal
+            easing.type: Tokens.motion.enter
+        }
+    }
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Tokens.motion.fast
+            easing.type: Tokens.motion.standard
+        }
+    }
 
     // end-4 style side-by-side tonal icon action pills (Dismiss | Copy)
     RowLayout {
@@ -31,19 +41,19 @@ Item {
             Layout.fillWidth: true
             height: Tokens.control.chip
             radius: Tokens.radius.control
-            color: delMouse.containsMouse
-                ? Qt.alpha(actionColWrapper.theme.getColor("error"), 0.22)
-                : Qt.alpha(actionColWrapper.theme.getColor("surfaceVariant"), 0.72)
+            color: delMouse.containsMouse ? Qt.alpha(actionColWrapper.theme.getColor("error"), 0.22) : Qt.alpha(actionColWrapper.theme.getColor("surfaceVariant"), 0.72)
 
-            Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.instant
+                }
+            }
 
             UI.Icon {
                 anchors.centerIn: parent
                 size: Tokens.icon.sm
                 icon: "actions/dismiss.svg"
-                color: delMouse.containsMouse
-                    ? actionColWrapper.theme.getColor("error")
-                    : actionColWrapper.theme.getColor("onSurface")
+                color: delMouse.containsMouse ? actionColWrapper.theme.getColor("error") : actionColWrapper.theme.getColor("onSurface")
             }
 
             UI.ActionArea {
@@ -58,19 +68,19 @@ Item {
             Layout.fillWidth: true
             height: Tokens.control.chip
             radius: Tokens.radius.control
-            color: copyMouse.containsMouse
-                ? Qt.alpha(actionColWrapper.theme.getColor("primary"), 0.22)
-                : Qt.alpha(actionColWrapper.theme.getColor("surfaceVariant"), 0.72)
+            color: copyMouse.containsMouse ? Qt.alpha(actionColWrapper.theme.getColor("primary"), 0.22) : Qt.alpha(actionColWrapper.theme.getColor("surfaceVariant"), 0.72)
 
-            Behavior on color { ColorAnimation { duration: Tokens.motion.instant } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.instant
+                }
+            }
 
             UI.Icon {
                 anchors.centerIn: parent
                 size: Tokens.icon.sm
                 icon: actionColWrapper.cardItem.copiedFeedback ? "actions/check.svg" : "actions/image-copy.svg"
-                color: actionColWrapper.cardItem.copiedFeedback
-                    ? actionColWrapper.theme.getColor("primary")
-                    : actionColWrapper.theme.getColor("onSurface")
+                color: actionColWrapper.cardItem.copiedFeedback ? actionColWrapper.theme.getColor("primary") : actionColWrapper.theme.getColor("onSurface")
             }
 
             UI.ActionArea {
@@ -78,10 +88,10 @@ Item {
                 label: "Copy notification"
                 anchors.fill: parent
                 onActivated: {
-                    var toCopy = (actionColWrapper.cardItem.summaryText + (actionColWrapper.cardItem.bodyText ? "\n" + actionColWrapper.cardItem.bodyText : "")).trim();
-                    Quickshell.execDetached(["wl-copy", "--", toCopy]);
-                    actionColWrapper.cardItem.copiedFeedback = true;
-                    actionColWrapper.cardItem.feedbackTimer.restart();
+                    var toCopy = (actionColWrapper.cardItem.summaryText + (actionColWrapper.cardItem.bodyText ? "\n" + actionColWrapper.cardItem.bodyText : "")).trim()
+                    Quickshell.execDetached(["wl-copy", "--", toCopy])
+                    actionColWrapper.cardItem.copiedFeedback = true
+                    actionColWrapper.cardItem.feedbackTimer.restart()
                 }
             }
         }

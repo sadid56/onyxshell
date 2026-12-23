@@ -19,8 +19,8 @@ QtObject {
     readonly property string defaultAppIcon: iconsDir + "/system/default-app.svg"
 
     readonly property int cornerRadius: {
-        const value = parseInt(Quickshell.env("ROUNDED"), 10);
-        return Number.isFinite(value) ? Math.max(0, Math.min(28, value)) : Tokens.radius.panelDefault;
+        const value = parseInt(Quickshell.env("ROUNDED"), 10)
+        return Number.isFinite(value) ? Math.max(0, Math.min(28, value)) : Tokens.radius.panelDefault
     }
     readonly property string defaultFont: "Inter"
     readonly property string defaultFontMono: "JetBrainsMono Nerd Font"
@@ -28,11 +28,11 @@ QtObject {
     property string currentDistro: "arch"
 
     function getScript(scriptName) {
-        return scriptsDir + "/" + scriptName;
+        return scriptsDir + "/" + scriptName
     }
 
     function getDistroIcon(distroId) {
-        var id = (distroId || currentDistro || "arch").toLowerCase();
-        return "file://" + distrosDir + "/" + id + ".svg";
+        var id = (distroId || currentDistro || "arch").toLowerCase()
+        return "file://" + distrosDir + "/" + id + ".svg"
     }
 }

@@ -10,18 +10,36 @@ ColumnLayout {
 
     property var theme: UiDefaults.theme
     property var settingsService
-    signal wallpaperRequested()
+    signal wallpaperRequested
 
     readonly property var uiFontOptions: [
-        { label: "Noto Sans", value: "Noto Sans" },
-        { label: "Inter", value: "Inter" },
-        { label: "Cantarell", value: "Cantarell" }
+        {
+            label: "Noto Sans",
+            value: "Noto Sans"
+        },
+        {
+            label: "Inter",
+            value: "Inter"
+        },
+        {
+            label: "Cantarell",
+            value: "Cantarell"
+        }
     ]
 
     readonly property var monoFontOptions: [
-        { label: "JetBrainsMono", value: "JetBrainsMono Nerd Font" },
-        { label: "Noto Mono", value: "Noto Sans Mono" },
-        { label: "FiraCode", value: "FiraCode Nerd Font" }
+        {
+            label: "JetBrainsMono",
+            value: "JetBrainsMono Nerd Font"
+        },
+        {
+            label: "Noto Mono",
+            value: "Noto Sans Mono"
+        },
+        {
+            label: "FiraCode",
+            value: "FiraCode Nerd Font"
+        }
     ]
 
     ColumnLayout {
@@ -51,9 +69,7 @@ ColumnLayout {
                 implicitWidth: wpBtnRow.implicitWidth + Tokens.space.roomy
                 height: Tokens.control.button
                 radius: height / 2
-                color: wpMouse.containsMouse
-                    ? appearanceRoot.theme.getColor("primary")
-                    : Qt.alpha(appearanceRoot.theme.getColor("primary"), 0.16)
+                color: wpMouse.containsMouse ? appearanceRoot.theme.getColor("primary") : Qt.alpha(appearanceRoot.theme.getColor("primary"), 0.16)
 
                 RowLayout {
                     id: wpBtnRow
@@ -63,9 +79,7 @@ ColumnLayout {
                     UI.Icon {
                         size: Tokens.icon.sm
                         icon: "actions/image.svg"
-                        color: wpMouse.containsMouse
-                            ? appearanceRoot.theme.getColor("onPrimary")
-                            : appearanceRoot.theme.getColor("primary")
+                        color: wpMouse.containsMouse ? appearanceRoot.theme.getColor("onPrimary") : appearanceRoot.theme.getColor("primary")
                     }
 
                     UI.Typography {
@@ -73,9 +87,7 @@ ColumnLayout {
                         text: "Wallpapers"
                         variant: "labelSmall"
                         font.bold: true
-                        color: wpMouse.containsMouse
-                            ? appearanceRoot.theme.getColor("onPrimary")
-                            : appearanceRoot.theme.getColor("primary")
+                        color: wpMouse.containsMouse ? appearanceRoot.theme.getColor("onPrimary") : appearanceRoot.theme.getColor("primary")
                     }
                 }
 
@@ -97,9 +109,7 @@ ColumnLayout {
                 height: Tokens.control.button
                 radius: height / 2
                 readonly property bool isAuto: !appearanceRoot.settingsService || appearanceRoot.settingsService.accentColor === "auto"
-                color: isAuto
-                    ? appearanceRoot.theme.getColor("primary")
-                    : Qt.alpha(appearanceRoot.theme.getColor("surfaceVariant"), 0.65)
+                color: isAuto ? appearanceRoot.theme.getColor("primary") : Qt.alpha(appearanceRoot.theme.getColor("surfaceVariant"), 0.65)
 
                 UI.Typography {
                     anchors.centerIn: parent
@@ -107,9 +117,7 @@ ColumnLayout {
                     text: "Auto"
                     variant: "labelSmall"
                     font.bold: true
-                    color: parent.isAuto
-                        ? appearanceRoot.theme.getColor("onPrimary")
-                        : appearanceRoot.theme.getColor("onSurface")
+                    color: parent.isAuto ? appearanceRoot.theme.getColor("onPrimary") : appearanceRoot.theme.getColor("onSurface")
                 }
 
                 UI.ActionArea {
@@ -171,9 +179,10 @@ ColumnLayout {
             options: appearanceRoot.uiFontOptions
             currentValue: appearanceRoot.settingsService?.fontFamily ?? "Noto Sans"
             onSelected: val => {
-                if (!appearanceRoot.settingsService) return;
-                appearanceRoot.settingsService.fontFamily = val;
-                appearanceRoot.settingsService.saveSettings(false);
+                if (!appearanceRoot.settingsService)
+                    return
+                appearanceRoot.settingsService.fontFamily = val
+                appearanceRoot.settingsService.saveSettings(false)
             }
         }
 
@@ -184,9 +193,10 @@ ColumnLayout {
             options: appearanceRoot.monoFontOptions
             currentValue: appearanceRoot.settingsService?.fontMono ?? "JetBrainsMono Nerd Font"
             onSelected: val => {
-                if (!appearanceRoot.settingsService) return;
-                appearanceRoot.settingsService.fontMono = val;
-                appearanceRoot.settingsService.saveSettings(false);
+                if (!appearanceRoot.settingsService)
+                    return
+                appearanceRoot.settingsService.fontMono = val
+                appearanceRoot.settingsService.saveSettings(false)
             }
         }
 
@@ -199,9 +209,10 @@ ColumnLayout {
             max: 16
             value: appearanceRoot.settingsService?.fontSize ?? Tokens.defaultFontSize
             onChanged: val => {
-                if (!appearanceRoot.settingsService) return;
-                appearanceRoot.settingsService.fontSize = val;
-                appearanceRoot.settingsService.saveSettings(false);
+                if (!appearanceRoot.settingsService)
+                    return
+                appearanceRoot.settingsService.fontSize = val
+                appearanceRoot.settingsService.saveSettings(false)
             }
         }
 
@@ -214,9 +225,10 @@ ColumnLayout {
             max: 28
             value: appearanceRoot.settingsService?.cornerRadius ?? Tokens.defaultRadius
             onMoved: val => {
-                if (!appearanceRoot.settingsService) return;
-                appearanceRoot.settingsService.cornerRadius = val;
-                appearanceRoot.settingsService.saveSettings(true);
+                if (!appearanceRoot.settingsService)
+                    return
+                appearanceRoot.settingsService.cornerRadius = val
+                appearanceRoot.settingsService.saveSettings(true)
             }
         }
     }

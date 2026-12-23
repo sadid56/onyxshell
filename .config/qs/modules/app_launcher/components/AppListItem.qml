@@ -13,9 +13,9 @@ Item {
     property var appItem: model
     property bool isSelected: false
     property var theme: UiDefaults.theme
-    signal clicked()
+    signal clicked
     signal hovered(real yPos, real itemHeight)
-    signal unhovered()
+    signal unhovered
 
     MouseArea {
         id: mouseArea
@@ -29,18 +29,22 @@ Item {
     }
 
     function getCategoriesText(cats) {
-        if (!cats) return "";
-        if (Array.isArray(cats)) return cats.join(" • ");
+        if (!cats)
+            return ""
+        if (Array.isArray(cats))
+            return cats.join(" • ")
         if (typeof cats === "object" && cats.count !== undefined) {
-            var arr = [];
+            var arr = []
             for (var i = 0; i < cats.count; i++) {
-                var val = cats.get(i);
-                if (typeof val === "string") arr.push(val);
-                else if (val && val.value) arr.push(val.value);
+                var val = cats.get(i)
+                if (typeof val === "string")
+                    arr.push(val)
+                else if (val && val.value)
+                    arr.push(val.value)
             }
-            return arr.join(" • ");
+            return arr.join(" • ")
         }
-        return String(cats);
+        return String(cats)
     }
 
     RowLayout {
@@ -54,14 +58,16 @@ Item {
             width: Tokens.list.avatar
             height: Tokens.list.avatar
             radius: height / 2
-            color: appItemRoot.isSelected
-                ? Qt.alpha(appItemRoot.theme.getColor("onSecondaryContainer"), 0.15)
-                : Qt.alpha(appItemRoot.theme.getColor("surfaceVariant"), 0.70)
+            color: appItemRoot.isSelected ? Qt.alpha(appItemRoot.theme.getColor("onSecondaryContainer"), 0.15) : Qt.alpha(appItemRoot.theme.getColor("surfaceVariant"), 0.70)
             clip: true
             Layout.alignment: Qt.AlignVCenter
             opacity: 1.0
 
-            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.fast
+                }
+            }
 
             IconImage {
                 anchors.centerIn: parent
@@ -72,7 +78,7 @@ Item {
                 source: UiIcons.getAppIcon(appItem?.icon)
                 onStatusChanged: {
                     if (status === Image.Error && String(source) !== UiIcons.defaultAppIcon) {
-                        source = UiIcons.defaultAppIcon;
+                        source = UiIcons.defaultAppIcon
                     }
                 }
             }

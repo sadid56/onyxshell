@@ -19,40 +19,41 @@ ListView {
 
     function isGroupExpanded(gName) {
         if (expandedGroupsMap && expandedGroupsMap[gName] !== undefined) {
-            return expandedGroupsMap[gName];
+            return expandedGroupsMap[gName]
         }
-        return false;
+        return false
     }
 
     function setGroupExpanded(gName, exp) {
-        var m = Object.assign({}, expandedGroupsMap);
-        m[gName] = exp;
-        expandedGroupsMap = m;
+        var m = Object.assign({}, expandedGroupsMap)
+        m[gName] = exp
+        expandedGroupsMap = m
     }
 
     readonly property var groupedNotifs: {
-        var source = activeNotifsModel || [];
-        var groupsMap = {};
-        var groupOrder = [];
+        var source = activeNotifsModel || []
+        var groupsMap = {}
+        var groupOrder = []
 
         for (var i = 0; i < source.length; i++) {
-            var n = source[i];
-            if (!n) continue;
-            var notifObj = n.trackedNotification || n;
-            var app = notifObj.appName || notifObj.applicationName || "Other";
-            var icon = notifObj.appIcon || notifObj.icon || "";
-            var uid = (notifObj.id ? String(notifObj.id) : (notifObj.summary + "_" + notifObj.body + "_" + i));
+            var n = source[i]
+            if (!n)
+                continue
+            var notifObj = n.trackedNotification || n
+            var app = notifObj.appName || notifObj.applicationName || "Other"
+            var icon = notifObj.appIcon || notifObj.icon || ""
+            var uid = (notifObj.id ? String(notifObj.id) : (notifObj.summary + "_" + notifObj.body + "_" + i))
 
             if (!groupsMap[app]) {
                 groupsMap[app] = {
                     "appName": app,
                     "appIcon": icon,
                     "items": []
-                };
-                groupOrder.push(app);
+                }
+                groupOrder.push(app)
             }
             if (icon && !groupsMap[app].appIcon) {
-                groupsMap[app].appIcon = icon;
+                groupsMap[app].appIcon = icon
             }
 
             groupsMap[app].items.push({
@@ -62,22 +63,22 @@ ListView {
                 "appName": app,
                 "appIcon": icon,
                 "rawNotif": notifObj
-            });
+            })
         }
 
-        var res = [];
+        var res = []
         for (var j = 0; j < groupOrder.length; j++) {
-            var gName = groupOrder[j];
-            var grp = groupsMap[gName];
+            var gName = groupOrder[j]
+            var grp = groupsMap[gName]
             res.push({
                 "groupId": gName,
                 "appName": grp.appName,
                 "appIcon": grp.appIcon,
                 "count": grp.items.length,
                 "items": grp.items
-            });
+            })
         }
-        return res;
+        return res
     }
 
     model: groupedNotifs
@@ -88,10 +89,10 @@ ListView {
         orientation: Qt.Vertical
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         onWheel: event => {
-            var step = (event.angleDelta.y / 120) * 80;
-            var newContentY = Math.max(0, Math.min(appNotifsList.contentHeight - appNotifsList.height, appNotifsList.contentY - step));
-            smoothScrollAnim.to = newContentY;
-            smoothScrollAnim.restart();
+            var step = (event.angleDelta.y / 120) * 80
+            var newContentY = Math.max(0, Math.min(appNotifsList.contentHeight - appNotifsList.height, appNotifsList.contentY - step))
+            smoothScrollAnim.to = newContentY
+            smoothScrollAnim.restart()
         }
     }
 

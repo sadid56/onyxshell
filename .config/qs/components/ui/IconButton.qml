@@ -20,7 +20,7 @@ Rectangle {
     property color hoverBgColor: "transparent"
     property bool active: false
 
-    signal clicked()
+    signal clicked
 
     implicitWidth: buttonSize
     implicitHeight: buttonSize
@@ -45,6 +45,11 @@ Rectangle {
         source: btnRoot.icon
         color: btnRoot.currentIconColor
         scale: Tokens.animated && mouseArea.containsMouse ? 1.08 : 1.0
-        Behavior on scale { NumberAnimation { duration: Tokens.motion.instant; easing.type: Tokens.motion.spring } }
+        Behavior on scale {
+            NumberAnimation {
+                duration: Tokens.motion.instant
+                easing.type: Tokens.motion.spring
+            }
+        }
     }
 }

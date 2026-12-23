@@ -9,10 +9,10 @@ Rectangle {
     radius: (customRadius >= 0) ? customRadius : (height / 2)
     color: {
         if (active)
-            return buttonRoot.theme.getColor("primary");
+            return buttonRoot.theme.getColor("primary")
         if (hoverArea.containsMouse)
-            return buttonRoot.theme.getColor("surfaceVariant");
-        return Qt.alpha(buttonRoot.theme.getColor("surfaceVariant"), 0.5);
+            return buttonRoot.theme.getColor("surfaceVariant")
+        return Qt.alpha(buttonRoot.theme.getColor("surfaceVariant"), 0.5)
     }
     opacity: enabled ? 1 : Tokens.disabledOpacity
     border.width: active ? 0 : Tokens.space.hairline
@@ -25,7 +25,7 @@ Rectangle {
     property int iconSize: Tokens.icon.md
     property real customRadius: -1
 
-    signal clicked()
+    signal clicked
 
     readonly property bool isImage: icon.length > 2 || icon.startsWith("/")
 
@@ -71,7 +71,7 @@ Rectangle {
         highlight: buttonRoot.active ? buttonRoot.theme.getColor("onPrimary") : buttonRoot.theme.getColor("primary")
         anchors.fill: parent
         onActivated: {
-            buttonRoot.clicked();
+            buttonRoot.clicked()
         }
     }
 }

@@ -24,9 +24,7 @@ ShellRoot {
     property bool isReady: false
     property var wallpaperBackground: null
 
-    readonly property var activeNotifs: notifServerInst && notifServerInst.trackedNotifications
-        ? notifServerInst.trackedNotifications.values
-        : []
+    readonly property var activeNotifs: notifServerInst && notifServerInst.trackedNotifications ? notifServerInst.trackedNotifications.values : []
 
     readonly property alias clipboardService: clipServiceInst
     readonly property alias shellState: shellStateInst
@@ -37,7 +35,6 @@ ShellRoot {
     readonly property alias usbStorageService: usbStorageServiceInst
     readonly property alias mediaService: mediaServiceInst
     readonly property alias shellConfig: shellConfigInst
-    readonly property alias paths: pathsInst
     readonly property alias settingsService: settingsServiceInst
     readonly property alias appService: appServiceInst
     readonly property alias rootTheme: rootThemeInst
@@ -65,57 +62,64 @@ ShellRoot {
 
     function confirm(options) {
         if (popupManagerInst && popupManagerInst.confirmationModal) {
-            popupManagerInst.confirmationModal.ask(options);
+            popupManagerInst.confirmationModal.ask(options)
         }
     }
 
     function closeAllPopupsExcept(excludeLoader) {
-        if (popupManagerInst) popupManagerInst.closeAllPopupsExcept(excludeLoader);
+        if (popupManagerInst)
+            popupManagerInst.closeAllPopupsExcept(excludeLoader)
     }
 
     function showTrayMenu(trayItem, centerX) {
-        if (popupManagerInst) popupManagerInst.showTrayMenu(trayItem, centerX);
+        if (popupManagerInst)
+            popupManagerInst.showTrayMenu(trayItem, centerX)
     }
 
     function hideTrayMenu() {
-        if (popupManagerInst) popupManagerInst.hideTrayMenu();
+        if (popupManagerInst)
+            popupManagerInst.hideTrayMenu()
     }
 
     function toggleLoaderActive(loader, targetXVal) {
-        if (popupManagerInst) popupManagerInst.toggleLoaderActive(loader, targetXVal);
+        if (popupManagerInst)
+            popupManagerInst.toggleLoaderActive(loader, targetXVal)
     }
 
     function stopLoaderTimerAndActivate(loader, targetXVal) {
-        if (popupManagerInst) popupManagerInst.stopLoaderTimerAndActivate(loader, targetXVal);
+        if (popupManagerInst)
+            popupManagerInst.stopLoaderTimerAndActivate(loader, targetXVal)
     }
 
     function restartLoaderTimer(loader) {
-        if (popupManagerInst) popupManagerInst.restartLoaderTimer(loader);
+        if (popupManagerInst)
+            popupManagerInst.restartLoaderTimer(loader)
     }
 
     function setLoaderInactive(loader) {
-        if (popupManagerInst) popupManagerInst.setLoaderInactive(loader);
+        if (popupManagerInst)
+            popupManagerInst.setLoaderInactive(loader)
     }
 
     function clearAllNotifications() {
-        var notifs = NotificationUtils.snapshot(root.activeNotifs);
+        var notifs = NotificationUtils.snapshot(root.activeNotifs)
         for (var i = 0; i < notifs.length; i++) {
-            notifs[i].dismiss();
+            notifs[i].dismiss()
         }
     }
 
     function clearNotificationGroup(groupName) {
-        var notifs = NotificationUtils.snapshot(root.activeNotifs);
+        var notifs = NotificationUtils.snapshot(root.activeNotifs)
         for (var i = 0; i < notifs.length; i++) {
             if ((notifs[i].appName || "Other") === groupName) {
-                notifs[i].dismiss();
+                notifs[i].dismiss()
             }
         }
     }
 
     function setWallpaper(filePath) {
         if (wallpaperBackground && typeof wallpaperBackground.setWallpaper === "function") {
-            wallpaperBackground.setWallpaper(filePath);
+            wallpaperBackground.setWallpaper(filePath)
         }
     }
 
@@ -152,37 +156,33 @@ ShellRoot {
         target: Quickshell
 
         function onReloadFailed(error) {
-            Quickshell.inhibitReloadPopup();
-            root.errorPopup.errorText = error || "Failed to load configuration.";
-            root.errorPopup.active = true;
+            Quickshell.inhibitReloadPopup()
+            root.errorPopup.errorText = error || "Failed to load configuration."
+            root.errorPopup.active = true
         }
 
         function onReloadCompleted() {
-            root.errorPopup.active = false;
-            Quickshell.inhibitReloadPopup();
+            root.errorPopup.active = false
+            Quickshell.inhibitReloadPopup()
             Qt.callLater(() => {
                 var payload = {
                     appName: "Quickshell",
                     summary: "Configuration Reloaded",
                     body: "Quickshell reloaded successfully.",
                     appIcon: UiIcons.getIcon("system/info.svg")
-                };
+                }
 
                 if (statusBarInst && typeof statusBarInst.showNotification === "function") {
-                    statusBarInst.showNotification(payload);
+                    statusBarInst.showNotification(payload)
                 } else if (toastPopupInst && typeof toastPopupInst.showNotification === "function") {
-                    toastPopupInst.showNotification(payload);
+                    toastPopupInst.showNotification(payload)
                 }
-            });
+            })
         }
     }
 
     Config {
         id: shellConfigInst
-    }
-
-    Paths {
-        id: pathsInst
     }
 
     MediaService {
@@ -243,7 +243,7 @@ ShellRoot {
         settingsService: settingsServiceInst
         notifyCallback: payload => {
             if (toastPopupInst && typeof toastPopupInst.showNotification === "function") {
-                toastPopupInst.showNotification(payload);
+                toastPopupInst.showNotification(payload)
             }
         }
     }
@@ -351,10 +351,15 @@ ShellRoot {
         onWifiRequested: popupManagerInst.toggleLoaderActive(popupManagerInst.wifiLoader, statusBarInst.getWifiX())
         onMediaRequested: popupManagerInst.toggleLoaderActive(popupManagerInst.mediaLoader, statusBarInst.getMediaX())
         onWorkspaceRequested: (workspaceId, workspace) => {
-            if (workspace && typeof workspace.activate === "function") workspace.activate();
-            else Quickshell.execDetached(["hyprctl", "eval", "hl.dispatch(hl.dsp.focus({ workspace = " + workspaceId + " }))"]);
+            if (workspace && typeof workspace.activate === "function")
+                workspace.activate()
+            else
+                Quickshell.execDetached(["hyprctl", "eval", "hl.dispatch(hl.dsp.focus({ workspace = " + workspaceId + " }))"])
         }
-        onTrayActivationRequested: item => { if (item?.activate) item.activate(); }
+        onTrayActivationRequested: item => {
+            if (item?.activate)
+                item.activate()
+        }
         onTrayRequested: (item, centerX) => popupManagerInst.showTrayMenu(item, centerX)
         onTrayDismissed: popupManagerInst.hideTrayMenu()
         onSystemMonitorRequested: Quickshell.execDetached([shellConfigInst.homeDir + "/.config/hypr/scripts/terminal.sh", "--class", "sysmon-float", "-e", "htop"])
@@ -382,44 +387,46 @@ ShellRoot {
         imageSupported: true
 
         onNotification: notification => {
-            if (!notification) return;
-
+            if (!notification)
+                return
             if (NotificationUtils.isMuted(settingsServiceInst, notification)) {
-                notification.dismiss();
-                return;
+                notification.dismiss()
+                return
             }
 
             if (notification.lastGeneration) {
-                if (!notification.transient) notification.tracked = true;
-                return;
+                if (!notification.transient)
+                    notification.tracked = true
+                return
             }
 
-            var isCritical = notification.urgency === NotificationUrgency.Critical;
-            var manualDnd = root.dndEnabled || Boolean(settingsServiceInst && settingsServiceInst.dndEnabled);
+            var isCritical = notification.urgency === NotificationUrgency.Critical
+            var manualDnd = root.dndEnabled || Boolean(settingsServiceInst && settingsServiceInst.dndEnabled)
             if (manualDnd && !isCritical) {
-                notification.dismiss();
-                return;
+                notification.dismiss()
+                return
             }
 
             if (!notification.transient) {
-                notification.tracked = true;
+                notification.tracked = true
                 while (root.activeNotifs.length > 50) {
-                    var oldest = root.activeNotifs[0];
-                    if (!oldest) break;
-                    oldest.dismiss();
+                    var oldest = root.activeNotifs[0]
+                    if (!oldest)
+                        break
+                    oldest.dismiss()
                 }
             }
 
-            if (!root.isReady) return;
-
+            if (!root.isReady)
+                return
             if (!StateLogic.shouldShowNotificationToast(shellStateInst.effectiveDnd, isCritical)) {
-                return;
+                return
             }
 
             if (toastPopupInst && typeof toastPopupInst.showNotification === "function") {
-                toastPopupInst.showNotification(notification);
+                toastPopupInst.showNotification(notification)
             } else if (statusBarInst && typeof statusBarInst.showNotification === "function") {
-                statusBarInst.showNotification(notification);
+                statusBarInst.showNotification(notification)
             }
         }
     }

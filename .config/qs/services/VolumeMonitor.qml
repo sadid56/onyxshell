@@ -20,14 +20,19 @@ Item {
     }
 
     function publish() {
-        if (startup.running || !speaker) return;
-        volumeChanged(Math.round(speaker.volume * 100), speaker.muted);
+        if (startup.running || !speaker)
+            return
+        volumeChanged(Math.round(speaker.volume * 100), speaker.muted)
     }
 
     Connections {
         target: monitor.speaker
         ignoreUnknownSignals: true
-        function onVolumeChanged() { monitor.publish(); }
-        function onMutedChanged() { monitor.publish(); }
+        function onVolumeChanged() {
+            monitor.publish()
+        }
+        function onMutedChanged() {
+            monitor.publish()
+        }
     }
 }

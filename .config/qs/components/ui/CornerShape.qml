@@ -17,19 +17,20 @@ Canvas {
     onHeightChanged: requestPaint()
 
     onPaint: {
-        const ctx = getContext("2d");
-        ctx.reset();
-        ctx.clearRect(0, 0, width, height);
-        const r = Math.min(width, height);
-        if (r <= 0) return;
-        ctx.translate(alignRight ? width : 0, alignBottom ? height : 0);
-        ctx.scale(alignRight ? -1 : 1, alignBottom ? -1 : 1);
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(r, 0);
-        ctx.arc(r, r, r, Math.PI * 1.5, Math.PI, true);
-        ctx.closePath();
-        ctx.fill();
+        const ctx = getContext("2d")
+        ctx.reset()
+        ctx.clearRect(0, 0, width, height)
+        const r = Math.min(width, height)
+        if (r <= 0)
+            return
+        ctx.translate(alignRight ? width : 0, alignBottom ? height : 0)
+        ctx.scale(alignRight ? -1 : 1, alignBottom ? -1 : 1)
+        ctx.fillStyle = color
+        ctx.beginPath()
+        ctx.moveTo(0, 0)
+        ctx.lineTo(r, 0)
+        ctx.arc(r, r, r, Math.PI * 1.5, Math.PI, true)
+        ctx.closePath()
+        ctx.fill()
     }
 }

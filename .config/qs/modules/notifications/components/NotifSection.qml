@@ -14,7 +14,7 @@ ColumnLayout {
     property var activeNotifs: []
     property bool dndActive: false
     signal dndRequested(bool enabled)
-    signal clearRequested()
+    signal clearRequested
 
     // Empty state placeholder
     Item {
@@ -81,21 +81,19 @@ ColumnLayout {
             Layout.preferredWidth: Tokens.list.settingRow
             Layout.fillHeight: true
             radius: Tokens.radius.card
-            color: notifSectionRoot.dndActive
-                ? notifSectionRoot.theme.getColor("primary")
-                : (dndMouse.containsMouse
-                    ? Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.85)
-                    : Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.50))
+            color: notifSectionRoot.dndActive ? notifSectionRoot.theme.getColor("primary") : (dndMouse.containsMouse ? Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.85) : Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.50))
 
-            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.fast
+                }
+            }
 
             UI.Icon {
                 anchors.centerIn: parent
                 size: Tokens.icon.md
                 icon: notifSectionRoot.dndActive ? "notifications/bell-off.svg" : "notifications/bell.svg"
-                color: notifSectionRoot.dndActive
-                    ? notifSectionRoot.theme.getColor("onPrimary")
-                    : notifSectionRoot.theme.getColor("onSurfaceVariant")
+                color: notifSectionRoot.dndActive ? notifSectionRoot.theme.getColor("onPrimary") : notifSectionRoot.theme.getColor("onSurfaceVariant")
             }
 
             MouseArea {
@@ -118,9 +116,10 @@ ColumnLayout {
                 anchors.centerIn: parent
                 theme: notifSectionRoot.theme
                 text: {
-                    var n = notifSectionRoot.activeNotifs.length;
-                    if (n === 0) return "No notifications";
-                    return n === 1 ? "1 notification" : (n + " notifications");
+                    var n = notifSectionRoot.activeNotifs.length
+                    if (n === 0)
+                        return "No notifications"
+                    return n === 1 ? "1 notification" : (n + " notifications")
                 }
                 variant: "labelMedium"
                 font.bold: true
@@ -134,19 +133,19 @@ ColumnLayout {
             Layout.fillHeight: true
             radius: Tokens.radius.card
             opacity: notifSectionRoot.activeNotifs.length > 0 ? 1.0 : 0.45
-            color: clearMouse.containsMouse && notifSectionRoot.activeNotifs.length > 0
-                ? Qt.alpha(notifSectionRoot.theme.getColor("error"), 0.22)
-                : Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.50)
+            color: clearMouse.containsMouse && notifSectionRoot.activeNotifs.length > 0 ? Qt.alpha(notifSectionRoot.theme.getColor("error"), 0.22) : Qt.alpha(notifSectionRoot.theme.getColor("surfaceVariant"), 0.50)
 
-            Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.fast
+                }
+            }
 
             UI.Icon {
                 anchors.centerIn: parent
                 size: Tokens.icon.md
                 icon: "system/trash.svg"
-                color: clearMouse.containsMouse && notifSectionRoot.activeNotifs.length > 0
-                    ? notifSectionRoot.theme.getColor("error")
-                    : notifSectionRoot.theme.getColor("onSurfaceVariant")
+                color: clearMouse.containsMouse && notifSectionRoot.activeNotifs.length > 0 ? notifSectionRoot.theme.getColor("error") : notifSectionRoot.theme.getColor("onSurfaceVariant")
             }
 
             MouseArea {

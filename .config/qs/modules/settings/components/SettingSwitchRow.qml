@@ -9,9 +9,7 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: subtitle !== "" ? Tokens.control.switchWithSubtitle : Tokens.control.switchRow
     radius: Tokens.radius.md
-    color: rowMouse.containsMouse
-        ? Qt.alpha(theme.getColor("surfaceVariant"), 0.45)
-        : "transparent"
+    color: rowMouse.containsMouse ? Qt.alpha(theme.getColor("surfaceVariant"), 0.45) : "transparent"
 
     property var theme: UiDefaults.theme
     property string icon: ""
@@ -31,9 +29,8 @@ Rectangle {
             visible: switchRow.icon !== ""
             size: Tokens.icon.md
             icon: switchRow.icon
-            color: switchRow.checked
-                ? switchRow.theme.getColor("primary")
-                : switchRow.theme.getColor("onSurfaceVariant")
+            color: switchRow.checked ? switchRow.theme.getColor("primary") : switchRow.theme.getColor("onSurfaceVariant")
+
             Layout.alignment: Qt.AlignVCenter
         }
 

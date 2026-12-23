@@ -27,8 +27,8 @@ Rectangle {
     property bool copiedFeedback: false
     property alias feedbackTimer: feedbackTimer
 
-    signal dismissRequested()
-    signal toggleExpandedRequested()
+    signal dismissRequested
+    signal toggleExpandedRequested
     onToggleExpandedRequested: cardItem.expanded = !cardItem.expanded
 
     readonly property string notifId: notifItem ? (notifItem.notifId || "") : ""
@@ -37,18 +37,21 @@ Rectangle {
     readonly property string bodyText: notifItem ? (notifItem.body || "") : ""
 
     function getNotifIcon() {
-        if (!notifItem) return UiIcons.defaultAppIcon;
-        var ic = notifItem.appIcon || "";
-        if (!ic) return UiIcons.defaultAppIcon;
-        return ic.indexOf("/") === 0 ? ("file://" + ic) : ic;
+        if (!notifItem)
+            return UiIcons.defaultAppIcon
+        var ic = notifItem.appIcon || ""
+        if (!ic)
+            return UiIcons.defaultAppIcon
+        return ic.indexOf("/") === 0 ? ("file://" + ic) : ic
     }
 
     function redirectToApp() {
-        Activation.openNotification(ToplevelManager.toplevels.values, notifItem?.rawNotif);
+        Activation.openNotification(ToplevelManager.toplevels.values, notifItem?.rawNotif)
     }
 
     function startDismiss() {
-        if (!dismissAnim.running) dismissAnim.start();
+        if (!dismissAnim.running)
+            dismissAnim.start()
     }
 
     transform: Translate {
@@ -66,42 +69,47 @@ Rectangle {
         property bool isDragging: false
 
         onPressed: mouse => {
-            startX = mouse.x;
-            startY = mouse.y;
-            isDragging = false;
+            startX = mouse.x
+            startY = mouse.y
+            isDragging = false
         }
 
         onPositionChanged: mouse => {
             if (mouse.buttons & Qt.LeftButton) {
-                var deltaX = mouse.x - startX;
-                var deltaY = mouse.y - startY;
+                var deltaX = mouse.x - startX
+                var deltaY = mouse.y - startY
                 if (!isDragging && Math.abs(deltaX) > 8 && Math.abs(deltaX) > Math.abs(deltaY)) {
-                    isDragging = true;
-                    if (cardItem.parentList) cardItem.parentList.interactive = false;
+                    isDragging = true
+                    if (cardItem.parentList)
+                        cardItem.parentList.interactive = false
                 }
                 if (isDragging) {
-                    cardTranslate.x = deltaX > 0 ? deltaX : 0;
-                    cardItem.opacity = Math.max(0.0, 1.0 - cardTranslate.x / (cardItem.width * 0.75));
+                    cardTranslate.x = deltaX > 0 ? deltaX : 0
+                    cardItem.opacity = Math.max(0.0, 1.0 - cardTranslate.x / (cardItem.width * 0.75))
                 }
             }
         }
 
         onReleased: mouse => {
             if (isDragging) {
-                isDragging = false;
-                if (cardItem.parentList) cardItem.parentList.interactive = true;
-                if (cardTranslate.x > 60) cardItem.startDismiss();
-                else snapBackAnim.start();
+                isDragging = false
+                if (cardItem.parentList)
+                    cardItem.parentList.interactive = true
+                if (cardTranslate.x > 60)
+                    cardItem.startDismiss()
+                else
+                    snapBackAnim.start()
             } else if (Math.abs(cardTranslate.x) < 5) {
-                cardItem.redirectToApp();
+                cardItem.redirectToApp()
             }
         }
 
         onCanceled: {
             if (isDragging) {
-                isDragging = false;
-                if (cardItem.parentList) cardItem.parentList.interactive = true;
-                snapBackAnim.start();
+                isDragging = false
+                if (cardItem.parentList)
+                    cardItem.parentList.interactive = true
+                snapBackAnim.start()
             }
         }
     }
@@ -136,14 +144,38 @@ Rectangle {
 
     ParallelAnimation {
         id: snapBackAnim
-        NumberAnimation { target: cardTranslate; property: "x"; to: 0; duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
-        NumberAnimation { target: cardItem; property: "opacity"; to: 1.0; duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
+        NumberAnimation {
+            target: cardTranslate
+            property: "x"
+            to: 0
+            duration: Tokens.motion.normal
+            easing.type: Tokens.motion.enter
+        }
+        NumberAnimation {
+            target: cardItem
+            property: "opacity"
+            to: 1.0
+            duration: Tokens.motion.normal
+            easing.type: Tokens.motion.enter
+        }
     }
 
     ParallelAnimation {
         id: dismissAnim
-        NumberAnimation { target: cardTranslate; property: "x"; to: cardItem.width + 30; duration: Tokens.motion.fast; easing.type: Tokens.motion.standard }
-        NumberAnimation { target: cardItem; property: "opacity"; to: 0.0; duration: Tokens.motion.instant; easing.type: Tokens.motion.standard }
+        NumberAnimation {
+            target: cardTranslate
+            property: "x"
+            to: cardItem.width + 30
+            duration: Tokens.motion.fast
+            easing.type: Tokens.motion.standard
+        }
+        NumberAnimation {
+            target: cardItem
+            property: "opacity"
+            to: 0.0
+            duration: Tokens.motion.instant
+            easing.type: Tokens.motion.standard
+        }
         onStopped: cardItem.dismissRequested()
     }
 }

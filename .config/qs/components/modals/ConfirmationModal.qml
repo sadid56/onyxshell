@@ -20,38 +20,47 @@ LayerWindow {
     property string confirmText: "Confirm"
     property string cancelText: "Cancel"
     property bool isDanger: false
-    signal confirmed()
-    signal cancelled()
+    signal confirmed
+    signal cancelled
     property var onConfirmCallback: null
     property var onCancelCallback: null
 
     function ask(options) {
-        if (!options) return;
-        confirmModalRoot.title = options.title || "Confirm Action";
-        confirmModalRoot.message = options.message || "Are you sure you want to proceed?";
-        confirmModalRoot.icon = options.icon || "system/power.svg";
-        confirmModalRoot.confirmText = options.confirmText || "Confirm";
-        confirmModalRoot.cancelText = options.cancelText || "Cancel";
-        confirmModalRoot.isDanger = (options.isDanger === true);
-        confirmModalRoot.onConfirmCallback = options.onConfirm || null;
-        confirmModalRoot.onCancelCallback = options.onCancel || null;
-        confirmModalRoot.active = true;
-        Qt.callLater(() => modalFocusScope.forceActiveFocus());
+        if (!options)
+            return
+        confirmModalRoot.title = options.title || "Confirm Action"
+        confirmModalRoot.message = options.message || "Are you sure you want to proceed?"
+        confirmModalRoot.icon = options.icon || "system/power.svg"
+        confirmModalRoot.confirmText = options.confirmText || "Confirm"
+        confirmModalRoot.cancelText = options.cancelText || "Cancel"
+        confirmModalRoot.isDanger = (options.isDanger === true)
+        confirmModalRoot.onConfirmCallback = options.onConfirm || null
+        confirmModalRoot.onCancelCallback = options.onCancel || null
+        confirmModalRoot.active = true
+        Qt.callLater(() => modalFocusScope.forceActiveFocus())
     }
 
     function finish(accepted) {
-        if (!active) return;
-        const callback = accepted ? onConfirmCallback : onCancelCallback;
-        onConfirmCallback = null;
-        onCancelCallback = null;
-        active = false;
-        if (accepted) confirmed();
-        else cancelled();
-        if (typeof callback === "function") callback();
+        if (!active)
+            return
+        const callback = accepted ? onConfirmCallback : onCancelCallback
+        onConfirmCallback = null
+        onCancelCallback = null
+        active = false
+        if (accepted)
+            confirmed()
+        else
+            cancelled()
+        if (typeof callback === "function")
+            callback()
     }
 
-    function confirm() { finish(true); }
-    function cancel() { finish(false); }
+    function confirm() {
+        finish(true)
+    }
+    function cancel() {
+        finish(false)
+    }
 
     Rectangle {
         id: backdrop
@@ -70,13 +79,13 @@ LayerWindow {
         focus: true
         Keys.priority: Keys.BeforeItem
 
-        Keys.onPressed: (event) => {
+        Keys.onPressed: event => {
             if (event.key === Qt.Key_Escape) {
-                confirmModalRoot.cancel();
-                event.accepted = true;
+                confirmModalRoot.cancel()
+                event.accepted = true
             } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Space) {
-                confirmModalRoot.confirm();
-                event.accepted = true;
+                confirmModalRoot.confirm()
+                event.accepted = true
             }
         }
 
@@ -93,10 +102,17 @@ LayerWindow {
             opacity: confirmModalRoot.active ? 1.0 : 0.0
 
             Behavior on scale {
-                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.spring; easing.overshoot: 1.1 }
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.spring
+                    easing.overshoot: 1.1
+                }
             }
             Behavior on opacity {
-                NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter }
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.enter
+                }
             }
 
             layer.enabled: Tokens.shadowsEnabled && confirmModalRoot.active
@@ -126,9 +142,7 @@ LayerWindow {
                     height: Tokens.artwork.dialogBadge
                     radius: height / 2
                     border.width: 0
-                    color: confirmModalRoot.isDanger
-                           ? Qt.alpha(confirmModalRoot.theme.getColor("error"), 0.16)
-                           : Qt.alpha(confirmModalRoot.theme.getColor("primary"), 0.16)
+                    color: confirmModalRoot.isDanger ? Qt.alpha(confirmModalRoot.theme.getColor("error"), 0.16) : Qt.alpha(confirmModalRoot.theme.getColor("primary"), 0.16)
 
                     UI.Icon {
                         anchors.centerIn: parent
@@ -164,7 +178,9 @@ LayerWindow {
                     }
                 }
 
-                Item { Layout.preferredHeight: Tokens.space.xs }
+                Item {
+                    Layout.preferredHeight: Tokens.space.xs
+                }
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -176,11 +192,13 @@ LayerWindow {
                         height: Tokens.control.dialogButton
                         radius: Tokens.radius.md
                         border.width: 0
-                        color: cancelMouse.containsMouse
-                               ? Qt.lighter(confirmModalRoot.theme.getColor("surfaceVariant"), 1.08)
-                               : confirmModalRoot.theme.getColor("surfaceVariant")
+                        color: cancelMouse.containsMouse ? Qt.lighter(confirmModalRoot.theme.getColor("surfaceVariant"), 1.08) : confirmModalRoot.theme.getColor("surfaceVariant")
 
-                        Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Tokens.motion.fast
+                            }
+                        }
 
                         UI.Typography {
                             anchors.centerIn: parent
@@ -207,15 +225,16 @@ LayerWindow {
                         height: Tokens.control.dialogButton
                         radius: Tokens.radius.md
                         border.width: 0
-                        color: confirmModalRoot.isDanger
-                               ? (confirmActionMouse.containsMouse
-                                  ? Qt.darker(confirmModalRoot.theme.getColor("error"), 1.12)
-                                  : confirmModalRoot.theme.getColor("error"))
-                               : (confirmActionMouse.containsMouse
-                                  ? Qt.darker(confirmModalRoot.theme.getColor("primary"), 1.1)
-                                  : confirmModalRoot.theme.getColor("primary"))
+                        color: {
+                            const base = confirmModalRoot.theme.getColor(confirmModalRoot.isDanger ? "error" : "primary")
+                            return confirmActionMouse.containsMouse ? Qt.darker(base, 1.1) : base
+                        }
 
-                        Behavior on color { ColorAnimation { duration: Tokens.motion.fast } }
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Tokens.motion.fast
+                            }
+                        }
 
                         UI.Typography {
                             anchors.centerIn: parent
@@ -224,9 +243,7 @@ LayerWindow {
                             variant: "labelMedium"
                             font.pixelSize: Tokens.typeScale.bodyMedium
                             font.bold: true
-                            color: confirmModalRoot.isDanger
-                                   ? confirmModalRoot.theme.getColor("onError")
-                                   : confirmModalRoot.theme.getColor("onPrimary")
+                            color: confirmModalRoot.isDanger ? confirmModalRoot.theme.getColor("onError") : confirmModalRoot.theme.getColor("onPrimary")
                         }
 
                         MouseArea {

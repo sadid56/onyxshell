@@ -13,10 +13,13 @@ Item {
     implicitWidth: rowLayout.implicitWidth
 
     function pressureColor(value) {
-        if (value >= 90) return sysStatsRoot.theme.getColor("error");
-        if (value >= 70) return sysStatsRoot.theme.getColor("tertiary");
-        if (value >= 50) return sysStatsRoot.theme.getColor("primary");
-        return sysStatsRoot.theme.getColor("onSurface");
+        if (value >= 90)
+            return sysStatsRoot.theme.getColor("error")
+        if (value >= 70)
+            return sysStatsRoot.theme.getColor("tertiary")
+        if (value >= 50)
+            return sysStatsRoot.theme.getColor("primary")
+        return sysStatsRoot.theme.getColor("onSurface")
     }
 
     component Stat: RowLayout {
@@ -33,7 +36,11 @@ Item {
             size: stat.battery ? Tokens.icon.xl : Tokens.icon.md
             icon: stat.icon
             color: stat.tint
-            Behavior on color { ColorAnimation { duration: Tokens.motion.slow } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.slow
+                }
+            }
         }
         UI.Typography {
             theme: stat.theme
@@ -46,7 +53,11 @@ Item {
             Layout.maximumWidth: Tokens.bar.stat
             horizontalAlignment: Text.AlignLeft
             color: stat.tint
-            Behavior on color { ColorAnimation { duration: Tokens.motion.slow } }
+            Behavior on color {
+                ColorAnimation {
+                    duration: Tokens.motion.slow
+                }
+            }
         }
     }
 

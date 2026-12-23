@@ -13,18 +13,10 @@ QtObject {
 
     readonly property var micApps: PrivacyLogic.collectMicCaptureApps(allNodes)
     readonly property bool micActive: micApps.length > 0
-    readonly property string micTooltip: micActive
-        ? ("Microphone in use: " + micApps.join(", "))
-        : "Microphone idle"
+    readonly property string micTooltip: micActive ? ("Microphone in use: " + micApps.join(", ")) : "Microphone idle"
 
-    readonly property var screenShareApps: PrivacyLogic.collectScreenCaptureApps(
-        allNodes,
-        ownRecordingActive,
-        ownRecordingBackend
-    )
+    readonly property var screenShareApps: PrivacyLogic.collectScreenCaptureApps(allNodes, ownRecordingActive, ownRecordingBackend)
     readonly property bool externalScreenShareActive: screenShareApps.length > 0
     readonly property bool screenCaptureActive: externalScreenShareActive || ownRecordingActive
-    readonly property string screenShareTooltip: externalScreenShareActive
-        ? ("Screen capture active: " + screenShareApps.join(", "))
-        : (ownRecordingActive ? "Screen recording active" : "No screen capture")
+    readonly property string screenShareTooltip: externalScreenShareActive ? ("Screen capture active: " + screenShareApps.join(", ")) : (ownRecordingActive ? "Screen recording active" : "No screen capture")
 }

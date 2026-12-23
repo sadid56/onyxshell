@@ -7,8 +7,12 @@ LayerWindow {
     id: osdWindow
 
     fillScreen: false
-    anchors { bottom: true }
-    margins { bottom: Tokens.panel.osdInset }
+    anchors {
+        bottom: true
+    }
+    margins {
+        bottom: Tokens.panel.osdInset
+    }
     implicitWidth: Tokens.panel.osdWidth
     implicitHeight: Tokens.panel.osdHeight
 
@@ -32,25 +36,25 @@ LayerWindow {
     }
 
     function show(label, icon, value, maxVal, muted) {
-        osdLabel = label;
-        osdIcon = icon;
-        osdValue = Math.round(value);
-        osdMax = maxVal !== undefined ? maxVal : 100;
-        osdMuted = !!muted;
-        active = true;
-        hideTimer.restart();
+        osdLabel = label
+        osdIcon = icon
+        osdValue = Math.round(value)
+        osdMax = maxVal !== undefined ? maxVal : 100
+        osdMuted = !!muted
+        active = true
+        hideTimer.restart()
     }
 
     function showVolume(value, muted) {
-        show("Volume", muted || value === 0 ? "audio/speaker-off.svg" : "audio/speaker.svg", muted ? 0 : value, 150, muted);
+        show("Volume", muted || value === 0 ? "audio/speaker-off.svg" : "audio/speaker.svg", muted ? 0 : value, 150, muted)
     }
 
     function showBrightness(value) {
-        show("Brightness", "system/brightness.svg", value, 100, false);
+        show("Brightness", "system/brightness.svg", value, 100, false)
     }
 
     function showNightLight(value, enabled) {
-        show("Night Light", "system/moon.svg", enabled ? value : 0, 100, !enabled);
+        show("Night Light", "system/moon.svg", enabled ? value : 0, 100, !enabled)
     }
 
     Rectangle {
@@ -67,11 +71,27 @@ LayerWindow {
         scale: osdWindow.active ? 1.0 : 0.92
         transform: Translate {
             y: osdWindow.active ? 0 : 12
-            Behavior on y { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+            
+            Behavior on y {
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.enter
+                }
+            }
         }
 
-        Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast; easing.type: Tokens.motion.standard } }
-        Behavior on scale { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Tokens.motion.fast
+                easing.type: Tokens.motion.standard
+            }
+        }
+        Behavior on scale {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.enter
+            }
+        }
 
         RowLayout {
             anchors.fill: parent
@@ -82,9 +102,7 @@ LayerWindow {
             Icon {
                 size: Tokens.icon.xl
                 icon: osdWindow.osdIcon
-                color: osdWindow.osdMuted
-                    ? osdWindow.theme.getColor("onSurfaceVariant")
-                    : osdWindow.theme.getColor("onSurface")
+                color: osdWindow.osdMuted ? osdWindow.theme.getColor("onSurfaceVariant") : osdWindow.theme.getColor("onSurface")
                 Layout.alignment: Qt.AlignVCenter
             }
 
@@ -111,9 +129,7 @@ LayerWindow {
                         text: osdWindow.osdMuted ? "Off" : String(osdWindow.osdValue)
                         variant: "labelLarge"
                         font.bold: true
-                        color: osdWindow.osdValue > 100
-                            ? Tokens.fallback.overdrive
-                            : osdWindow.theme.getColor("onSurface")
+                        color: osdWindow.osdValue > 100 ? Tokens.fallback.overdrive : osdWindow.theme.getColor("onSurface")
                     }
                 }
 
@@ -131,11 +147,14 @@ LayerWindow {
                         height: Tokens.space.track
                         radius: height / 2
                         width: barTrack.activeW
-                        color: osdWindow.osdValue > 100
-                            ? Tokens.fallback.overdrive
-                            : osdWindow.theme.getColor("primary")
+                        color: osdWindow.osdValue > 100 ? Tokens.fallback.overdrive : osdWindow.theme.getColor("primary")
 
-                        Behavior on width { NumberAnimation { duration: Tokens.motion.instant; easing.type: Tokens.motion.enter } }
+                        Behavior on width {
+                            NumberAnimation {
+                                duration: Tokens.motion.instant
+                                easing.type: Tokens.motion.enter
+                            }
+                        }
                     }
 
                     Rectangle {

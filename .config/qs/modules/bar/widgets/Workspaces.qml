@@ -17,11 +17,12 @@ Row {
     }
 
     readonly property int highestUsedWs: {
-        let highest = Math.max(3, focusedId);
+        let highest = Math.max(3, focusedId)
         for (const ws of workspaces) {
-            if (ws?.toplevels?.values?.length) highest = Math.max(highest, ws.id);
+            if (ws?.toplevels?.values?.length)
+                highest = Math.max(highest, ws.id)
         }
-        return highest;
+        return highest
     }
 
     Repeater {
@@ -36,44 +37,42 @@ Row {
             readonly property bool isActive: workspacesRoot.focusedId === wsId
 
             property var windowIcons: {
-                if (!wsData || !wsData.toplevels || !wsData.toplevels.values) return [];
-                var list = wsData.toplevels.values;
-                var icons = [];
+                if (!wsData || !wsData.toplevels || !wsData.toplevels.values)
+                    return []
+                var list = wsData.toplevels.values
+                var icons = []
                 for (var j = 0; j < list.length; j++) {
-                    var top = list[j];
-                    if (!top) continue;
-
-                    var cls = "";
+                    var top = list[j]
+                    if (!top)
+                        continue
+                    var cls = ""
                     if (top.lastIpcObject && top.lastIpcObject.class) {
-                        cls = top.lastIpcObject.class;
+                        cls = top.lastIpcObject.class
                     } else if (top.wayland && top.wayland.appId) {
-                        cls = top.wayland.appId;
+                        cls = top.wayland.appId
                     } else if (top.appId) {
-                        cls = top.appId;
+                        cls = top.appId
                     }
 
-                    var title = top.title || (top.wayland ? top.wayland.title : "") || (top.lastIpcObject ? top.lastIpcObject.title : "") || "";
-                    var icon = iconUtils.mapClassToIcon(cls, title);
+                    var title = top.title || (top.wayland ? top.wayland.title : "") || (top.lastIpcObject ? top.lastIpcObject.title : "") || ""
+                    var icon = iconUtils.mapClassToIcon(cls, title)
 
                     if (icon) {
-                        icons.push(icon);
-                        if (icons.length >= 4) break;
+                        icons.push(icon)
+                        if (icons.length >= 4)
+                            break
                     }
                 }
-                return icons.slice(0, 4);
+                return icons.slice(0, 4)
             }
 
             height: Tokens.control.small
 
-            width: isActive
-                   ? Math.max(Tokens.bar.workspaceActive, iconsRow.implicitWidth + Tokens.space.xxl)
-                   : (windowIcons.length > 0 ? Math.max(Tokens.bar.compactChip, iconsRow.implicitWidth + Tokens.bar.workspaceInset) : Tokens.control.small)
+            width: isActive ? Math.max(Tokens.bar.workspaceActive, iconsRow.implicitWidth + Tokens.space.xxl) : (windowIcons.length > 0 ? Math.max(Tokens.bar.compactChip, iconsRow.implicitWidth + Tokens.bar.workspaceInset) : Tokens.control.small)
 
             radius: height / 2
 
-            color: isActive
-                   ? workspacesRoot.theme.getColor("primary")
-                   : workspacesRoot.theme.getColor("surfaceVariant")
+            color: isActive ? workspacesRoot.theme.getColor("primary") : workspacesRoot.theme.getColor("surfaceVariant")
 
             Behavior on width {
                 NumberAnimation {
@@ -96,9 +95,7 @@ Row {
                 width: dot.isActive ? Tokens.bar.indicator : Tokens.space.tight
                 height: dot.isActive ? Tokens.bar.indicator : Tokens.space.tight
                 radius: width / 2
-                color: dot.isActive
-                    ? workspacesRoot.theme.getColor("onPrimary")
-                    : workspacesRoot.theme.getColor("onSurface")
+                color: dot.isActive ? workspacesRoot.theme.getColor("onPrimary") : workspacesRoot.theme.getColor("onSurface")
                 opacity: dot.isActive ? 1.0 : 0.4
             }
 
@@ -115,12 +112,12 @@ Row {
                         font.family: workspacesRoot.theme.fontMono
                         font.pixelSize: Tokens.typeScale.bodyMedium
                         Layout.alignment: Qt.AlignVCenter
-                        color: dot.isActive
-                            ? workspacesRoot.theme.getColor("onPrimary")
-                            : workspacesRoot.theme.getColor("onSurface")
+                        color: dot.isActive ? workspacesRoot.theme.getColor("onPrimary") : workspacesRoot.theme.getColor("onSurface")
 
                         Behavior on color {
-                            ColorAnimation { duration: Tokens.motion.slow }
+                            ColorAnimation {
+                                duration: Tokens.motion.slow
+                            }
                         }
                     }
                 }

@@ -25,15 +25,14 @@ LayerWindow {
     readonly property int popupWidth: Math.min(Tokens.panel.usbWidth, safeWidth - 2 * hyprGap)
     readonly property int maxPopupHeight: Math.max(Tokens.panel.usbMin, safeHeight - currentBarHeight - 3 * hyprGap)
     readonly property int calculatedX: {
-        var desired = targetX > 0 ? (targetX - popupWidth / 2) : (safeWidth - popupWidth - hyprGap);
-        return Math.max(hyprGap, Math.min(safeWidth - popupWidth - hyprGap, desired));
+        var desired = targetX > 0 ? (targetX - popupWidth / 2) : (safeWidth - popupWidth - hyprGap)
+        return Math.max(hyprGap, Math.min(safeWidth - popupWidth - hyprGap, desired))
     }
-    readonly property int popupTopY: bottomBar
-        ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - popupCard.height)
-        : currentBarHeight + hyprGap
+    readonly property int popupTopY: bottomBar ? Math.max(hyprGap, safeHeight - currentBarHeight - hyprGap - popupCard.height) : currentBarHeight + hyprGap
 
     onActiveChanged: {
-        if (active && usbStorageService) usbStorageService.refresh();
+        if (active && usbStorageService)
+            usbStorageService.refresh()
     }
 
     MouseArea {
@@ -62,11 +61,25 @@ LayerWindow {
 
         transform: Translate {
             y: usbPopup.active ? 0 : (usbPopup.bottomBar ? 12 : -12)
-            Behavior on y { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+            Behavior on y {
+                NumberAnimation {
+                    duration: Tokens.motion.normal
+                    easing.type: Tokens.motion.emphasized
+                }
+            }
         }
 
-        Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast } }
-        Behavior on scale { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.emphasized } }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Tokens.motion.fast
+            }
+        }
+        Behavior on scale {
+            NumberAnimation {
+                duration: Tokens.motion.normal
+                easing.type: Tokens.motion.emphasized
+            }
+        }
 
         layer.enabled: Tokens.shadowsEnabled && usbPopup.visible
         layer.effect: MultiEffect {
@@ -108,7 +121,8 @@ LayerWindow {
                     accessibleName: "Refresh storage devices"
                     buttonSize: Tokens.control.button
                     iconSize: Tokens.icon.sm
-                    onClicked: if (usbPopup.usbStorageService) usbPopup.usbStorageService.refresh()
+                    onClicked: if (usbPopup.usbStorageService)
+                        usbPopup.usbStorageService.refresh()
                 }
             }
 
@@ -244,23 +258,21 @@ LayerWindow {
                                             theme: usbPopup.theme
                                             text: "Open"
                                             onClicked: {
-                                                usbPopup.usbStorageService.openMountpoint(modelData.mountpoint);
-                                                usbPopup.active = false;
+                                                usbPopup.usbStorageService.openMountpoint(modelData.mountpoint)
+                                                usbPopup.active = false
                                             }
                                         }
 
                                         UI.Button {
                                             theme: usbPopup.theme
                                             active: !modelData.mounted
-                                            text: (usbPopup.usbStorageService && usbPopup.usbStorageService.busy && usbPopup.usbStorageService.busyTarget === modelData.path)
-                                                ? "..."
-                                                : (modelData.mounted ? "Unmount" : "Mount")
+                                            text: (usbPopup.usbStorageService && usbPopup.usbStorageService.busy && usbPopup.usbStorageService.busyTarget === modelData.path) ? "..." : (modelData.mounted ? "Unmount" : "Mount")
                                             enabled: !(usbPopup.usbStorageService && usbPopup.usbStorageService.busy)
                                             onClicked: {
                                                 if (modelData.mounted) {
-                                                    usbPopup.usbStorageService.unmountPartition(modelData.path);
+                                                    usbPopup.usbStorageService.unmountPartition(modelData.path)
                                                 } else {
-                                                    usbPopup.usbStorageService.mountPartition(modelData.path);
+                                                    usbPopup.usbStorageService.mountPartition(modelData.path)
                                                 }
                                             }
                                         }

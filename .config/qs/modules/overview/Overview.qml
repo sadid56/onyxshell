@@ -31,11 +31,13 @@ LayerWindow {
     readonly property var windows: active ? windowService.windows(isCurrentMode) : []
 
     readonly property var matches: SearchUtils.filterByFields(windows, query, item => {
-        if (!item.top) return null;
-        const app = appService?.findApp(item.top.appId);
-        const fields = [item.top.title, item.top.appId, app?.name];
-        if (!isCurrentMode) fields.push(item.workspace);
-        return fields;
+        if (!item.top)
+            return null
+        const app = appService?.findApp(item.top.appId)
+        const fields = [item.top.title, item.top.appId, app?.name]
+        if (!isCurrentMode)
+            fields.push(item.workspace)
+        return fields
     })
 
     property int previewBudget: 0
@@ -43,67 +45,81 @@ LayerWindow {
     property string wallpaperUrl: ""
 
     onModeChanged: {
-        expandedMoveIndex = -1;
-        previewBudget = 0;
-        search.text = "";
-        grid.currentIndex = matches.length ? 0 : -1;
-        grid.positionViewAtBeginning();
-        if (active) Qt.callLater(() => { if (overview.active) search.forceFocus(); });
+        expandedMoveIndex = -1
+        previewBudget = 0
+        search.text = ""
+        grid.currentIndex = matches.length ? 0 : -1
+        grid.positionViewAtBeginning()
+        if (active)
+            Qt.callLater(() => {
+                if (overview.active)
+                    search.forceFocus()
+            })
     }
 
     onMatchesChanged: {
-        previewBudget = 0;
-        if (expandedMoveIndex >= matches.length) expandedMoveIndex = -1;
+        previewBudget = 0
+        if (expandedMoveIndex >= matches.length)
+            expandedMoveIndex = -1
     }
 
     onActiveChanged: {
-        previewBudget = 0;
-        expandedMoveIndex = -1;
-        keyboardNavigating = false;
+        previewBudget = 0
+        expandedMoveIndex = -1
+        keyboardNavigating = false
         if (!active) {
-            windowService.clearPendingMoves();
-            return;
+            windowService.clearPendingMoves()
+            return
         }
-        const output = Array.from(Quickshell.screens).find(s => s.name === Hyprland.focusedMonitor?.name);
-        if (output) screen = output;
-        search.text = "";
-        grid.currentIndex = matches.length ? 0 : -1;
-        grid.positionViewAtBeginning();
-        Qt.callLater(() => { if (overview.active) search.forceFocus(); });
+        const output = Array.from(Quickshell.screens).find(s => s.name === Hyprland.focusedMonitor?.name)
+        if (output)
+            screen = output
+        search.text = ""
+        grid.currentIndex = matches.length ? 0 : -1
+        grid.positionViewAtBeginning()
+        Qt.callLater(() => {
+            if (overview.active)
+                search.forceFocus()
+        })
     }
 
     function handleEscape() {
         if (expandedMoveIndex !== -1) {
-            expandedMoveIndex = -1;
-            return;
+            expandedMoveIndex = -1
+            return
         }
-        active = false;
+        active = false
     }
 
     function moveSelection(delta) {
-        if (!grid.count) return;
-        keyboardNavigating = true;
-        expandedMoveIndex = -1;
-        grid.currentIndex = (grid.currentIndex + (delta % grid.count) + grid.count) % grid.count;
-        grid.positionViewAtIndex(grid.currentIndex, GridView.Contain);
+        if (!grid.count)
+            return
+        keyboardNavigating = true
+        expandedMoveIndex = -1
+        grid.currentIndex = (grid.currentIndex + (delta % grid.count) + grid.count) % grid.count
+        grid.positionViewAtIndex(grid.currentIndex, GridView.Contain)
     }
 
     function activateWindow(top) {
-        if (!top) return;
-        expandedMoveIndex = -1;
-        active = false;
-        top.activate();
+        if (!top)
+            return
+        expandedMoveIndex = -1
+        active = false
+        top.activate()
     }
 
     function moveCardWindow(item, targetWorkspace) {
-        if (!isCurrentMode || !item) return;
-        const prevIndex = grid.currentIndex;
-        expandedMoveIndex = -1;
+        if (!isCurrentMode || !item)
+            return
+        const prevIndex = grid.currentIndex
+        expandedMoveIndex = -1
         if (windowService.moveWindowToWorkspace(item.address, targetWorkspace)) {
             Qt.callLater(() => {
-                if (!grid.count) grid.currentIndex = -1;
-                else grid.currentIndex = Math.max(0, Math.min(grid.count - 1, prevIndex));
-            });
+                if (!grid.count)
+                    grid.currentIndex = -1
+                else
+                    grid.currentIndex = Math.max(0, Math.min(grid.count - 1, prevIndex))
+            })
         }
     }
 
@@ -119,8 +135,8 @@ LayerWindow {
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
-            const path = text().trim();
-            overview.wallpaperUrl = path ? "file://" + path.split("/").map(encodeURIComponent).join("/") : "";
+            const path = text().trim()
+            overview.wallpaperUrl = path ? "file://" + path.split("/").map(encodeURIComponent).join("/") : ""
         }
     }
 
@@ -184,8 +200,8 @@ LayerWindow {
                 theme: overview.theme
                 placeholder: overview.isCurrentMode ? "Search current workspace…" : "Search all workspaces…"
                 onTextChanged: {
-                    overview.expandedMoveIndex = -1;
-                    grid.currentIndex = overview.matches.length ? 0 : -1;
+                    overview.expandedMoveIndex = -1
+                    grid.currentIndex = overview.matches.length ? 0 : -1
                 }
                 onEscapePressed: overview.handleEscape()
                 onReturnPressed: overview.activateWindow(overview.matches[grid.currentIndex]?.top)
@@ -211,9 +227,7 @@ LayerWindow {
                     variant: "labelSmall"
                     font.weight: Font.Medium
                     colorRole: "onSurfaceVariant"
-                    text: overview.isCurrentMode
-                        ? "Workspace " + (Hyprland.focusedWorkspace?.id ?? 1) + " • Super+A for all workspaces"
-                        : "All Workspaces • Super for current workspace"
+                    text: overview.isCurrentMode ? "Workspace " + (Hyprland.focusedWorkspace?.id ?? 1) + " • Super+A for all workspaces" : "All Workspaces • Super for current workspace"
                 }
             }
         }
@@ -242,8 +256,10 @@ LayerWindow {
                 keyNavigationEnabled: false
                 model: overview.matches
                 onCountChanged: {
-                    if (!count) currentIndex = -1;
-                    else currentIndex = Math.max(0, Math.min(count - 1, currentIndex));
+                    if (!count)
+                        currentIndex = -1
+                    else
+                        currentIndex = Math.max(0, Math.min(count - 1, currentIndex))
                 }
 
                 delegate: OverviewCard {
@@ -253,28 +269,30 @@ LayerWindow {
                     theme: overview.theme
                     app: overview.appService?.findApp(modelData.top?.appId)
                     selected: grid.currentIndex === index
-                    ready: overview.active && (selected || index < overview.previewBudget)
-                        && y + height > grid.contentY && y < grid.contentY + grid.height
+                    ready: overview.active && (selected || index < overview.previewBudget) && y + height > grid.contentY && y < grid.contentY + grid.height
                     allowMove: overview.isCurrentMode
                     showWorkspaceBadge: !overview.isCurrentMode
                     moveExpanded: overview.isCurrentMode && overview.expandedMoveIndex === index
                     onHovered: {
                         if (overview.keyboardNavigating) {
-                            overview.keyboardNavigating = false;
-                            return;
+                            overview.keyboardNavigating = false
+                            return
                         }
-                        grid.currentIndex = index;
+                        grid.currentIndex = index
                     }
                     onChosen: overview.activateWindow(modelData.top)
                     onCloseRequested: {
-                        if (overview.expandedMoveIndex === index) overview.expandedMoveIndex = -1;
-                        modelData.top?.close();
+                        if (overview.expandedMoveIndex === index)
+                            overview.expandedMoveIndex = -1
+                        modelData.top?.close()
                     }
                     onMoveExpandRequested: {
-                        if (overview.isCurrentMode) overview.expandedMoveIndex = index;
+                        if (overview.isCurrentMode)
+                            overview.expandedMoveIndex = index
                     }
                     onMoveCollapseRequested: {
-                        if (overview.expandedMoveIndex === index) overview.expandedMoveIndex = -1;
+                        if (overview.expandedMoveIndex === index)
+                            overview.expandedMoveIndex = -1
                     }
                     onMoveToWorkspace: wsId => overview.moveCardWindow(modelData, wsId)
                 }
@@ -287,15 +305,25 @@ LayerWindow {
                 theme: overview.theme
                 searchQuery: overview.query
                 defaultIcon: "system/app-window.svg"
-                title: overview.query
-                    ? "No matching windows"
-                    : (overview.isCurrentMode ? "Workspace is empty" : "No open windows")
+                title: overview.query ? "No matching windows" : (overview.isCurrentMode ? "Workspace is empty" : "No open windows")
                 subtitle: overview.query ? "Try a different keyword" : ""
             }
         }
     }
 
-    Shortcut { sequence: "Escape"; enabled: overview.active; onActivated: overview.handleEscape() }
-    Shortcut { sequence: "Tab"; enabled: overview.active; onActivated: overview.moveSelection(1) }
-    Shortcut { sequence: "Shift+Tab"; enabled: overview.active; onActivated: overview.moveSelection(-1) }
+    Shortcut {
+        sequence: "Escape"
+        enabled: overview.active
+        onActivated: overview.handleEscape()
+    }
+    Shortcut {
+        sequence: "Tab"
+        enabled: overview.active
+        onActivated: overview.moveSelection(1)
+    }
+    Shortcut {
+        sequence: "Shift+Tab"
+        enabled: overview.active
+        onActivated: overview.moveSelection(-1)
+    }
 }

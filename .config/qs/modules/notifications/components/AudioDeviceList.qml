@@ -21,48 +21,58 @@ Item {
     readonly property bool isInput: mode === "input"
 
     readonly property var devices: {
-        var list = [];
-        var nodes = Pipewire.ready && Pipewire.nodes ? Pipewire.nodes.values : [];
+        var list = []
+        var nodes = Pipewire.ready && Pipewire.nodes ? Pipewire.nodes.values : []
         for (var i = 0; i < nodes.length; i++) {
-            var n = nodes[i];
+            var n = nodes[i]
             if (isInput ? PrivacyLogic.isInputSourceDevice(n) : PrivacyLogic.isOutputSinkDevice(n)) {
-                list.push(n);
+                list.push(n)
             }
         }
-        return list;
+        return list
     }
 
     function isBluetoothDevice(node) {
-        if (!node) return false;
-        var name = String(node.name || "").toLowerCase();
-        var props = node.properties || ({});
-        var bus = String(props["device.bus"] || "").toLowerCase();
-        var api = String(props["device.api"] || "").toLowerCase();
-        return bus === "bluetooth" || api === "bluez5" || name.indexOf("bluez") !== -1;
+        if (!node)
+            return false
+        var name = String(node.name || "").toLowerCase()
+        var props = node.properties || ({})
+        var bus = String(props["device.bus"] || "").toLowerCase()
+        var api = String(props["device.api"] || "").toLowerCase()
+        return bus === "bluetooth" || api === "bluez5" || name.indexOf("bluez") !== -1
     }
 
     function deviceIcon(node) {
-        if (isBluetoothDevice(node)) return "bluetooth/bluetooth.svg";
-        return isInput ? "audio/mic.svg" : "audio/speaker.svg";
+        if (isBluetoothDevice(node))
+            return "bluetooth/bluetooth.svg"
+        return isInput ? "audio/mic.svg" : "audio/speaker.svg"
     }
 
     function isDefaultDevice(node) {
-        return isInput
-            ? (Pipewire.defaultAudioSource === node)
-            : (Pipewire.defaultAudioSink === node);
+        return isInput ? (Pipewire.defaultAudioSource === node) : (Pipewire.defaultAudioSink === node)
     }
 
     function selectDevice(node) {
-        if (!node) return;
+        if (!node)
+            return
         if (isInput) {
-            Pipewire.preferredDefaultAudioSource = node;
+            Pipewire.preferredDefaultAudioSource = node
         } else {
-            Pipewire.preferredDefaultAudioSink = node;
+            Pipewire.preferredDefaultAudioSink = node
         }
     }
 
-    Behavior on implicitHeight { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
-    Behavior on opacity { NumberAnimation { duration: Tokens.motion.fast } }
+    Behavior on implicitHeight {
+        NumberAnimation {
+            duration: Tokens.motion.normal
+            easing.type: Tokens.motion.enter
+        }
+    }
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Tokens.motion.fast
+        }
+    }
 
     Rectangle {
         id: cardWrapper
@@ -101,11 +111,7 @@ Item {
                     Layout.preferredHeight: Tokens.list.deviceRow
                     radius: height / 2
                     readonly property bool isDefault: deviceListRoot.isDefaultDevice(modelData)
-                    color: isDefault
-                        ? deviceListRoot.theme.getColor("primary")
-                        : (deviceArea.containsMouse
-                            ? Qt.alpha(deviceListRoot.theme.getColor("surfaceVariant"), 0.85)
-                            : "transparent")
+                    color: isDefault ? deviceListRoot.theme.getColor("primary") : (deviceArea.containsMouse ? Qt.alpha(deviceListRoot.theme.getColor("surfaceVariant"), 0.85) : "transparent")
 
                     RowLayout {
                         anchors.fill: parent
@@ -117,18 +123,14 @@ Item {
                             width: Tokens.control.button
                             height: Tokens.control.button
                             radius: height / 2
-                            color: deviceItem.isDefault
-                                ? Qt.alpha(deviceListRoot.theme.getColor("onPrimary"), 0.16)
-                                : Qt.alpha(deviceListRoot.theme.getColor("surfaceVariant"), 0.65)
+                            color: deviceItem.isDefault ? Qt.alpha(deviceListRoot.theme.getColor("onPrimary"), 0.16) : Qt.alpha(deviceListRoot.theme.getColor("surfaceVariant"), 0.65)
                             Layout.alignment: Qt.AlignVCenter
 
                             UI.Icon {
                                 anchors.centerIn: parent
                                 size: Tokens.icon.sm
                                 icon: deviceListRoot.deviceIcon(modelData)
-                                color: deviceItem.isDefault
-                                    ? deviceListRoot.theme.getColor("onPrimary")
-                                    : deviceListRoot.theme.getColor("onSurfaceVariant")
+                                color: deviceItem.isDefault ? deviceListRoot.theme.getColor("onPrimary") : deviceListRoot.theme.getColor("onSurfaceVariant")
                             }
                         }
 
@@ -138,9 +140,7 @@ Item {
                             text: modelData.description || modelData.nickname || modelData.name || (deviceListRoot.isInput ? "Input" : "Output")
                             variant: "labelMedium"
                             font.bold: deviceItem.isDefault
-                            color: deviceItem.isDefault
-                                ? deviceListRoot.theme.getColor("onPrimary")
-                                : deviceListRoot.theme.getColor("onSurface")
+                            color: deviceItem.isDefault ? deviceListRoot.theme.getColor("onPrimary") : deviceListRoot.theme.getColor("onSurface")
                             elide: Text.ElideRight
                         }
 

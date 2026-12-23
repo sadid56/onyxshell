@@ -25,7 +25,8 @@ RowLayout {
             anchors.margins: 0
             source: headerRow.cardItem.getNotifIcon()
             onStatusChanged: {
-                if (status === Image.Error) source = UiIcons.defaultAppIcon;
+                if (status === Image.Error)
+                    source = UiIcons.defaultAppIcon
             }
         }
     }
@@ -57,7 +58,11 @@ RowLayout {
                 opacity: arrowMouse.containsMouse ? 0.7 : 1.0
                 Layout.alignment: Qt.AlignVCenter
                 z: 2
-                Behavior on opacity { NumberAnimation { duration: Tokens.motion.instant } }
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Tokens.motion.instant
+                    }
+                }
 
                 IconImage {
                     anchors.centerIn: parent
@@ -65,7 +70,12 @@ RowLayout {
                     height: Tokens.icon.tiny
                     source: UiIcons.getIcon("actions/chevron-down.svg")
                     rotation: headerRow.cardItem.expanded ? 180 : 0
-                    Behavior on rotation { NumberAnimation { duration: Tokens.motion.normal; easing.type: Tokens.motion.enter } }
+                    Behavior on rotation {
+                        NumberAnimation {
+                            duration: Tokens.motion.normal
+                            easing.type: Tokens.motion.enter
+                        }
+                    }
                     layer.enabled: true
                     layer.effect: MultiEffect {
                         colorization: 1.0
