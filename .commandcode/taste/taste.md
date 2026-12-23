@@ -1,7 +1,11 @@
-# Coding Taste
+# Taste
 
-- Keep code minimal; avoid unnecessary wrappers, factories, or over-abstraction.
-- Prefer direct, readable patterns over clever one-liners.
-- Do not add explanatory comments for obvious code.
-- QML/Quickshell: use `ShellRoot`, `implicitWidth`/`implicitHeight` inside layouts, and null-guard service bindings.
-- Give concise answers and direct diffs; skip long intros or summaries.
+## Communication
+
+- Wants all replies written in Banglish (Bengali in Latin script), always. Confidence: 0.9
+- Expects fast, low-latency responses — get to the answer quickly rather than long explorations. Confidence: 0.75
+
+## Workflow
+
+- Before making any new code change, check the main official documentation for the technology involved. Confidence: 0.85
+- Keep code clean and minimal when making changes. Confidence: 0.7
