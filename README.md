@@ -1,6 +1,6 @@
 # Onyxshell
 
-A minimal, fast **Hyprland + Quickshell** desktop setup with Material You theming (Matugen), Lua + Python helpers, and multi-distro support (**Arch**, **Fedora**, **openSUSE**).
+A minimal **Hyprland + Quickshell** desktop with Material You theming (Matugen), Lua + Python helpers, and **Arch / Fedora / openSUSE** support.
 
 | ![Quick Settings](assets/quick-settings.jpg) | ![Settings](assets/settings.jpg) |
 | :---: | :---: |
@@ -8,13 +8,15 @@ A minimal, fast **Hyprland + Quickshell** desktop setup with Material You themin
 
 ## Features
 
-- **Bar & Quick Settings** — Workspaces, active window, MPRIS media, clock/calendar, Wi-Fi/Bluetooth, audio input/output selector, per-app volume mixer, notifications, tray, and power menu (with suspend).
-- **Window Overview** — `Left SUPER` (current workspace + hover/click Move to Workspace 1–9), `SUPER + A` (all workspaces).
-- **Daily Driver & Privacy** — Low battery alerts (`20%`/`10%`/`5%`), Caffeine idle inhibitor, Clipboard Sensitive Mode, PipeWire mic & screen-capture indicators, and UDisks2 removable storage popup.
-- **Gaming & Display** — Gaming Mode (temporary compositor overrides, auto DND, idle inhibit, optional performance profile), Fullscreen auto DND, per-monitor refresh rate switcher with 15s crash-safe rollback, and screen recording (`wf-recorder` / `gpu-screen-recorder`).
-- **Pickers & Settings** — App launcher (`ALT + SPACE`), Alt+Tab (`ALT + TAB`), clipboard (`SUPER + V`), emoji (`SUPER + ,`), dropdown terminal (`SUPER + Q`), keybinds cheat sheet (`SUPER + /`), and GUI Settings (`SUPER + I`).
+| Category | Included |
+| :--- | :--- |
+| **Bar & Quick Settings** | Workspaces, MPRIS media, clock/calendar, Wi-Fi/Bluetooth, audio input/output + per-app mixer, tray, notifications, power menu (with suspend) |
+| **Overview** | `Left SUPER` (current workspace + Move 1–9), `SUPER + A` (all workspaces) |
+| **Daily & Privacy** | Battery alerts (`20%`/`10%`/`5%`), Caffeine, PipeWire mic & screen-capture indicators, UDisks2 USB popup |
+| **Gaming & Display** | Gaming Mode, fullscreen auto DND, per-monitor refresh rate switcher (15s rollback), screen recording (`gpu-screen-recorder` / `wf-recorder`) |
+| **Pickers & Settings** | Launcher (`ALT + SPACE`), Alt+Tab (`ALT + TAB`), clipboard (`SUPER + V`), emoji (`SUPER + ,`), dropdown (`SUPER + Q`), keybinds (`SUPER + /`), Settings (`SUPER + I`) |
 
-## Install
+## Install & Update
 
 ```bash
 git clone https://github.com/sadid56/onyxshell.git ~/onyxshell
@@ -22,57 +24,30 @@ cd ~/onyxshell
 ./install.sh
 ```
 
-Detects your distro, installs official-repo packages (no AUR helper needed on Arch), and backs up existing configs to `~/.config/onyxshell_backup_<timestamp>`.
+To update later while keeping personal settings, overrides, and generated palettes:
 
-- **Note**: Screen capture indicator tracks PipeWire video capture streams (Portal/OBS/WebRTC) and excludes OnyxShell previews and webcams; direct compositor capture without PipeWire cannot be detected.
+```bash
+git pull
+./update.sh --dry-run   # preview changes
+./update.sh             # apply & reload
+```
 
 ## KDE Plasma Coexistence
 
-Log out fully before switching sessions in SDDM.
+Log out fully before switching sessions. Only `~/.config/hypr`, `~/.config/qs`, and `xdg-desktop-portal/hyprland-portals.conf` are replaced; terminal theming stays isolated under `~/.config/hypr/onyx`. Shared GTK/Qt/KDE configs, browser profiles, and KWallet 6 remain untouched. Custom monitor rules go in `~/.config/hypr/monitors.local.lua`.
 
-- Only replaces `~/.config/hypr`, `~/.config/qs`, and `~/.config/xdg-desktop-portal/hyprland-portals.conf`.
-- Terminal/shell theming is isolated under `~/.config/hypr/onyx`; shared GTK, Qt, fonts, KDE configs, and file associations stay untouched.
-- Browser profiles, KWallet 6, and existing `~/.config/chrome-flags.conf` are preserved.
-- Custom monitor rules go in `~/.config/hypr/monitors.local.lua`.
+## Uninstall
 
-## Selective Uninstall
+> **Warning:** `uninstall.sh` can archive personal configs and remove system-wide packages (which may be shared with KDE or other users). Review [uninstall.sh](uninstall.sh) and always run `--dry-run` first.
 
-> **Warning:** `uninstall.sh` can archive personal configs and remove system-wide packages (which may be shared with KDE or other users). Review [uninstall.sh](uninstall.sh) and always run `--dry-run` first before confirming `UNINSTALL`.
-
-Run from Plasma or a TTY (outside Hyprland):
+Run outside Hyprland:
 
 ```bash
 ./uninstall.sh --dry-run
 ./uninstall.sh
 ```
 
-Archived configs move to `~/.config/onyxshell_uninstall_<unique-id>/`. Core system packages, fonts, and `udisks2` are excluded.
+## Links
 
-## Keybindings & Sync
-
-- Shortcuts: [KEYBINDS.md](KEYBINDS.md)
-- Sync live `~/.config/` changes back to repo: `./sync.sh`
-- Safely update `~/.config/` from repo (keeps personal state & overrides): `./update.sh` (supports `--dry-run`)
-- Run tests: `node tests/activation.js && node tests/logic.js && lua tests/dropdown.lua && lua tests/switcher.lua && python3 tests/helpers.py && python3 tests/features.py` (plus `python3 tests/design.py` with PySide6).
-
-## Reusing Quickshell controls
-
-Keep `components/`, `design/` and `assets/icons/` together, including their `qmldir` files. From a QML file at the configuration root, a control can run with the built-in palette.
-
-```qml
-import QtQuick
-import "components/ui" as UI
-import "design"
-
-UI.Button {
-    text: "Open"
-    icon: "actions/search.svg"
-    iconSize: Tokens.icon.action
-    onClicked: console.log("Open requested")
-}
-```
-
-- Change shared dimensions, typography and motion in [tokens.qml](.config/qs/design/tokens.qml).
-- Pass a local `theme` to override one control. Bind `UiDefaults.theme` to a `UiPalette` to customize the whole shell. The host can bind `UiIcons.iconBase` to a different icon directory URL.
-- Keep service access in the host. Pass state through properties and handle signals such as `calendarRequested` and `actionRequested` there. [shell.qml](.config/qs/shell.qml) and [PopupManager.qml](.config/qs/core/PopupManager.qml) show the wiring.
-- Register new controls in [components/ui/qmldir](.config/qs/components/ui/qmldir). Run `python3 tests/design_tokens.py` for static checks and `python3 tests/design.py` with PySide6 for headless tests. Supply any required inputs in the test fixture. The tests simulate Quickshell platform types, so check compositor behavior in a real Wayland session.
+- Keybindings: [KEYBINDS.md](KEYBINDS.md)
+- Sync live `~/.config/` back to repo: `./sync.sh`
